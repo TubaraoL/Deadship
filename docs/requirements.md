@@ -1,7 +1,7 @@
 # Requisitos do jogo publicado
 
 ## Objetivo e experiência
-Manter uma versão jogável em português brasileiro de *Ship Of The Dead: Captain Vesbend*. O HTML mais recente fornecido pelo usuário é a fonte canônica para o jogo; não sobrescrever o original nem a cópia antiga de trabalho.
+Manter uma versão jogável em português brasileiro de *Ship Of The Dead: Captain Vesbend*, acessível pelo navegador e instalável no celular como app em tela cheia. `public/index.html` é a fonte canônica do jogo.
 
 ## Jogo
 O jogador explora um navio pirata fantasma por salas conectadas, com portas, minimapa, obstáculos, encontros e uma sala de chefe. Preservar as regras e a geração definidas em `CONFIG_MAP`, as seis classes, combate, cartas, níveis, mana, poções, itens, loja e efeitos existentes. Aumentar moderadamente a dificuldade com PV base dos inimigos 10% maiores e escalonamento por calor de 10% por ponto, sem alterar mapa nem quantidade de salas.
@@ -13,13 +13,28 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - Abaixo do Top 10, uma comparação visual por classe mostra apenas classes com partidas: barra do melhor andar alcançado, marca da média de andares e quantidade de partidas. Não é um ranking separado por classe; sem partidas, o comparativo fica vazio.
 - Cada Nick normalizado mantém apenas seu melhor resultado. Critério de ordenação: andar mais alto (campo `cycle` no sistema); em empate, mais salas limpas; depois, nível mais alto. O resultado da viagem é enviado ao final da partida.
 - Cada partida tem um identificador único para deduplicar reenvios e manter corretas as estatísticas agregadas por classe.
-- É um placar por Nick, sem conta/autenticação. Como o jogo roda no navegador, dados de score enviados pelo cliente podem ser manipulados; validar formato e limites reduz erros, mas não torna o ranking antitrapaça.
+- É um placar por Nick, sem conta/autenticação. Como o jogo roda no navegador, dados de score enviados pelo cliente podem ser manipulados; validar formato e limites reduz erros, mas não torna o ranking antitrapaça. Um limite de envios por IP (firewall da Vercel) reduz abuso.
+
+## Resultados sem conexão
+- Se o envio do resultado falhar, o jogo tenta mais uma vez após cerca de 2 segundos.
+- Persistindo a falha, ou sem conexão, a partida fica guardada no aparelho (até 20) e é enviada automaticamente, uma por vez, ao abrir o jogo, ao voltar a conexão e após cada envio bem-sucedido. Cada partida usa o Nick com que foi jogada.
+- Resultado recusado por dado inválido sai da fila; falha de rede, erro do servidor ou limite de envios o mantém na fila.
+- A tela inicial mostra quantos resultados aguardam conexão e um aviso curto quando a fila é enviada.
+- O horário do recorde é o do servidor no momento do envio.
+
+## App instalável (PWA)
+- O jogo pode ser instalado na tela inicial e abre em tela cheia, sem barras do navegador, travado em retrato.
+- No Android/Chrome, a tela inicial mostra um botão "Instalar app" quando o navegador permite; no iPhone, uma dica de "Adicionar à Tela de Início". Nada disso aparece com o jogo já instalado.
+- Depois da primeira visita, o jogo abre sem internet; só o ranking depende de rede.
+- Ícones em pixel art nítida (192, 512 e versão maskable para Android).
 
 ## Interface e controles
 Preservar pixel art modular, HUD temática, contraste de estados, controles adaptados a toque e teclado, botões de recentralizar/zoom out/zoom in nesta ordem e câmera arrastável. Manter alcances distintos de ataque e movimento. O ranking deve seguir a moldura e a paleta atuais e usar a pixel art do personagem da partida.
 
 ## Plataforma e persistência
-O site usa backend Node.js e banco MySQL gerenciado para o ranking compartilhado; os dados locais de recorde e Nick permanecem no navegador conforme apropriado. Arquivos do jogo ficam em `public/`, e a rota de página `/` consta em `public/manus-routes.json`. A publicação serve `/api/*` e `/healthz` pelo servidor e a página estática por `public/`.
+- Hospedagem na Vercel: `public/` como site estático no CDN e a API do ranking como uma função Node.js em `/api`, na região de São Paulo.
+- Banco Neon Postgres na mesma região, com branches separadas para produção, previews e desenvolvimento.
+- Nick e fila de resultados ficam no navegador; o ranking compartilhado fica no banco.
 
 ## Critérios de validação
-Verificar sintaxe JavaScript, carregamento sem erros, Nick obrigatório e persistente, acesso ao ranking pelo menu, visualização do sprite da classe por entrada, API de validação e melhor score por Nick em banco isolado, rota HTTP, saúde do servidor e entrega dos arquivos estáticos. Não relatar como testado qualquer fluxo não exercitado no navegador ou ambiente isolado.
+Verificar tipos (`npm run typecheck`) e testes (`npm test`), carregamento sem erros, Nick obrigatório e persistente, acesso ao ranking pelo menu, sprite da classe por entrada, validação da API, melhor score por Nick e deduplicação por partida em banco de desenvolvimento, saúde da API (`/api/health`), entrega dos arquivos estáticos, instalação do PWA, abertura offline e envio da fila ao voltar a conexão. Não relatar como testado qualquer fluxo não exercitado no navegador ou em ambiente isolado.
