@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
 import { nickKey, rankScore, type ScoreSubmission } from './score.js';
 

@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nickKey, normalizeNickname, rankScore, scoreSchema } from '../src/score.js';
