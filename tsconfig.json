@@ -10,5 +10,5 @@
     "verbatimModuleSyntax": true,
     "types": []
   },
-  "include": ["src", "scripts", "test"]
+  "include": ["api", "src", "scripts", "test"]
 }

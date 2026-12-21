@@ -88,5 +88,5 @@ test('sem banco a API responde 503 e rotas desconhecidas respondem 404', async (
   const missing = await app.request('/api/nada');
   assert.equal(missing.status, 404);
   assert.equal((await missing.json()).error, 'Rota da API não encontrada.');
-  assert.equal((await app.request('/healthz')).status, 200);
+  assert.equal((await app.request('/api/health')).status, 200);
 });

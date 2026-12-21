@@ -14,8 +14,6 @@ const FULL_LIMIT = 5000;
 export function createApp(repo: RankingRepository = neonRepository()) {
   const app = new Hono();
 
-  app.get('/healthz', (c) => c.json({ ok: true }));
-
   const api = new Hono();
 
   api.use(async (c, next) => {
@@ -23,6 +21,8 @@ export function createApp(repo: RankingRepository = neonRepository()) {
     c.header('Cache-Control', 'no-store');
     c.header('X-Content-Type-Options', 'nosniff');
   });
+
+  api.get('/health', (c) => c.json({ ok: true }));
 
   api.get('/leaderboard', async (c) => {
     const showAll = c.req.query('all') === '1';

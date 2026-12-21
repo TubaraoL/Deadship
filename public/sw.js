@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname === '/healthz')) return;
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate') return event.respondWith(networkFirstPage(request));
   if (FONT_HOSTS.includes(url.hostname)) return event.respondWith(staleWhileRevalidate(request));
   if (url.origin === self.location.origin) event.respondWith(cacheFirst(request));
