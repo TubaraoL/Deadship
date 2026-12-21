@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/api.js';
 import { DatabaseUnavailableError, type RankingRepository } from '../src/db.js';
 import type { ScoreSubmission } from '../src/score.js';
 

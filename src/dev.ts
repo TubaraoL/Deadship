@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { createApp } from './app.js';
+import { createApp } from './api.js';
 
 // Servidor local: a mesma API da Vercel + os arquivos de public/ (na Vercel, quem serve public/ é o CDN).
 const port = Number(process.env.PORT) || 3000;

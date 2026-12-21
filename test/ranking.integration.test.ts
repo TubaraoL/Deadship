@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/api.js';
 import { neonRepository } from '../src/db.js';
 
 // Grava no banco apontado por DATABASE_URL: use só a branch de desenvolvimento da Neon, nunca a production.
