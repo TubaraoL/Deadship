@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3C e 3B, todas com as regras fechadas; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3C e 3B, todas com as regras fechadas, e desenhos dos minibosses aprovados; a próxima é implementar a 3A; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -15,14 +15,26 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - A **Fase 3** foi revisada em 22/12/2026 e dividida em três, todas com as regras fechadas: 3A (estrutura dos minibosses), 3C (regras de combate com dados) e 3B (mecânicas dos minibosses), nessa ordem.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
+- Os **desenhos de Midna, Nayru e Luna foram aprovados em 22/12/2026.** Estão em `tools/atelie/validacao.js` (seção "Em validação" do ateliê) e ainda não entraram no jogo.
+- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, os desenhos em validação e a seção "Telas e menus", que mostra o jogo de verdade em cada tela.
 
 ### Próximo passo
-1. **Aprovar os desenhos de Midna, Nayru e Luna**, que estão na seção "Em validação" do ateliê (`tools/atelie/validacao.js`). A seção "Telas e menus" do ateliê também está pronta.
-2. **Implementar a Fase 3A** (estrutura dos minibosses).
-3. **Implementar a Fase 3C** (regras de combate com dados), em quatro etapas.
-4. **Implementar a Fase 3B** (mecânicas dos minibosses), já no combate definitivo.
-5. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
+**Implementar a Fase 3A** (estrutura dos minibosses). Nada dela foi escrito ainda. As regras estão na seção "Fase 3A", mais abaixo. Roteiro sugerido:
+
+1. **Arte:** levar os três desenhos de `tools/atelie/validacao.js` para `public/js/art/sprites.js` e esvaziar a lista de validação do ateliê.
+2. **Dados:** os três minibosses em `data/foes.js` e `CONFIG_FOES`; a tabela de força da 3A em `CONFIG_STORY`. Na 3A eles usam o comportamento comum dos inimigos.
+3. **História:** em `story/map.js`, um miniboss por terço do navio e a popa fixa (porta trancada → Loja → Chefe); ampliar o teste do mapa em `test/story.test.ts`.
+4. **Arcade:** em `map.js` (`genMap`), um miniboss opcional por ciclo, numa sala fora do caminho obrigatório e visível no mapa desde o início.
+5. **Recompensa:** item forte no chão ao derrotar o miniboss. No Arcade, o Vesbend passa a dar o épico na primeira vitória e dobrões nas seguintes (`grantBossReward`, em `loot.js`).
+6. **Tela:** portal na derrota (`render.js`), contador "☠ 1/3" no painel (`screens/hud.js`), símbolo do miniboss no mapa e cadeado na porta.
+7. **Ateliê:** se surgir tela nova, uma cena em `tools/atelie/cena.js`.
+8. Validar no navegador, atualizar os docs e entregar o comando de commit.
+
+Depois da 3A, nesta ordem:
+- **Fase 3C** (regras de combate com dados), em quatro etapas.
+- **Fase 3B** (mecânicas dos minibosses), já no combate definitivo.
+- Revisar as fases 4 a 7, uma a uma, por rodada de perguntas.
+- Antes do PR da `feat/beta0.1` para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
 
 A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
 
@@ -53,14 +65,16 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - **Validação:** primeiro um lote piloto de três desenhos (Guerreiro, Marujo e barril), mostrado no ateliê ao lado da versão atual. Os outros só são desenhados depois da aprovação do estilo.
 - **Ordem seguida:** ateliê e lote piloto → restante da arte → arte nova no jogo → Fase 2A → Fase 2B (ícones e bota).
 
-### O que muda por fazer a 2A e a 2B antes da 3
+### Limites do jogo até a Fase 3A entrar
 - **Sem minibosses ainda:** no Arco 1 o chefe fica acessível direto, sem a porta trancada. O fim do arco mostra a tela provisória "Arco 1 concluído".
-- **Itens fortes no História:** eles só caem de miniboss, então só aparecem a partir da Fase 3. Até lá, o História entrega iniciais, intermediários e o épico do Vesbend. No Arcade, o Vesbend já dá um forte por ciclo.
+- **Itens fortes no História:** eles só caem de miniboss, então só aparecem a partir da Fase 3. Até lá, o História entrega iniciais, intermediários e o épico do Vesbend. No Arcade, o Vesbend dá um forte por ciclo depois da primeira vitória; na 3A o forte passa a vir do miniboss opcional.
 - **Lista de itens:** é implementada como está em `tools/atelie/rascunhos.json`. A revisão do autor pode ajustar nomes e números depois, sem mudar a estrutura.
 
-### Decisões que ainda precisam ser tomadas, na hora de implementar
-- **Fase 2B:** como a tela de equipamentos mostra o 4º espaço (bota); se os ícones em pixel art substituem os emojis em todo o jogo ou só em parte; a proposta de mudar o Dobrão Amaldiçoado; os pesos dos efeitos novos.
-- **Fases 3 a 7:** todas as "Decisões em aberto" listadas em cada fase.
+### O que ainda está em aberto
+- **Fases 4 a 7:** todas as "Decisões em aberto" listadas em cada fase. Ainda não foram revisadas.
+- **Lista de itens:** aguarda a revisão do autor do jogo (nomes, efeitos e preços). Mudou algo no ateliê, é só rodar `npm run atelie:itens`.
+- **Números de balanceamento** (curva do História, força dos minibosses, pesos dos efeitos de item, valores da 3C): são ponto de partida e só se confirmam jogando.
+- **Não testado em aparelho de verdade:** nada desta leva foi conferido no preview da Vercel nem num celular.
 
 ### Como o trabalho é feito
 - **Uma branch só até o lançamento: `feat/beta0.1`.** Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
