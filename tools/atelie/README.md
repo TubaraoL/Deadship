@@ -23,9 +23,9 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
-**Arte em 16×16:** a arte nova (as seis classes com as camadas do herói, os inimigos e o cenário), ao lado da versão de hoje e sobre o piso do navio, no tamanho em que aparece no jogo. Faltam os ícones dos itens. Os desenhos e os tons novos ficam em `arte16.js` até serem aprovados e irem para o jogo.
+**Arte em 16×16:** a arte nova (as seis classes com as camadas do herói, os inimigos e o cenário), ao lado da versão de hoje e sobre o piso do navio, no tamanho em que aparece no jogo. Os desenhos e os tons novos ficam em `arte16.js` até serem aprovados e irem para o jogo.
 
-**Lista de itens:** os itens planejados para o jogo, com ícone em pixel art, faixa, efeitos e preço. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
+**Lista de itens:** os itens planejados para o jogo, com ícone em pixel art de 16×16, faixa, efeitos e preço. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
 
 **Bancada:**
 - **Criar sprite:** grade de 10×10 (arte atual) ou de 16×16 (arte nova), com a paleta do jogo e os tons novos. O código gerado é o formato que o jogo lê. Os desenhos do lote piloto podem ser abertos em "Começar de um sprite do jogo".

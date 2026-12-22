@@ -17,7 +17,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Desenhar os 41 ícones de item em 16×16.** O estilo do lote piloto foi aprovado em 22/12/2026 e o que aparece no tabuleiro já está desenhado em `tools/atelie/arte16.js` (seção "Arte 16×16" do ateliê): as seis classes, com as camadas do herói e as seis armas, os quatro inimigos e o cenário.
+1. **Revisar a arte em 16×16 no ateliê.** O estilo do lote piloto foi aprovado em 22/12/2026 e toda a arte está desenhada: em `tools/atelie/arte16.js` (seção "Arte 16×16"), as seis classes, com as camadas do herói e as seis armas, os quatro inimigos e o cenário; em `tools/atelie/rascunhos.json` (seção "Itens"), os 41 ícones de item. Retoques são feitos na bancada do ateliê.
 2. **Implementar a Fase 2A** (Modo História ativado), enquanto a arte é validada.
 3. Levar a arte nova ao jogo (casa de 40 px, zoom inicial 1,2) e só então fazer a Fase 2B.
 
