@@ -1,0 +1,646 @@
+// Ateliê do Vesbend. O catálogo é montado a partir de window.JOGO (gerado por build.mjs a partir do jogo);
+// a bancada cria sprites e itens novos e guarda rascunhos em tools/atelie/rascunhos.json, pelo servidor local (servidor.mjs).
+const J = window.JOGO;
+const PAL = J.P; // paleta do jogo
+const $ = (s, r = document) => r.querySelector(s);
+
+function el(tag, props = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k in e && k !== 'style' && k !== 'role') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+
+// ---------- Valores espelhados de funções do jogo (draw e mmap), que não são dados soltos ----------
+const NOME_COR = { k: 'preto', w: 'branco', s: 'pele', r: 'vermelho', b: 'azul', c: 'ciano', g: 'verde', y: 'amarelo', o: 'laranja', p: 'roxo', d: 'cinza escuro', l: 'cinza claro', n: 'marrom', m: 'rosa' , S: 'pele, sombra', R: 'vermelho, sombra', B: 'azul, sombra', G: 'verde, sombra', Y: 'amarelo, sombra', N: 'madeira, sombra', L: 'metal, sombra', D: 'cinza, sombra', P: 'roxo, sombra', T: 'madeira clara' };
+const COR_SALA = { start: '#3f7a46', fight: '#a8322e', double: '#e0752a', shop: '#c9972b', rest: '#3a7fa0', boss: '#4a2a6a', mini: '#8a2f6a' };
+const PAPEL = { flank: 'cerca o herói', tank: 'avança e segura a frente', ranged: 'ataca de longe' };
+const RARIDADE = { 0: 'de classe', 1: 'comum', 2: 'incomum', 3: 'rara' };
+const FAIXAS = { inicial: 'Inicial', intermediario: 'Intermediário', forte: 'Forte', epico: 'Épico' };
+const SLOTS = { w: 'Arma', a: 'Armadura', t: 'Amuleto', b: 'Bota' };
+const CATEGORIAS = { inimigo: 'Inimigo', miniboss: 'Miniboss', chefe: 'Chefe', objeto: 'Objeto de cenário', arma: 'Peça do herói: arma', armadura: 'Peça do herói: armadura', capacete: 'Peça do herói: capacete', amuleto: 'Peça do herói: amuleto', bota: 'Peça do herói: bota', icone: 'Ícone de item' };
+const PECAS = ['arma', 'armadura', 'capacete', 'amuleto', 'bota'];
+// Régua de poder tirada dos itens atuais: +1 ATQ = 12 dobrões, +3 vida = 12, +1 redução = 24. Os demais pesos são proposta.
+const EFEITOS = [
+  { id: 'atk', nome: 'Ataque', peso: 12, desde: 'inicial' },
+  { id: 'max', nome: 'Vida máxima', peso: 4, desde: 'inicial' },
+  { id: 'red', nome: 'Redução de dano', peso: 24, desde: 'inicial' },
+  { id: 'mov', nome: 'Movimento', peso: 24, desde: 'intermediario' },
+  { id: 'maxMp', nome: 'Mana máxima', peso: 12, desde: 'intermediario' },
+  { id: 'healKill', nome: 'Cura ao abater', peso: 10, desde: 'intermediario' },
+  { id: 'range', nome: 'Alcance', peso: 30, desde: 'forte' },
+];
+const ORDEM_FAIXA = ['inicial', 'intermediario', 'forte', 'epico'];
+const PLURAL_FAIXA = { inicial: 'iniciais', intermediario: 'intermediários', forte: 'fortes', epico: 'épicos' };
+const REFERENCIA = { inicial: 'cerca de 1 ponto', intermediario: 'cerca de 2 pontos', forte: 'cerca de 3,5 pontos', epico: 'acima de 4 pontos' };
+
+// ---------- Desenho de sprites ----------
+function pinta(canvas, linhas, paleta = PAL, cor) {
+  canvas.width = canvas.height = linhas.length;
+  const x = canvas.getContext('2d');
+  linhas.forEach((linha, j) => [...linha].forEach((ch, i) => { if (paleta[ch]) { x.fillStyle = cor || paleta[ch]; x.fillRect(i, j, 1, 1); } }));
+  return canvas;
+}
+function tela(px, linhas, paleta, cor) {
+  const c = el('canvas', { class: 'px' });
+  c.style.width = c.style.height = px + 'px';
+  return pinta(c, linhas, paleta, cor);
+}
+function copiaDe(px, origem) { // heroSprite devolve um canvas reaproveitado: copiar na hora
+  const c = el('canvas', { class: 'px', width: origem.width, height: origem.height });
+  c.style.width = c.style.height = px + 'px';
+  c.getContext('2d').drawImage(origem, 0, 0);
+  return c;
+}
+const heroi = (px, classId, eq = {}) => copiaDe(px, J.heroSprite({ classId, eq }));
+const palco = (...filhos) => el('div', { class: 'palco' }, ...filhos);
+const dl = (pares) => el('dl', {}, ...pares.flatMap(([t, d]) => [el('dt', { text: t }), el('dd', { text: String(d) })]));
+function linhaTabela(celulas, tag = 'td') {
+  return el('tr', {}, ...celulas.map((c) => (c instanceof Node ? c : el(tag, typeof c === 'object' ? c : { text: String(c) }))));
+}
+
+// ---------- Catálogo ----------
+function montaResumo() {
+  const cartas = Object.values(J.CARDS);
+  const dados = [
+    [J.CLASS_IDS.length, 'classes'], [Object.values(J.FOES).filter((f) => !f.boss && !f.mini).length, 'inimigos'], [J.MINI_IDS.length, 'minibosses'],
+    [Object.values(J.FOES).filter((f) => f.boss).length, 'chefe'], [J.ITEMS.length, 'itens'],
+    [cartas.filter((c) => !c.cls).length, 'cartas'], [Object.keys(PAL).length, 'cores'],
+  ];
+  $('#resumo').replaceChildren(...dados.map(([n, t]) => el('li', {}, el('b', { text: n }), ' ' + t)));
+}
+
+function montaPaleta() {
+  $('#paletaLista').replaceChildren(...Object.entries(PAL).map(([letra, hex]) => {
+    const amostra = el('i'); amostra.style.background = hex;
+    return el('div', { class: 'cor' }, amostra, el('span', {}, el('b', { text: letra }), ' ' + (NOME_COR[letra] || ''), el('br'), el('small', { class: 'mono', text: hex })));
+  }));
+}
+
+function montaClasses() {
+  $('#classesLista').replaceChildren(...J.CLASS_IDS.map((id) => {
+    const c = J.CLASSES[id];
+    return el('article', { class: 'ficha' },
+      el('div', { class: 'topo' }, palco(heroi(80, id)), el('div', {}, el('div', { class: 'nome', text: c.n }), el('small', { class: 'mono', text: id }))),
+      dl([['Vida', c.hp], ['Ataque', c.atk], ['Movimento', c.mov], ['Alcance', c.range], ['Mana', c.mana]]),
+      el('p', {}, el('b', { text: c.skill }), ` (${c.skillCost} MP, ${c.skillRangeText}): ${c.desc}`),
+      el('p', { class: 'mu', text: 'Passiva: ' + c.passive }));
+  }));
+  const opcoes = (slot) => [el('option', { value: '', text: 'Nenhum' }), ...J.ITEMS.filter((i) => i.sl === slot).map((i) => el('option', { value: i.n, text: i.n }))];
+  $('#provClasse').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
+  $('#provArma').replaceChildren(...opcoes('w'));
+  $('#provArmadura').replaceChildren(...opcoes('a'));
+  $('#provAmuleto').replaceChildren(...opcoes('t'));
+  for (const s of ['#provClasse', '#provArma', '#provArmadura', '#provAmuleto']) $(s).addEventListener('change', desenhaProvador);
+  desenhaProvador();
+}
+function desenhaProvador() {
+  const eq = {};
+  if ($('#provArma').value) eq.w = { n: $('#provArma').value };
+  if ($('#provArmadura').value) eq.a = { n: $('#provArmadura').value };
+  if ($('#provAmuleto').value) eq.t = { n: $('#provAmuleto').value };
+  const destino = $('#provSprite');
+  destino.width = destino.height = J.HERO_BODY.length;
+  destino.getContext('2d').drawImage(J.heroSprite({ classId: $('#provClasse').value, eq }), 0, 0);
+  const camadas = [['Corpo', J.HERO_BODY], ['Bota', J.HERO_BOOTS], ['Armadura', J.HERO_ARMOR], ['Amuleto', J.HERO_AMULET], ['Escudo (só Guerreiro)', J.HERO_SHIELD], ['Capacete', J.HERO_HELMET],
+    ...Object.entries(J.HERO_WEAPONS).map(([k, v]) => ['Arma: ' + k, v])];
+  $('#provCamadas').replaceChildren(...camadas.map(([nome, linhas]) => {
+    const c = tela(40, linhas); c.title = nome; c.setAttribute('aria-label', 'Camada ' + nome);
+    return palco(c);
+  }));
+}
+
+function montaInimigos() {
+  $('#inimigosLista').replaceChildren(...Object.entries(J.FOES).map(([id, f]) => el('article', { class: 'ficha' },
+    el('div', { class: 'topo' },
+      palco(tela(80, J.SP[f.s]), tela(30, J.SP[f.s], PAL, '#ffffff'), tela(30, J.SP[f.s], PAL, '#ff4a3a')),
+      el('div', {}, el('div', { class: 'nome', text: f.n }), el('small', { class: 'mono', text: id }))),
+    f.boss ? el('span', { class: 'selo chefe', text: 'Chefe' }) : f.mini ? el('span', { class: 'selo chefe', text: 'Miniboss' }) : null,
+    dl([['Vida', f.mini ? J.CONFIG_MINI[id].hp.join(' → ') : f.hp], ['Ataque', f.mini ? J.CONFIG_MINI[id].atk.join(' → ') : f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Dado', 'D' + f.die], ['Ataques por turno', f.attacks || 1], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
+    el('p', { class: 'mu', text: 'Branco e vermelho são os clarões de quando o inimigo é atingido.' }))));
+}
+
+function montaCenario() {
+  const itens = [
+    ['barril', 'Barril', 'Obstáculo das salas.'], ['mercador', 'Lojista Espectral', 'Vende itens e poções na loja.'],
+    ['rede', 'Redes', 'Descanso: recupera 60% da vida, uma vez.'], ['redeU', 'Redes usadas', 'Como as redes ficam depois do descanso.'],
+    ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
+    ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
+  ];
+  $('#cenarioLista').replaceChildren(...itens.map(([id, nome, desc]) => el('article', { class: 'ficha' },
+    el('div', { class: 'topo' }, palco(tela(80, J.SP[id])), el('div', {}, el('div', { class: 'nome', text: nome }), el('small', { class: 'mono', text: id }))),
+    el('p', { text: desc }))));
+}
+
+const efeitoTexto = (m) => Object.entries(m).map(([k, v]) => `+${v} ${J.MK[k] || k}`).join(', ');
+function montaItens() {
+  const ordem = ['w', 'a', 't'];
+  const linhas = [];
+  for (const slot of ordem) {
+    J.ITEMS.filter((i) => i.sl === slot).sort((a, b) => a.p - b.p).forEach((it, pos) => {
+      linhas.push(linhaTabela([{ class: 'ic', text: it.ic }, it.n, J.SLN[it.sl], efeitoTexto(it.m), { class: 'num', text: it.p },
+        el('td', {}, el('span', { class: 'selo f' + (pos + 1), text: ['Inicial', 'Intermediário', 'Forte'][pos] || '' }))]));
+    });
+  }
+  $('#itensTabela').replaceChildren(linhaTabela(['', 'Item', 'Tipo', 'Efeito', 'Preço', 'Faixa'], 'th'), ...linhas);
+  $('#consumiveisTabela').replaceChildren(linhaTabela(['', 'Item', 'Efeito', 'Preço'], 'th'),
+    linhaTabela([{ class: 'ic', text: J.HP_POTION.ic }, J.HP_POTION.n, `Cura ${J.HP_POTION.healPct * 100}% da vida máxima`, { class: 'num', text: J.HP_POTION.p }]),
+    linhaTabela([{ class: 'ic', text: J.MP_POTION.ic }, J.MP_POTION.n, `Recupera ${J.MP_POTION.restore} MP`, { class: 'num', text: J.MP_POTION.p }]),
+    linhaTabela([{ class: 'ic', text: J.RUM.ic }, J.RUM.n, 'Cura 40% da vida, usada na hora da compra', { class: 'num', text: J.RUM.p }]));
+  $('#reliquiasTabela').replaceChildren(linhaTabela(['', 'Relíquia', 'Efeito'], 'th'),
+    ...J.RELICS.map((r) => linhaTabela([{ class: 'ic', text: r.i }, r.n, r.d])));
+}
+
+function montaCartas() {
+  const ficha = ([id, c]) => el('article', { class: 'ficha' },
+    el('div', { class: 'topo' }, el('span', { class: 'mono', text: c.ic, style: 'font-size:26px;color:var(--ac)' }),
+      el('div', {}, el('div', { class: 'nome', text: c.n }), el('small', { class: 'mono', text: id }))),
+    el('span', { class: 'selo f' + (c.rar || 1), text: RARIDADE[c.rar] + (c.cost != null ? ` · ${c.cost} MP` : '') + (c.cls ? ` · ${J.CLASSES[c.cls].n}` : '') }),
+    c.t === 'equip' ? el('p', {}, el('b', { text: 'Pró: ' }), c.pro, el('br'), el('b', { text: 'Contra: ' }), c.con) : el('p', { text: c.desc }));
+  const todas = Object.entries(J.CARDS);
+  $('#cartasHabilidade').replaceChildren(...todas.filter(([, c]) => c.t === 'skill' && !c.cls).map(ficha));
+  $('#cartasEquip').replaceChildren(...todas.filter(([, c]) => c.t === 'equip').map(ficha));
+  $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
+}
+
+// ---------- Em validação: desenhos novos, ainda fora do jogo ----------
+const V = window.VALIDACAO;
+function montaValidacao() {
+  // Sem desenho à espera de aprovação, a seção fica só com o aviso.
+  if (!V.desenhos.length) {
+    $('#validacaoTitulo').textContent = 'Em validação';
+    $('#validacaoLista').replaceChildren(el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
+    $('#validacaoPalco').hidden = true;
+    return;
+  }
+  $('#validacaoTitulo').textContent = 'Em validação: ' + V.titulo;
+  const claroes = (linhas) => [tela(48, linhas, PAL, '#ffffff'), tela(48, linhas, PAL, '#ff4a3a')];
+  $('#validacaoLista').replaceChildren(...V.desenhos.map((d) => el('article', { class: 'ficha' },
+    el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
+    palco(tela(144, d.linhas), ...claroes(d.linhas)),
+    el('p', { text: d.nota }))));
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.FLR[0];
+  cx.imageSmoothingEnabled = false;
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) for (let r = 0; r < 2; r++) {
+    cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2);
+  }
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
+}
+
+// ---------- Cenas: as cenas de introdução e de transição, tocadas a partir das folhas de quadros do jogo ----------
+// A lista vem de tools/cenas/cenas.json e os quadros, de public/cenas e public/js/data/scene-list.js (os mesmos que o jogo usa).
+// Aqui a cena toca sem os atores: o herói e o texto entram no jogo, e dá para ver em "Telas e menus".
+async function montaCenas() {
+  const lista = $('#cenasLista');
+  let cenas = [], dados = null;
+  try { cenas = await (await fetch('cenas/cenas.json')).json(); dados = await import('/js/data/scene-list.js'); } catch { /* sem lista: mostra o aviso abaixo */ }
+  if (!cenas.length || !dados) return lista.replaceChildren(el('p', { class: 'mu', text: 'Nenhuma cena ainda. Gere com "npm run cenas:jogo".' }));
+  const { SCENES, SCENE_W, SCENE_H, SCENE_DELAY } = dados, v = Date.now(); // v evita mostrar uma folha antiga depois de gerar de novo
+  lista.replaceChildren(...cenas.filter((c) => SCENES[c.id]).map((c) => {
+    const sc = SCENES[c.id], cv = el('canvas', { class: 'anim', width: SCENE_W, height: SCENE_H, 'aria-label': 'Animação da cena: ' + c.nome });
+    const cx = cv.getContext('2d'), folha = new Image();
+    let f = 0;
+    folha.src = `/cenas/${c.id}.png?v=${v}`;
+    setInterval(() => {
+      if (!folha.complete || !folha.naturalWidth) return;
+      cx.drawImage(folha, (f % sc.cols) * SCENE_W, Math.floor(f / sc.cols) * SCENE_H, SCENE_W, SCENE_H, 0, 0, SCENE_W, SCENE_H);
+      f = f < sc.n - 1 ? f + 1 : sc.loop;
+    }, SCENE_DELAY);
+    return el('article', { class: 'cena' },
+      el('div', {}, el('div', { class: 'nome', text: c.nome }), el('small', { class: 'mono', text: c.id })),
+      cv, el('p', { text: c.nota }), el('p', { class: 'mu', text: c.quadros }),
+      el('details', {}, el('summary', { text: 'Folha de quadros' }), el('img', { class: 'folha', src: folha.src, alt: 'Folha de quadros da cena: ' + c.nome, loading: 'lazy' })));
+  }));
+}
+
+// ---------- Telas e menus: o jogo de verdade numa moldura, colocado na tela escolhida por tools/atelie/cena.js ----------
+const TELAS = [
+  ['Abertura', 'nick', 'Nick', 'screens/nick.js', 'showNickPrompt'],
+  ['Abertura', 'titulo-arcade', 'Inicial · Arcade', 'screens/title.js', 'showTitle e renderModeBlock'],
+  ['Abertura', 'titulo-arcade-viagem', 'Inicial · Arcade com viagem', 'screens/title.js', 'renderModeBlock'],
+  ['Abertura', 'titulo-historia', 'Inicial · História', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-andamento', 'Inicial · História em andamento', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-caiu', 'Inicial · depois de cair', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-concluido', 'Inicial · arco concluído', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
+  ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
+  ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
+  ['Em jogo', 'miniboss-arcade', 'Miniboss no Arcade', 'arcade-map.js e render.js', 'genArcadeMap e mmap'],
+  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
+  ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
+  ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
+  ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
+  ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
+  ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
+  ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
+  ['Em jogo', 'equipamentos', 'Equipamentos', 'screens/shop.js', 'eq'],
+  ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
+  ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
+  ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
+  ['Cenas', 'cena-abertura', 'Abertura do História', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-midna', 'Entrada da Midna', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-vesbend', 'Entrada do Vesbend', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
+  ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
+  ['Fim de sala e de viagem', 'ciclo', 'Ciclo concluído', 'combat.js', 'cycleDone'],
+  ['Fim de sala e de viagem', 'ciclo-dobroes', 'Ciclo concluído · dobrões', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
+  ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
+].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
+let telaAtual = 'titulo-arcade';
+function abreTela(id) {
+  telaAtual = id;
+  const t = TELAS.find((x) => x.id === id), largura = Number($('#telaLargura').value);
+  for (const b of document.querySelectorAll('#telaLista button')) b.setAttribute('aria-pressed', String(b.dataset.tela === id));
+  $('#telaNome').textContent = t.nome;
+  $('#telaOnde').replaceChildren('Onde fica no código: ', el('span', { class: 'mono', text: `public/js/${t.arquivo}` }), ' · ', el('span', { class: 'mono', text: t.funcao }));
+  $('#telaDados').replaceChildren(); $('#telaEstado').textContent = 'Abrindo o jogo…';
+  const quadro = $('#telaQuadro');
+  quadro.style.width = largura + 'px';
+  quadro.src = `cena?cena=${encodeURIComponent(id)}&classe=${encodeURIComponent($('#telaClasse').value)}&t=${Date.now()}`;
+}
+function montaTelas() {
+  $('#telaClasse').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
+  $('#telaClasse').value = 'warrior';
+  const grupos = [...new Set(TELAS.map((t) => t.grupo))];
+  $('#telaLista').replaceChildren(...grupos.map((g) => el('div', { class: 'grupo' }, el('small', { text: g }),
+    ...TELAS.filter((t) => t.grupo === g).map((t) => { const b = el('button', { class: 'bt', type: 'button', text: t.nome, 'aria-pressed': 'false' }); b.dataset.tela = t.id; b.addEventListener('click', () => abreTela(t.id)); return b; }))));
+  for (const s of ['#telaClasse', '#telaLargura']) $(s).addEventListener('change', () => abreTela(telaAtual));
+  // O jogo dentro da moldura avisa quando a cena ficou pronta e com que dados ela foi montada.
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.tipo !== 'atelie-cena' || e.data.cena !== telaAtual) return;
+    $('#telaEstado').textContent = e.data.erro ? 'A cena deu erro: ' + e.data.erro : 'Dados de exemplo usados nesta tela:';
+    $('#telaDados').replaceChildren(...Object.entries(e.data.dados || {}).flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: String(v) })]));
+  });
+  abreTela(telaAtual);
+}
+
+// ---------- Mapas ----------
+function sorteiaMapa() {
+  const { rooms } = J.mapaDeExemplo();
+  const cv = $('#mapaCanvas'), cx = cv.getContext('2d'), C = 46, G = 4, M = 6;
+  cx.clearRect(0, 0, cv.width, cv.height);
+  const pos = (c, r) => [M + c * (C + G), M + r * (C + G)];
+  J.TPL.forEach((linha, r) => linha.forEach((existe, c) => {
+    if (!existe) return;
+    const [x, y] = pos(c, r), sala = rooms[c + ',' + r];
+    if (!sala) { cx.strokeStyle = '#3d6670'; cx.setLineDash([4, 4]); cx.strokeRect(x + .5, y + .5, C - 1, C - 1); cx.setLineDash([]); return; }
+    cx.fillStyle = '#bfa874';
+    for (const [dc, dr] of [[1, 0], [0, 1]]) if (rooms[(c + dc) + ',' + (r + dr)]) cx.fillRect(x + (dc ? C : C / 2 - 4), y + (dr ? C : C / 2 - 4), dc ? G : 8, dr ? G : 8);
+    cx.fillStyle = COR_SALA[sala.t]; cx.fillRect(x, y, C, C);
+    cx.strokeStyle = '#000'; cx.strokeRect(x + .5, y + .5, C - 1, C - 1);
+    if (sala.t === 'boss' || sala.t === 'mini') { cx.fillStyle = '#fff'; cx.font = '22px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(sala.t === 'boss' ? '☠' : '◆', x + C / 2, y + C / 2 + 1); }
+  }));
+  const conta = {};
+  for (const s of Object.values(rooms)) conta[s.t] = (conta[s.t] || 0) + 1;
+  $('#mapaResumo').textContent = `${Object.keys(rooms).length} salas neste sorteio: ` + Object.entries(conta).map(([t, n]) => `${n} ${J.RN[t].toLowerCase()}`).join(', ') + '. O jogo sorteia de 10 a 14.';
+}
+
+const hs = (x, y, k) => { let h = (x * 73856093) ^ (y * 19349663) ^ (k * 83492791); h ^= h >>> 13; return h >>> 0; };
+function desenhaSala(cv, piso, atores, barris, espinho) {
+  const T = 40, W = 7, H = 4, M = 18;
+  cv.width = W * T + M * 2; cv.height = H * T + M * 2;
+  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+  cx.fillStyle = '#07121b'; cx.fillRect(0, 0, cv.width, cv.height); cx.translate(M, M);
+  for (const [m, cor] of [[18, '#21160f'], [14, '#805b35'], [8, '#2b1b11'], [4, '#0b1218']]) { cx.fillStyle = cor; cx.fillRect(-m, -m, W * T + m * 2, H * T + m * 2); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const X = x * T, Y = y * T;
+    for (let r = 0; r < 2; r++) { cx.fillStyle = hs(x, y, r) % 2 ? piso[0] : piso[1]; cx.fillRect(X, Y + r * 20, T, 20); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(X, Y + r * 20 + 18, T, 2); }
+    for (let i = 0; i < 4; i++) { const q = hs(x, y, i + 3); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(X + (q % 9) * 4, Y + ((q >> 4) % 9) * 4, 8, 2); }
+    cx.fillStyle = '#0008'; cx.fillRect(X + 2, Y + 8, 3, 3); cx.fillRect(X + 35, Y + 28, 3, 3);
+    cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(X, Y, T, 1); cx.fillRect(X, Y, 1, T);
+  }
+  if (espinho) {
+    const X = espinho[0] * T, Y = espinho[1] * T;
+    cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(X + 4, Y + 4, T - 8, T - 8); cx.fillStyle = '#a9b3be';
+    for (const [px, py] of [[12, 27], [28, 27], [20, 15]]) { cx.beginPath(); cx.moveTo(X + px - 6, Y + py + 7); cx.lineTo(X + px, Y + py - 8); cx.lineTo(X + px + 6, Y + py + 7); cx.closePath(); cx.fill(); }
+    cx.strokeStyle = 'rgba(255,70,50,.85)'; cx.lineWidth = 2; cx.strokeRect(X + 3, Y + 3, T - 6, T - 6);
+  }
+  const barril = pinta(document.createElement('canvas'), J.SP.barril);
+  for (const [x, y] of barris) { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x * T + 6, y * T + 34, 28, 4); cx.drawImage(barril, x * T, y * T, T, T); }
+  for (const [sprite, x, y] of atores) { cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * T + 8, y * T + 34, 24, 4); cx.drawImage(sprite, x * T, y * T, T, T); }
+}
+function montaMapas() {
+  $('#mapaLegenda').replaceChildren(...Object.entries(COR_SALA).map(([t, cor]) => { const i = el('i'); i.style.background = cor; return el('li', {}, i, J.RN[t]); }));
+  $('#mapaSortear').addEventListener('click', sorteiaMapa);
+  sorteiaMapa();
+  const sp = (k) => pinta(document.createElement('canvas'), J.SP[k]);
+  const h = (id) => copiaDe(10, J.heroSprite({ classId: id, eq: {} }));
+  const cenas = [
+    [J.SECN[0], J.FLR[0], [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
+    [J.SECN[1], J.FLR[1], [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
+    [J.SECN[2] + ' e ' + J.RN.boss, J.FLR[2], [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
+  ];
+  $('#salasLista').replaceChildren(...cenas.map(([nome, piso, atores, barris, espinho]) => {
+    const cv = el('canvas', { 'aria-label': 'Amostra de sala: ' + nome });
+    desenhaSala(cv, piso, atores, barris, espinho);
+    return el('figure', {}, cv, el('figcaption', { text: `${nome} · piso ${piso[0]} e ${piso[1]}` }));
+  }));
+  const C = J.CONFIG_MAP, pct = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
+  $('#regrasTabela').replaceChildren(linhaTabela(['Regra', 'Valor'], 'th'),
+    linhaTabela(['Sala de combate', `de ${C.MIN_W}×${C.MIN_H} a ${C.MAX_W}×${C.MAX_H} casas`]),
+    linhaTabela(['Sala dupla', `até ${C.DOUBLE_MAX_W}×${C.DOUBLE_MAX_H} casas, ${C.DOUBLE_ROOMS} por mapa, inimigos ×${C.DOUBLE_MULT}`]),
+    linhaTabela([J.RN.boss, `de ${C.BOSS_MIN_W}×${C.BOSS_MIN_H} a ${C.BOSS_MAX_W}×${C.BOSS_MAX_H} casas`]),
+    linhaTabela(['Entrada', C.QUIET.start.join('×') + ' casas']),
+    linhaTabela(['Loja e redes', C.QUIET.shop.join('×') + ' casas']),
+    linhaTabela(['Área da sala', `${C.CELLS_PER_ENEMY} casas por inimigo`]),
+    linhaTabela(['Inimigos por sala', `a partir de ${C.ENEMY_BASE}, até ${C.ENEMY_MAX} sem a dificuldade dinâmica`]),
+    linhaTabela(['Barris', `${pct(C.OBS_PER_CELL[0])} a ${pct(C.OBS_PER_CELL[1])} das casas`]),
+    linhaTabela(['Espinhos', `${pct(C.SPIKE_PER_CELL[0])} a ${pct(C.SPIKE_PER_CELL[1])} das casas, ${J.CONFIG_HAZARD.spikeDmg} de dano`]));
+}
+
+// ---------- Estado da bancada (o trabalho em andamento fica no localStorage do navegador) ----------
+const VAZIO = (n = 16) => Array(n).fill('.'.repeat(n));
+const lado = () => estado.sprite.length; // 16 (tamanho do jogo) ou 10 (rascunhos antigos)
+const ITEM_VAZIO = () => ({ nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
+let estado = { sprite: VAZIO(), cor: 'k', ferr: 'lapis', nome: '', categoria: 'inimigo', sobre: 'warrior', idSprite: null, item: ITEM_VAZIO(), idItem: null };
+let historico = [];
+const spriteValido = (v) => Array.isArray(v) && (v.length === 10 || v.length === 16) && v.every((l) => typeof l === 'string' && l.length === v.length && /^[.a-zA-Z]+$/.test(l));
+const nomeCodigo = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9_]/g, '').slice(0, 24);
+
+// ---------- Bancada: sprite ----------
+function desenhaGrade() {
+  const cv = $('#grade'), cx = cv.getContext('2d'), N = lado(), C = 320 / N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const ch = estado.sprite[y][x];
+    cx.fillStyle = PAL[ch] || ((x + y) % 2 ? '#111c25' : '#0b1218');
+    cx.fillRect(x * C, y * C, C, C);
+  }
+  cx.strokeStyle = 'rgba(255,255,255,.14)'; cx.lineWidth = 1; cx.beginPath();
+  for (let i = 1; i < N; i++) { cx.moveTo(i * C + .5, 0); cx.lineTo(i * C + .5, 320); cx.moveTo(0, i * C + .5); cx.lineTo(320, i * C + .5); }
+  cx.stroke();
+}
+function atualizaSprite() {
+  desenhaGrade();
+  const s = estado.sprite, peca = PECAS.includes(estado.categoria);
+  const novo = lado() === 16, px = novo ? 48 : 40; // 48 px é o tamanho da arte nova no jogo
+  const previas = [tela(px, s), tela(px * 2, s), tela(px, s, PAL, '#ffffff'), tela(px, s, PAL, '#ff4a3a')];
+  if (peca) {
+    if (novo) { // a peça só encaixa no herói do jogo quando tem o tamanho dele
+      const c = heroi(96, estado.sobre), x = c.getContext('2d');
+      x.drawImage(pinta(document.createElement('canvas'), s), 0, 0);
+      previas.push(c);
+    }
+  }
+  $('#spTamanho').value = String(lado());
+  $('#spPrevia').replaceChildren(...previas);
+  $('#spPreviaLegenda').textContent = 'Tamanho no jogo, ampliado e os dois clarões de dano' + (peca ? '; por último, a peça sobre o herói (só em 16×16).' : '.');
+  $('#spSobre').closest('label').hidden = !peca || !novo;
+  $('#spCodigo').textContent = `// ${CATEGORIAS[estado.categoria]}\n${nomeCodigo(estado.nome) || 'novo'}:[\n` + s.map((l) => ` "${l}"`).join(',\n') + '\n]';
+  guardaEstado();
+}
+function guardaHistorico() { historico.push(estado.sprite.slice()); if (historico.length > 40) historico.shift(); }
+function poePixel(x, y, ch) { const l = estado.sprite[y]; estado.sprite[y] = l.slice(0, x) + ch + l.slice(x + 1); }
+function balde(x, y, ch) {
+  const alvo = estado.sprite[y][x]; if (alvo === ch) return;
+  const fila = [[x, y]];
+  while (fila.length) { const [a, b] = fila.pop(); if (a < 0 || b < 0 || a >= lado() || b >= lado() || estado.sprite[b][a] !== alvo) continue; poePixel(a, b, ch); fila.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+}
+function ligaGrade() {
+  const cv = $('#grade'); let pintando = false;
+  const celula = (e) => { const r = cv.getBoundingClientRect(), n = lado(); return [Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * n))), Math.min(n - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * n)))]; };
+  const aplica = (e, primeiro) => {
+    const [x, y] = celula(e);
+    if (estado.ferr === 'pega') { if (primeiro) { estado.cor = estado.sprite[y][x]; marcaTinta(); defineFerr('lapis'); } return; }
+    if (estado.ferr === 'balde') { if (primeiro) balde(x, y, estado.cor); } else poePixel(x, y, estado.cor);
+    atualizaSprite();
+  };
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (estado.ferr !== 'pega') guardaHistorico(); pintando = true; try { cv.setPointerCapture(e.pointerId); } catch {} aplica(e, true); });
+  cv.addEventListener('pointermove', (e) => { if (pintando) aplica(e, false); });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { pintando = false; });
+}
+function marcaTinta() { for (const b of $('#tintas').children) b.setAttribute('aria-pressed', String(b.dataset.cor === estado.cor)); }
+function defineFerr(f) { estado.ferr = f; for (const b of document.querySelectorAll('[data-ferr]')) b.setAttribute('aria-pressed', String(b.dataset.ferr === f)); }
+function carregaSprite(linhas) { guardaHistorico(); estado.sprite = linhas.slice(); atualizaSprite(); }
+
+function montaBancadaSprite() {
+  const tintas = [...Object.keys(PAL), '.'];
+  const nomeDaCor = (ch) => NOME_COR[ch] || ch;
+  $('#tintas').replaceChildren(...tintas.map((ch) => {
+    const b = el('button', { type: 'button', text: ch === '.' ? '×' : ch, title: ch === '.' ? 'apagar' : nomeDaCor(ch), 'aria-label': ch === '.' ? 'Apagar (transparente)' : `Cor ${ch}: ${nomeDaCor(ch)}` });
+    b.dataset.cor = ch; b.style.background = PAL[ch] || '#0b1218';
+    b.addEventListener('click', () => { estado.cor = ch; marcaTinta(); if (estado.ferr === 'pega') defineFerr('lapis'); });
+    return b;
+  }));
+  for (const b of document.querySelectorAll('[data-ferr]')) b.addEventListener('click', () => defineFerr(b.dataset.ferr));
+  for (const b of document.querySelectorAll('[data-mover]')) b.addEventListener('click', () => {
+    const [dx, dy] = b.dataset.mover.split(',').map(Number); guardaHistorico();
+    const novo = VAZIO(lado()).map((_, y) => [...Array(lado())].map((__, x) => (estado.sprite[y - dy] || '')[x - dx] || '.').join(''));
+    estado.sprite = novo; atualizaSprite();
+  });
+  $('#spDesfazer').addEventListener('click', () => { if (historico.length) { estado.sprite = historico.pop(); atualizaSprite(); } });
+  $('#spEspelhar').addEventListener('click', () => { guardaHistorico(); estado.sprite = estado.sprite.map((l) => [...l].reverse().join('')); atualizaSprite(); });
+  $('#spLimpar').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(lado()); atualizaSprite(); });
+  $('#spTamanho').addEventListener('change', (e) => { const n = Number(e.target.value); if (n !== lado()) { guardaHistorico(); estado.sprite = VAZIO(n); estado.idSprite = null; atualizaSprite(); $('#spEstado').textContent = `Grade de ${n}×${n} em branco. "Desfazer" traz o desenho anterior de volta.`; } });
+  const bases = { '': null };
+  for (const [k, v] of Object.entries(J.SP)) bases['sprite: ' + k] = v;
+  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas;
+  bases['peça: bota'] = J.HERO_BOOTS; bases['peça: armadura'] = J.HERO_ARMOR; bases['peça: escudo'] = J.HERO_SHIELD; bases['peça: capacete'] = J.HERO_HELMET; bases['peça: amuleto'] = J.HERO_AMULET;
+  for (const [k, v] of Object.entries(J.HERO_WEAPONS)) bases['arma: ' + k] = v;
+  $('#spBase').replaceChildren(...Object.keys(bases).map((k) => el('option', { value: k, text: k || 'Escolha para copiar…' })));
+  $('#spBase').addEventListener('change', (e) => { const v = bases[e.target.value]; if (v) carregaSprite(v); e.target.value = ''; });
+  $('#spSobre').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
+  $('#spNome').addEventListener('input', (e) => { estado.nome = e.target.value; atualizaSprite(); });
+  $('#spCategoria').addEventListener('change', (e) => { estado.categoria = e.target.value; atualizaSprite(); });
+  $('#spSobre').addEventListener('change', (e) => { estado.sobre = e.target.value; atualizaSprite(); });
+  $('#spCopiar').addEventListener('click', () => copia($('#spCodigo'), $('#spEstado')));
+  $('#spNovo').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(lado()); estado.nome = ''; estado.idSprite = null; preencheSprite(); $('#spEstado').textContent = 'Sprite novo em branco.'; });
+  $('#spSalvar').addEventListener('click', salvaSprite);
+  ligaGrade();
+}
+function preencheSprite() {
+  $('#spNome').value = estado.nome; $('#spCategoria').value = estado.categoria; $('#spSobre').value = estado.sobre;
+  marcaTinta(); defineFerr(estado.ferr); atualizaSprite();
+}
+
+// ---------- Bancada: item ----------
+function calculaItem() {
+  const it = estado.item, usados = EFEITOS.filter((e) => Number(it.efeitos[e.id]) > 0);
+  const sugerido = usados.reduce((s, e) => s + Number(it.efeitos[e.id]) * e.peso, 0);
+  const avisos = [];
+  for (const e of usados) if (ORDEM_FAIXA.indexOf(it.faixa) < ORDEM_FAIXA.indexOf(e.desde)) avisos.push(`${e.nome} só entra a partir da faixa ${FAIXAS[e.desde].toLowerCase()}.`);
+  const limite = it.faixa === 'inicial' ? 1 : it.faixa === 'epico' ? 3 : 2;
+  if (usados.length > limite) avisos.push(`Itens da faixa ${FAIXAS[it.faixa].toLowerCase()} usam até ${limite} efeito${limite > 1 ? 's' : ''}.`);
+  return { usados, sugerido, avisos, preco: it.preco === '' ? sugerido : Number(it.preco) };
+}
+function atualizaItem() {
+  const it = estado.item, c = calculaItem();
+  const efeitos = c.usados.map((e) => `+${it.efeitos[e.id]} ${e.nome.toLowerCase()}`).join(', ') || 'nenhum ainda';
+  $('#itResumo').replaceChildren(...[['Tipo', SLOTS[it.slot]], ['Faixa', FAIXAS[it.faixa]], ['Efeitos', efeitos],
+    ['Poder', (c.sugerido / 12).toFixed(1).replace('.', ',') + ' pontos (referência da faixa: ' + REFERENCIA[it.faixa] + ')'],
+    ['Preço sugerido', c.sugerido + ' dobrões']].flatMap(([t, d]) => [el('dt', { text: t }), el('dd', { text: d })]));
+  $('#itAvisos').textContent = c.avisos.join(' ');
+  $('#itPreco').placeholder = String(c.sugerido);
+  const m = c.usados.map((e) => `${e.id}:${Number(it.efeitos[e.id])}`).join(',');
+  const txt = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  $('#itCodigo').textContent = `{n:'${txt(it.nome || 'Novo item')}',sl:'${it.slot}',ic:'${txt(it.icone || '?')}',m:{${m}},p:${c.preco}} // ${FAIXAS[it.faixa].toLowerCase()}` + (it.nota ? `\n// ${it.nota}` : '');
+  if (spriteValido(it.linhas)) $('#itCodigo').textContent += '\n// ícone 10×10: ' + JSON.stringify(it.linhas);
+  $('#itIconePrevia').replaceWith(Object.assign(iconeItem(it, 60), { id: 'itIconePrevia' }));
+  guardaEstado();
+}
+function montaBancadaItem() {
+  $('#itEfeitos').replaceChildren(...EFEITOS.map((e) => el('label', {}, e.nome, el('input', { id: 'itEf_' + e.id, type: 'number', min: '0', max: '20', step: '1', placeholder: '0' }))));
+  const liga = (sel, campo) => $(sel).addEventListener('input', (e) => { estado.item[campo] = e.target.value; atualizaItem(); });
+  liga('#itNome', 'nome'); liga('#itIcone', 'icone'); liga('#itSlot', 'slot'); liga('#itFaixa', 'faixa'); liga('#itPreco', 'preco'); liga('#itNota', 'nota');
+  for (const e of EFEITOS) $('#itEf_' + e.id).addEventListener('input', (ev) => { const v = Math.max(0, Math.min(20, Math.floor(Number(ev.target.value) || 0))); if (v) estado.item.efeitos[e.id] = v; else delete estado.item.efeitos[e.id]; atualizaItem(); });
+  $('#itCopiar').addEventListener('click', () => copia($('#itCodigo'), $('#itEstado')));
+  $('#itNovo').addEventListener('click', () => { estado.item = ITEM_VAZIO(); estado.idItem = null; preencheItem(); $('#itEstado').textContent = 'Item novo em branco.'; });
+  $('#itSalvar').addEventListener('click', salvaItem);
+  $('#itIconeTrazer').addEventListener('click', () => { estado.item.linhas = estado.sprite.slice(); atualizaItem(); $('#itEstado').textContent = 'Ícone trazido da bancada de sprite. Salve o item para guardar.'; });
+  $('#itIconeEditar').addEventListener('click', () => {
+    if (spriteValido(estado.item.linhas)) { guardaHistorico(); estado.sprite = estado.item.linhas.slice(); estado.categoria = 'icone'; estado.nome = nomeCodigo(estado.item.nome); estado.idSprite = null; preencheSprite(); }
+    $('#bancada-sprite').scrollIntoView();
+  });
+}
+function preencheItem() {
+  const it = estado.item;
+  $('#itNome').value = it.nome; $('#itIcone').value = it.icone; $('#itSlot').value = it.slot; $('#itFaixa').value = it.faixa; $('#itPreco').value = it.preco; $('#itNota').value = it.nota;
+  for (const e of EFEITOS) $('#itEf_' + e.id).value = it.efeitos[e.id] || '';
+  atualizaItem();
+}
+
+async function copia(pre, aviso) {
+  try { await navigator.clipboard.writeText(pre.textContent); aviso.textContent = 'Código copiado.'; }
+  catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); aviso.textContent = 'Não foi possível copiar sozinho: o código está selecionado, use copiar do teclado.'; }
+}
+
+// ---------- Lista de itens e rascunhos (arquivo tools/atelie/rascunhos.json, gravado pelo servidor local) ----------
+const API = 'api/rascunhos';
+let temServidor = false, salvando = false;
+const novoId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function podeSalvar(sim) { for (const s of ['#spSalvar', '#itSalvar']) $(s).disabled = !sim; }
+async function grava(id, dados, aviso, onde) {
+  if (!temServidor || salvando) return null;
+  salvando = true; podeSalvar(false); aviso.textContent = 'Salvando…';
+  const destino = id || novoId();
+  try {
+    const r = await fetch(`${API}/${destino}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...dados, atualizadoEm: new Date().toISOString() }) });
+    if (!r.ok) throw new Error('falha ' + r.status);
+    aviso.textContent = `Salvo ${onde}, em tools/atelie/rascunhos.json.`;
+    await carregaRascunhos();
+    return destino;
+  } catch {
+    aviso.textContent = 'Não foi possível salvar. Confira se o ateliê foi aberto com "npm run atelie".';
+    return null;
+  } finally { salvando = false; podeSalvar(true); }
+}
+async function salvaSprite() {
+  if (!nomeCodigo(estado.nome)) { $('#spEstado').textContent = 'Dê um nome ao sprite antes de salvar.'; $('#spNome').focus(); return; }
+  const id = await grava(estado.idSprite, { tipo: 'sprite', nome: nomeCodigo(estado.nome), categoria: estado.categoria, linhas: estado.sprite.slice() }, $('#spEstado'), 'nos rascunhos');
+  if (id) { estado.idSprite = id; guardaEstado(); }
+}
+async function salvaItem() {
+  const it = estado.item;
+  if (!it.nome.trim()) { $('#itEstado').textContent = 'Dê um nome ao item antes de salvar.'; $('#itNome').focus(); return; }
+  const c = calculaItem();
+  const id = await grava(estado.idItem, { tipo: 'item', nome: it.nome.trim(), icone: it.icone, slot: it.slot, faixa: it.faixa, efeitos: { ...it.efeitos }, preco: c.preco, nota: it.nota, linhas: spriteValido(it.linhas) ? it.linhas.slice() : null }, $('#itEstado'), 'na lista de itens');
+  if (id) { estado.idItem = id; guardaEstado(); }
+}
+const efeitosDoRascunho = (d) => EFEITOS.filter((e) => d.efeitos && Number(d.efeitos[e.id]) > 0).map((e) => `+${Number(d.efeitos[e.id])} ${e.nome.toLowerCase()}`).join(', ') || 'sem efeitos';
+// Ícone do item: o desenho em pixel art com o brilho da faixa; sem desenho, cai para o emoji.
+function iconeItem(d, px) {
+  const faixa = FAIXAS[d.faixa] ? d.faixa : 'inicial';
+  return el('div', { class: 'palco brilho-' + faixa }, spriteValido(d.linhas) ? tela(px, d.linhas) : el('span', { class: 'semicone', text: String(d.icone || '?').slice(0, 4) }));
+}
+function botoesRascunho(id, d, aviso) {
+  const sprite = d.tipo === 'sprite' && spriteValido(d.linhas);
+  const abrir = el('button', { class: 'bt', type: 'button', text: 'Abrir' });
+  const excluir = el('button', { class: 'bt', type: 'button', text: 'Excluir' });
+  abrir.addEventListener('click', () => {
+    if (sprite) {
+      guardaHistorico(); estado.sprite = d.linhas.slice(); estado.nome = String(d.nome || ''); estado.categoria = CATEGORIAS[d.categoria] ? d.categoria : 'inimigo'; estado.idSprite = id;
+      preencheSprite(); $('#bancada-sprite').scrollIntoView();
+    } else if (d.tipo === 'item') {
+      const ef = {}; for (const e of EFEITOS) { const v = Math.floor(Number(d.efeitos && d.efeitos[e.id])); if (v > 0) ef[e.id] = Math.min(20, v); }
+      estado.item = { nome: String(d.nome || ''), icone: String(d.icone || '').slice(0, 4), slot: SLOTS[d.slot] ? d.slot : 'w', faixa: FAIXAS[d.faixa] ? d.faixa : 'inicial', efeitos: ef,
+        preco: Number.isFinite(Number(d.preco)) ? String(Number(d.preco)) : '', nota: String(d.nota || ''), linhas: spriteValido(d.linhas) ? d.linhas.slice() : null };
+      estado.idItem = id; preencheItem(); $('#bancada-item').scrollIntoView();
+    }
+  });
+  let armado = 0;
+  excluir.addEventListener('click', async () => {
+    if (Date.now() - armado > 4000) { armado = Date.now(); excluir.textContent = 'Confirmar exclusão'; setTimeout(() => { excluir.textContent = 'Excluir'; }, 4000); return; }
+    excluir.disabled = true;
+    try {
+      const r = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      if (!r.ok) throw new Error('falha ' + r.status);
+      if (estado.idSprite === id) estado.idSprite = null;
+      if (estado.idItem === id) estado.idItem = null;
+      await carregaRascunhos();
+    } catch { excluir.disabled = false; aviso.textContent = 'Não foi possível excluir agora.'; }
+  });
+  return el('div', { class: 'linha' }, abrir, excluir);
+}
+function fichaItem(id, d) {
+  const noJogo = J.ITEMS.some((i) => i.n === d.nome);
+  return el('article', { class: 'ficha' },
+    el('div', { class: 'topo' }, iconeItem(d, 60),
+      el('div', {}, el('div', { class: 'nome', text: String(d.nome || 'sem nome').slice(0, 40) }),
+        el('span', { class: 'selo faixa-' + (FAIXAS[d.faixa] ? d.faixa : 'inicial'), text: FAIXAS[d.faixa] || 'Inicial' }), noJogo ? el('span', { class: 'selo', text: 'já no jogo' }) : null)),
+    el('p', {}, el('b', { text: efeitosDoRascunho(d) }), ` · ${Number(d.preco) || 0} dobrões`),
+    d.nota ? el('p', { class: 'mu', text: String(d.nota).slice(0, 200) }) : null,
+    botoesRascunho(id, d, $('#itensEstado')));
+}
+function fichaSprite(id, d) {
+  const valido = spriteValido(d.linhas);
+  return el('article', { class: 'ficha' },
+    el('div', { class: 'topo' }, valido ? palco(tela(60, d.linhas)) : null,
+      el('div', {}, el('div', { class: 'nome', text: String(d.nome || 'sem nome').slice(0, 40) }), el('small', { text: CATEGORIAS[d.categoria] || 'Sprite' }))),
+    botoesRascunho(id, d, $('#rascEstado')));
+}
+function montaListaItens(itens) {
+  const ordem = (d) => ORDEM_FAIXA.indexOf(FAIXAS[d.faixa] ? d.faixa : 'inicial') * 1000 + (Number(d.preco) || 0);
+  const grupos = Object.keys(SLOTS).map((slot) => [slot, itens.filter(([, d]) => (SLOTS[d.slot] ? d.slot : 'w') === slot).sort(([, a], [, b]) => ordem(a) - ordem(b))]).filter(([, g]) => g.length);
+  $('#itensLista').replaceChildren(...grupos.map(([slot, g]) => el('div', { class: 'sub' },
+    el('h3', { text: `${SLOTS[slot]}s (${g.length})` }), el('div', { class: 'grade' }, ...g.map(([id, d]) => fichaItem(id, d))))));
+  const porFaixa = ORDEM_FAIXA.map((f) => [f, itens.filter(([, d]) => d.faixa === f).length]).filter(([, n]) => n);
+  $('#itensEstado').textContent = itens.length
+    ? `${itens.length} itens na lista: ` + porFaixa.map(([f, n]) => `${n} ${n > 1 ? PLURAL_FAIXA[f] : FAIXAS[f].toLowerCase()}`).join(', ') + '.'
+    : 'A lista está vazia. Monte um item na bancada e salve para ele aparecer aqui.';
+}
+async function carregaRascunhos() {
+  const r = await fetch(API, { cache: 'no-store' });
+  if (!r.ok) throw new Error('falha ' + r.status);
+  const todos = Object.entries(await r.json()).filter(([, d]) => d && typeof d === 'object');
+  montaListaItens(todos.filter(([, d]) => d.tipo === 'item'));
+  const sprites = todos.filter(([, d]) => d.tipo === 'sprite').sort(([, a], [, b]) => String(b.atualizadoEm || '').localeCompare(String(a.atualizadoEm || '')));
+  $('#rascLista').replaceChildren(...sprites.map(([id, d]) => fichaSprite(id, d)));
+  $('#rascEstado').textContent = sprites.length ? `${sprites.length} sprite${sprites.length > 1 ? 's' : ''} em rascunho.` : 'Nenhum sprite em rascunho ainda. Desenhe um na bancada e salve para ele aparecer aqui.';
+}
+async function ligaRascunhos() {
+  podeSalvar(false);
+  const semServidor = 'Para ver e salvar a lista, abra o ateliê pelo servidor local: rode "npm run atelie" na pasta do projeto. Sem ele, dá para desenhar e copiar o código.';
+  const falha = () => { $('#rascEstado').textContent = semServidor; $('#itensEstado').textContent = semServidor; };
+  if (location.protocol === 'file:') return falha();
+  try { await carregaRascunhos(); temServidor = true; podeSalvar(true); } catch { falha(); }
+}
+
+// ---------- Início ----------
+function guardaEstado() { try { localStorage.setItem('atelie.estado', JSON.stringify(estado)); } catch {} }
+function inicia() {
+  let salvo = null;
+  try { salvo = JSON.parse(localStorage.getItem('atelie.estado') || 'null'); } catch {}
+  if (salvo && typeof salvo === 'object') {
+    if (spriteValido(salvo.sprite)) estado.sprite = salvo.sprite.slice();
+    for (const k of ['cor', 'ferr', 'nome', 'categoria', 'sobre', 'idSprite', 'idItem']) if (typeof salvo[k] === 'string') estado[k] = salvo[k];
+    if (salvo.item && typeof salvo.item === 'object') estado.item = { ...ITEM_VAZIO(), ...salvo.item, efeitos: { ...(salvo.item.efeitos || {}) } };
+    if (!spriteValido(estado.item.linhas)) estado.item.linhas = null;
+    if (!CATEGORIAS[estado.categoria]) estado.categoria = 'inimigo';
+    if (!J.CLASSES[estado.sobre]) estado.sobre = 'warrior';
+    if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
+    if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
+  }
+  montaResumo(); montaPaleta(); montaValidacao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
+  ligaRascunhos();
+}
+inicia();

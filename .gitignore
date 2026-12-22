@@ -4,3 +4,6 @@ node_modules/
 !.env.example
 .vercel/
 .claude/settings.local.json
+tools/atelie/jogo.js
+docs-local/
+tools/cenas/previa/

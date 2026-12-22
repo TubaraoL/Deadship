@@ -1,0 +1,20 @@
+// Itens de loja, consumíveis e relíquias.
+import { ITEMS, ITEM_ART } from './item-list.js';
+
+export const RELICS=[
+{n:'Coração de Âncora',i:'⚓',d:'+4 vida máx.',f:u=>{u.max+=4;u.hp+=4}},
+{n:'Dente de Tubarão',i:'🦈',d:'+1 ataque',f:u=>u.atk++},
+{n:'Barril de Rum',i:'🛢️',d:'+8 vida máx.',f:u=>{u.max+=8;u.hp+=8}},
+{n:'Pele de Craca',i:'🐚',d:'+1 redução de dano',f:u=>{u.red++}},
+{n:'Bandana do Capitão',i:'🏴‍☠️',d:'+1 ataque e +2 vida máx.',f:u=>{u.atk++;u.max+=2;u.hp+=2}}];
+export const SLN={w:'Arma',a:'Armadura',t:'Amuleto',b:'Bota'};
+export const SLOTS=['w','a','t','b'];
+export const SLN_PLURAL={w:'Armas',a:'Armaduras',t:'Amuletos',b:'Botas'};
+export const MK={atk:'ATQ',max:'Vida',red:'Redução',mov:'Movimento',maxMp:'MP máx.',healKill:'cura ao abater',range:'alcance'};
+// A lista de itens e os ícones vêm do Ateliê (npm run atelie:itens).
+export { ITEMS, ITEM_ART };
+export const ITEM_BY_NAME=Object.fromEntries(ITEMS.map(it=>[it.n,it]));
+export const RUM={n:'Garrafa de Rum',ic:'🍾',heal:1,p:14};
+export const HP_POTION={n:'Poção de Vida',ic:'♥',potion:'hp',healPct:.4,p:18};
+export const MP_POTION={n:'Poção de Mana',ic:'◆',potion:'mp',restore:3,p:18};
+export const mdesc=it=>it.heal?'Cura 40% da vida':Object.entries(it.m).map(([k,v])=>`+${v} ${MK[k]}`).join(', ');

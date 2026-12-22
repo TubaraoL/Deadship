@@ -1,0 +1,19 @@
+// As seis classes jogáveis.
+import { CONFIG_CLASSES } from '../config.js';
+
+export const CC=CONFIG_CLASSES;
+export const CLASSES={
+ bard:{n:'Bardo',hp:CC.bard.hp,atk:CC.bard.atk,mov:CC.bard.mov,range:1,mana:CC.bard.mana,skillCost:CC.bard.skillCost,skill:'Dança Coletiva',skillKind:'global',skillRangeText:'todos os inimigos da sala',
+  passive:'Sem passiva (a definir).',desc:`todos os monstros da sala dançam e perdem ${CC.bard.stunTurns} turno${CC.bard.bossImmune?' (o chefe é imune)':''}.`},
+ warrior:{n:'Guerreiro',hp:CC.warrior.hp,atk:CC.warrior.atk,mov:CC.warrior.mov,range:1,mana:CC.warrior.mana,skillCost:CC.warrior.skillCost,skill:'Provocar',skillKind:'global',skillRangeText:'todos os inimigos da sala',
+  passive:'Vida alta: o mais resistente da tripulação.',desc:`os monstros atacam com desvantagem (dois dados, vale o menor) e ele ganha +${CC.warrior.provArmor} de armadura por ${CC.warrior.provTurns} turno.`},
+ mage:{n:'Mago',hp:CC.mage.hp,atk:CC.mage.atk,mov:CC.mage.mov,range:2,mana:CC.mage.mana,skillCost:CC.mage.skillCost,skill:'Lança de Gelo',skillKind:'target',skillRange:CC.mage.skillRange,skillRangeText:`${CC.mage.skillRange} casas em linha reta`,
+  passive:`Recupera ${CC.mage.manaRegen} MP por turno.`,desc:`${CC.mage.iceMult}× ATQ e reduz o movimento do alvo em ${CC.mage.slowPct}% por ${CC.mage.slowTurns} turnos.`},
+ archer:{n:'Arqueiro',hp:CC.archer.hp,atk:CC.archer.atk,mov:CC.archer.mov,range:3,mana:CC.archer.mana,skillCost:CC.archer.skillCost,skill:'Flecha Empurrão',skillKind:'target',skillRange:CC.archer.skillRange,skillRangeText:`${CC.archer.skillRange} casas em linha reta`,
+  passive:`No primeiro turno de cada sala de combate, atira ${CC.archer.firstTurnShots} vezes.`,desc:`empurra o alvo ${CC.archer.pushDist} casa e o Arqueiro recua ${CC.archer.recoilDist} casas.`},
+ assassin:{n:'Assassino',hp:CC.assassin.hp,atk:CC.assassin.atk,mov:CC.assassin.mov,range:1,mana:CC.assassin.mana,skillCost:CC.assassin.skillCost,skill:'Teleporte pelas Costas',skillKind:'target',skillRange:CC.assassin.tpRange,skillRangeText:`${CC.assassin.tpRange} casas em linha reta`,
+  passive:`Com ${CC.assassin.stealthHpPct}% da vida ou menos, fica invisível por ${CC.assassin.stealthTurns} turnos ou até atacar.`,desc:`teleporta para trás do alvo e causa ${CC.assassin.backMult}× ATQ; se matar, devolve metade da mana.`},
+ ladino:{n:'Ladino',hp:CC.ladino.hp,atk:CC.ladino.atk,mov:CC.ladino.mov,range:1,mana:CC.ladino.mana,skillCost:CC.ladino.skillCost,skill:'Roubo',skillKind:'target',skillRangeText:'adjacente',
+  passive:'(a definir).',desc:`causa metade do dano e rouba ${CC.ladino.stealPct}% do ouro do monstro.`}
+};
+export const CLASS_IDS=Object.keys(CLASSES);

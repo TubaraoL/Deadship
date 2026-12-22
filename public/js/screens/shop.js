@@ -1,0 +1,24 @@
+// Loja, redes de descanso e a janela de equipamentos.
+import { itemIconHTML } from '../art/canvas.js';
+import { HP_POTION, MP_POTION, RUM, SLN, SLN_PLURAL, SLOTS, mdesc } from '../data/items.js';
+import { rollShopItems } from '../loot.js';
+import { saveRun } from '../save.js';
+import { R } from './hud.js';
+import { G, L } from '../state.js';
+
+// A loja sorteia 4 itens iniciais ou intermediários que o jogador ainda não tem, mais as poções e o rum.
+export function interact(o){const r=G.rooms[G.cur];
+if(o.k=='mer'){if(!r.stock)r.stock=rollShopItems(r,4).concat([HP_POTION,MP_POTION,RUM]);G.stock=r.stock;shop()}
+else if(!r.used){r.used=1;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L('Você descansa nas redes: +60% de vida.');saveRun();R()}
+else{const m='As redes já foram usadas.';if(G.log[G.log.length-1]!==m)L(m);R()}}
+export function shop(){G.modal=`<h2>Loja da Lojista Espectral<br>Dobrões: ${G.gold}</h2><p><small>Poções de vida e mana, armas, armaduras, amuletos e botas.</small></p>`+G.stock.map((it,i)=>it?`<button onclick="buy(${i})" ${G.gold<it.p?'disabled':''}>${it.sl?itemIconHTML(it):it.ic+' '}${it.n} · ${it.p} dobrões<br><small>${it.potion=='hp'?'Poção de PV · cura 40% da vida máxima':it.potion=='mp'?'Poção de MP · recupera 3 MP':it.heal?'Consumível · cura 40% da vida':SLN[it.sl]+' · '+mdesc(it)}</small></button>`:'').join('')+`<button onclick="G.back=shop;eq()">Equipamentos</button><button onclick="G.modal=null;R()">Seguir viagem</button>`;R()}
+export function buy(i){const it=G.stock[i];if(!it||G.gold<it.p)return;G.gold-=it.p;if(it.potion)G.pots[it.potion]++;else if(it.heal)G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.4));else G.inv.push(it);G.stock[i]=null;saveRun();shop()}
+// Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. Vida e mana máximas levam junto a vida e a mana atuais.
+export function app(u,m,s){for(const k in m){u[k]=(u[k]||0)+m[k]*s;if(k=='max')u.hp=s>0?u.hp+m[k]:Math.max(1,Math.min(u.hp,u.max));if(k=='maxMp')u.mp=s>0?u.mp+m[k]:Math.max(0,Math.min(u.mp,u.maxMp))}}
+// Equipamentos: quatro espaços (arma, armadura, amuleto e bota) e a mochila agrupada por tipo. Tocar num espaço ocupado desequipa.
+export function eq(){const h=G.h;
+ const slot=sl=>{const it=h.eq[sl];return it?`<button class="slot" onclick="unq('${sl}')"><small>${SLN[sl]}</small>${itemIconHTML(it)}<b>${it.n}</b><small>${mdesc(it)}</small><small>toque para tirar</small></button>`:`<div class="slot empty"><small>${SLN[sl]}</small><span>vazio</span></div>`};
+ const bag=SLOTS.map(sl=>{const list=G.inv.map((it,j)=>[it,j]).filter(([it])=>it.sl==sl);return list.length?`<h3>${SLN_PLURAL[sl]}</h3>`+list.map(([it,j])=>`<div class="eqh">${itemIconHTML(it)}<b>${it.n}</b> <small>${mdesc(it)}</small><br><button onclick="eqp(${j})">Equipar</button></div>`).join(''):''}).join('');
+ G.modal=`<h2>Equipamentos</h2><div class="eqh"><b>${h.n}</b> · ATQ ${h.atk} · Vida ${h.max} · RED ${h.red} · MOV ${h.mov}</div><div class="slots">${SLOTS.map(slot).join('')}</div><h2>Mochila</h2>${bag||'<small>Vazia.</small>'}<button onclick="G.back()">Voltar</button>`;R()}
+export function eqp(j){const h=G.h,it=G.inv.splice(j,1)[0],old=h.eq[it.sl];if(old){app(h,old.m,-1);G.inv.push(old)}app(h,it.m,1);h.eq[it.sl]=it;saveRun();eq()}
+export function unq(sl){const h=G.h,it=h.eq[sl];app(h,it.m,-1);delete h.eq[sl];G.inv.push(it);saveRun();eq()}

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atelie",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/atelie/servidor.mjs"],
+      "port": 3131
+    },
+    {
+      "name": "jogo-sem-banco",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=4173", "node", "--import", "tsx", "src/dev.ts"],
+      "port": 4173
+    }
+  ]
+}

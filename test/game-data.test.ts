@@ -1,0 +1,84 @@
+/// <reference types="node" />
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+// Os módulos de dados do jogo são JavaScript puro, sem tela: dá para carregá-los direto no Node.
+// O caminho vai numa variável para o TypeScript não exigir tipos de arquivos .js do jogo.
+const load = (path: string): Promise<any> => import(new URL(`../public/js/${path}`, import.meta.url).href);
+
+test('cada classe tem os atributos básicos e a sua carta de classe', async () => {
+  const { CLASSES, CLASS_IDS } = await load('data/classes.js');
+  const { CARDS } = await load('data/cards.js');
+  assert.equal(CLASS_IDS.length, 6);
+  for (const id of CLASS_IDS) {
+    const c = CLASSES[id];
+    for (const key of ['hp', 'atk', 'mov', 'mana', 'skillCost', 'range']) assert.ok(c[key] > 0, `${id}.${key}`);
+    const card = CARDS[`skill_${id}`];
+    assert.equal(card.cls, id);
+    assert.equal(card.cost, c.skillCost);
+  }
+});
+
+test('cartas e inimigos têm os campos que as regras usam', async () => {
+  const { CARDS } = await load('data/cards.js');
+  const { FOES } = await load('data/foes.js');
+  const { DICE } = await load('dice.js');
+  for (const [id, card] of Object.entries<any>(CARDS)) {
+    assert.ok(card.t === 'skill' || card.t === 'equip', id);
+    if (card.t === 'equip') assert.ok(card.mods && card.pro && card.con, id);
+  }
+  for (const [id, foe] of Object.entries<any>(FOES)) {
+    for (const key of ['hp', 'atk', 'mov', 'rng']) assert.ok(foe[key] > 0, `${id}.${key}`);
+    assert.ok(DICE.includes(foe.die), `${id}.die`);
+    assert.ok(['tank', 'flank', 'ranged'].includes(foe.role), `${id}.role`);
+  }
+  assert.equal(FOES.capitao.boss, 1);
+  // dados da Fase 3C: comuns D4 ou D6, minibosses D8 e o Vesbend D12; a Nayru ataca duas vezes
+  assert.deepEqual(['marujo', 'canh', 'craca', 'midna', 'nayru', 'luna', 'capitao'].map((id) => FOES[id].die), [4, 4, 6, 8, 8, 8, 12]);
+  assert.equal(FOES.nayru.attacks, 2);
+});
+
+test('todo sprite é quadrado e só usa letras da paleta', async () => {
+  const { P, SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET, HERO_WEAPONS } = await load('art/sprites.js');
+  const sprites: Record<string, string[]> = { ...SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET };
+  for (const [name, rows] of Object.entries<string[]>(HERO_WEAPONS)) sprites[`HERO_WEAPONS.${name}`] = rows;
+  const size = 16;
+  for (const [name, rows] of Object.entries(sprites)) {
+    assert.equal(rows.length, size, `${name}: linhas`);
+    for (const row of rows) {
+      assert.equal(row.length, size, `${name}: largura`);
+      for (const ch of row) assert.ok(ch === '.' || P[ch], `${name}: letra ${ch} fora da paleta`);
+    }
+  }
+});
+
+test('os itens seguem as regras de faixa e todos têm ícone', async () => {
+  const { ITEMS, ITEM_ART, ITEM_BY_NAME, SLN, MK } = await load('data/items.js');
+  const { P } = await load('art/sprites.js');
+  const limit: Record<string, number> = { inicial: 1, intermediario: 2, forte: 2, epico: 3 };
+  const fromIntermediate = ['mov', 'maxMp', 'healKill'];
+  for (const item of ITEMS) {
+    assert.ok(SLN[item.sl], `${item.n}: espaço`);
+    assert.ok(item.p > 0, `${item.n}: preço`);
+    assert.ok(limit[item.tier], `${item.n}: faixa`);
+    const effects = Object.keys(item.m);
+    assert.ok(effects.length >= 1 && effects.length <= limit[item.tier], `${item.n}: quantidade de efeitos`);
+    for (const key of effects) {
+      assert.ok(MK[key], `${item.n}: efeito ${key}`);
+      assert.ok(item.m[key] > 0, `${item.n}: itens só dão bônus`);
+      if (fromIntermediate.includes(key)) assert.notEqual(item.tier, 'inicial', `${item.n}: ${key} só a partir de intermediário`);
+      if (key === 'range') assert.ok(['forte', 'epico'].includes(item.tier), `${item.n}: alcance só em forte e épico`);
+    }
+    const art = ITEM_ART[item.n];
+    assert.ok(Array.isArray(art) && art.length === 16, `${item.n}: ícone`);
+    for (const row of art) {
+      assert.equal(row.length, 16, `${item.n}: largura do ícone`);
+      for (const ch of row) assert.ok(ch === '.' || P[ch], `${item.n}: letra ${ch} fora da paleta`);
+    }
+    assert.equal(ITEM_BY_NAME[item.n], item);
+  }
+  assert.equal(Object.keys(ITEM_BY_NAME).length, ITEMS.length, 'nomes repetidos');
+  const count = (tier: string, slot?: string) => ITEMS.filter((i: any) => i.tier === tier && (!slot || i.sl === slot)).length;
+  assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 1]);
+  for (const slot of ['w', 'a', 't', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
+});

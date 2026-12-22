@@ -1,0 +1,116 @@
+// Modo História: começo de um arco, derrota, fim de arco, checkpoint e status acumulados.
+// No aparelho, a gaveta "historia" do save guarda três coisas:
+//   run        = a viagem em andamento (mesma regra de gravação do Arcade);
+//   status     = o que sobrevive à morte: classe, nível, experiência e melhorias de nível;
+//   checkpoint = o que o jogador leva de um arco concluído para o próximo: cartas de habilidade, itens, dobrões, poções e o dado.
+import { CONFIG_MAP, CONFIG_STORY } from '../config.js';
+import { CARDS } from '../data/cards.js';
+import { CLASSES } from '../data/classes.js';
+import { DICE } from '../dice.js';
+import { MINI_IDS } from '../data/foes.js';
+import { levelThen } from '../level.js';
+import { bossLootHTML } from '../loot.js';
+import { enter } from '../map.js';
+import { setFL, setFX } from '../render.js';
+import { playCutscene } from '../screens/cutscene.js';
+import { readStore, writeStore } from '../save.js';
+import { R } from '../screens/hud.js';
+import { nickConfirmed, showNickPrompt } from '../screens/nick.js';
+import { app } from '../screens/shop.js';
+import { setTitleMode, showTitle } from '../screens/title.js';
+import { G, freshState, setG } from '../state.js';
+import { rnd } from '../util.js';
+import { storyEnemyCount, tierFraction } from './difficulty.js';
+import { genStoryMap } from './map.js';
+
+// Arcos que já existem no jogo. Com um arco concluído e nenhum seguinte, a tela inicial mostra "em breve".
+export const STORY_ARCS = 1;
+
+export const storyData = () => readStore().historia;
+// Próximo arco a jogar: o seguinte ao último concluído.
+export const nextArc = (data) => (data.checkpoint ? (Number(data.checkpoint.arc) || 0) + 1 : 1);
+
+function statusOf(g) {
+  const h = g.h;
+  return { classId: h.classId, level: h.level, xp: h.xp, xpNext: h.xpNext, ups: { ...h.ups }, pendingUps: g.pendingUps, pendingLv: [...g.pendingLv] };
+}
+function applyStatus(g, s) {
+  const h = g.h, ups = { atk: 0, max: 0, attacks: 0, mov: 0, ...(s.ups || {}) };
+  h.level = s.level || 1; h.xp = s.xp || 0; h.xpNext = s.xpNext || h.xpNext; h.ups = ups;
+  h.atk += ups.atk; h.max += ups.max; h.hp = h.max; h.attacks = 1 + ups.attacks; h.mov += ups.mov;
+  g.attacksLeft = h.attacks; g.mvLeft = h.mov;
+  g.pendingUps = s.pendingUps || 0; g.pendingLv = [...(s.pendingLv || [])];
+}
+function checkpointOf(g) {
+  return { arc: g.arc, skills: g.own.filter((id) => CARDS[id] && CARDS[id].t === 'skill'), hand: [...g.hand.skills],
+    inv: [...g.inv], eq: { ...g.h.eq }, gold: g.gold, pots: { ...g.pots }, die: g.h.die };
+}
+function applyCheckpoint(g, cp) {
+  const h = g.h, known = (id) => id && CARDS[id] && CARDS[id].t === 'skill';
+  g.own = (cp.skills || []).filter(known);
+  const hand = (cp.hand || []).filter((id, i) => i > 0 && known(id) && g.own.includes(id)).slice(0, 2);
+  g.hand.skills = [g.hand.skills[0], hand[0] || null, hand[1] || null]; // a carta de classe fica sempre na primeira posição
+  g.inv = [...(cp.inv || [])];
+  for (const [slot, item] of Object.entries(cp.eq || {})) if (item && item.m) { app(h, item.m, 1); h.eq[slot] = item; }
+  h.hp = h.max;
+  if (DICE.includes(cp.die)) h.die = cp.die; // o dado do herói é o do último arco concluído
+  g.gold = cp.gold || 0; g.pots = { hp: 1, mp: 1, ...(cp.pots || {}) };
+}
+
+// Começa (ou recomeça, depois de uma derrota) o arco atual. A classe só pode ser escolhida na primeira vez:
+// depois disso ela pertence à história.
+export function startArc(classId) {
+  if (!nickConfirmed) return showNickPrompt();
+  const store = readStore(), data = store.historia, arc = nextArc(data);
+  if (arc > STORY_ARCS) return showTitle();
+  const cls = data.status && CLASSES[data.status.classId] ? data.status.classId : CLASSES[classId] ? classId : 'warrior';
+  setFL([]); setFX([]); setTitleMode(null);
+  const g = freshState(cls);
+  g.mode = 'historia'; g.arc = arc;
+  if (data.status) applyStatus(g, data.status);
+  if (data.checkpoint) applyCheckpoint(g, data.checkpoint);
+  const map = genStoryMap(rnd, CONFIG_STORY, MINI_IDS);
+  g.rooms = map.rooms; g.cur = map.start; g.tier = 0; g.maxTier = map.combat;
+  const first = !data.status; // primeira vez (ou depois de recomeçar do zero): toca a abertura
+  if (first) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
+  setG(g);
+  enter(g.cur, 'w');
+  if (first && arc === 1) playCutscene('abertura');
+  if (g.pendingUps > 0) levelThen(null); // níveis ganhos na sala em que o herói caiu
+}
+
+// Inimigos de uma sala do História, decididos na primeira visita. É aqui que o tier sobe.
+export function storyPlan(r, pick) {
+  const S = CONFIG_STORY;
+  if (r.t === 'boss') { r.tier = G.maxTier; return ['capitao', ...Array.from({ length: S.bossMinions }, () => 'marujo')]; }
+  if (r.t !== 'fight' && r.t !== 'double' && r.t !== 'mini') return [];
+  r.tier = G.tier; G.tier++;
+  if (r.t === 'mini') return [r.mini]; // o miniboss luta sozinho e conta como uma sala de combate
+  return Array.from({ length: storyEnemyCount(r.t, tierFraction(r.tier, G.maxTier), S, CONFIG_MAP) }, pick);
+}
+
+// Derrota: nada vai para o ranking. O herói volta ao início do arco só com o que o status e o checkpoint guardam.
+export function storyLose() {
+  G.turn = 'e'; G.over = 1;
+  const store = readStore();
+  store.historia.status = statusOf(G); store.historia.run = null; writeStore(store);
+  G.modal = `<h2>Você caiu</h2><p>${G.h.n} foi arrastado para o fundo do mar, mas a história continua.</p><p><small>Você volta ao início do Arco ${G.arc} com o nível e as melhorias que conquistou. Cartas, itens e dobrões ganhos neste arco se perdem.</small></p><button onclick="retryArc()">Tentar de novo</button><button onclick="showTitle()">Tela inicial</button>`;
+  R();
+}
+export function retryArc() { startArc(); }
+
+// Fim de arco: grava o checkpoint e encerra a viagem. As cartas de equipamento não entram: elas se desfazem na troca de arco.
+export function storyArcDone() {
+  const store = readStore(), arc = G.arc;
+  store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null; writeStore(store);
+  G.over = 1;
+  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
+  R();
+}
+
+// "Recomeçar a história do zero": apaga viagem, checkpoint e status, e libera a escolha de classe.
+export function resetStory() {
+  const store = readStore();
+  store.historia = { run: null, checkpoint: null, status: null };
+  writeStore(store);
+}

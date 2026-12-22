@@ -1,0 +1,57 @@
+// Cenas de introdução e de transição: a animação em pixel art no lugar do tabuleiro, o título e a caixa de texto.
+// As imagens são folhas de quadros geradas por tools/cenas (em /cenas); os atores (o herói e os amigos) são desenhados
+// aqui, por cima, com a classe e o equipamento do jogador. Enquanto a cena toca, G.turn fica em 'c' e o jogo não aceita comandos.
+import { heroSprite } from '../art/canvas.js';
+import { CLASS_IDS } from '../data/classes.js';
+import { SCENE_HOLD, SEQUENCES, TYPE_SPEED } from '../data/cutscenes.js';
+import { SCENES, SCENE_DELAY, SCENE_H, SCENE_W } from '../data/scene-list.js';
+import { R } from './hud.js';
+import { PLAYER_NICK } from './nick.js';
+import { G } from '../state.js';
+import { $ } from '../util.js';
+
+const box=$('#cut'),cv=$('#cutCv'),cx=cv.getContext('2d');
+cx.imageSmoothingEnabled=false;
+const tmp=document.createElement('canvas');tmp.width=tmp.height=16;const tx=tmp.getContext('2d');
+const IMG={};
+function image(id){if(!IMG[id]){const im=new Image();im.onload=()=>{if(cur)paint()};im.src=`/cenas/${id}.png`;IMG[id]=im}return IMG[id]}
+const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=null; // a sequência que está tocando: {steps,i,scene,sc,frame,ended,line,shown,actors,done,g,timer,typer,hold}
+export const cutActive=()=>!!cur;
+
+// Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois amigos de outras classes e a maga da vila.
+// Cada um é copiado para uma imagem própria, porque heroSprite reaproveita a mesma a cada chamada.
+function cast(){const copy=h=>{const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(heroSprite(h),0,0);return c};
+ const others=CLASS_IDS.filter(id=>id!=G.h.classId&&id!='mage'),bare=id=>copy({classId:id,eq:{}});
+ return{heroi:copy(G.h),amigo1:bare(others[0]),amigo2:bare(others[1]),maga:bare('mage')}}
+function paint(){const c=cur,sc=c.sc,im=image(c.scene),f=c.frame;cx.fillStyle='#05070d';cx.fillRect(0,0,SCENE_W,SCENE_H);
+ if(im.complete&&im.naturalWidth)cx.drawImage(im,(f%sc.cols)*SCENE_W,Math.floor(f/sc.cols)*SCENE_H,SCENE_W,SCENE_H,0,0,SCENE_W,SCENE_H);
+ for(const a of sc.atores){const spr=c.actors[a.quem];if(!spr)continue;
+  tx.globalCompositeOperation='source-over';tx.clearRect(0,0,16,16);tx.drawImage(spr,0,0);tx.globalCompositeOperation='source-atop';tx.fillStyle=`rgba(5,7,13,${1-a.luz[f]})`;tx.fillRect(0,0,16,16); // a luz da cena sobre o ator
+  cx.drawImage(tmp,a.x,a.y,16*a.s,16*a.s)}
+ const t=sc.titulo,on=!!t&&f>=t.de;$('#cutTitle').hidden=!on;if(on){$('#cutTitle b').textContent=t.nome;$('#cutTitle small').textContent=t.sub;$('#cutTitle').style.setProperty('--cor',t.cor)}}
+function tick(){const c=cur;if(!c)return;const sc=c.sc;if(c.frame<sc.n-1)c.frame++;else{c.ended=true;c.frame=sc.loop}paint();
+ if(c.ended&&!c.text&&!c.hold)c.hold=setTimeout(next,SCENE_HOLD)} // cena sem fala: chegou ao fim, espera um pouco e segue
+function say(){const c=cur,full=c.text[c.line].replaceAll('{nick}',PLAYER_NICK||'marujo');c.shown=0;clearInterval(c.typer);$('#cutNext').hidden=true;
+ const put=()=>{$('#cutText').textContent=full.slice(0,c.shown);if(c.shown>=full.length){clearInterval(c.typer);c.typer=null;$('#cutNext').hidden=false}};
+ if(calm()){c.shown=full.length;return put()}
+ c.typer=setInterval(()=>{c.shown++;put()},TYPE_SPEED);put()}
+function step(i){const c=cur,st=c.steps[i];clearInterval(c.timer);clearTimeout(c.hold);clearInterval(c.typer);
+ Object.assign(c,{i,scene:st.scene,sc:SCENES[st.scene],frame:0,ended:false,text:st.text||null,line:0,hold:null,typer:null});
+ if(calm()){c.frame=c.sc.loop>0?c.sc.n-1:0;c.ended=true} // "reduzir movimento": a cena fica parada no quadro final
+ $('#cutBox').hidden=!c.text;$('#cutWho').hidden=!st.who;$('#cutWho').textContent=st.who||'';if(c.text)say();paint();
+ if(!calm())c.timer=setInterval(tick,SCENE_DELAY);else if(!c.text)c.hold=setTimeout(next,SCENE_HOLD+600)}
+function next(){const c=cur;if(!c)return;if(c.i<c.steps.length-1)step(c.i+1);else finish()}
+// Um toque: completa a fala que está sendo escrita, passa para a próxima fala ou para a próxima cena. Em cena sem fala, pula.
+function advance(){const c=cur;if(!c)return;if(!c.text)return next();
+ if(c.typer){clearInterval(c.typer);c.typer=null;c.shown=1e9;$('#cutText').textContent=c.text[c.line].replaceAll('{nick}',PLAYER_NICK||'marujo');$('#cutNext').hidden=false;return}
+ if(c.line<c.text.length-1){c.line++;return say()}next()}
+function finish(){const c=cur;if(!c)return;clearInterval(c.timer);clearTimeout(c.hold);clearInterval(c.typer);cur=null;box.hidden=true;
+ if(G&&G===c.g&&G.turn=='c'){G.turn='p';R()}if(c.done)c.done()}
+// Toca uma sequência de data/cutscenes.js. Sem viagem em andamento ou sem a sequência, só chama `done`.
+export function playCutscene(id,done){const steps=SEQUENCES[id];if(!G||!steps||!steps.every(s=>SCENES[s.scene])){if(done)done();return}
+ if(cur)finish();for(const s of steps)image(s.scene);
+ cur={steps,done:done||null,g:G,actors:cast()};G.turn='c';box.hidden=false;step(0);R()}
+export function skipCutscene(){finish()}
+box.addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.closest('#cutSkip'))finish();else advance()});
+addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();if(k=='escape'){e.preventDefault();finish()}else if(k=='enter'||k==' '||k=='z'||k=='x'){e.preventDefault();if(!e.repeat)advance()}});
