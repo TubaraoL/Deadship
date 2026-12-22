@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; Fase 2A (Modo História) implementada; Fase 2B revisada e pronta para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -10,17 +10,17 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0 e 2A** estão implementadas; a 2B ainda não.
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0, 2A e 2B** estão implementadas.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Implementar a Fase 2B** (recompensas e itens), que leva ao jogo os 41 ícones de item e a bota. Antes, fechar as decisões em aberto listadas nela.
-2. Revisar a Fase 3 (minibosses, portal e porta do chefe).
+1. **Revisar a Fase 3** (minibosses, portal e porta do chefe), por rodada de perguntas, e seguir fase a fase.
+2. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
 
-A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 ícones de item estão em `tools/atelie/rascunhos.json` e entram na Fase 2B. Retoques na arte são feitos na bancada do ateliê.
+A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -30,7 +30,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 1 | Fase 1 — Novo nome (implementada) | `feat/beta0.1` | — |
 | 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/beta0.1` | — |
 | 3 | Fase 2A — Modo História ativado (implementada) | `feat/beta0.1` | Fase 0 |
-| 4 | Fase 2B — Recompensas e itens | `feat/beta0.1` | Fase 2A |
+| 4 | Fase 2B — Recompensas e itens (implementada) | `feat/beta0.1` | Fase 2A |
 
 Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 
@@ -323,7 +323,7 @@ do CAPITÃO!! Vesbend
 
 ## Fase 2B — Recompensas e itens
 
-**Status:** revisada em 22/12/2026. Regras fechadas; a lista de itens está rascunhada e aguarda revisão do autor. Ainda não implementada.
+**Status:** implementada em 22/12/2026. Validada localmente, sem a API. A lista de itens entrou como está no ateliê e ainda aguarda a revisão do autor; os pesos dos efeitos novos só se confirmam jogando.
 
 **Objetivo:** o História ganha uma cadência própria de cartas e itens, e o jogo passa de 9 para 40 itens, criados no **Ateliê do Vesbend**, a ferramenta local em `tools/atelie/` (ver "Assuntos que atravessam as fases").
 
@@ -372,16 +372,25 @@ do CAPITÃO!! Vesbend
 
 ### Lista dos itens
 - A lista dos **41 itens** (40 mais o épico do Vesbend) está em `tools/atelie/rascunhos.json` e aparece na seção Itens do Ateliê, com nome, tipo, faixa, efeitos, preço e anotação.
-- Cada item tem um **ícone em pixel art de 10×10**, na paleta do jogo, guardado junto com o item. Hoje o jogo mostra os itens com emoji; levar os ícones para o jogo faz parte desta fase.
+- Cada item tem um **ícone em pixel art de 16×16**, na paleta do jogo, guardado junto com o item e usado no jogo no lugar do emoji.
 - **Cor de cada faixa**, usada como um brilho leve em volta do ícone: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
 - Os preços dos itens novos seguem a régua tirada dos itens atuais: +1 de ataque = 12 dobrões, +3 de vida = 12, +1 de redução = 24. Para os efeitos novos, a proposta é: movimento 24, mana máxima 12, cura ao abater 10 e alcance 30.
 - Os 9 itens atuais mantêm o preço de hoje. Três deles ficam um pouco acima da régua, o que é aceitável.
 
-### Decisões em aberto
-1. **Revisão da lista** com o autor: nomes, efeitos e preços.
-2. **Dobrão Amaldiçoado.** Hoje dá +1 de ataque e +2 de vida por 42 dobrões; pela régua valeria 20. ➡️ Subir para +2 de ataque e +4 de vida, para merecer a faixa forte.
-3. **Épico da Minsay.** Ela não é derrotada (o evento dos 25% encerra a luta), então não tem drop. ➡️ Sem épico por enquanto; reavaliar se a história ganhar continuação.
-4. **Pesos dos efeitos novos** (movimento, mana, cura ao abater, alcance) são proposta e só se confirmam jogando.
+### Decisões fechadas na implementação (22/12/2026)
+- **Dobrão Amaldiçoado:** passou a +2 de ataque e +4 de vida, por 42 dobrões, na faixa forte.
+- **Pesos dos efeitos novos:** movimento 24, mana máxima 12, cura ao abater 10 e alcance 30. Ajuste fino na Fase 7.
+- **Épico da Minsay:** não há, por enquanto.
+- **Ícones:** substituem os emojis de todos os itens equipáveis, com o brilho da faixa. Poções, rum e cartas não mudam.
+- **Tela de equipamentos:** grade 2×2 (arma, armadura, amuleto e bota) e a mochila agrupada por tipo.
+- **Item de sala:** cai no chão, como as cartas, e vai para a mochila ao ser pego.
+- **Item do chefe:** vai direto para a mochila e é anunciado na tela de vitória. No Arcade, a primeira vitória dá só o épico; as seguintes, um forte por ciclo.
+- **Loja:** 4 itens iniciais ou intermediários que o jogador ainda não tem, com a chance de intermediário em 20%, 50% e 80% conforme o avanço.
+- **Sala dupla:** fica fora da contagem das quatro salas.
+
+### Ainda em aberto
+- **Revisão da lista** com o autor: nomes, efeitos e preços. Mudou algo no ateliê, é só rodar `npm run atelie:itens`.
+- **Itens fortes no História:** só caem de miniboss, então só aparecem a partir da Fase 3.
 
 ### Como validar
 - Cadência: 8 salas de combate limpas dão 4 cartas e 2 itens, nas posições da tabela.

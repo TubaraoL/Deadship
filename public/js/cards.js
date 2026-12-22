@@ -1,11 +1,15 @@
 // Cartas na viagem: efeitos das cartas de equipamento, sorteio, cartas e dobrões deixados na sala.
 import { CONFIG_CARDS } from './config.js';
+import { itemIconHTML } from './art/canvas.js';
 import { CARDS } from './data/cards.js';
+import { ITEM_BY_NAME, SLN, mdesc } from './data/items.js';
+import { rollRoomItem } from './loot.js';
 import { H, W } from './map.js';
 import { fl, fx } from './render.js';
 import { saveRun } from './save.js';
 import { toast } from './screens/deck.js';
 import { G, L, addMax, free } from './state.js';
+import { storyLoot } from './story/loot.js';
 import { now } from './util.js';
 
 export function recalcCm(){const h=G.h,cm={mov:0,range:0,atk:0,red:0,enemyAcc:0,healKill:0,dmgMult:1};
@@ -18,9 +22,18 @@ function rollCard(){const w=CONFIG_CARDS.rarity,pool=Object.keys(CARDS).filter(i
 function gainCard(id){if(!G.own.includes(id))G.own.push(id);const c=CARDS[id];let placed=false;
  if(c.t=='skill'){const i=G.hand.skills.indexOf(null);if(i>0){G.hand.skills[i]=id;placed=true}}else{const i=G.hand.equips.indexOf(null);if(i>=0){equipCard(id,i);placed=true}}
  toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · ação extra.`:`${c.pro} · ${c.con}. Dura até o fim do andar.`);L(`Carta obtida: ${c.n}${placed?' (equipada)':' (na coleção)'}.`)}
-export function spawnDrops(r){const n=r.t=='double'?CONFIG_CARDS.doubleDrops:CONFIG_CARDS.dropsPerRoom,cx0=Math.floor(W/2),cy0=Math.floor(H/2),cells=[];r.drops=r.drops||[];
+// O que a sala limpa deixa no chão. Arcade: cartas, como sempre. História: a cadência de cartas e itens (ver story/loot.js).
+// Sem carta ou item novo para sortear, cai uma pilha de dobrões.
+export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(H/2),cells=[];r.drops=r.drops||[];
+ if(G.mode=='historia'){const lt=storyLoot(r.t,G.loot||0);if(lt.card)kinds.push('card');if(lt.item)kinds.push('item');if(lt.counts)G.loot=(G.loot||0)+1}
+ else{const n=r.t=='double'?CONFIG_CARDS.doubleDrops:CONFIG_CARDS.dropsPerRoom;for(let i=0;i<n;i++)kinds.push('card')}
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)cells.push([x,y,Math.abs(x-cx0)+Math.abs(y-cy0)+Math.random()*.5]);cells.sort((a,b)=>a[2]-b[2]);
- for(let i=0;i<n;i++){const c=cells.find(c=>free(c[0],c[1])&&!r.drops.some(d=>d.x==c[0]&&d.y==c[1]));if(!c)break;const id=rollCard();r.drops.push(id?{id,x:c[0],y:c[1],t0:now()}:{gold:15,x:c[0],y:c[1],t0:now()});fx({k:'cardpop',x:c[0],y:c[1],d:700})}
+ for(const kind of kinds){const c=cells.find(c=>free(c[0],c[1])&&!r.drops.some(d=>d.x==c[0]&&d.y==c[1]));if(!c)break;
+  let drop={gold:15};if(kind=='card'){const id=rollCard();if(id)drop={id}}else{const it=rollRoomItem(r);if(it)drop={item:it.n}}
+  r.drops.push({...drop,x:c[0],y:c[1],t0:now()});fx({k:'cardpop',x:c[0],y:c[1],d:700})}
  G.drops=r.drops}
+// Item pego do chão: vai para a mochila; equipar é pelo botão EQUIP.
+function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);
+ toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.`);L(`Item obtido: ${it.n} (na mochila).`)}
 export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y);if(i<0)return;const d=G.drops.splice(i,1)[0];
- if(d.gold){G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}
+ if(d.gold){G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}

@@ -90,3 +90,31 @@ test('a dificuldade do História começa como o início do Arcade e termina como
   assert.equal(boss.mov, FOES.capitao.mov);
   assert.equal(boss.acc, 100);
 });
+
+test('a cadência do História entrega nada, carta, item e carta a cada quatro salas comuns', async () => {
+  const { storyLoot, interChance, rollItem } = await load('story/loot.js');
+  const cycle = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => storyLoot('fight', i));
+  assert.deepEqual(cycle.map((l) => (l.card ? 'carta' : l.item ? 'item' : '-')), ['-', 'carta', 'item', 'carta', '-', 'carta', 'item', 'carta']);
+  assert.ok(cycle.every((l) => l.counts));
+  assert.equal(cycle.filter((l) => l.card).length, 4);
+  assert.equal(cycle.filter((l) => l.item).length, 2);
+  // sala dupla: carta e item, sem mexer na contagem; chefe e salas neutras não deixam nada no chão
+  assert.deepEqual(storyLoot('double', 5), { card: true, item: true, counts: false });
+  for (const type of ['boss', 'shop', 'rest', 'start']) assert.deepEqual(storyLoot(type, 2), { card: false, item: false, counts: false });
+
+  assert.deepEqual([interChance(0), interChance(0.4), interChance(0.9)], [0.2, 0.5, 0.8]);
+
+  const { ITEMS } = await load('data/items.js');
+  const taken = new Set<string>();
+  let state = 7;
+  const random = () => { state = (state * 1664525 + 1013904223) % 4294967296; return state / 4294967296; };
+  // sorteando até acabar: nunca repete, nunca entrega forte nem épico, e entrega todos os 28 que podem sair
+  for (let i = 0; i < 28; i++) {
+    const item = rollItem(ITEMS, taken, 0.5, random);
+    assert.ok(item, `sorteio ${i}`);
+    assert.ok(['inicial', 'intermediario'].includes(item.tier));
+    assert.ok(!taken.has(item.n), 'item repetido');
+    taken.add(item.n);
+  }
+  assert.equal(rollItem(ITEMS, taken, 0.5, random), null);
+});

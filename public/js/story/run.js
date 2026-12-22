@@ -7,6 +7,7 @@ import { CONFIG_MAP, CONFIG_STORY } from '../config.js';
 import { CARDS } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
 import { levelThen } from '../level.js';
+import { bossLootHTML } from '../loot.js';
 import { enter } from '../map.js';
 import { setFL, setFX } from '../render.js';
 import { readStore, writeStore } from '../save.js';
@@ -96,7 +97,7 @@ export function storyArcDone() {
   const store = readStore(), arc = G.arc;
   store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null; writeStore(store);
   G.over = 1;
-  G.modal = `<h2>Arco ${arc} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa.</p><p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões e poções.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
+  G.modal = `<h2>Arco ${arc} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões e poções.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
   R();
 }
 

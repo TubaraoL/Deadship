@@ -27,14 +27,14 @@ export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!o
 export const ex=()=>!G.es.length&&!G.modal;
 export const cmv=k=>(G.h.cm&&G.h.cm[k])||0;
 export const atkNow=()=>Math.max(1,Math.round((G.h.atk+cmv('atk'))*(G.h.cm?G.h.cm.dmgMult:1)));
-export const heroRange=()=>Math.max(1,CLASSES[G.h.classId||'warrior'].range+cmv('range'));
+export const heroRange=()=>Math.max(1,CLASSES[G.h.classId||'warrior'].range+cmv('range')+(G.h.range||0)); // classe + cartas + itens
 export const heroMov=()=>Math.max(1,G.h.mov+cmv('mov'));
 export const attacksPerTurn=()=>Math.max(1,G.h.attacks||1);
 export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h.hp,h.max);h.hp=Math.max(1,Math.min(h.hp,h.max))}
 export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];
 while(q.length){const[x,y,d]=q.shift();if(d>=lim)continue;
 for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}}}return r}
-export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,red:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyAcc:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,runId:makeRunId()}}
+export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyAcc:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,runId:makeRunId()}}
 export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);setTitleMode(null);G=freshState(CLASSES[classId]?classId:'warrior');genMap();enter(G.cur,'w')}
 // Continuar: restaura a viagem e entra de novo na sala salva, pelo mesmo lado. Sala ainda não limpa: os inimigos nascem de novo.
 // Janelas obrigatórias (melhoria de nível, "Ciclo concluído" ou "Arco concluído") reabrem; as opcionais voltam fechadas.

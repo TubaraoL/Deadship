@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../../', import.meta.url);
 // Módulos de onde as declarações saem. Os "import" e "export" são retirados: aqui tudo vira um arquivo só.
-const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/cards.js', 'map.js'];
+const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/cards.js', 'map.js'];
 const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 
@@ -19,7 +19,7 @@ const TRECHOS = [
   ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
   ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'],
-  ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const ITEMS=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
+  ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const ITEMS=', ';'], ['const ITEM_ART=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
   ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['const FLR=', ';'],
   ['const rnd=', ';'],
   ['const CC=', ';'], ['const CLASSES=', ';'], ['const CLASS_IDS=', ';'],
@@ -80,7 +80,7 @@ let G={};
 ${partes.join('\n')}
 window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,
  P,SP,HERO_BODY,HERO_BOOTS,HERO_ARMOR,HERO_SHIELD,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,heroSprite,
- FOES,RELICS,SLN,MK,ITEMS,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,FLR,CLASSES,CLASS_IDS,CARDS,
+ FOES,RELICS,SLN,MK,ITEMS,ITEM_ART,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,FLR,CLASSES,CLASS_IDS,CARDS,
  mapaDeExemplo(){G={rooms:{}};genMap();return{rooms:G.rooms,inicio:G.cur}}};
 })();
 `;

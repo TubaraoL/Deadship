@@ -47,11 +47,33 @@ test('todo sprite é quadrado e só usa letras da paleta', async () => {
   }
 });
 
-test('todo item de loja ocupa um espaço conhecido e tem preço', async () => {
-  const { ITEMS, SLN, MK } = await load('data/items.js');
+test('os itens seguem as regras de faixa e todos têm ícone', async () => {
+  const { ITEMS, ITEM_ART, ITEM_BY_NAME, SLN, MK } = await load('data/items.js');
+  const { P } = await load('art/sprites.js');
+  const limit: Record<string, number> = { inicial: 1, intermediario: 2, forte: 2, epico: 3 };
+  const fromIntermediate = ['mov', 'maxMp', 'healKill'];
   for (const item of ITEMS) {
     assert.ok(SLN[item.sl], `${item.n}: espaço`);
     assert.ok(item.p > 0, `${item.n}: preço`);
-    for (const key of Object.keys(item.m)) assert.ok(MK[key], `${item.n}: efeito ${key}`);
+    assert.ok(limit[item.tier], `${item.n}: faixa`);
+    const effects = Object.keys(item.m);
+    assert.ok(effects.length >= 1 && effects.length <= limit[item.tier], `${item.n}: quantidade de efeitos`);
+    for (const key of effects) {
+      assert.ok(MK[key], `${item.n}: efeito ${key}`);
+      assert.ok(item.m[key] > 0, `${item.n}: itens só dão bônus`);
+      if (fromIntermediate.includes(key)) assert.notEqual(item.tier, 'inicial', `${item.n}: ${key} só a partir de intermediário`);
+      if (key === 'range') assert.ok(['forte', 'epico'].includes(item.tier), `${item.n}: alcance só em forte e épico`);
+    }
+    const art = ITEM_ART[item.n];
+    assert.ok(Array.isArray(art) && art.length === 16, `${item.n}: ícone`);
+    for (const row of art) {
+      assert.equal(row.length, 16, `${item.n}: largura do ícone`);
+      for (const ch of row) assert.ok(ch === '.' || P[ch], `${item.n}: letra ${ch} fora da paleta`);
+    }
+    assert.equal(ITEM_BY_NAME[item.n], item);
   }
+  assert.equal(Object.keys(ITEM_BY_NAME).length, ITEMS.length, 'nomes repetidos');
+  const count = (tier: string, slot?: string) => ITEMS.filter((i: any) => i.tier === tier && (!slot || i.sl === slot)).length;
+  assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 1]);
+  for (const slot of ['w', 'a', 't', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
 });

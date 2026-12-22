@@ -29,6 +29,16 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
 - Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
 
+## Itens e recompensas
+- O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
+- São 41 itens, em quatro faixas: 12 iniciais, 16 intermediários, 12 fortes e 1 épico. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e no épico. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
+- Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
+- A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; por ciclo no Arcade).
+- Itens fortes e o épico nunca aparecem na loja nem em sala comum. O chefe entrega o item direto na mochila, anunciado na tela de vitória: o épico no História e na primeira vitória do Arcade; um forte por ciclo nas vitórias seguintes do Arcade.
+- No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, carta. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões, vida e mana.
+- O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
+- No Arcade, as salas continuam deixando só cartas.
+
 ## Progresso salvo
 - A viagem em andamento fica salva no aparelho, uma por modo, sem sincronizar entre aparelhos. A classe da viagem salva não muda ao continuar.
 - O jogo salva fora de combate: ao entrar numa sala, ao limpá-la e ao comprar, equipar, descansar, pegar carta ou dobrões, usar poção e escolher a melhoria de nível.

@@ -23,7 +23,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
-**Lista de itens:** os itens planejados para o jogo, com ícone em pixel art de 16×16, faixa, efeitos e preço. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
+**Lista de itens:** os itens do jogo, com ícone em pixel art de 16×16, faixa, efeitos e preço. A lista é editada aqui e levada ao jogo com `npm run atelie:itens`, que confere as regras de faixa e gera `public/js/data/item-list.js`. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
 
 **Bancada:**
 - **Criar sprite:** grade de 16×16, o tamanho do jogo, com a paleta do jogo. O código gerado é o formato que o jogo lê. Qualquer desenho do jogo pode ser aberto em "Começar de um sprite do jogo" para retoque; depois, o código vai para `public/js/art/sprites.js`.
@@ -36,6 +36,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | `index.html`, `app.js` | A página |
 | `servidor.mjs` | Servidor local: serve a página e grava `rascunhos.json` |
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
+| `exporta-itens.mjs` | Gera a lista de itens do jogo a partir de `rascunhos.json` (`npm run atelie:itens`) |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |
 | `rascunhos.json` | A lista de itens e os sprites em rascunho. Vai para o git |
 

@@ -1,7 +1,8 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
-import { CV, RD, WH, heroSprite } from './art/canvas.js';
+import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
 import { attackCells, tgt } from './combat.js';
 import { CARDS } from './data/cards.js';
+import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS, FLR } from './data/map.js';
 import { H, T, W } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
@@ -44,6 +45,11 @@ function drawCardAt(X,Y,c,pop){cx.save();cx.translate(X+T/2,Y+T/2);cx.scale(pop,
  const gl=cx.createRadialGradient(0,0,2,0,0,26);gl.addColorStop(0,'rgba(255,235,150,.55)');gl.addColorStop(1,'rgba(255,235,150,0)');cx.fillStyle=gl;cx.fillRect(-28,-28,56,56);
  cx.fillStyle='#1a1522';cx.fillRect(-11,-15,22,30);cx.strokeStyle=rc;cx.lineWidth=3;cx.strokeRect(-11,-15,22,30);
  cx.fillStyle=rc;cx.font='bold 16px monospace';cx.textAlign='center';cx.fillText(c.ic,0,6);cx.restore()}
+// Item no chão: o ícone com um brilho na cor da faixa (branco, verde, roxo ou dourado).
+const TIER_GLOW={inicial:'255,255,255',intermediario:'95,209,110',forte:'178,122,255',epico:'242,210,48'};
+function drawItemAt(X,Y,name,pop){const ic=itemIcon(name),it=ITEM_BY_NAME[name];if(!ic)return;cx.save();cx.translate(X+T/2,Y+T/2);cx.scale(pop,pop);
+ const rgb=TIER_GLOW[it&&it.tier]||TIER_GLOW.inicial,gl=cx.createRadialGradient(0,0,2,0,0,24);gl.addColorStop(0,`rgba(${rgb},.6)`);gl.addColorStop(1,`rgba(${rgb},0)`);cx.fillStyle=gl;cx.fillRect(-26,-26,52,52);
+ cx.drawImage(ic.c,-16,-16,32,32);cx.restore()}
 function statusIcons(e){const X=e.vx*T,Y=e.vy*T,n=now();
  if(e.stun>0){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
  if(e.slow){cx.strokeStyle='#9fe8ff';cx.lineWidth=2;const sx=X+T-10,sy=Y+10;for(let a=0;a<3;a++){const g=a*Math.PI/3;cx.beginPath();cx.moveTo(sx-Math.cos(g)*6,sy-Math.sin(g)*6);cx.lineTo(sx+Math.cos(g)*6,sy+Math.sin(g)*6);cx.stroke()}}}
@@ -78,7 +84,7 @@ if(lk){cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44
 else{cx.fillStyle='#10242e';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle='#8ff';cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
 if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='mer'?'mercador':(rm.used?'redeU':'rede')],X,Y,T,T)}
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
- if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
+ if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='ghost'){const p=(n-f.t)/f.d;cx.globalAlpha=Math.max(0,.8*(1-p));cx.drawImage(WH[f.s],f.x*T,f.y*T-p*16,T,T);cx.globalAlpha=1}
 for(const e of G.es){const[X,Y]=drawU(e);statusIcons(e);
 if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,T-4,T-4)}

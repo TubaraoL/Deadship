@@ -854,11 +854,11 @@
     "slot": "t",
     "faixa": "forte",
     "efeitos": {
-      "atk": 1,
-      "max": 2
+      "atk": 2,
+      "max": 4
     },
     "preco": 42,
-    "nota": "Já existe no jogo. Pela régua vale 20 dobrões: para merecer a faixa forte, a proposta é subir para +2 ATQ e +4 vida. Preço atual 42; a régua daria 20.",
+    "nota": "Já existia no jogo com +1 de ataque e +2 de vida; subiu para merecer a faixa forte.",
     "atualizadoEm": "2026-12-22T14:33:00.000Z",
     "linhas": [
       "................",

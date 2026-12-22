@@ -55,13 +55,13 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 |---|---|
 | `main.js` | Entrada: carrega os módulos, expõe em `window` as funções usadas pelos botões das janelas e abre a tela inicial |
 | `config.js` | Números de balanceamento (`CONFIG_*`, marcados com `// BALANCE`) |
-| `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`) |
+| `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`). A lista de itens e seus ícones ficam em `item-list.js`, **gerado** a partir do Ateliê |
 | `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
 | `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
 | `map.js` | Geração do mapa, inimigos de cada sala e entrada nas salas |
-| `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops |
+| `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops, itens de sala, de loja e de chefe |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
-| `story/` | Modo História: sorteio do mapa do arco (`map.js`), dificuldade por tier (`difficulty.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
+| `story/` | Modo História: sorteio do mapa do arco (`map.js`), dificuldade por tier (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` |
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
 | `util.js` | Utilidades sem estado |
@@ -118,6 +118,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 | `npm test` | Testes; o de integração só roda com `DATABASE_URL` e grava Nicks de teste nesse banco |
 | `npm run typecheck` | Verificação de tipos |
 | `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |
+| `npm run atelie:itens` | Leva a lista de itens do Ateliê para o jogo: gera `public/js/data/item-list.js` |
 
 O service worker não registra no navegador embutido de alguns editores; use Chrome ou Edge para testar o PWA.
 

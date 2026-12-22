@@ -4,6 +4,7 @@ import { checkPickup, expireEquips, spawnDrops } from './cards.js';
 import { CONFIG_CARDS, CONFIG_CLASSES, CONFIG_LEVEL } from './config.js';
 import { CLASSES } from './data/classes.js';
 import { awardXP, levelThen } from './level.js';
+import { bossLootHTML, grantBossReward } from './loot.js';
 import { H, W, enter, genMap, hazardHit, moved, updateHeat } from './map.js';
 import { submitRunScore } from './ranking.js';
 import { fl, fx } from './render.js';
@@ -25,7 +26,7 @@ export function skillCells(){const id=G.h.classId||'warrior',c=CLASSES[id],cells
 export function skillTarget(){const c=CLASSES[G.h.classId||'warrior'];if(c.skillKind=='global')return null;return c.skillRange?rangedTarget(c.skillRange):tgt()}
 export function tgt(){const range=heroRange();if(range>1)return rangedTarget(range);const l=foesAdj();if(!l.length)return null;return l.find(e=>e.x==G.h.x+G.face[0]&&e.y==G.h.y+G.face[1])||l.sort((a,b)=>a.hp-b.hp)[0]}
 export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
-awardXP(CONFIG_LEVEL.xpPerKill,e.n);if(cmv('healKill')){const hl=Math.min(G.h.max-G.h.hp,cmv('healKill'));if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}fx({k:'ghost',s:e.s,x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy,d:450})}
+awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0);if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}fx({k:'ghost',s:e.s,x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy,d:450})}
 const lunge=(a,b)=>fx({k:'lunge',u:a,dx:Math.sign(b.x-a.x),dy:Math.sign(b.y-a.y),d:220});
 function strike(e){breakStealth();G.hit=1;const v=atkNow(),ranged=heroRange()>1;if(ranged)fx({k:'proj',x0:G.h.x,y0:G.h.y,x1:e.x,y1:e.y,d:300});else lunge(G.h,e);e.hp-=v;fl(e,'-'+v,'#ffe45a');
 fx({k:'slash',x:e.x,y:e.y,d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280});L(`${G.h.n} → ${e.n}: ${v}`);if(e.hp<=0)die(e)}
@@ -64,11 +65,11 @@ export function win(){const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='
  const story=G.mode=='historia';
  if(!story)updateHeat();
  if(r.t=='boss'){G.h.mp=G.h.maxMp;if(!story){M.best=Math.max(M.best,G.cy+1);save()}
-  G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
+  G.bossLoot=grantBossReward();G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=8+2*G.cy+(G.roomGold||0),mpg=Math.min(G.h.maxMp-G.h.mp,CONFIG_CARDS.manaPerRoom);G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);G.h.mp+=mpg;L(`Sala livre! +${g} dobrões, +8 vida, +${mpg} MP.`);
  spawnDrops(r);saveRun();R();levelThen(null)}
-export function cycleDone(){G.modal=`<h2>Ciclo ${G.cy+1} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa. Sua mana foi restaurada, mas as cartas de equipamento do andar se desfazem; o navio renascerá mais forte.</p><button onclick="loop()">Recomeçar o navio</button>`;R()}
-export function loop(){G.bossDone=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));G.h.mp=G.h.maxMp;L(`Ciclo ${G.cy+1}: o navio renasce; mana restaurada.`);genMap();enter(G.cur,'w')}
+export function cycleDone(){G.modal=`<h2>Ciclo ${G.cy+1} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa. Sua mana foi restaurada, mas as cartas de equipamento do andar se desfazem; o navio renascerá mais forte.</p>${bossLootHTML()}<button onclick="loop()">Recomeçar o navio</button>`;R()}
+export function loop(){G.bossDone=0;G.bossLoot=null;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));G.h.mp=G.h.maxMp;L(`Ciclo ${G.cy+1}: o navio renasce; mana restaurada.`);genMap();enter(G.cur,'w')}
 export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4));h.hp+=heal;G.pots.hp--;L(`Poção de Vida: +${heal} PV.`)}else{if(h.mp>=h.maxMp){L('Mana já está cheia; poção preservada.');return R()}const restore=Math.min(h.maxMp-h.mp,3);h.mp+=restore;G.pots.mp--;L(`Poção de Mana: +${restore} MP.`)}if(G.es.length)endP();else{saveRun();R()}}
 function canMove(){return G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>free(G.h.x+d[0],G.h.y+d[1]))}
 function canAttack(){if(tgt())return true;const c=CLASSES[G.h.classId||'warrior'];if(c.skillKind!='target'||G.h.mp<c.skillCost)return false;return !!skillTarget()} // skills sem alvo (Provocar/Dança) não impedem o fim automático

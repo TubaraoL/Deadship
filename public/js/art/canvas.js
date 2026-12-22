@@ -1,4 +1,5 @@
 // Transforma os desenhos em imagens: sprites de inimigos e cenário, e o herói montado em camadas pelo equipamento.
+import { ITEM_ART } from '../data/item-list.js';
 import { HERO_AMULET, HERO_ARMOR, HERO_BODY, HERO_BOOTS, HERO_HELMET, HERO_SHIELD, HERO_WEAPONS, P, SP } from './sprites.js';
 
 const IMG={};
@@ -8,6 +9,12 @@ export const RD={};
 function sprCanvas(k,col){const c=document.createElement('canvas');c.width=c.height=SP[k].length;const x=c.getContext('2d');
 SP[k].forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch]){x.fillStyle=col||P[ch];x.fillRect(i,j,1,1)}}));return c}
 for(const k in SP){CV[k]=sprCanvas(k);WH[k]=sprCanvas(k,'#ffffff');RD[k]=sprCanvas(k,'#ff4a3a');IMG[k]=CV[k].toDataURL()}
+// Ícone de um item, desenhado uma vez e guardado: `c` é a imagem para o tabuleiro e `url` serve para as janelas em HTML.
+const iconCache={};
+export function itemIcon(name){if(!iconCache[name]){const rows=ITEM_ART[name];if(!rows)return null;const c=document.createElement('canvas');c.width=c.height=rows.length;const x=c.getContext('2d');
+ rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch]){x.fillStyle=P[ch];x.fillRect(i,j,1,1)}}));iconCache[name]={c,url:c.toDataURL()}}return iconCache[name]}
+// Ícone para usar no HTML das janelas, com o brilho da faixa do item. Sem desenho, cai para o símbolo antigo.
+export const itemIconHTML=it=>{const ic=itemIcon(it.n);return ic?`<img class="ico t-${it.tier||'inicial'}" src="${ic.url}" alt="">`:(it.ic||'')+' '};
 // Sombra de uma cor: é o que as letras maiúsculas das camadas recebem quando a cor vem da classe ou do equipamento.
 const shade=hex=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*.7).toString(16).padStart(2,'0')).join('');
 let heroCache={key:'',base:null,white:null,red:null};

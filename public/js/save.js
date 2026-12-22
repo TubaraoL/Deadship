@@ -13,7 +13,7 @@ const SAVE_KEY='shipdeadSave';
 const SAVE_VERSION=1;
 export const MODES=['historia','arcade'];
 export const MODE_NAMES={historia:'História',arcade:'Arcade'};
-const RUN_KEYS=['h','rooms','cur','side','cy','gold','inv','pots','rel','pendingUps','pendingLv','stealthArmed','shield','heat','hand','own','log','cleared','runId','bossDone','arc','tier','maxTier'];
+const RUN_KEYS=['h','rooms','cur','side','cy','gold','inv','pots','rel','pendingUps','pendingLv','stealthArmed','shield','heat','hand','own','log','cleared','runId','bossDone','arc','tier','maxTier','loot','bossLoot'];
 export const SAVE_LOST='Sua viagem anterior não pôde ser recuperada após a atualização.';
 export let saveNotice='';
 const emptyStore=()=>({v:SAVE_VERSION,last:'arcade',arcade:{run:null},historia:{run:null,checkpoint:null,status:null}});
