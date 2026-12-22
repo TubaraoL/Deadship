@@ -42,6 +42,8 @@ Navegador / app instalado (PWA)
 | `src/dev.ts` | Servidor local (`npm run dev`): a mesma API mais os arquivos de `public/` |
 | `db/schema.sql`, `scripts/db-setup.ts` | Tabelas e índices; o script aplica o schema (idempotente) |
 | `test/` | Testes unitários, de rotas (com repositório falso), da entrada da Vercel e de integração com o banco |
+| `tools/atelie/` | Ateliê do Vesbend: ferramenta local com o catálogo de arte do jogo e a bancada de sprites e itens. Não vai para o site |
+| `docs/plano-desenvolvimento.md` | Plano em fases das próximas entregas, com o ponto de retomada |
 
 ## API
 
@@ -85,6 +87,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 | `npm run dev` | Jogo e API em http://localhost:3000 (sem `DATABASE_URL`, o ranking responde 503) |
 | `npm test` | Testes; o de integração só roda com `DATABASE_URL` e grava Nicks de teste nesse banco |
 | `npm run typecheck` | Verificação de tipos |
+| `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |
 
 O service worker não registra no navegador embutido de alguns editores; use Chrome ou Edge para testar o PWA.
 

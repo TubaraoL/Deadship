@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atelie",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/atelie/servidor.mjs"],
+      "port": 3131
+    }
+  ]
+}

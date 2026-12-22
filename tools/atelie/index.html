@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ateliê do Vesbend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Layout: uma coluna de até 1080px; catálogo em grades de fichas, bancada em duas colunas que empilham no celular.
+   As cores vêm das mesmas variáveis do jogo (claro e escuro); o palco dos sprites é sempre o fundo do tabuleiro. */
+:root{
+  --bg:#dbe9e8; --sf:#f3fafa; --tx:#14262b; --mu:#46636a; --ac:#8a5a00; --bd:#5f8890;
+  --palco:#0b1218; --palco-borda:#805b35; --ok:#1f7a2e; --no:#b3261e; --roxo:#7a3ab8;
+  --display:'Press Start 2P',ui-monospace,monospace;
+  --corpo:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1a22;--sf:#0a1117;--tx:#e8f4f2;--mu:#8fb0b0;--ac:#f2d230;--bd:#3d6670;--ok:#5fd16e;--no:#ef6a62;--roxo:#b27aff;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1a22;--sf:#0a1117;--tx:#e8f4f2;--mu:#8fb0b0;--ac:#f2d230;--bd:#3d6670;--ok:#5fd16e;--no:#ef6a62;--roxo:#b27aff;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--corpo)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:20px;line-height:1.5;color:var(--ac)}
+h2{font-size:13px;line-height:1.6;color:var(--ac)}
+h3{font-size:10px;line-height:1.6;color:var(--tx)}
+p{margin:0;max-width:65ch}
+small,.mu{color:var(--mu)}
+code,pre,.mono{font-family:var(--mono);font-size:13px}
+a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+header{display:flex;flex-direction:column;gap:10px}
+.resumo{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.resumo li{border:2px solid var(--bd);background:var(--sf);padding:4px 10px;font:600 13px var(--mono)}
+.resumo b{color:var(--ac)}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-block:2px solid var(--bd);margin-inline:-16px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+nav a{flex:none;font:400 9px/1 var(--display);color:var(--tx);text-decoration:none;padding:8px 9px;border:2px solid transparent}
+nav a:hover{border-color:var(--bd)}
+nav a.dest{color:var(--ac);border-color:var(--ac)}
+
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:56px}
+.sub{display:flex;flex-direction:column;gap:10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.ficha{background:var(--sf);border:2px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ficha .topo{display:flex;gap:12px;align-items:center}
+.ficha .nome{font:400 10px/1.5 var(--display)}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
+.ficha dt{color:var(--mu)}
+.ficha dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ficha p{font-size:13px}
+.selo{align-self:flex-start;font:600 11px var(--mono);border:1px solid var(--bd);padding:1px 6px;color:var(--mu)}
+.selo.chefe{border-color:var(--no);color:var(--no)}
+.selo.f1{border-color:var(--bd)} .selo.f2{border-color:var(--ac);color:var(--ac)} .selo.f3{border-color:var(--no);color:var(--no)}
+
+.palco{background:var(--palco);border:3px solid var(--palco-borda);box-shadow:0 0 0 1px #000;padding:6px;display:inline-flex;gap:6px;align-items:flex-end;flex:none}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+/* Brilho por faixa de item: branco inicial, verde intermediário, roxo forte, dourado épico. */
+.brilho-inicial canvas{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.6))}
+.brilho-intermediario canvas{filter:drop-shadow(0 0 2px #5fd16e) drop-shadow(0 0 6px rgba(95,209,110,.7))}
+.brilho-forte canvas{filter:drop-shadow(0 0 2px #b27aff) drop-shadow(0 0 6px rgba(178,122,255,.75))}
+.brilho-epico canvas{filter:drop-shadow(0 0 2px #f2d230) drop-shadow(0 0 7px rgba(242,210,48,.8))}
+.palco[class*="brilho-"]{padding:10px}
+.semicone{font-size:28px;line-height:1;display:block;width:60px;text-align:center}
+.selo.faixa-inicial{border-color:var(--mu);color:var(--tx)}
+.selo.faixa-intermediario{border-color:var(--ok);color:var(--ok)}
+.selo.faixa-forte{border-color:var(--roxo);color:var(--roxo)}
+.selo.faixa-epico{border-color:var(--ac);color:var(--ac)}
+.ficha .topo .selo{display:inline-block;margin:4px 4px 0 0}
+.legenda i.g{border-radius:50%;border:0}
+.g-inicial{background:#fff;box-shadow:0 0 6px 1px #fff,0 0 0 1px var(--bd)}
+.g-intermediario{background:#5fd16e;box-shadow:0 0 6px 1px #5fd16e}
+.g-forte{background:#b27aff;box-shadow:0 0 6px 1px #b27aff}
+.g-epico{background:#f2d230;box-shadow:0 0 6px 1px #f2d230}
+.variantes{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-width:0}
+.palco{flex-wrap:wrap;max-width:100%}
+
+.paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.cor{display:flex;align-items:center;gap:8px;background:var(--sf);border:2px solid var(--bd);padding:6px;font-size:13px}
+.cor i{width:26px;height:26px;border:1px solid #000;flex:none}
+.cor b{font-family:var(--mono)}
+
+.tabela{overflow-x:auto;border:2px solid var(--bd);background:var(--sf)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font:400 8px/1.6 var(--display);color:var(--mu)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+td.ic{font-size:18px}
+
+.mapas{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:0;padding:0;font-size:13px}
+.legenda li{display:flex;align-items:center;gap:6px}
+.legenda i{width:14px;height:14px;border:1px solid #000}
+.salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.salas figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.salas canvas{max-width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mu)}
+
+.bancada{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--sf);border:2px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#grade{width:100%;max-width:320px;aspect-ratio:1;touch-action:none;cursor:crosshair;background:var(--palco);border:3px solid var(--palco-borda)}
+.tintas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px}
+.tintas button{aspect-ratio:1;border:2px solid var(--bd);padding:0;font:600 11px var(--mono);color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;cursor:pointer}
+.tintas button[aria-pressed="true"]{outline:3px solid var(--ac);outline-offset:1px}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}
+input,select,textarea{font:14px var(--corpo);color:var(--tx);background:var(--bg);border:2px solid var(--bd);padding:6px 8px;min-width:0;width:100%}
+input[type=number]{font-family:var(--mono)}
+button.bt{font:400 9px/1.2 var(--display);color:var(--tx);background:var(--bg);border:2px solid var(--bd);padding:9px 10px;cursor:pointer;box-shadow:2px 2px 0 #000}
+button.bt:hover{border-color:var(--ac)}
+button.bt.pri{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+button.bt[aria-pressed="true"]{border-color:var(--ac);color:var(--ac)}
+button.bt:disabled{opacity:.5;cursor:default}
+pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);padding:10px;overflow-x:auto;white-space:pre}
+.aviso{font-size:13px;color:var(--no)}
+.estado{font-size:13px;color:var(--mu);min-height:1.4em}
+.rasc{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Ateliê do Vesbend</h1>
+  <p>Catálogo da arte e dos dados que o jogo usa hoje, lidos direto do código, e uma bancada para desenhar sprites e montar itens novos.</p>
+  <ul class="resumo" id="resumo"></ul>
+</header>
+
+<nav aria-label="Seções">
+  <a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
+  <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
+</nav>
+
+<section id="paleta">
+  <h2>Paleta</h2>
+  <p>Todo sprite é uma grade de 10 por 10 em que cada letra é uma cor. O ponto é transparente.</p>
+  <div class="paleta" id="paletaLista"></div>
+</section>
+
+<section id="classes">
+  <h2>Classes</h2>
+  <p>O herói é montado em camadas: corpo, armadura, capacete, arma e amuleto. Cada classe troca as cores e a arma.</p>
+  <div class="grade" id="classesLista"></div>
+  <div class="sub">
+    <h3>Provador</h3>
+    <p class="mu">O jogo escolhe a aparência pelo nome do item: armas com "Faca" ou "Cutelo" mudam a lâmina, armaduras com "Oficial" ou "Névoa" mudam as cores, e qualquer amuleto desenha o pingente.</p>
+    <div class="painel">
+      <div class="campos">
+        <label>Classe<select id="provClasse"></select></label>
+        <label>Arma<select id="provArma"></select></label>
+        <label>Armadura<select id="provArmadura"></select></label>
+        <label>Amuleto<select id="provAmuleto"></select></label>
+      </div>
+      <div class="linha">
+        <div class="palco"><canvas class="px" id="provSprite" width="10" height="10" style="width:120px;height:120px"></canvas></div>
+        <div class="variantes" id="provCamadas"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inimigos">
+  <h2>Inimigos e chefe</h2>
+  <p>Vida, ataque e movimento são os valores base; no jogo eles crescem com o ciclo, a seção do navio e a dificuldade dinâmica.</p>
+  <div class="grade" id="inimigosLista"></div>
+</section>
+
+<section id="cenario">
+  <h2>Cenário e personagens</h2>
+  <div class="grade" id="cenarioLista"></div>
+</section>
+
+<section id="itens">
+  <h2>Itens</h2>
+  <p>A lista de itens planejada para o jogo. O brilho de cada ícone mostra a faixa.</p>
+  <ul class="legenda">
+    <li><i class="g g-inicial"></i>Inicial</li><li><i class="g g-intermediario"></i>Intermediário</li><li><i class="g g-forte"></i>Forte</li><li><i class="g g-epico"></i>Épico</li>
+  </ul>
+  <p class="estado" id="itensEstado" role="status">Carregando a lista…</p>
+  <div id="itensLista" class="sub"></div>
+  <div class="sub">
+    <h3>No jogo hoje</h3>
+    <p class="mu">Os 9 itens que o código atual tem, com o ícone que o jogo mostra. Eles só são obtidos na loja.</p>
+    <div class="tabela"><table id="itensTabela"></table></div>
+  </div>
+  <div class="sub">
+    <h3>Consumíveis</h3>
+    <div class="tabela"><table id="consumiveisTabela"></table></div>
+  </div>
+  <div class="sub">
+    <h3>Relíquias</h3>
+    <p class="mu">Estão definidas no código, mas o jogo ainda não as entrega ao jogador.</p>
+    <div class="tabela"><table id="reliquiasTabela"></table></div>
+  </div>
+</section>
+
+<section id="cartas">
+  <h2>Cartas</h2>
+  <p>Cartas de habilidade gastam mana e não encerram o turno. Cartas de equipamento são passivas com um pró e um contra, e duram até o fim do andar.</p>
+  <div class="sub"><h3>Habilidade</h3><div class="grade" id="cartasHabilidade"></div></div>
+  <div class="sub"><h3>Equipamento</h3><div class="grade" id="cartasEquip"></div></div>
+  <div class="sub"><h3>De classe</h3><div class="grade" id="cartasClasse"></div></div>
+</section>
+
+<section id="mapas">
+  <h2>Mapas</h2>
+  <p>O navio é sorteado numa grade de 6 por 3, com a entrada à esquerda e a cabine do chefe à direita. As cores abaixo são as do minimapa.</p>
+  <div class="mapas">
+    <div class="palco"><canvas id="mapaCanvas" width="300" height="156" style="width:300px;max-width:100%;height:auto"></canvas></div>
+    <div class="sub">
+      <ul class="legenda" id="mapaLegenda"></ul>
+      <p class="estado" id="mapaResumo"></p>
+      <div class="linha"><button class="bt" type="button" id="mapaSortear">Sortear outro mapa</button></div>
+    </div>
+  </div>
+  <div class="sub">
+    <h3>Pisos por seção</h3>
+    <div class="salas" id="salasLista"></div>
+  </div>
+  <div class="sub">
+    <h3>Regras de tamanho</h3>
+    <div class="tabela"><table id="regrasTabela"></table></div>
+  </div>
+</section>
+
+<section id="bancada-sprite">
+  <h2>Criar sprite</h2>
+  <p>Desenhe na grade com a paleta do jogo. O código gerado é o formato que o jogo lê.</p>
+  <div class="bancada">
+    <div class="painel">
+      <canvas id="grade" width="320" height="320" aria-label="Grade de desenho de 10 por 10"></canvas>
+      <div class="tintas" id="tintas" role="group" aria-label="Cores"></div>
+      <div class="linha" role="group" aria-label="Ferramentas">
+        <button class="bt" type="button" data-ferr="lapis" aria-pressed="true">Lápis</button>
+        <button class="bt" type="button" data-ferr="balde" aria-pressed="false">Balde</button>
+        <button class="bt" type="button" data-ferr="pega" aria-pressed="false">Pegar cor</button>
+      </div>
+      <div class="linha">
+        <button class="bt" type="button" id="spDesfazer">Desfazer</button>
+        <button class="bt" type="button" id="spEspelhar">Espelhar</button>
+        <button class="bt" type="button" data-mover="-1,0" aria-label="Mover para a esquerda">◀</button>
+        <button class="bt" type="button" data-mover="1,0" aria-label="Mover para a direita">▶</button>
+        <button class="bt" type="button" data-mover="0,-1" aria-label="Mover para cima">▲</button>
+        <button class="bt" type="button" data-mover="0,1" aria-label="Mover para baixo">▼</button>
+        <button class="bt" type="button" id="spLimpar">Limpar</button>
+      </div>
+    </div>
+    <div class="painel">
+      <div class="campos">
+        <label>Nome no código<input id="spNome" type="text" maxlength="24" placeholder="ex.: midna" autocomplete="off"></label>
+        <label>O que é<select id="spCategoria">
+          <option value="inimigo">Inimigo</option><option value="miniboss">Miniboss</option><option value="chefe">Chefe</option>
+          <option value="objeto">Objeto de cenário</option><option value="arma">Peça do herói: arma</option>
+          <option value="armadura">Peça do herói: armadura</option><option value="capacete">Peça do herói: capacete</option>
+          <option value="amuleto">Peça do herói: amuleto</option><option value="bota">Peça do herói: bota</option>
+          <option value="icone">Ícone de item</option>
+        </select></label>
+        <label>Começar de um sprite do jogo<select id="spBase"></select></label>
+        <label>Ver sobre a classe<select id="spSobre"></select></label>
+      </div>
+      <div class="linha">
+        <div class="palco" id="spPrevia"></div>
+        <small id="spPreviaLegenda"></small>
+      </div>
+      <pre id="spCodigo" aria-label="Código do sprite"></pre>
+      <div class="linha">
+        <button class="bt" type="button" id="spCopiar">Copiar código</button>
+        <button class="bt pri" type="button" id="spSalvar">Salvar rascunho</button>
+        <button class="bt" type="button" id="spNovo">Novo</button>
+      </div>
+      <p class="estado" id="spEstado" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="bancada-item">
+  <h2>Criar item</h2>
+  <p>Itens são bônus puros, sem desvantagem. O poder soma os efeitos numa régua tirada dos itens atuais: 1 ponto vale +1 de ataque, +3 de vida ou 12 dobrões.</p>
+  <div class="bancada">
+    <div class="painel">
+      <div class="campos">
+        <label>Nome<input id="itNome" type="text" maxlength="32" placeholder="ex.: Botas de Convés" autocomplete="off"></label>
+        <label>Emoji que o jogo mostra hoje<input id="itIcone" type="text" maxlength="4" placeholder="🥾" autocomplete="off"></label>
+        <label>Tipo<select id="itSlot">
+          <option value="w">Arma</option><option value="a">Armadura</option><option value="t">Amuleto</option><option value="b">Bota (novo)</option>
+        </select></label>
+        <label>Faixa<select id="itFaixa">
+          <option value="inicial">Inicial</option><option value="intermediario">Intermediário</option><option value="forte">Forte</option><option value="epico">Épico</option>
+        </select></label>
+      </div>
+      <div class="campos" id="itEfeitos"></div>
+      <div class="campos">
+        <label>Preço em dobrões<input id="itPreco" type="number" min="0" max="999" step="1"></label>
+        <label>Anotação<input id="itNota" type="text" maxlength="120" placeholder="de onde cai, ideia de arte" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="painel">
+      <div class="linha">
+        <div class="palco" id="itIconePrevia"></div>
+        <button class="bt" type="button" id="itIconeTrazer">Usar o desenho da bancada de sprite</button>
+        <button class="bt" type="button" id="itIconeEditar">Editar o ícone</button>
+      </div>
+      <dl class="ficha" style="border:0;padding:0;background:none" id="itResumo"></dl>
+      <p class="aviso" id="itAvisos" role="status"></p>
+      <pre id="itCodigo" aria-label="Código do item"></pre>
+      <div class="linha">
+        <button class="bt" type="button" id="itCopiar">Copiar código</button>
+        <button class="bt pri" type="button" id="itSalvar">Salvar na lista</button>
+        <button class="bt" type="button" id="itNovo">Novo</button>
+      </div>
+      <p class="estado" id="itEstado" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="rascunhos">
+  <h2>Rascunhos</h2>
+  <p>Sprites salvos na bancada ficam aqui, no arquivo <code>tools/atelie/rascunhos.json</code>. Os itens salvos aparecem na lista de Itens.</p>
+  <p class="estado" id="rascEstado" role="status">Carregando rascunhos…</p>
+  <div class="rasc" id="rascLista"></div>
+</section>
+</main>
+<script src="jogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

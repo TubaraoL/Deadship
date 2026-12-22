@@ -1,0 +1,1046 @@
+{
+  "itemw01": {
+    "tipo": "item",
+    "nome": "Faca de Cozinha",
+    "icone": "🔪",
+    "slot": "w",
+    "faixa": "inicial",
+    "efeitos": {
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "Já existe no jogo.",
+    "atualizadoEm": "2026-12-22T15:00:00.000Z",
+    "linhas": [
+      ".......kk.",
+      "......klk.",
+      ".....kllk.",
+      "....kllk..",
+      "...kllk...",
+      "..kllk....",
+      ".knkk.....",
+      "knnk......",
+      "knk.......",
+      ".k........"
+    ]
+  },
+  "itemw02": {
+    "tipo": "item",
+    "nome": "Remo Partido",
+    "icone": "🛶",
+    "slot": "w",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "Serve para aparar golpes.",
+    "atualizadoEm": "2026-12-22T14:59:00.000Z",
+    "linhas": [
+      "......kkk.",
+      ".....knnnk",
+      ".....knnnk",
+      ".....knnk.",
+      "....knnk..",
+      "....knk...",
+      "...knk....",
+      "..knk.....",
+      "..kk.k....",
+      "...k......"
+    ]
+  },
+  "itemw03": {
+    "tipo": "item",
+    "nome": "Tampa de Barril",
+    "icone": "🛢️",
+    "slot": "w",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "Escudo improvisado.",
+    "atualizadoEm": "2026-12-22T14:58:00.000Z",
+    "linhas": [
+      "...kkkk...",
+      "..knnnnk..",
+      ".knnddnnk.",
+      "knnnddnnnk",
+      "knddddddnk",
+      "knddddddnk",
+      "knnnddnnnk",
+      ".knnddnnk.",
+      "..knnnnk..",
+      "...kkkk..."
+    ]
+  },
+  "itemw04": {
+    "tipo": "item",
+    "nome": "Sabre Enferrujado",
+    "icone": "🗡️",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 2
+    },
+    "preco": 26,
+    "nota": "Já existe no jogo. Preço atual 26; a régua daria 24.",
+    "atualizadoEm": "2026-12-22T14:57:00.000Z",
+    "linhas": [
+      "........kk",
+      ".......kok",
+      "......kolk",
+      ".....kolk.",
+      "....kolk..",
+      "...kolk...",
+      ".kkolk....",
+      "kyykk.....",
+      ".kyk......",
+      "..k......."
+    ]
+  },
+  "itemw05": {
+    "tipo": "item",
+    "nome": "Arpão Curto",
+    "icone": "🔱",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:56:00.000Z",
+    "linhas": [
+      "k...k...k.",
+      "kl..kl..kl",
+      "kl..kl..kl",
+      "kl..kl..kl",
+      ".kllllllk.",
+      "..kkklkk..",
+      "....knk...",
+      "....knk...",
+      "....knk...",
+      "....kk...."
+    ]
+  },
+  "itemw06": {
+    "tipo": "item",
+    "nome": "Machadinha de Abordagem",
+    "icone": "🪓",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "healKill": 1
+    },
+    "preco": 22,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:55:00.000Z",
+    "linhas": [
+      "....kkk...",
+      "...klllk..",
+      "..kllllk..",
+      "..klllkk..",
+      "...kkknk..",
+      ".....knk..",
+      "....knk...",
+      "...knk....",
+      "..knk.....",
+      "..kk......"
+    ]
+  },
+  "itemw07": {
+    "tipo": "item",
+    "nome": "Bastão de Vigia",
+    "icone": "🦯",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "max": 3
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:54:00.000Z",
+    "linhas": [
+      "......kk..",
+      ".....kyyk.",
+      ".....kyyk.",
+      "......kk..",
+      ".....knk..",
+      "....knk...",
+      "....knk...",
+      "...knk....",
+      "...knk....",
+      "...kk....."
+    ]
+  },
+  "itemw08": {
+    "tipo": "item",
+    "nome": "Cutelo do Capitão",
+    "icone": "⚔️",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "atk": 3
+    },
+    "preco": 45,
+    "nota": "Já existe no jogo. Preço atual 45; a régua daria 36.",
+    "atualizadoEm": "2026-12-22T14:53:00.000Z",
+    "linhas": [
+      "..kkkkkk..",
+      ".kllllllk.",
+      ".kllllllk.",
+      ".klllwllk.",
+      ".kllllllk.",
+      ".kkkkkllk.",
+      ".....knkk.",
+      ".....knk..",
+      ".....knk..",
+      ".....kk..."
+    ]
+  },
+  "itemw09": {
+    "tipo": "item",
+    "nome": "Arpão de Baleeiro",
+    "icone": "🐋",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "range": 1,
+      "atk": 1
+    },
+    "preco": 42,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:52:00.000Z",
+    "linhas": [
+      ".......kkk",
+      "......kllk",
+      ".....kllk.",
+      "....kkllk.",
+      "...knkkk..",
+      "..knk.....",
+      ".knk......",
+      "knk.y.....",
+      "kk.y.y....",
+      "....y....."
+    ]
+  },
+  "itemw10": {
+    "tipo": "item",
+    "nome": "Espada de Coral Vivo",
+    "icone": "🪸",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "atk": 2,
+      "healKill": 2
+    },
+    "preco": 44,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:51:00.000Z",
+    "linhas": [
+      "........kk",
+      ".......kmk",
+      "......kmrk",
+      ".....kmrk.",
+      "....kmrk..",
+      "...kmrk...",
+      ".kkmrk....",
+      "kcckk.....",
+      ".kck......",
+      "..k......."
+    ]
+  },
+  "itema01": {
+    "tipo": "item",
+    "nome": "Colete Remendado",
+    "icone": "🦺",
+    "slot": "a",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "Já existe no jogo.",
+    "atualizadoEm": "2026-12-22T14:50:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "knnk..knnk",
+      "knnnkknnnk",
+      ".knnnnnnk.",
+      ".knddnnnk.",
+      ".knddnnnk.",
+      ".knnnnynk.",
+      ".knnnnnnk.",
+      ".knnnnnnk.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema02": {
+    "tipo": "item",
+    "nome": "Camisa Listrada",
+    "icone": "👕",
+    "slot": "a",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 4
+    },
+    "preco": 16,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:49:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kwwkkkkwwk",
+      "kbbbbbbbbk",
+      "kwwwwwwwwk",
+      ".kbbbbbbk.",
+      ".kwwwwwwk.",
+      ".kbbbbbbk.",
+      ".kwwwwwwk.",
+      ".kbbbbbbk.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema03": {
+    "tipo": "item",
+    "nome": "Gibão de Lona",
+    "icone": "🎽",
+    "slot": "a",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:48:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kssk..kssk",
+      "kssskksssk",
+      ".kssksssk.",
+      ".ksskyssk.",
+      ".kssksssk.",
+      ".ksskyssk.",
+      ".kssksssk.",
+      ".kssssssk.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema04": {
+    "tipo": "item",
+    "nome": "Casaco de Oficial",
+    "icone": "🧥",
+    "slot": "a",
+    "faixa": "intermediario",
+    "efeitos": {
+      "max": 6
+    },
+    "preco": 26,
+    "nota": "Já existe no jogo. Preço atual 26; a régua daria 24.",
+    "atualizadoEm": "2026-12-22T14:47:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kyyk..kyyk",
+      "krrrkkrrrk",
+      ".krryyrrk.",
+      ".krrykrrk.",
+      ".krryyrrk.",
+      ".krrykrrk.",
+      ".krryyrrk.",
+      ".krrrrrrk.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema05": {
+    "tipo": "item",
+    "nome": "Cota de Escamas",
+    "icone": "🐟",
+    "slot": "a",
+    "faixa": "intermediario",
+    "efeitos": {
+      "red": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:46:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kddk..kddk",
+      "kdcdkkdcdk",
+      ".kcdcdcdk.",
+      ".kdcdcdck.",
+      ".kcdcdcdk.",
+      ".kdcdcdck.",
+      ".kcdcdcdk.",
+      ".kdcdcdck.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema06": {
+    "tipo": "item",
+    "nome": "Manto de Vela",
+    "icone": "⛵",
+    "slot": "a",
+    "faixa": "intermediario",
+    "efeitos": {
+      "max": 3,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:45:00.000Z",
+    "linhas": [
+      "...kkkk...",
+      "..kwwwwk..",
+      ".kwwbbwwk.",
+      ".kwwwwwwk.",
+      "kwwwwwwwwk",
+      "kwwlwwlwwk",
+      "kwwlwwlwwk",
+      "kwlwwwwlwk",
+      "kwlwwwwlwk",
+      ".kkkkkkkk."
+    ]
+  },
+  "itema07": {
+    "tipo": "item",
+    "nome": "Peitoral de Cortiça",
+    "icone": "🪵",
+    "slot": "a",
+    "faixa": "intermediario",
+    "efeitos": {
+      "max": 4,
+      "healKill": 1
+    },
+    "preco": 26,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:44:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kook..kook",
+      "koookkoook",
+      ".koonoook.",
+      ".kooooonk.",
+      ".konooook.",
+      ".kooonook.",
+      ".knoooook.",
+      ".kooonook.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema08": {
+    "tipo": "item",
+    "nome": "Capa de Névoa",
+    "icone": "🥼",
+    "slot": "a",
+    "faixa": "forte",
+    "efeitos": {
+      "max": 4,
+      "red": 1
+    },
+    "preco": 45,
+    "nota": "Já existe no jogo. Preço atual 45; a régua daria 40.",
+    "atualizadoEm": "2026-12-22T14:43:00.000Z",
+    "linhas": [
+      "...kkkk...",
+      "..kcccck..",
+      ".kbbccbbk.",
+      ".kbbbbbbk.",
+      "kbbbbbbbbk",
+      "kblbbbblbk",
+      "kbbbbbbbbk",
+      "kcbbllbbck",
+      ".kcbbbbck.",
+      "..kkkkkk.."
+    ]
+  },
+  "itema09": {
+    "tipo": "item",
+    "nome": "Armadura de Casco",
+    "icone": "🐢",
+    "slot": "a",
+    "faixa": "forte",
+    "efeitos": {
+      "red": 2
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:42:00.000Z",
+    "linhas": [
+      "..kkkkkk..",
+      ".kggggggk.",
+      "kggkggkggk",
+      "kgkgkkgkgk",
+      "kggkggkggk",
+      "kgkgkkgkgk",
+      "kggkggkggk",
+      ".kggggggk.",
+      "..kyyyyk..",
+      "...kkkk..."
+    ]
+  },
+  "itema10": {
+    "tipo": "item",
+    "nome": "Sobretudo do Almirante",
+    "icone": "🎖️",
+    "slot": "a",
+    "faixa": "forte",
+    "efeitos": {
+      "max": 8,
+      "maxMp": 1
+    },
+    "preco": 44,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:41:00.000Z",
+    "linhas": [
+      ".kk....kk.",
+      "kyyk..kyyk",
+      "kyybkkbyyk",
+      ".kbbybbbk.",
+      ".kbbbbbbk.",
+      ".kbbybbbk.",
+      ".kbbbbbbk.",
+      ".kbbybbbk.",
+      ".kbbbbbbk.",
+      ".kkkkkkkk."
+    ]
+  },
+  "itemt01": {
+    "tipo": "item",
+    "nome": "Amuleto de Coral",
+    "icone": "🪸",
+    "slot": "t",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "Já existe no jogo.",
+    "atualizadoEm": "2026-12-22T14:40:00.000Z",
+    "linhas": [
+      "..k....k..",
+      "...k..k...",
+      "....kk....",
+      ".m..mm..m.",
+      ".m..mm..m.",
+      ".mm.mm.mm.",
+      "..mmmmmm..",
+      "...mmmm...",
+      "....mm....",
+      "....mm...."
+    ]
+  },
+  "itemt02": {
+    "tipo": "item",
+    "nome": "Anzol da Sorte",
+    "icone": "🪝",
+    "slot": "t",
+    "faixa": "inicial",
+    "efeitos": {
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:39:00.000Z",
+    "linhas": [
+      "....kk....",
+      "...kllk...",
+      "....klk...",
+      "....klk...",
+      "....klk...",
+      ".k..klk...",
+      "klk.klk...",
+      "kllkllk.y.",
+      ".klllk.yyy",
+      "..kkk...y."
+    ]
+  },
+  "itemt03": {
+    "tipo": "item",
+    "nome": "Concha Rajada",
+    "icone": "🐚",
+    "slot": "t",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:38:00.000Z",
+    "linhas": [
+      "..........",
+      "...kkkk...",
+      "..kwowok..",
+      ".kwowowok.",
+      "kowowowowk",
+      "kowowowowk",
+      ".kowowowk.",
+      "..kowowk..",
+      "...kkkk...",
+      ".........."
+    ]
+  },
+  "itemt04": {
+    "tipo": "item",
+    "nome": "Bússola Quebrada",
+    "icone": "🧭",
+    "slot": "t",
+    "faixa": "intermediario",
+    "efeitos": {
+      "red": 1
+    },
+    "preco": 24,
+    "nota": "Já existe no jogo.",
+    "atualizadoEm": "2026-12-22T14:37:00.000Z",
+    "linhas": [
+      "...kkkk...",
+      "..kyyyyk..",
+      ".kywwwwyk.",
+      "kywwrwwwyk",
+      "kywwrkwwyk",
+      "kywwkwwwyk",
+      "kywwwlwwyk",
+      ".kywwwwyk.",
+      "..kyyyyk..",
+      "...kkkk..."
+    ]
+  },
+  "itemt05": {
+    "tipo": "item",
+    "nome": "Pérola Turva",
+    "icone": "⚪",
+    "slot": "t",
+    "faixa": "intermediario",
+    "efeitos": {
+      "maxMp": 2
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:36:00.000Z",
+    "linhas": [
+      "..k....k..",
+      "..k....k..",
+      "...k..k...",
+      "....kk....",
+      "...kllk...",
+      "..klwllk..",
+      "..kllllk..",
+      "..kllldk..",
+      "...kddk...",
+      "....kk...."
+    ]
+  },
+  "itemt06": {
+    "tipo": "item",
+    "nome": "Medalhão do Imediato",
+    "icone": "🏅",
+    "slot": "t",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:35:00.000Z",
+    "linhas": [
+      "..kk..kk..",
+      "..krk.krk.",
+      "...krkrk..",
+      "....krk...",
+      "...kyyyk..",
+      "..kyykyyk.",
+      "..kykkkyk.",
+      "..kyykyyk.",
+      "...kyyyk..",
+      "....kkk..."
+    ]
+  },
+  "itemt07": {
+    "tipo": "item",
+    "nome": "Olho de Vidro",
+    "icone": "👁️",
+    "slot": "t",
+    "faixa": "intermediario",
+    "efeitos": {
+      "maxMp": 1,
+      "max": 3
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:34:00.000Z",
+    "linhas": [
+      "..........",
+      "...kkkk...",
+      "..kwwwwk..",
+      ".kwwccwwk.",
+      ".kwckkcwk.",
+      ".kwckkcwk.",
+      ".kwwccwwk.",
+      "..kwwwwk..",
+      "...kkkk...",
+      ".........."
+    ]
+  },
+  "itemt08": {
+    "tipo": "item",
+    "nome": "Dobrão Amaldiçoado",
+    "icone": "🪙",
+    "slot": "t",
+    "faixa": "forte",
+    "efeitos": {
+      "atk": 1,
+      "max": 2
+    },
+    "preco": 42,
+    "nota": "Já existe no jogo. Pela régua vale 20 dobrões: para merecer a faixa forte, a proposta é subir para +2 ATQ e +4 vida. Preço atual 42; a régua daria 20.",
+    "atualizadoEm": "2026-12-22T14:33:00.000Z",
+    "linhas": [
+      "...kkkk...",
+      "..kyyyyk..",
+      ".kyyyyyyk.",
+      "kyypyypyyk",
+      "kyypyypyyk",
+      "kyyyyyyyyk",
+      "kyppppppyk",
+      ".kyyyyyyk.",
+      "..kyyyyk..",
+      "...kkkk..."
+    ]
+  },
+  "itemt09": {
+    "tipo": "item",
+    "nome": "Coração do Kraken",
+    "icone": "🐙",
+    "slot": "t",
+    "faixa": "forte",
+    "efeitos": {
+      "maxMp": 2,
+      "red": 1
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:32:00.000Z",
+    "linhas": [
+      "..........",
+      ".kk...kk..",
+      "kppk.kppk.",
+      "kpppkpppk.",
+      "kpmpppppk.",
+      ".kpppppk..",
+      "..kpppk...",
+      ".k.kpk.k..",
+      "kpk.k.kpk.",
+      ".k.....k.."
+    ]
+  },
+  "itemt10": {
+    "tipo": "item",
+    "nome": "Olho da Tempestade",
+    "icone": "🌩️",
+    "slot": "t",
+    "faixa": "forte",
+    "efeitos": {
+      "range": 1,
+      "maxMp": 1
+    },
+    "preco": 42,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:31:00.000Z",
+    "linhas": [
+      "..........",
+      "..kkk.kk..",
+      ".klllkllk.",
+      "klllllllk.",
+      "kllllllllk",
+      ".kkkykkkk.",
+      "...kyyk...",
+      "..kyyk....",
+      "...kyk....",
+      "....k....."
+    ]
+  },
+  "itemb01": {
+    "tipo": "item",
+    "nome": "Sandálias de Corda",
+    "icone": "🩴",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:30:00.000Z",
+    "linhas": [
+      "..........",
+      "..........",
+      "....yy....",
+      "...y..y...",
+      "..yy..yy..",
+      ".yy.yy.yy.",
+      "knnnnnnnnk",
+      "knnnnnnnnk",
+      ".kkkkkkkk.",
+      ".........."
+    ]
+  },
+  "itemb02": {
+    "tipo": "item",
+    "nome": "Tamancos de Convés",
+    "icone": "👞",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 4
+    },
+    "preco": 16,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:29:00.000Z",
+    "linhas": [
+      "..........",
+      "..........",
+      "..........",
+      "..kkkk....",
+      ".knnnnkk..",
+      ".knnnnnnk.",
+      "knnnnnnnnk",
+      "knnnnnnnnk",
+      "kkkk.kkkkk",
+      ".........."
+    ]
+  },
+  "itemb03": {
+    "tipo": "item",
+    "nome": "Botas de Bico de Ferro",
+    "icone": "🥾",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "O ataque vem do chute.",
+    "atualizadoEm": "2026-12-22T14:28:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..knnk....",
+      "..knnk....",
+      "..knnk....",
+      "..knnk....",
+      "..knnkkk..",
+      "..knnnllk.",
+      "..knnnlllk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb04": {
+    "tipo": "item",
+    "nome": "Botas de Convés",
+    "icone": "👢",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "mov": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:27:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..kddk....",
+      "..kddk....",
+      "c.kddk....",
+      "..kddk....",
+      "cckddkkk..",
+      "..kdddddk.",
+      "c.kddddddk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb05": {
+    "tipo": "item",
+    "nome": "Galochas de Tempestade",
+    "icone": "☔",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "red": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:26:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..kyyk....",
+      "..kyyk....",
+      "..kyyk....",
+      "..kyyk....",
+      "..kyykkk..",
+      "..kyyyyyk.",
+      "..kyyyyyyk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb06": {
+    "tipo": "item",
+    "nome": "Botas de Cano Alto",
+    "icone": "👢",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "max": 6
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:25:00.000Z",
+    "linhas": [
+      ".kkkkkk...",
+      ".krrrrk...",
+      "..krrk....",
+      "..krrk....",
+      "..krrk....",
+      "..krrk....",
+      "..krrkkk..",
+      "..krrrrrk.",
+      "..krrrrrrk",
+      "..kkkkkkkk"
+    ]
+  },
+  "itemb07": {
+    "tipo": "item",
+    "nome": "Botas de Marujo",
+    "icone": "🥾",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "mov": 1,
+      "max": 2
+    },
+    "preco": 32,
+    "nota": "O intermediário mais caro.",
+    "atualizadoEm": "2026-12-22T14:24:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..kwwk....",
+      "..kbbk....",
+      "..kbbk....",
+      "..kbbk....",
+      "..kbbkkk..",
+      "..kbbbbbk.",
+      "..kbbbbbbk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb08": {
+    "tipo": "item",
+    "nome": "Botas de Sete Léguas",
+    "icone": "💨",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 2
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:23:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "wwkggk....",
+      ".wkggk....",
+      "wwkggk....",
+      "..kggk....",
+      "..kggkkk..",
+      "..kgggggk.",
+      "..kggggggk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb09": {
+    "tipo": "item",
+    "nome": "Botas do Contramestre",
+    "icone": "⚓",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 1,
+      "red": 1
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:22:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..kllk....",
+      "..kddk....",
+      "..kyyk....",
+      "..kddk....",
+      "..kddkkk..",
+      "..kdddllk.",
+      "..kddddllk",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemb10": {
+    "tipo": "item",
+    "nome": "Botas de Maré",
+    "icone": "🌊",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 1,
+      "max": 5
+    },
+    "preco": 44,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:21:00.000Z",
+    "linhas": [
+      "..kkkk....",
+      "..kcck....",
+      "..kbbk....",
+      "..kcck....",
+      "..kbbk....",
+      "..kbbkkk..",
+      "..kbccbbk.",
+      "..kccbbcck",
+      "..kkkkkkkk",
+      ".........."
+    ]
+  },
+  "itemw11": {
+    "tipo": "item",
+    "nome": "Sabre Fantasma do CAPITÃO!!",
+    "icone": "☠️",
+    "slot": "w",
+    "faixa": "epico",
+    "efeitos": {
+      "atk": 3,
+      "range": 1,
+      "healKill": 2
+    },
+    "preco": 86,
+    "nota": "Drop fixo do CAPITÃO!! Vesbend. Não é vendido.",
+    "atualizadoEm": "2026-12-22T14:20:00.000Z",
+    "linhas": [
+      "........kk",
+      ".......kck",
+      "......kcwk",
+      ".....kcwk.",
+      "....kcwk..",
+      "c..kcwk...",
+      ".kkcwk..c.",
+      "kppkk.....",
+      ".kpk..c...",
+      "..k......."
+    ]
+  }
+}

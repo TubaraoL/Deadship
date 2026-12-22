@@ -1,0 +1,519 @@
+# Plano de desenvolvimento — progresso salvo, novo nome e Modo História
+
+Status: fases 0, 1, 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. Nenhuma fase foi implementada. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+
+Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
+
+## Ponto de retomada
+
+**Atualizado em 22/12/2026.** Quem retomar o trabalho começa por aqui.
+
+### Onde estamos
+- O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. **Nenhuma foi implementada no jogo.**
+- As fases **3 a 7** são rascunho e ainda não foram revisadas.
+- O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
+
+### Próximo passo
+**Implementar a Fase 1** (novo nome). É a primeira da ordem abaixo.
+
+Antes disso, uma pendência de organização: o plano, o ateliê e as mudanças em `package.json` e `.gitignore` ainda **não foram commitados** e estão na branch `main` local. O commit é feito pelo dono do repositório local, numa branch própria (sugestão: `chore/plano-e-atelie`).
+
+### Ordem de implementação decidida
+As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
+
+| Ordem | Fase | Branch sugerida | Depende de |
+|---|---|---|---|
+| 1 | Fase 1 — Novo nome | `feat/novo-nome` | — |
+| 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar | `feat/progresso-salvo` | — |
+| 3 | Fase 2A — Modo História ativado | `feat/historia-base` | Fase 0 |
+| 4 | Fase 2B — Recompensas e itens | `feat/itens-e-recompensas` | Fase 2A |
+
+Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
+
+### O que muda por fazer a 2A e a 2B antes da 3
+- **Sem minibosses ainda:** no Arco 1 o chefe fica acessível direto, sem a porta trancada. O fim do arco mostra a tela provisória "Arco 1 concluído".
+- **Itens fortes no História:** eles só caem de miniboss, então só aparecem a partir da Fase 3. Até lá, o História entrega iniciais, intermediários e o épico do Vesbend. No Arcade, o Vesbend já dá um forte por ciclo.
+- **Lista de itens:** é implementada como está em `tools/atelie/rascunhos.json`. A revisão do autor pode ajustar nomes e números depois, sem mudar a estrutura.
+
+### Decisões que ainda precisam ser tomadas, na hora de implementar
+- **Fase 2B:** como a tela de equipamentos mostra o 4º espaço (bota); se os ícones em pixel art substituem os emojis em todo o jogo ou só em parte; a proposta de mudar o Dobrão Amaldiçoado; os pesos dos efeitos novos.
+- **Fases 3 a 7:** todas as "Decisões em aberto" listadas em cada fase.
+
+### Como o trabalho é feito
+- **Uma fase por vez**, cada uma numa branch e num PR, testada no preview da Vercel antes do merge.
+- **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
+- **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
+- **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`.
+- **Arte e itens novos** são preparados no Ateliê (`npm run atelie`) antes de entrar no código.
+
+## Registro do que já foi feito
+
+### Migração e publicação (concluída e no ar)
+- O projeto saiu da Manus e foi para a **Vercel**, com o banco **Neon Postgres**, os dois em São Paulo. PR #2, já mesclado na `main`.
+- A API do ranking foi reescrita em **Hono, Zod e TypeScript**, numa função em `/api`, com os testes em `test/`.
+- O jogo virou **PWA**: instalável, em tela cheia e retrato, jogável offline, com fila de resultados que são enviados quando a conexão volta.
+- Domínio de produção: `deadship.vercel.app`. Regra de limite de envios configurada no firewall da Vercel.
+- A descrição técnica está em `docs/architecture.md` e `docs/requirements.md`.
+
+### Planejamento (este documento)
+- Plano em fases escrito a partir da especificação do Modo História.
+- Revisão das fases 0, 1, 2A e 2B concluída, com as decisões registradas em cada fase.
+- A Fase 2 original foi dividida em 2A (mapa, dificuldade, morte) e 2B (recompensas e itens).
+
+### Ateliê do Vesbend (pronto, sem commit)
+- Ferramenta local em `tools/atelie/`, aberta com `npm run atelie`. Ver `tools/atelie/README.md`.
+- Catálogo da arte e dos dados atuais do jogo, lidos direto do código.
+- Bancada para desenhar sprites de 10×10 e montar itens, com a régua de poder e preço.
+- Lista dos **41 itens** (40 mais o épico do Vesbend), cada um com ícone em pixel art e o brilho da faixa.
+
+## Visão geral
+
+| Fase | Entrega | Tamanho | Depende de |
+|---|---|---|---|
+| 0 | Progresso salvo, Nick lembrado, abas de modo e botão de instalar na primeira tela | M | — |
+| 1 | Novo nome: *O Navio Amaldiçoado do CAPITÃO!! Vesbend* | P | — |
+| 2A | Modo História ativado: mapa 12×3, dificuldade por salas, morte e checkpoint de arco | G | 0 |
+| 2B | Recompensas e itens: cadência de cartas e itens, botas, 40 itens, épico de chefe | G | 2A |
+| 3 | Minibosses (Midna, Nayru, Luna), portal, porta trancada → Loja → Boss | G | 2A, 2B |
+| 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
+| 5 | Arco 2 — Floresta, estética de fogo, cobras de fogo e Minsay a Fênix | G | 3, 4 |
+| 6 | Final da Minsay: caixa de texto estilo Game Boy, evento dos 25% e retrato | M | 5 |
+| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6 |
+
+Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
+
+## Como o jogo funciona hoje (o que o plano precisa respeitar)
+
+- **Tudo em `public/index.html`**: um arquivo só, com as regras em objetos `CONFIG_*` e os números de balanceamento marcados com `// BALANCE`.
+- **Estado da partida** no objeto `G` (herói, salas, inimigos, cartas, ouro). Nada dele é salvo: fechar o jogo perde a partida. Só o Nick (`shipdeadNick`) e o melhor ciclo (`cp5`) ficam no `localStorage`.
+- **Nick**: fica salvo, mas a variável `nickConfirmed` começa falsa a cada abertura, então o jogo pede o Nick de novo toda vez (isso está escrito como requisito em `docs/requirements.md`).
+- **Mapa** (`genMap`): gerado inteiro no início, numa grade fixa de 6×3 com 10 a 14 salas; entrada à esquerda, chefe à direita. O minimapa desenha essa grade num canvas de 108×54.
+- **Dificuldade** (`mk`, `enemyPlan`): depende do ciclo (`G.cy`), da seção do navio (Proa/Meio/Popa, pela coluna da sala) e do "calor" (`G.heat`, que sobe quando a sala é limpa sem dano e desce quando o jogador sofre).
+- **Inimigos**: três comuns (Marujo, Craca Viva, Canhoneiro) e o chefe Capitão Vesbend, que convoca Marujos. Sprites são desenhos de 10×10 feitos em código.
+- **Fim de sala de chefe** (`win`): mostra "Ciclo concluído" e `loop()` recomeça o navio mais forte. **Morte** (`lose`): envia o resultado ao ranking.
+- **Visual**: as cores do piso mudam por seção (`FLR`), mas o mar, as molduras e o resto estão fixos dentro de `draw()`.
+- **Ranking**: uma tabela só, com andar, salas e nível. Não existe o conceito de "modo".
+
+---
+
+## Fase 0 — Progresso salvo, Nick lembrado e instalar na primeira tela
+
+**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada.
+
+**Objetivo:** quem fecha o jogo volta de onde parou, sem digitar o Nick de novo, e o convite para instalar o app aparece logo na primeira tela. A fase já nasce preparada para dois modos de jogo.
+
+### Regras decididas
+
+**Abertura e tela inicial**
+- Com um Nick válido salvo, o jogo abre direto na tela inicial. Ao lado de "Nick: Fulano" há um "Trocar Nick".
+- A tela inicial tem **um bloco só, com uma aba por modo** em cima: **[HISTÓRIA] [ARCADE]**. Trocar de aba troca o conteúdo do bloco e a viagem salva daquele modo.
+- A aba História já aparece nesta fase e mostra **"EM BREVE"** até a Fase 2.
+- Ao abrir, fica selecionada a aba do último modo jogado (Arcade no primeiro acesso).
+
+```text
+Nick: Fulano · [Trocar Nick]
+┌─ [HISTÓRIA] ─ [ARCADE] ────────────┐
+│ [Continuar viagem]                 │
+│  Assassino · andar 2 · 5 salas     │
+│ [Nova viagem]                      │
+└────────────────────────────────────┘
+[📲 Instalar app]
+TOP 10 GERAL …
+```
+
+- **Com viagem salva:** "Continuar viagem" com o resumo (classe, andar, salas limpas) e "Nova viagem".
+- **Sem viagem salva:** o carrossel de classes e o "Zarpar", como hoje.
+- **"Nova viagem" com viagem salva:** pede confirmação ("Abandonar a viagem atual?"). Ao confirmar, a viagem abandonada envia o resultado ao ranking, como se tivesse terminado ali, e é apagada. Em seguida aparece o carrossel.
+- A classe da viagem salva não pode ser trocada ao continuar.
+
+**Quando o jogo salva: "fora de combate"**
+- Ao entrar numa sala.
+- Ao limpar a sala.
+- Ao comprar, equipar, descansar, pegar uma carta ou escolher a melhoria de nível.
+- **Durante o combate, nada é salvo.** Quem fechar o app no meio de uma luta volta ao momento em que entrou na sala, com a vida, a mana e os equipamentos que tinha ali. Uma troca de equipamento feita durante a luta só fica valendo se a sala for limpa.
+- Limitação aceita por enquanto: fechar o app permite refazer um combate que ia mal.
+
+**Janelas abertas ao fechar o app**
+- As obrigatórias reabrem ao continuar: escolha de melhoria ao subir de nível e "Ciclo concluído".
+- As opcionais (loja, menu, equipamentos) voltam fechadas; o que já foi comprado ou equipado fica valendo.
+
+**Fim de viagem (Arcade)**
+- Ao morrer, a viagem salva é apagada e o resultado vai para o ranking, como hoje.
+- Ao vencer o chefe, o save continua e segue para o próximo ciclo.
+- A regra de morte do História é diferente e está na Fase 2.
+
+**Nick**
+- A viagem em andamento conta para o Nick que estiver ativo quando ela terminar (comportamento de hoje).
+
+**Instalar o app**
+- O botão "📲 Instalar app" (e a dica do iPhone) aparece abaixo do cartão do Nick, na primeira tela, e continua na tela inicial enquanto o app não estiver instalado.
+
+**Atualizações do jogo**
+- Mudança compatível (campo novo): a viagem salva continua valendo, com valores padrão.
+- Mudança incompatível: a viagem é descartada com o aviso "Sua viagem anterior não pôde ser recuperada após a atualização". Nunca travar a abertura.
+
+**Estrutura do save**: três gavetas por modo; só a primeira é usada nesta fase.
+
+```text
+save (com número de versão)
+├── arcade
+│   └── viagem em andamento        ← Fase 0
+└── historia                       ← Fase 2
+    ├── viagem em andamento
+    ├── checkpoint do arco
+    └── status acumulados (sobrevivem à morte)
+```
+
+- O save fica só no aparelho, sem sincronizar entre dispositivos.
+- O `runId` da viagem é salvo junto, para o ranking não contar a mesma viagem duas vezes.
+
+### Onde mexe
+- `showNickPrompt` e `showTitle` (abas, bloco do modo, instalar), `newGame`, `lose`.
+- Pontos de gravação: `enter` (entrada na sala), `win` (sala limpa), `buy`, as funções de equipar e desequipar, `interact` (descanso), a coleta de cartas e `applyUpgrade`.
+- **Carregar** é restaurar o estado e chamar `enter` na sala salva, pelo mesmo lado de entrada: se a sala não estava limpa, os inimigos nascem de novo.
+- Fica fora do save, por ser derivado ou não serializável: os `Set` (`G.obs`, `G.spk`), `G.modal`, os retornos de função (`G.afterLevel`, `G.back`) e os efeitos visuais (`FX`, `FL`). `enter` já recria os `Set` e religa `G.drops` e `G.stock` à sala.
+- `docs/requirements.md`: o requisito "Nick solicitado a cada sessão" muda.
+
+### Como validar
+- Fechar e reabrir: explorando, no meio de um combate (deve voltar à entrada da sala), logo após limpar a sala, na loja depois de comprar, com melhoria de nível pendente, na tela "Ciclo concluído" e logo após morrer.
+- "Nova viagem" com viagem salva: confirmação, resultado no ranking e save apagado.
+- Trocar de aba: Arcade mostra a viagem salva; História mostra "EM BREVE".
+- Abrir o jogo com um save de versão incompatível e com um save corrompido.
+- Instalar pelo botão da primeira tela e pelo da tela inicial.
+- Arcade com as mesmas regras de hoje.
+
+### Riscos
+- Save corrompido travar a abertura: carregar sempre com proteção e cair para "Nova viagem".
+- Salvar com alguma janela obrigatória aberta e não reabri-la ao continuar, deixando o jogador preso (por exemplo, na sala do chefe já vencida).
+
+---
+
+## Fase 1 — Novo nome
+
+**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada. **É a primeira a ser implementada**, antes da Fase 0.
+
+**Objetivo:** o jogo passa a se chamar **O Navio Amaldiçoado do CAPITÃO!! Vesbend** em todos os lugares que o jogador vê.
+
+### Regras decididas
+
+**Nome do jogo**
+- Título da aba do navegador e nome completo no manifesto do app: "O Navio Amaldiçoado do CAPITÃO!! Vesbend".
+- **Cabeçalho do jogo em duas linhas**, com a quebra fixa (o nome tem 40 caracteres e não cabe numa linha na fonte pixelada):
+
+```text
+O Navio Amaldiçoado
+do CAPITÃO!! Vesbend
+```
+
+- **Nome curto do app** (embaixo do ícone e no título para iPhone): **"Vesbend"**.
+
+**Nome do chefe**
+- O personagem passa a ser **"CAPITÃO!! Vesbend"** onde é citado pelo nome: o nome do inimigo, a mensagem de vitória e o rótulo do console ("☠ CAPITÃO!! VESBEND ☠", no lugar de "☠ CAPTAIN VESBEND ☠").
+- O que cita só "o Capitão" fica como está: "Cabine do Capitão", "Cutelo do Capitão", "Bandana do Capitão" e "O Capitão convoca um Marujo!".
+
+**Descrição da página**
+- A etiqueta atual (`claude:search`, desatualizada) dá lugar a uma descrição padrão:
+  > Dungeon crawler tático por turnos num navio pirata amaldiçoado. Escolha entre seis classes, explore sala a sala, monte seu baralho e enfrente o CAPITÃO!! Vesbend. Pixel art, jogável offline.
+- O manifesto recebe o mesmo texto em versão curta. O Modo História entra na descrição quando for lançado.
+
+**O que não muda**
+- O endereço `deadship.vercel.app` e o `id` do PWA (trocar obrigaria todo mundo a reinstalar).
+- O nome do repositório, do projeto na Vercel e do pacote (`ship-of-the-dead`).
+- As tabelas do banco e as chaves salvas no aparelho (`shipdead…`).
+
+### Onde mexe
+- `public/index.html`: `<title>`, a etiqueta de descrição, o título para iPhone, o `<h1>`, o rótulo do console (`#gbt`), o nome do inimigo em `FOES` e a mensagem de vitória em `win`.
+- `public/manifest.webmanifest`: `name`, `short_name` e `description`.
+- `public/sw.js`: comentário do topo e `VERSION` de `v1` para `v2`, porque o manifesto muda.
+- `docs/requirements.md` e `docs/architecture.md`: nome do jogo.
+
+### Como validar
+- Busca por "Ship", "Dead" e "CAPTAIN" sem resultados visíveis ao jogador.
+- Cabeçalho em duas linhas, sem cortar, em 320, 360 e 390 px de largura; conferir que a segunda linha não empurra os controles para fora da tela.
+- Nome do chefe no combate e na mensagem de vitória.
+- Instalar o app e conferir o nome "Vesbend" embaixo do ícone.
+
+### Avisos
+- **Quem já instalou:** no Android, o nome embaixo do ícone é atualizado sozinho, mas pode levar um dia ou mais. No iPhone, o nome antigo fica até a pessoa remover e adicionar de novo.
+
+---
+
+## Fase 2A — Modo História ativado: mapa, dificuldade, morte e checkpoint
+
+**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada.
+
+**Objetivo:** a aba **História** passa a funcionar ao lado do **Arcade**. O História fica jogável do início ao chefe do Arco 1, com mapa maior, dificuldade crescendo a cada sala e a regra própria de morte. Minibosses, estética e Arco 2 vêm nas fases seguintes; recompensas e itens, na Fase 2B.
+
+### Regras decididas
+
+**Mapa**
+- O mapa inteiro é sorteado quando o jogador entra no arco e é revelado conforme ele explora. A cada nova tentativa, depois de morrer, o mapa é sorteado de novo.
+- Formato "navio comprido": grade de **12×3** (dois mapas do Arcade emendados), com **20 a 28 salas**. Entrada na proa (esquerda), chefe na popa (direita).
+- Salas de apoio no meio do mapa: **2 lojas, 2 descansos e 2 salas duplas**, um de cada em cada metade. A Loja antes do chefe (Fase 3) é uma terceira.
+- **Minimapa:** janela de 6 colunas que acompanha o jogador, no tamanho de hoje. O mapa completo fica no menu.
+
+**Dificuldade**
+- O **tier** sobe 1 a cada **sala de combate nova**. Entrada, lojas e descansos são neutras. Revisitar uma sala não conta.
+- O chefe usa sempre o tier máximo do arco.
+- Curva inicial, com o Arcade como régua:
+  - tier 0 = começo do Arcade (3 inimigos por sala, vida e dano base);
+  - último tier do Arco 1 = fim do 2º ciclo do Arcade (5 inimigos por sala, cerca de +5 de vida e +1 de dano);
+  - crescimento dividido igualmente entre as salas.
+- "Mais agressivos": a chance de acerto dos inimigos sobe até 100% e, no terço final do arco, eles ganham +1 de movimento.
+- O "calor" (dificuldade que reage ao desempenho) fica **desligado** no História.
+- Os números ficam em `CONFIG_STORY`, marcados `// BALANCE`, e são revistos na Fase 7.
+
+**Morte e checkpoint (modelo híbrido)**
+- Fechar o app, nos dois modos, continua da sala em que o jogador estava (regra de salvamento da Fase 0).
+- Ao concluir um arco, o jogo grava um **checkpoint**: cartas de habilidade, itens, ouro e poções. As cartas de equipamento se desfazem na troca de arco e não entram.
+- Morrer no História volta ao início do arco atual:
+  - cartas, itens, ouro e poções voltam ao que eram no checkpoint (só se perde o que foi ganho no arco);
+  - os **status acumulados** ficam: nível, experiência e melhorias escolhidas ao subir de nível (dano, vida, ataques por turno, movimento);
+  - o herói volta com vida e mana cheias.
+- Morrer no Arco 1, que ainda não tem checkpoint, volta ao início só com a carta da classe, mantendo os status.
+- A tela de derrota oferece "Tentar de novo". Nada é enviado ao ranking.
+
+**Classe e recomeço**
+- A classe é escolhida ao começar a história e vale até o fim. Os status acumulados pertencem àquela história.
+- "Recomeçar a história do zero" pede confirmação, apaga checkpoint e status e deixa escolher outra classe.
+
+**Fim do Arco 1 nesta fase**
+- Ao vencer o Vesbend: tela "Arco 1 concluído", com o checkpoint gravado.
+- Enquanto o Arco 2 não existir, a aba História mostra "Arco 2 em breve" e "Recomeçar a história do zero".
+
+**Código**
+- O código novo do História vai para um arquivo próprio (`public/historia.js`), legível, carregado pelo `index.html`. O Arcade continua onde está.
+- O service worker é ajustado para esse arquivo também ser atualizado sozinho (hoje, arquivos que não são a página ficam em cache até o `VERSION` mudar).
+
+### Onde mexe
+- `showTitle` (aba História), `newGame`, `mk`, `enemyPlan`, `secOf`, `mmap`, `win`, `lose`.
+- Novo: `public/historia.js` (gerador de mapa 12×3, tier, checkpoint), `CONFIG_STORY`, e `public/sw.js`.
+
+### Como validar
+- Arcade idêntico: mesmas salas, dificuldade e ranking.
+- Vários mapas do História sorteados, sempre com caminho da entrada ao chefe e com as salas de apoio nas duas metades.
+- Tier subindo só em sala de combate nova; loja, descanso e revisita não contam.
+- Morrer no Arco 1: volta ao início com os status e sem cartas além da de classe.
+- Salvar e continuar no meio do arco; "Recomeçar a história do zero".
+
+### Riscos
+- Balanceamento: a curva é um ponto de partida e precisa de partidas reais.
+- Regressão no Arcade, que compartilha `mk` e `enemyPlan`.
+
+---
+
+## Fase 2B — Recompensas e itens
+
+**Status:** revisada em 22/12/2026. Regras fechadas; a lista de itens está rascunhada e aguarda revisão do autor. Ainda não implementada.
+
+**Objetivo:** o História ganha uma cadência própria de cartas e itens, e o jogo passa de 9 para 40 itens, criados no **Ateliê do Vesbend**, a ferramenta local em `tools/atelie/` (ver "Assuntos que atravessam as fases").
+
+### Regras decididas
+
+**Cadência no História** (contando só salas de combate limpas; repete a cada 4)
+
+| Sala limpa | 1ª | 2ª | 3ª | 4ª |
+|---|---|---|---|---|
+| Recompensa | — | carta | item | carta |
+
+- Uma carta a cada 2 salas e um item a cada 4, sempre numa sala sem carta. Toda sala continua dando ouro, vida e mana.
+- **Sala dupla:** dá sempre uma carta e um item, fora da cadência.
+- **Cartas de equipamento:** valem pelo arco inteiro e se desfazem ao passar para o arco seguinte.
+
+**Faixas de item**
+- Três faixas: **iniciais**, **intermediários** e **fortes**. Os 9 itens de hoje ficam, distribuídos 3 por faixa.
+- **Fortes só caem de chefe e miniboss.** Lojas vendem iniciais e intermediários.
+- Iniciais e intermediários caem por sorte, e a chance muda com o avanço no arco:
+
+| Ponto do arco | Inicial | Intermediário |
+|---|---|---|
+| Começo | 80% | 20% |
+| Meio | 50% | 50% |
+| Fim | 20% | 80% |
+
+- O sorteio nunca entrega um item que o jogador já tem. O item vai para o inventário e é equipado pelo menu.
+- **Minibosses:** cada um dá 1 item forte (isso resolve a recompensa de miniboss da Fase 3).
+- **Chefe do arco:** tem um **item épico de drop fixo** (por exemplo, a arma do Capitão), melhor que os fortes dos minibosses.
+
+**Efeitos**
+- Itens são **bônus puros, sem desvantagem**; é o que os diferencia das cartas de equipamento.
+- Efeitos possíveis: ataque, vida máxima e redução de dano em qualquer faixa; movimento, mana máxima e cura ao abater a partir de intermediário; alcance só em fortes e épicos.
+- Intermediários e fortes podem combinar **dois efeitos** (alcance e mana, dano e mana, vida e redução, e assim por diante).
+- **Botas:** novo tipo de item, voltado a movimento. O herói passa a ter 4 espaços: arma, armadura, amuleto e bota.
+
+**Arcade**
+- O Arcade **também recebe os itens novos**. O ranking ainda não tem jogadores, então mudar o equilíbrio agora não afeta ninguém.
+
+**Quantidade e faixas (decidido)**
+- **40 itens:** 12 iniciais, 16 intermediários e 12 fortes (3, 4 e 3 por tipo), mais **1 épico por chefe**.
+- **Efeitos por faixa:** inicial com 1; intermediário e forte com até 2; épico com até 3.
+- **Chefe:** dá só o épico, fixo. Os fortes ficam com os minibosses.
+- **Arcade:** a loja vende iniciais e intermediários; o Vesbend dá um forte sorteado a cada ciclo e o épico na primeira vitória.
+- **Bota no herói:** camada visual própria, nos pés, desenhada no Ateliê. A tela de equipamentos ganha o 4º espaço.
+
+### Lista dos itens
+- A lista dos **41 itens** (40 mais o épico do Vesbend) está em `tools/atelie/rascunhos.json` e aparece na seção Itens do Ateliê, com nome, tipo, faixa, efeitos, preço e anotação.
+- Cada item tem um **ícone em pixel art de 10×10**, na paleta do jogo, guardado junto com o item. Hoje o jogo mostra os itens com emoji; levar os ícones para o jogo faz parte desta fase.
+- **Cor de cada faixa**, usada como um brilho leve em volta do ícone: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
+- Os preços dos itens novos seguem a régua tirada dos itens atuais: +1 de ataque = 12 dobrões, +3 de vida = 12, +1 de redução = 24. Para os efeitos novos, a proposta é: movimento 24, mana máxima 12, cura ao abater 10 e alcance 30.
+- Os 9 itens atuais mantêm o preço de hoje. Três deles ficam um pouco acima da régua, o que é aceitável.
+
+### Decisões em aberto
+1. **Revisão da lista** com o autor: nomes, efeitos e preços.
+2. **Dobrão Amaldiçoado.** Hoje dá +1 de ataque e +2 de vida por 42 dobrões; pela régua valeria 20. ➡️ Subir para +2 de ataque e +4 de vida, para merecer a faixa forte.
+3. **Épico da Minsay.** Ela não é derrotada (o evento dos 25% encerra a luta), então não tem drop. ➡️ Sem épico por enquanto; reavaliar se a história ganhar continuação.
+4. **Pesos dos efeitos novos** (movimento, mana, cura ao abater, alcance) são proposta e só se confirmam jogando.
+
+### Como validar
+- Cadência: 8 salas de combate limpas dão 4 cartas e 2 itens, nas posições da tabela.
+- Nenhum item forte na loja nem em sala comum; nenhum item repetido.
+- Itens com dois efeitos aplicam e removem os dois ao equipar e desequipar.
+- Bota equipada soma movimento e aparece no herói.
+
+---
+
+## Fase 3 — Minibosses, portal e porta do chefe
+
+**Objetivo:** o Arco 1 ganha a estrutura completa: achar e derrotar os três minibosses abre a porta para a Loja e o chefe.
+
+**O que entra**
+- **Três minibosses**, cada um na sua sala, espalhados pelo mapa em ordem aleatória:
+  - **Midna** — gato grande branco, água: forte, ataques de água.
+  - **Nayru** — gata branca esguia, ar: rápida e ágil.
+  - **Luna** — cachorra musculosa, terra: entra dentro da terra.
+- Mais fortes que os inimigos comuns e mais fracos que o chefe; a força acompanha o tier do momento em que são encontrados.
+- **Portal na derrota:** em vez de morrer, abre um portal no chão e o miniboss é teleportado. O mesmo vale para o Vesbend no fim do Arco 1.
+- **Porta trancada:** só abre com os três derrotados → **Loja** (sala neutra: não sobe tier e mantém o visual do ponto em que o jogador chegou) → **Boss**.
+- Indicador de progresso (0/3) no HUD e no minimapa.
+
+**Onde mexe:** `FOES`, `CONFIG_FOES`, `SP` (sprites), o turno dos inimigos (comportamentos novos), `die`, o gerador do História e `mmap`.
+
+**Decisões em aberto**
+1. **Mecânica exata de cada miniboss.** A especificação dá o tema. Proposta inicial:
+   - Midna: jato em linha a distância, que empurra o herói;
+   - Nayru: movimento alto e dois ataques por turno, com pouca vida;
+   - Luna: some no chão por um turno (não pode ser atingida) e emerge ao lado do herói.
+   ➡️ Validar com o autor do jogo antes de implementar.
+2. **Recompensa por miniboss.** Decidido na revisão da Fase 2: cada miniboss dá 1 item forte.
+3. **Portal do Vesbend no Arcade.** ➡️ Só no História; no Arcade ele continua "se desfazendo em névoa".
+4. **Onde fica a porta trancada.** ➡️ Numa sala de passagem fixa antes da Loja, visível no minimapa desde cedo.
+5. **Quem desenha os sprites.** São grades de 10×10 em código. ➡️ Eu proponho os rascunhos e o autor aprova ou redesenha.
+
+**Como validar:** os três sempre presentes e alcançáveis; porta fechada com 2/3 e aberta com 3/3; Loja sem subir tier; animação do portal; salvar e continuar com 1 ou 2 derrotados.
+
+**Riscos:** os comportamentos novos mexem no turno dos inimigos, a parte mais delicada do código; minibosses fáceis ou impossíveis conforme o tier em que são achados.
+
+---
+
+## Fase 4 — Estética progressiva do Arco 1
+
+**Objetivo:** o navio começa normal e fica mais amaldiçoado a cada sala explorada, até o máximo na sala do chefe.
+
+**O que entra**
+- **Sistema de tema:** as cores hoje fixas em `draw()` (mar, molduras, piso, paredes) passam a vir de um tema calculado a partir do arco e do tier.
+- **Arco 1:** do visual atual para roxo/azul de pirata fantasma, com névoa e brilhos.
+- A sala do chefe usa sempre o tier máximo; a Loja mantém o visual do ponto em que o jogador chegou.
+
+**Onde mexe:** `draw`, `FLR`, `drawSpike`, e possivelmente as cores da interface em CSS.
+
+**Decisões em aberto**
+1. **Degraus visuais.** (a) transição contínua sala a sala; (b) 5 ou 6 estágios bem distintos. ➡️ (a) para as cores, com efeitos (névoa, partículas) entrando em estágios.
+2. **A interface também muda** (console de madeira, HUD) **ou só o tabuleiro?** ➡️ Só o tabuleiro nesta fase; a interface é a identidade do jogo e afeta a legibilidade.
+3. **Inimigos mudam de cor com o tier?** ➡️ Não; a cor dos inimigos comunica o tipo.
+4. **Arcade.** ➡️ Sem mudança visual.
+
+**Como validar:** capturas da sala 1, do meio e do chefe lado a lado; contraste de vida, alcance e ameaças legível no tier máximo; desempenho em celular simples; respeito à preferência de "reduzir movimento".
+
+---
+
+## Fase 5 — Arco 2: Floresta
+
+**Objetivo:** depois do Vesbend, a história continua numa floresta, com a mesma estrutura, dificuldade maior, estética de fogo e a chefe Minsay a Fênix.
+
+**O que entra**
+- **Transição entre arcos** depois do portal do Vesbend.
+- **Cenário de floresta:** piso, bordas, obstáculos (árvores e troncos no lugar de barris), fundo, nomes de salas.
+- **Mesma estrutura do Arco 1:** mapa 2×, os mesmos três minibosses mais fortes, porta → Loja → Boss.
+- **Estética de fogo:** volta ao tier 0 e cresce por sala com chamas, brasas, fumaça e cinzas, terminando mais intensa que o Arco 1.
+- **Cobras de fogo:** inimigo novo, invocado pela chefe.
+- **Minsay a Fênix:** chefe final, com invocação de cobras de fogo (equivalente aos Marujos do Vesbend). Nesta fase o combate vai até os 25% de vida; o que acontece ali é a fase 6.
+
+**Decisões em aberto**
+1. **O que o herói leva para o Arco 2.** Hoje, entre ciclos, as cartas de equipamento do andar se desfazem. ➡️ Levar nível, relíquias, itens e cartas de habilidade; desfazer só os equipamentos temporários, como no Arcade.
+2. **Inimigos comuns da floresta.** (a) a mesma tripulação; (b) versões novas com outro visual; (c) inimigos novos. ➡️ (b): o comportamento já testado, com sprites e nomes de floresta.
+3. **Onde a dificuldade recomeça.** ➡️ O tier visual zera; a dificuldade continua de onde o Arco 1 parou, com um degrau a mais.
+4. **Lojista e descanso na floresta.** ➡️ Mesmas funções, visual adaptado.
+
+**Como validar:** jogar do Arco 1 ao Arco 2 sem recarregar; salvar e continuar em cada arco; curva de fogo distinta da cursed; chefe invocando cobras.
+
+**Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigo, chefe). Pode ser dividida em duas entregas: cenário e transição primeiro, chefe e cobras depois.
+
+---
+
+## Fase 6 — Final da Minsay
+
+**Objetivo:** o evento que encerra a história.
+
+**O que entra**
+- **Caixa de texto estilo Game Boy:** componente reutilizável, com texto letra por letra, opções e avanço por toque ou tecla.
+- **Evento dos 25%:** quando a Minsay chega a 25% de vida, a tela fica preta e aparece:
+  > "Porque você quis derrotar o CAPITAO!! Vesbend e Minsay a Fênix?" — de Dorma
+
+  Opções: **RIQUEZAS!!** · **Para ser um HERÓ!!** · **Eu nem sei o que tô fazendo aqui**
+- Depois da escolha: "Você esta mui" aparece devagar e é cortado → tela preta → surge **"Continua marujo...."** → toque → volta ao menu.
+- **Retrato na parede** da sala da Minsay: se o jogador atacar, aparece "Uma imagem do CAPITÃO!! Preso em um objeto mágico".
+
+**Decisões em aberto**
+1. **Grafias do texto.** "CAPITAO!!" (sem til), "HERÓ!!", "esta mui", "Porque". ➡️ Confirmar com o autor quais são propositais; implementar exatamente como aprovado.
+2. **A escolha tem consequência?** ➡️ Guardar a resposta no aparelho, sem efeito por enquanto, para uma continuação poder usá-la.
+3. **Depois do final.** ➡️ Apagar a partida salva do História, marcar "História concluída" na tela inicial e permitir jogar de novo.
+4. **O retrato pode ser atacado quantas vezes?** ➡️ Sempre mostra o mesmo texto, sem gastar o turno.
+
+**Como validar:** o evento dispara exatamente ao cruzar 25% (inclusive com um golpe que tiraria mais que isso); toque rápido não pula a escolha; fechar o app no meio do evento e reabrir.
+
+---
+
+## Fase 7 — Fechamento
+
+**O que entra**
+- **Balanceamento** do História com partidas reais, ajustando os valores `// BALANCE`.
+- **Ranking do História**, se decidirmos ter: coluna de modo no banco, validação e API, e uma aba no ranking.
+- **Documentação:** `docs/requirements.md` e `docs/architecture.md` com os modos, o save e o História.
+- **Regressão completa:** Arcade, instalação, abertura offline, fila de resultados, save antigo após atualização.
+
+**Decisões em aberto**
+1. **O História entra no ranking?** (a) não; (b) ranking separado por modo (ex.: quem concluiu, com menos turnos ou mais vida). ➡️ (a) no lançamento; (b) quando houver jogadores pedindo.
+
+---
+
+## Assuntos que atravessam as fases
+
+- **Ateliê do Vesbend.** Ferramenta local do projeto, em `tools/atelie/`, com o catálogo da arte e dos dados do jogo (classes, inimigos, chefe, cenário, itens, cartas e mapas) e uma bancada para desenhar sprites de 10×10 e montar itens. Abre com `npm run atelie`, em http://127.0.0.1:3131. O catálogo é copiado do jogo a cada abertura, e os rascunhos ficam em `tools/atelie/rascunhos.json`, versionados com o projeto. Não faz parte do site: a Vercel publica só `public/`. Minibosses, chefes, itens e cenários novos são preparados lá antes de entrar no código.
+- **Um arquivo só.** O `index.html` tem cerca de 105 KB e o História vai aumentá-lo bastante. Separar em vários arquivos facilita o trabalho, mas muda o estilo do projeto e exige atualizar o service worker. ➡️ Manter um arquivo até a fase 2 e reavaliar ali, junto com o autor.
+- **Testes.** Só a API tem testes; a lógica do jogo é validada jogando. ➡️ Escrever o gerador de mapa do História e o salvar/carregar como funções testáveis.
+- **Conflitos de edição.** Duas pessoas mexendo no mesmo arquivo de linhas longas gera conflito fácil. ➡️ PRs pequenos, uma fase por vez, e combinar quem mexe em quê.
+- **Conteúdo que depende do autor:** mecânica dos minibosses, sprites, textos finais e números de balanceamento.
+- **Service worker:** aumentar o `VERSION` sempre que ícones ou manifesto mudarem.
+
+## Rastreabilidade — checklist da especificação
+
+| Item da especificação | Fase |
+|---|---|
+| Guardar progresso e Nick; instalar na primeira tela | 0 |
+| Renomear título do jogo | 1 |
+| Seletor de modo (Arcade / História) | 0 (abas) e 2A (História jogável) |
+| Geração procedural com início/meio/fim | 2A |
+| Mapas do História com 2× o mapa do 1º andar | 2A |
+| Contador único de salas → dificuldade | 2A |
+| Contador único de salas → estética | 4 (Arco 1) e 5 (Arco 2) |
+| Salas individuais para Midna, Nayru e Luna | 3 |
+| Portal/teleporte para os minibosses e para o Vesbend | 3 |
+| Porta após os 3 minibosses → Loja neutra → Boss | 3 |
+| Estética Arco 1: normal → cursed | 4 |
+| Ambientação do Arco 2: floresta | 5 |
+| Estética Arco 2: reset → fogo | 5 |
+| Minsay a Fênix com invocação de cobras de fogo | 5 |
+| Minsay sem portal: tela preta aos 25% de vida | 6 |
+| Evento de texto estilo Pokémon | 6 |
+| Retrato interativo na sala da Minsay | 6 |
