@@ -34,10 +34,10 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
 });
 
 test('todo sprite é quadrado e só usa letras da paleta', async () => {
-  const { P, SP, HERO_BODY, HERO_ARMOR, HERO_HELMET, HERO_AMULET, HERO_WEAPONS } = await load('art/sprites.js');
-  const sprites: Record<string, string[]> = { ...SP, HERO_BODY, HERO_ARMOR, HERO_HELMET, HERO_AMULET };
+  const { P, SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET, HERO_WEAPONS } = await load('art/sprites.js');
+  const sprites: Record<string, string[]> = { ...SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET };
   for (const [name, rows] of Object.entries<string[]>(HERO_WEAPONS)) sprites[`HERO_WEAPONS.${name}`] = rows;
-  const size = SP.tarq.length;
+  const size = 16;
   for (const [name, rows] of Object.entries(sprites)) {
     assert.equal(rows.length, size, `${name}: linhas`);
     for (const row of rows) {

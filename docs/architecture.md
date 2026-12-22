@@ -56,7 +56,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `main.js` | Entrada: carrega os módulos, expõe em `window` as funções usadas pelos botões das janelas e abre a tela inicial |
 | `config.js` | Números de balanceamento (`CONFIG_*`, marcados com `// BALANCE`) |
 | `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`) |
-| `art/sprites.js`, `art/canvas.js` | Paleta e desenhos em texto; e a conversão deles em imagens (inclui o herói em camadas) |
+| `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
 | `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
 | `map.js` | Geração do mapa, inimigos de cada sala e entrada nas salas |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops |

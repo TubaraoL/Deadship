@@ -136,29 +136,22 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a class="dest" href="#arte16">Arte 16×16</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
   <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
 
 <section id="paleta">
   <h2>Paleta</h2>
-  <p>Todo sprite é uma grade em que cada letra é uma cor; o ponto é transparente. A arte atual usa 10 por 10; a arte nova usa 16 por 16 e os tons marcados como "novo".</p>
+  <p>Todo sprite é uma grade de 16 por 16 em que cada letra é uma cor; o ponto é transparente. Letra maiúscula é a sombra da cor de mesma letra minúscula.</p>
   <div class="paleta" id="paletaLista"></div>
 </section>
 
-<section id="arte16">
-  <h2>Arte em 16×16</h2>
-  <p>A arte nova do jogo, ainda só no ateliê. Cada ficha mostra a versão de hoje e a nova, no mesmo tamanho, com os clarões de dano. Os ícones novos dos itens estão na seção Itens.</p>
-  <div class="grade" id="arte16Lista"></div>
-  <h3>No tabuleiro, no tamanho do jogo</h3>
-  <div class="palco"><canvas id="arte16Cena" class="px" width="384" height="192" aria-label="Arte atual na fileira de cima e arte nova na de baixo, sobre o piso do navio"></canvas></div>
-  <p class="mu">Fileira de cima: arte de hoje (personagem com 50 px). Fileira de baixo: arte nova (48 px, cada ponto do desenho com 3 pixels).</p>
-</section>
+
 
 <section id="classes">
   <h2>Classes</h2>
-  <p>O herói é montado em camadas: corpo, armadura, capacete, arma e amuleto. Cada classe troca as cores e a arma.</p>
+  <p>O herói é montado em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma. Cada classe troca as cores e a arma; o escudo é só do Guerreiro.</p>
   <div class="grade" id="classesLista"></div>
   <div class="sub">
     <h3>Provador</h3>
@@ -274,7 +267,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
           <option value="amuleto">Peça do herói: amuleto</option><option value="bota">Peça do herói: bota</option>
           <option value="icone">Ícone de item</option>
         </select></label>
-        <label>Tamanho<select id="spTamanho"><option value="10">10×10 (arte atual)</option><option value="16">16×16 (arte nova)</option></select></label>
+        <label>Tamanho<select id="spTamanho"><option value="16">16×16 (tamanho do jogo)</option><option value="10">10×10 (rascunhos antigos)</option></select></label>
         <label>Começar de um sprite do jogo<select id="spBase"></select></label>
         <label>Ver sobre a classe<select id="spSobre"></select></label>
       </div>
@@ -341,7 +334,6 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </section>
 </main>
 <script src="jogo.js"></script>
-<script src="arte16.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -17,18 +17,16 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 ## O que tem
 
 **Catálogo**, copiado do jogo a cada abertura:
-- paleta de 14 cores e a letra de cada uma, mais os tons novos da arte em 16×16;
+- paleta de 24 cores e a letra de cada uma (maiúscula é a sombra da cor de mesma letra minúscula);
 - classes, com o provador de equipamentos e as camadas do herói;
 - inimigos, chefe e objetos de cenário;
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
-**Arte em 16×16:** a arte nova (as seis classes com as camadas do herói, os inimigos e o cenário), ao lado da versão de hoje e sobre o piso do navio, no tamanho em que aparece no jogo. Os desenhos e os tons novos ficam em `arte16.js` até serem aprovados e irem para o jogo.
-
 **Lista de itens:** os itens planejados para o jogo, com ícone em pixel art de 16×16, faixa, efeitos e preço. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
 
 **Bancada:**
-- **Criar sprite:** grade de 10×10 (arte atual) ou de 16×16 (arte nova), com a paleta do jogo e os tons novos. O código gerado é o formato que o jogo lê. Os desenhos do lote piloto podem ser abertos em "Começar de um sprite do jogo".
+- **Criar sprite:** grade de 16×16, o tamanho do jogo, com a paleta do jogo. O código gerado é o formato que o jogo lê. Qualquer desenho do jogo pode ser aberto em "Começar de um sprite do jogo" para retoque; depois, o código vai para `public/js/art/sprites.js`.
 - **Criar item:** nome, tipo, faixa e efeitos. A página calcula o poder e sugere o preço.
 
 ## Arquivos
@@ -38,7 +36,6 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | `index.html`, `app.js` | A página |
 | `servidor.mjs` | Servidor local: serve a página e grava `rascunhos.json` |
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
-| `arte16.js` | Arte nova em 16×16: tons novos da paleta e os desenhos em validação |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |
 | `rascunhos.json` | A lista de itens e os sprites em rascunho. Vai para o git |
 

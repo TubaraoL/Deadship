@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 decidida e em preparo no ateliê; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -12,16 +12,15 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
 - As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas; a 2A e a 2B ainda não.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
-- A **arte passa de 10×10 para 16×16**. Ver "Arte em 16×16", abaixo.
+- A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Revisar a arte em 16×16 no ateliê.** O estilo do lote piloto foi aprovado em 22/12/2026 e toda a arte está desenhada: em `tools/atelie/arte16.js` (seção "Arte 16×16"), as seis classes, com as camadas do herói e as seis armas, os quatro inimigos e o cenário; em `tools/atelie/rascunhos.json` (seção "Itens"), os 41 ícones de item. Retoques são feitos na bancada do ateliê.
-2. **Implementar a Fase 2A** (Modo História ativado), enquanto a arte é validada.
-3. Levar a arte nova ao jogo (casa de 40 px, zoom inicial 1,2) e só então fazer a Fase 2B.
+1. **Implementar a Fase 2A** (Modo História ativado).
+2. **Fase 2B** (recompensas e itens), que leva ao jogo os 41 ícones de item e a bota.
 
-O plano e o ateliê foram commitados na branch `chore/plano-e-atelie`.
+A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 ícones de item estão em `tools/atelie/rascunhos.json` e entram na Fase 2B. Retoques na arte são feitos na bancada do ateliê.
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -48,7 +47,7 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - **Estilo:** mantém a identidade de hoje (mesmas cores e mesma leitura de cada personagem), com mais detalhe.
 - **Herói em camadas:** o sistema continua (corpo, armadura, elmo, arma, amuleto) e já ganha a camada de bota da Fase 2B. Como hoje, todas as classes usam as mesmas camadas com as cores da classe; cabeça e escudo próprios por classe ficam como melhoria possível, não decidida.
 - **Validação:** primeiro um lote piloto de três desenhos (Guerreiro, Marujo e barril), mostrado no ateliê ao lado da versão atual. Os outros só são desenhados depois da aprovação do estilo.
-- **Ordem:** ateliê e lote piloto → Fase 2A (que não acrescenta sprites) → arte nova no jogo → Fase 2B.
+- **Ordem seguida:** ateliê e lote piloto → restante da arte → arte nova no jogo → Fase 2A → Fase 2B (ícones e bota).
 
 ### O que muda por fazer a 2A e a 2B antes da 3
 - **Sem minibosses ainda:** no Arco 1 o chefe fica acessível direto, sem a porta trancada. O fim do arco mostra a tela provisória "Arco 1 concluído".

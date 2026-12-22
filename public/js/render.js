@@ -8,7 +8,7 @@ import { previewCells, previewTarget } from './skills.js';
 import { G, reach, secOf } from './state.js';
 import { $, now } from './util.js';
 
-let ZOOM=1.25;
+let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
 let CAM_X=0;
 let CAM_Y=0;
 let panState=null;

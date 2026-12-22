@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const ARQUIVO = path.join(pasta, 'rascunhos.json');
 const PORTA = Number(process.env.PORT) || 3131;
-const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/arte16.js': 'arte16.js' };
+const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js' };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const LIMITE = 64 * 1024;
 

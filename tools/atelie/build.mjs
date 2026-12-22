@@ -16,8 +16,8 @@ const TRECHOS = [
   ['const CONFIG_CLASSES=', ';'], ['const CONFIG_MAP=', ';'], ['const CONFIG_HAZARD=', ';'],
   ['const CONFIG_LEVEL=', ';'], ['const CONFIG_DIFF=', ';'], ['const CONFIG_CARDS=', ';'], ['const CONFIG_FOES=', ';'],
   ['const P=', ';'], ['const SP=', ';'], ['SP.redeU=', ';'],
-  ['const HERO_BODY=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
-  ['let heroCache=', ';'], ['function heroSprite(', '}'],
+  ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
+  ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'],
   ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const ITEMS=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
   ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['const FLR=', ';'],
@@ -79,7 +79,7 @@ const saida = `// GERADO por tools/atelie/build.mjs a partir dos módulos em pub
 let G={};
 ${partes.join('\n')}
 window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,
- P,SP,HERO_BODY,HERO_ARMOR,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,heroSprite,
+ P,SP,HERO_BODY,HERO_BOOTS,HERO_ARMOR,HERO_SHIELD,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,heroSprite,
  FOES,RELICS,SLN,MK,ITEMS,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,FLR,CLASSES,CLASS_IDS,CARDS,
  mapaDeExemplo(){G={rooms:{}};genMap();return{rooms:G.rooms,inicio:G.cur}}};
 })();
