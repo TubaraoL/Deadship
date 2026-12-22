@@ -35,6 +35,9 @@ const GAME_FILES = [
   '/js/screens/title.js',
   '/js/skills.js',
   '/js/state.js',
+  '/js/story/difficulty.js',
+  '/js/story/map.js',
+  '/js/story/run.js',
   '/js/util.js',
 ];
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES];

@@ -61,6 +61,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `map.js` | Geração do mapa, inimigos de cada sala e entrada nas salas |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
+| `story/` | Modo História: sorteio do mapa do arco (`map.js`), dificuldade por tier (`difficulty.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` |
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
 | `util.js` | Utilidades sem estado |
@@ -89,7 +90,7 @@ Regras de convivência entre os módulos:
 - `shipdead_leaderboard`: um melhor recorde por Nick normalizado (`nick_key`, sem diferenciar maiúsculas/minúsculas). A classificação usa `rank_score = cycle × 1.000.000 + rooms × 1.000 + level`, ou seja, andar, depois salas limpas, depois nível. O recorde só é trocado quando o novo é estritamente maior.
 - `shipdead_runs`: histórico deduplicado pelo UUID da partida (`run_id`), usado para partidas, andar médio, melhor andar e média de salas limpas por classe.
 - O Nick fica no armazenamento local do navegador (`shipdeadNick`) e, se válido, dispensa a pergunta nas aberturas seguintes; é público no placar.
-- A viagem em andamento fica em `shipdeadSave` (`localStorage`), com número de versão (`SAVE_VERSION`) e uma gaveta por modo: `arcade.run` e, reservadas para o Modo História, `historia.run`, `historia.checkpoint` e `historia.status`. Só os campos de `RUN_KEYS` são gravados; inimigos, portas e efeitos são recriados por `enter()` ao continuar. A gravação acontece fora de combate (`saveRun`). Mudança incompatível no formato pede aumentar `SAVE_VERSION`; campo novo recebe o padrão de `freshState()`. Não há conta, e-mail nem verificação de identidade. Como a partida roda no cliente, os resultados enviados não são prova antitrapaça.
+- A viagem em andamento fica em `shipdeadSave` (`localStorage`), com número de versão (`SAVE_VERSION`) e uma gaveta por modo: `arcade.run` e, para o Modo História, `historia.run` (viagem em andamento), `historia.status` (classe, nível, experiência e melhorias de nível, que sobrevivem à morte) e `historia.checkpoint` (o que se leva de um arco concluído para o próximo). Só os campos de `RUN_KEYS` são gravados; inimigos, portas e efeitos são recriados por `enter()` ao continuar. A gravação acontece fora de combate (`saveRun`). Mudança incompatível no formato pede aumentar `SAVE_VERSION`; campo novo recebe o padrão de `freshState()`. Não há conta, e-mail nem verificação de identidade. Como a partida roda no cliente, os resultados enviados não são prova antitrapaça.
 - A tela inicial coloca o Top 10 abaixo do bloco do modo de jogo; a expansão e o menu in-game consultam o ranking completo. Comparações destacam a maior média apenas com amostra mínima de três partidas.
 
 ## PWA e modo offline

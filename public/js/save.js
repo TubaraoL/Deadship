@@ -13,11 +13,11 @@ const SAVE_KEY='shipdeadSave';
 const SAVE_VERSION=1;
 export const MODES=['historia','arcade'];
 export const MODE_NAMES={historia:'História',arcade:'Arcade'};
-const RUN_KEYS=['h','rooms','cur','side','cy','gold','inv','pots','rel','pendingUps','pendingLv','stealthArmed','shield','heat','hand','own','log','cleared','runId','bossDone'];
+const RUN_KEYS=['h','rooms','cur','side','cy','gold','inv','pots','rel','pendingUps','pendingLv','stealthArmed','shield','heat','hand','own','log','cleared','runId','bossDone','arc','tier','maxTier'];
 export const SAVE_LOST='Sua viagem anterior não pôde ser recuperada após a atualização.';
 export let saveNotice='';
 const emptyStore=()=>({v:SAVE_VERSION,last:'arcade',arcade:{run:null},historia:{run:null,checkpoint:null,status:null}});
-function writeStore(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
+export function writeStore(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
 export function readStore(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}if(!raw)return emptyStore();
  let old=null;try{old=JSON.parse(raw)}catch(e){}
  if(old&&typeof old=='object'&&old.v===SAVE_VERSION){const b=emptyStore();return{...b,...old,arcade:{...b.arcade,...old.arcade},historia:{...b.historia,...old.historia}}}

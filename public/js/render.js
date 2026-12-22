@@ -5,7 +5,7 @@ import { CARDS } from './data/cards.js';
 import { DIRS, FLR } from './data/map.js';
 import { H, T, W } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
-import { G, reach, secOf } from './state.js';
+import { G, mapCols, reach, secOf } from './state.js';
 import { $, now } from './util.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
@@ -103,10 +103,18 @@ cx.font='bold 22px monospace';cx.textAlign='center';
 for(const f of FL){const a=(n-f.t)/900,X=f.x*T+T/2,Y=f.y*T+14-a*16;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
 cx.setTransform(1,0,0,1,0,0);
 if(busy||FX.length||FL.length)kick()}
-export function mmap(){mm.clearRect(0,0,108,54);const nb=k=>{const[c,r]=k.split(',').map(Number);return DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(r+d[1])];return q&&q.visited})};
-for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(!r.visited&&!nb(k)&&r.t!='boss')continue;const X=c*18,Y=rw*18;
-mm.fillStyle=r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';mm.fillRect(X+1,Y+1,16,16);
+// Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada ou a do chefe).
+const roomColor=r=>r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';
+const roomKnown=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return r.visited||r.t=='boss'||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
+// Minimapa: mostra 6 colunas. No navio comprido do História, a janela acompanha o jogador.
+export function mmap(){mm.clearRect(0,0,108,54);const off=Math.max(0,Math.min(mapCols()-6,+G.cur.split(',')[0]-2));
+for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(c<off||c>=off+6||!roomKnown(k))continue;const X=(c-off)*18,Y=rw*18;
+mm.fillStyle=roomColor(r);mm.fillRect(X+1,Y+1,16,16);
 if(r.t=='boss'){mm.fillStyle='#fff';mm.font='10px monospace';mm.fillText('☠',X+3,Y+13)}
 if(k==G.cur){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+2,Y+2,14,14)}}}
+// Mapa completo, para o menu: uma grade com as mesmas cores do minimapa.
+export function fullMapHTML(){const cols=mapCols();let h=`<div class="fullmap" style="grid-template-columns:repeat(${cols},1fr)">`;
+ for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];h+=r&&roomKnown(k)?`<i class="${k==G.cur?'cur':''}" style="background:${roomColor(r)}">${r.t=='boss'?'☠':''}</i>`:'<i class="none"></i>'}
+ return h+'</div><small>Verde: entrada · vermelho: combate · laranja: sala dupla · amarelo: loja · azul: redes · roxo: chefe · claro: ainda não visitada.</small>'}
 export const setFX=v=>{FX=v};
 export const setFL=v=>{FL=v};

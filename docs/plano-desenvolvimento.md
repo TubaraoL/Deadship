@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; Fase 2A (Modo História) implementada; Fase 2B revisada e pronta para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -10,15 +10,15 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas; a 2A e a 2B ainda não.
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0 e 2A** estão implementadas; a 2B ainda não.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Implementar a Fase 2A** (Modo História ativado).
-2. **Fase 2B** (recompensas e itens), que leva ao jogo os 41 ícones de item e a bota.
+1. **Implementar a Fase 2B** (recompensas e itens), que leva ao jogo os 41 ícones de item e a bota. Antes, fechar as decisões em aberto listadas nela.
+2. Revisar a Fase 3 (minibosses, portal e porta do chefe).
 
 A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 ícones de item estão em `tools/atelie/rascunhos.json` e entram na Fase 2B. Retoques na arte são feitos na bancada do ateliê.
 
@@ -29,7 +29,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 |---|---|---|---|
 | 1 | Fase 1 — Novo nome (implementada) | `feat/beta0.1` | — |
 | 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/beta0.1` | — |
-| 3 | Fase 2A — Modo História ativado | `feat/beta0.1` | Fase 0 |
+| 3 | Fase 2A — Modo História ativado (implementada) | `feat/beta0.1` | Fase 0 |
 | 4 | Fase 2B — Recompensas e itens | `feat/beta0.1` | Fase 2A |
 
 Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
@@ -259,7 +259,7 @@ do CAPITÃO!! Vesbend
 
 ## Fase 2A — Modo História ativado: mapa, dificuldade, morte e checkpoint
 
-**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada.
+**Status:** implementada em 22/12/2026. Validada localmente, sem a API. Falta jogar o arco inteiro de verdade para sentir a curva de dificuldade, e conferir no preview da Vercel. A restauração do checkpoint ao começar um arco está escrita, mas só passa a ser usada quando o Arco 2 existir.
 
 **Objetivo:** a aba **História** passa a funcionar ao lado do **Arcade**. O História fica jogável do início ao chefe do Arco 1, com mapa maior, dificuldade crescendo a cada sala e a regra própria de morte. Minibosses, estética e Arco 2 vêm nas fases seguintes; recompensas e itens, na Fase 2B.
 
@@ -305,8 +305,8 @@ do CAPITÃO!! Vesbend
 - O service worker já busca os módulos na rede primeiro; cada arquivo novo entra na lista `GAME_FILES` de `public/sw.js`.
 
 ### Onde mexe
-- `showTitle` (aba História), `newGame`, `mk`, `enemyPlan`, `secOf`, `mmap`, `win`, `lose`.
-- Novo: `public/historia.js` (gerador de mapa 12×3, tier, checkpoint), `CONFIG_STORY`, e `public/sw.js`.
+- `public/js/story/` (novo): `map.js` (gerador do mapa 12×3), `difficulty.js` (tier) e `run.js` (começo de arco, derrota, checkpoint e status).
+- `CONFIG_STORY` em `config.js`; aba História em `screens/title.js`; desvios para o História em `mk`, `enemyPlan`, `secOf`, `mmap`, `win` e `lose`; aba "Mapa" no menu; lista de arquivos em `public/sw.js`.
 
 ### Como validar
 - Arcade idêntico: mesmas salas, dificuldade e ranking.

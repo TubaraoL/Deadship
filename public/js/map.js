@@ -1,6 +1,6 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
 import { die, lose, stealthCheck } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP } from './config.js';
+import { CONFIG_CLASSES, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP, CONFIG_STORY } from './config.js';
 import { FOES } from './data/foes.js';
 import { DIRS, RN, SECN, SIDE, TPL } from './data/map.js';
 import { stopHold } from './input.js';
@@ -8,6 +8,8 @@ import { fl, fx, setFX } from './render.js';
 import { saveRun } from './save.js';
 import { R } from './screens/hud.js';
 import { G, L, attacksPerTurn, free, heroMov, secOf } from './state.js';
+import { storyFoe, tierFraction } from './story/difficulty.js';
+import { storyPlan } from './story/run.js';
 import { clamp, rnd } from './util.js';
 
 export let W=16;
@@ -23,7 +25,10 @@ const dbl=mid.filter(k=>k!=shop&&k!=rest&&+k[0]>=2).slice(0,CONFIG_MAP.DOUBLE_RO
 G.rooms={};for(const k of cs){const t=k==S?'start':k==B?'boss':k==shop?'shop':k==rest?'rest':dbl.includes(k)?'double':'fight';G.rooms[k]={t,cleared:t!='fight'&&t!='boss'&&t!='double'}}
 G.cur=S}
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
-export function mk(key,x,y){const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
+export function mk(key,x,y){
+ if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
+  return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),CONFIG_STORY,CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
+ const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
  const hp=Math.max(1,Math.round((f.hp+(b?18*cy:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?Math.floor(cy/2):Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
  return{...f,hp,max:hp,atk,x,y,bounty:(f.bounty||0)+Math.floor(cy/2),stolen:0}}
 // Dificuldade dinâmica: avalia o dano sofrido na sala. Pouco/nenhum dano -> inimigos mais fortes/numerosos; muito dano -> alivia.
@@ -33,6 +38,7 @@ export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max
 // Plano de inimigos da sala: definido na 1ª visita (antes do tamanho), para dimensionar a sala pela quantidade.
 function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
  const pick=()=>{const q=rnd(10);return q<4?'marujo':q<7?'craca':'canh'};
+ if(G.mode=='historia')return storyPlan(r,pick);
  if(r.t=='boss'){list=['capitao'];for(let i=0;i<Math.min(cy,3)+Math.max(0,Math.trunc((G.heat||0)/4));i++)list.push('marujo')}
  else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+cy+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
  return list}

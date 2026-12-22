@@ -10,6 +10,7 @@ import { fl, fx } from './render.js';
 import { clearRun, saveRun } from './save.js';
 import { R } from './screens/hud.js';
 import { interact } from './screens/shop.js';
+import { storyArcDone, storyLose } from './story/run.js';
 import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, objAt, save } from './state.js';
 import { clamp, man, rnd } from './util.js';
 
@@ -56,12 +57,14 @@ const en=G.es.find(u=>u.x==x&&u.y==y);if(en){strike(en);return afterBasic()}
 if(!free(x,y))return R();
 if(G.es.length&&G.mvLeft<=0){const m='Sem movimento neste turno: ataque, use a skill ou ESPERAR.';if(G.log[G.log.length-1]!==m)L(m);return R()}
 const before=G.cur;h.x=x;h.y=y;moved();if(G.cur!==before)return;if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
-export function lose(){G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();
+export function lose(){if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
+G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();
 G.modal=`<h2>Fim da viagem</h2><p>${G.h.n} foi arrastado para o fundo do mar no ciclo ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="showTitle()">Nova viagem</button>`;R();submitRunScore()}
 export function win(){const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.skillPreview=false;G.attacksLeft=attacksPerTurn();G.mvLeft=heroMov();
- updateHeat();
- if(r.t=='boss'){G.h.mp=G.h.maxMp;M.best=Math.max(M.best,G.cy+1);save();
-  G.bossDone=1;saveRun();levelThen(cycleDone);return R()}
+ const story=G.mode=='historia';
+ if(!story)updateHeat();
+ if(r.t=='boss'){G.h.mp=G.h.maxMp;if(!story){M.best=Math.max(M.best,G.cy+1);save()}
+  G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=8+2*G.cy+(G.roomGold||0),mpg=Math.min(G.h.maxMp-G.h.mp,CONFIG_CARDS.manaPerRoom);G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);G.h.mp+=mpg;L(`Sala livre! +${g} dobrões, +8 vida, +${mpg} MP.`);
  spawnDrops(r);saveRun();R();levelThen(null)}
 export function cycleDone(){G.modal=`<h2>Ciclo ${G.cy+1} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa. Sua mana foi restaurada, mas as cartas de equipamento do andar se desfazem; o navio renascerá mais forte.</p><button onclick="loop()">Recomeçar o navio</button>`;R()}

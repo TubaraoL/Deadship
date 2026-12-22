@@ -7,6 +7,7 @@ import { MODES, MODE_NAMES, clearRun, readStore, runPayload, saveNotice, savedRu
 import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
 import { loadTitleRanking, openRanking } from './ranking.js';
 import { M, continueRun, newGame, save, setG } from '../state.js';
+import { STORY_ARCS, nextArc, resetStory, startArc, storyData } from '../story/run.js';
 import { $ } from '../util.js';
 
 let carouselIndex=0;
@@ -24,12 +25,21 @@ export function showTitle(){setG(null);if(!nickConfirmed)return showNickPrompt()
  document.querySelectorAll('.modeTabs button').forEach(b=>b.addEventListener('click',()=>{titleMode=b.dataset.mode;confirmNew=false;renderModeBlock()}));
  renderModeBlock();ensureTitleRanking();renderInstallArea();renderPendingStatus();flushPendingRuns();
  if(saveNotice){const n=$('#saveNotice');n.textContent=saveNotice;n.hidden=false;setSaveNotice('')}}
+const CAROUSEL_HTML='<div id="classCarousel"><button class="carouselNav" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div>';
 function renderModeBlock(){const el=$('#modeBlock');if(!el)return;document.querySelectorAll('.modeTabs button').forEach(b=>{const on=b.dataset.mode==titleMode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- if(titleMode=='historia'){el.innerHTML='<p class="soon">EM BREVE</p><small>O Modo História ainda está sendo preparado.</small>';return}
+ if(titleMode=='historia')return renderStoryBlock(el);
  const mode=titleMode,run=savedRun(mode);
  if(run&&confirmNew){el.innerHTML='<p>Abandonar a viagem atual?</p><small>O resultado dela vai para o ranking e a viagem é apagada.</small><button type="button" id="abandonYes">Abandonar e começar outra</button><button type="button" id="abandonNo">Voltar</button>';$('#abandonYes').addEventListener('click',()=>abandonRun(mode));$('#abandonNo').addEventListener('click',()=>{confirmNew=false;renderModeBlock()});return}
  if(run){const c=CLASSES[run.h&&run.h.classId],rooms=Number(run.cleared)||0;el.innerHTML=`<button type="button" id="continueRun">Continuar viagem</button><small class="runSummary">${c?c.n:'Viagem salva'} · andar ${(Number(run.cy)||0)+1} · ${rooms} sala${rooms==1?' limpa':'s limpas'}</small><button type="button" id="newRun">Nova viagem</button>`;$('#continueRun').addEventListener('click',()=>continueRun(mode));$('#newRun').addEventListener('click',()=>{confirmNew=true;renderModeBlock()});return}
- el.innerHTML='<div id="classCarousel"><button class="carouselNav" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div><button type="button" id="startRun">Zarpar</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>newGame(CLASS_IDS[carouselIndex]))}
+ el.innerHTML=CAROUSEL_HTML+'<button type="button" id="startRun">Zarpar</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>newGame(CLASS_IDS[carouselIndex]))}
+// Aba História. A classe é escolhida uma vez e vale até o fim; morrer volta ao início do arco, sem encerrar a história.
+function renderStoryBlock(el){const data=storyData(),run=data.run&&typeof data.run=='object'?data.run:null,st=data.status,arc=nextArc(data),cls=st&&CLASSES[st.classId];
+ const reset='<button type="button" id="storyReset">Recomeçar a história do zero</button>',bindReset=()=>$('#storyReset').addEventListener('click',()=>{confirmNew=true;renderModeBlock()});
+ if(confirmNew&&(run||st||data.checkpoint)){el.innerHTML='<p>Recomeçar a história do zero?</p><small>Nível, melhorias, checkpoint e a viagem em andamento são apagados. Você poderá escolher outra classe.</small><button type="button" id="storyResetYes">Apagar e recomeçar</button><button type="button" id="storyResetNo">Voltar</button>';$('#storyResetYes').addEventListener('click',()=>{resetStory();confirmNew=false;renderModeBlock()});$('#storyResetNo').addEventListener('click',()=>{confirmNew=false;renderModeBlock()});return}
+ if(run){const c=CLASSES[run.h&&run.h.classId],rooms=Number(run.cleared)||0;el.innerHTML=`<button type="button" id="continueRun">Continuar história</button><small class="runSummary">${c?c.n:'História salva'} · Arco ${Number(run.arc)||1} · Nv ${Number(run.h&&run.h.level)||1} · ${rooms} sala${rooms==1?' limpa':'s limpas'}</small>${reset}`;$('#continueRun').addEventListener('click',()=>continueRun('historia'));bindReset();return}
+ if(arc>STORY_ARCS){el.innerHTML=`<p class="soon">ARCO ${arc-1} CONCLUÍDO</p><small class="runSummary">${cls?cls.n+' · ':''}Nv ${Number(st&&st.level)||1} · Arco ${arc} em breve</small>${reset}`;bindReset();return}
+ if(st){el.innerHTML=`<button type="button" id="retryArc">Tentar de novo</button><small class="runSummary">${cls?cls.n:'História'} · Arco ${arc} · Nv ${Number(st.level)||1} · você volta ao início do arco</small>${reset}`;$('#retryArc').addEventListener('click',()=>startArc());bindReset();return}
+ el.innerHTML=CAROUSEL_HTML+'<button type="button" id="startRun">Começar a história</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>startArc(CLASS_IDS[carouselIndex]))}
 // "Nova viagem" com viagem salva: a abandonada vai para o ranking, como se tivesse terminado ali, e é apagada.
 function abandonRun(mode){const run=savedRun(mode);if(run){try{M.best=Math.max(M.best,(Number(run.cy)||0)+1);save();if(PLAYER_NICK){queueRun(runPayload(run));flushPendingRuns()}}catch(e){}}clearRun(mode);confirmNew=false;renderModeBlock()}
 export const setTitleMode=v=>{titleMode=v};

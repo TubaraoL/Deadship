@@ -18,7 +18,7 @@ $('#hpf').style.width=Math.max(0,h.hp/h.max*100)+'%';$('#hpb').classList.toggle(
 mpBar();
 $('#lvlt').textContent=`NV ${h.level}`;$('#xpf').style.width=Math.min(100,h.xp/h.xpNext*100)+'%';
 $('#hpPotCount').textContent=G.pots.hp;$('#mpPotCount').textContent=G.pots.mp;$('#quickItems [data-k="itemHP"]').setAttribute('aria-label',`Usar poção de vida: ${G.pots.hp}`);$('#quickItems [data-k="itemMP"]').setAttribute('aria-label',`Usar poção de mana: ${G.pots.mp}`);
-$('#gold').textContent=G.gold;$('#cyc').textContent='C'+(G.cy+1);
+$('#gold').textContent=G.gold;$('#cyc').textContent=G.mode=='historia'?'A'+G.arc:'C'+(G.cy+1);
 $('#skillButton').classList.toggle('skill-ready',!!G.skillPreview);renderDeck();$('#atkb').textContent=(G.es.length&&attacksPerTurn()>1)?'⚔'+G.attacksLeft:'';
 $('#mml').textContent=`${SECN[secOf()]} · ${RN[r.t]}${r.t=='shop'?' · LOJA':''}`;
 $('#m').innerHTML=G.modal?`<div class="card">${G.modal}</div>`:'';$('#m').hidden=!G.modal}

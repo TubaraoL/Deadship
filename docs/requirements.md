@@ -16,15 +16,24 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - É um placar por Nick, sem conta/autenticação. Como o jogo roda no navegador, dados de score enviados pelo cliente podem ser manipulados; validar formato e limites reduz erros, mas não torna o ranking antitrapaça. Um limite de envios por IP (firewall da Vercel) reduz abuso.
 
 ## Tela inicial e modos de jogo
-- A tela inicial tem um bloco só, com uma aba por modo: História e Arcade. A aba aberta é a do último modo jogado (Arcade no primeiro acesso). A aba História mostra "EM BREVE" até o modo ser lançado.
+- A tela inicial tem um bloco só, com uma aba por modo: História e Arcade. A aba aberta é a do último modo jogado (Arcade no primeiro acesso). As duas abas são jogáveis.
 - Sem viagem salva no modo, o bloco mostra o carrossel de classes e "Zarpar". Com viagem salva, mostra "Continuar viagem", o resumo (classe, andar, salas limpas) e "Nova viagem".
 - "Nova viagem" com viagem salva pede confirmação. Ao confirmar, a viagem abandonada envia o resultado ao ranking, como se tivesse terminado ali, e é apagada.
+
+## Modo História
+- A classe é escolhida ao começar a história e vale até o fim. "Recomeçar a história do zero" pede confirmação, apaga o progresso da história e libera a escolha de classe.
+- A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluí-lo, a aba mostra o arco concluído e o próximo como "em breve".
+- O mapa do arco é um navio comprido, numa grade de 12×3 com 20 a 28 salas: entrada na proa, chefe na popa e, em cada metade, uma loja, um descanso e uma sala dupla. O mapa é sorteado a cada tentativa e revelado conforme o jogador explora.
+- O minimapa mostra 6 colunas e acompanha o jogador; o mapa completo fica na aba "Mapa" do menu.
+- A dificuldade sobe um nível ("tier") a cada sala de combate nova. Entrada, lojas, descansos e salas revisitadas não contam. O chefe usa sempre o tier máximo. A primeira sala equivale ao começo do Arcade; a última, ao fim do 2º ciclo do Arcade, com inimigos que acertam sempre e andam uma casa a mais no terço final. A dificuldade que reage ao desempenho ("calor") não vale no História.
+- Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
+- Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
 
 ## Progresso salvo
 - A viagem em andamento fica salva no aparelho, uma por modo, sem sincronizar entre aparelhos. A classe da viagem salva não muda ao continuar.
 - O jogo salva fora de combate: ao entrar numa sala, ao limpá-la e ao comprar, equipar, descansar, pegar carta ou dobrões, usar poção e escolher a melhoria de nível.
 - Durante o combate nada é salvo. Quem fecha o jogo no meio de uma luta volta ao momento em que entrou na sala; os inimigos nascem de novo.
-- Ao continuar, as janelas obrigatórias reabrem (melhoria de nível e "Ciclo concluído"); as opcionais (loja, menu, equipamentos) voltam fechadas.
+- Ao continuar, as janelas obrigatórias reabrem (melhoria de nível, "Ciclo concluído" e "Arco concluído"); as opcionais (loja, menu, equipamentos) voltam fechadas.
 - No Arcade, morrer apaga a viagem salva e envia o resultado ao ranking; vencer o chefe mantém a viagem e segue para o próximo ciclo.
 - Uma viagem salva ilegível ou de versão incompatível é descartada com o aviso "Sua viagem anterior não pôde ser recuperada após a atualização", sem travar a abertura.
 

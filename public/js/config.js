@@ -22,3 +22,9 @@ export const CONFIG_LEVEL={xpBase:50,xpStep:25,xpPerKill:20,hp:8,dmg:1,milestone
 export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:-3,max:10,countPerHeat:.5,baseHpPct:10,hpPctPerHeat:10,atkHeatStep:3}; // BALANCE
 export const CONFIG_CARDS={manaPerRoom:2,dropsPerRoom:1,doubleDrops:2,rarity:{1:60,2:30,3:10}}; // BALANCE  mana recuperada ao limpar uma sala
 export const CONFIG_FOES={marujo:{mov:2,acc:95,bounty:3,role:'flank'},craca:{mov:1,acc:90,bounty:4,role:'tank'},canh:{mov:1,acc:85,bounty:5,role:'ranged'},capitao:{mov:1,acc:95,bounty:15,role:'tank'}}; // BALANCE  role: papel em grupo
+// Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
+// Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
+// e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
+export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
+ enemies:[3,5],hpAdd:[0,5],atkAdd:[0,1],accEnd:100,movBonus:1,movFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras, acerto final e +movimento no trecho final
+ bossHpAdd:18,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
