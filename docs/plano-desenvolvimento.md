@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas na branch `feat/novo-nome`; jogo reorganizado em módulos na branch `refactor/modulos`, criada a partir dela; arte em 16×16 decidida e em preparo no ateliê; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 decidida e em preparo no ateliê; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -10,16 +10,16 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas na branch `feat/novo-nome`; a 2A e a 2B ainda não.
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas; a 2A e a 2B ainda não.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passa de 10×10 para 16×16**. Ver "Arte em 16×16", abaixo.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Ateliê em 16×16 e lote piloto** (Guerreiro, Marujo e barril), para aprovar o estilo.
-2. **Implementar a Fase 2A** (Modo História ativado), na mesma branch, enquanto a arte é validada.
-3. Com o estilo aprovado: desenhar o restante, levar a arte nova ao jogo e só então fazer a Fase 2B.
+1. **Desenhar os 41 ícones de item em 16×16.** O estilo do lote piloto foi aprovado em 22/12/2026 e o que aparece no tabuleiro já está desenhado em `tools/atelie/arte16.js` (seção "Arte 16×16" do ateliê): as seis classes, com as camadas do herói e as seis armas, os quatro inimigos e o cenário.
+2. **Implementar a Fase 2A** (Modo História ativado), enquanto a arte é validada.
+3. Levar a arte nova ao jogo (casa de 40 px, zoom inicial 1,2) e só então fazer a Fase 2B.
 
 O plano e o ateliê foram commitados na branch `chore/plano-e-atelie`.
 
@@ -28,15 +28,14 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 
 | Ordem | Fase | Branch sugerida | Depende de |
 |---|---|---|---|
-| 1 | Fase 1 — Novo nome (implementada) | `feat/novo-nome` | — |
-| 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/novo-nome` | — |
-| 3 | Fase 2A — Modo História ativado | `feat/novo-nome` | Fase 0 |
-| 4 | Fase 2B — Recompensas e itens | `feat/novo-nome` | Fase 2A |
+| 1 | Fase 1 — Novo nome (implementada) | `feat/beta0.1` | — |
+| 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/beta0.1` | — |
+| 3 | Fase 2A — Modo História ativado | `feat/beta0.1` | Fase 0 |
+| 4 | Fase 2B — Recompensas e itens | `feat/beta0.1` | Fase 2A |
 
 Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 
 ### Estrutura em módulos (feita em 22/12/2026)
-- Está na branch `refactor/modulos`, criada a partir da `feat/novo-nome`, para ser conferida no preview da Vercel separada das fases.
 - O arquivo único foi dividido em 29 módulos ES em `public/js/`, com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
 - Foi uma mudança mecânica: cada função foi movida como estava. A descrição dos módulos e as regras de convivência estão em `docs/architecture.md`.
 - Passos seguintes possíveis, ainda não decididos: Vite e TypeScript, se os módulos sem build ficarem pequenos para o projeto; trocar os `onclick` das janelas por eventos ligados no código; reduzir o estado global `G`.
@@ -45,9 +44,9 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 ### Arte em 16×16 (decidido em 22/12/2026)
 - **Escopo:** tudo é redesenhado em 16×16: herói e suas camadas, inimigos, cenário e os 41 ícones de item. São 58 desenhos, mais a camada de bota.
 - **Tamanho na tela:** a casa do tabuleiro continua com 40 px e o zoom inicial passa de 1,25 para 1,2. Cada ponto do sprite vira exatamente 3 pixels e o personagem fica com 48 px (hoje, 50).
-- **Paleta:** pode ganhar poucos tons novos de sombra e luz (até uns 8), registrados no ateliê.
+- **Paleta:** pode ganhar poucos tons novos de sombra e luz (até uns 8), registrados no ateliê. A arte nova usa 10: sombra de pele, vermelho, azul, verde, amarelo, madeira, metal, cinza e roxo, mais uma madeira clara. Letra maiúscula é a sombra da cor de mesma letra minúscula.
 - **Estilo:** mantém a identidade de hoje (mesmas cores e mesma leitura de cada personagem), com mais detalhe.
-- **Herói em camadas:** o sistema continua (corpo, armadura, elmo, arma, amuleto) e já ganha a camada de bota da Fase 2B.
+- **Herói em camadas:** o sistema continua (corpo, armadura, elmo, arma, amuleto) e já ganha a camada de bota da Fase 2B. Como hoje, todas as classes usam as mesmas camadas com as cores da classe; cabeça e escudo próprios por classe ficam como melhoria possível, não decidida.
 - **Validação:** primeiro um lote piloto de três desenhos (Guerreiro, Marujo e barril), mostrado no ateliê ao lado da versão atual. Os outros só são desenhados depois da aprovação do estilo.
 - **Ordem:** ateliê e lote piloto → Fase 2A (que não acrescenta sprites) → arte nova no jogo → Fase 2B.
 
@@ -61,7 +60,7 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - **Fases 3 a 7:** todas as "Decisões em aberto" listadas em cada fase.
 
 ### Como o trabalho é feito
-- **Uma fase por vez.** As fases 1, 0, 2A e 2B vão juntas, na branch `feat/novo-nome`, num PR só para a `main` (decisão de 22/12/2026); cada fase tem o seu commit. O preview da Vercel é conferido antes do merge.
+- **Uma branch só até o lançamento: `feat/beta0.1`.** Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
 - **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
 - **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
 - **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`.
@@ -119,7 +118,7 @@ Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes;
 
 ## Fase 0 — Progresso salvo, Nick lembrado e instalar na primeira tela
 
-**Status:** implementada em 22/12/2026, na branch `feat/novo-nome`. Validada localmente, sem a API; falta conferir no preview da Vercel e o botão de instalar num aparelho.
+**Status:** implementada em 22/12/2026. Validada localmente, sem a API; falta conferir no preview da Vercel e o botão de instalar num aparelho.
 
 **Objetivo:** quem fecha o jogo volta de onde parou, sem digitar o Nick de novo, e o convite para instalar o app aparece logo na primeira tela. A fase já nasce preparada para dois modos de jogo.
 
@@ -211,7 +210,7 @@ save (com número de versão)
 
 ## Fase 1 — Novo nome
 
-**Status:** implementada em 22/12/2026, na branch `feat/novo-nome`. Falta conferir no preview da Vercel e o nome embaixo do ícone num aparelho.
+**Status:** implementada em 22/12/2026. Falta conferir no preview da Vercel e o nome embaixo do ícone num aparelho.
 
 **Objetivo:** o jogo passa a se chamar **O Navio Amaldiçoado do CAPITÃO!! Vesbend** em todos os lugares que o jogador vê.
 

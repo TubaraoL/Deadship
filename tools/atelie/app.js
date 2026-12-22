@@ -1,6 +1,8 @@
 // Ateliê do Vesbend. O catálogo é montado a partir de window.JOGO (gerado por build.mjs a partir do jogo);
 // a bancada cria sprites e itens novos e guarda rascunhos em tools/atelie/rascunhos.json, pelo servidor local (servidor.mjs).
 const J = window.JOGO;
+const A = window.ARTE16; // arte nova em 16×16 (tons novos e desenhos em validação)
+const PAL = { ...J.P, ...Object.fromEntries(Object.entries(A.tons).map(([letra, [hex]]) => [letra, hex])) };
 const $ = (s, r = document) => r.querySelector(s);
 
 function el(tag, props = {}, ...filhos) {
@@ -39,8 +41,8 @@ const PLURAL_FAIXA = { inicial: 'iniciais', intermediario: 'intermediários', fo
 const REFERENCIA = { inicial: 'cerca de 1 ponto', intermediario: 'cerca de 2 pontos', forte: 'cerca de 3,5 pontos', epico: 'acima de 4 pontos' };
 
 // ---------- Desenho de sprites ----------
-function pinta(canvas, linhas, paleta = J.P, cor) {
-  canvas.width = canvas.height = 10;
+function pinta(canvas, linhas, paleta = PAL, cor) {
+  canvas.width = canvas.height = linhas.length;
   const x = canvas.getContext('2d');
   linhas.forEach((linha, j) => [...linha].forEach((ch, i) => { if (paleta[ch]) { x.fillStyle = cor || paleta[ch]; x.fillRect(i, j, 1, 1); } }));
   return canvas;
@@ -51,7 +53,7 @@ function tela(px, linhas, paleta, cor) {
   return pinta(c, linhas, paleta, cor);
 }
 function copiaDe(px, origem) { // heroSprite devolve um canvas reaproveitado: copiar na hora
-  const c = el('canvas', { class: 'px', width: 10, height: 10 });
+  const c = el('canvas', { class: 'px', width: origem.width, height: origem.height });
   c.style.width = c.style.height = px + 'px';
   c.getContext('2d').drawImage(origem, 0, 0);
   return c;
@@ -69,16 +71,69 @@ function montaResumo() {
   const dados = [
     [J.CLASS_IDS.length, 'classes'], [Object.values(J.FOES).filter((f) => !f.boss).length, 'inimigos'],
     [Object.values(J.FOES).filter((f) => f.boss).length, 'chefe'], [J.ITEMS.length, 'itens'],
-    [cartas.filter((c) => !c.cls).length, 'cartas'], [Object.keys(J.P).length, 'cores'],
+    [cartas.filter((c) => !c.cls).length, 'cartas'], [Object.keys(PAL).length, 'cores'],
   ];
   $('#resumo').replaceChildren(...dados.map(([n, t]) => el('li', {}, el('b', { text: n }), ' ' + t)));
 }
 
 function montaPaleta() {
-  $('#paletaLista').replaceChildren(...Object.entries(J.P).map(([letra, hex]) => {
+  const ficha = (letra, hex, nome, novo) => {
     const amostra = el('i'); amostra.style.background = hex;
-    return el('div', { class: 'cor' }, amostra, el('span', {}, el('b', { text: letra }), ' ' + (NOME_COR[letra] || ''), el('br'), el('small', { class: 'mono', text: hex })));
-  }));
+    return el('div', { class: 'cor' }, amostra, el('span', {}, el('b', { text: letra }), ' ' + (nome || ''), novo ? el('small', { text: ' · novo' }) : null, el('br'), el('small', { class: 'mono', text: hex })));
+  };
+  $('#paletaLista').replaceChildren(
+    ...Object.entries(J.P).map(([letra, hex]) => ficha(letra, hex, NOME_COR[letra])),
+    ...Object.entries(A.tons).map(([letra, [hex, nome]]) => ficha(letra, hex, nome, true)));
+}
+
+// ---------- Arte em 16×16 ----------
+const escurece = (hex, f = 0.7) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+// Paleta de uma camada do herói para uma classe: b/B e y/Y viram as cores da classe; no elmo, l/L também.
+function paletaDaClasse(classId, camada) {
+  const [base, detalhe, elmo] = A.classes[classId].cores;
+  const pal = { ...PAL, b: base, B: escurece(base), y: detalhe, Y: escurece(detalhe) };
+  if (camada === 'elmo') { pal.l = elmo; pal.L = escurece(elmo); }
+  return pal;
+}
+// Junta camadas de desenhos novos numa imagem só (de baixo para cima), como o jogo faz com o herói.
+function compoe16(camadas, cor, paletaDe = () => PAL) {
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const x = c.getContext('2d');
+  for (const nome of camadas) x.drawImage(pinta(document.createElement('canvas'), A.desenhos[nome], paletaDe(nome), cor), 0, 0);
+  return c;
+}
+// Herói novo de uma classe. `extras` liga as camadas que só aparecem com o item equipado (bota, amuleto).
+const heroi16 = (classId, extras = [], cor) => compoe16(
+  [...A.heroi.filter((c) => !['bota', 'amuleto'].includes(c) || extras.includes(c)), A.classes[classId].arma], cor, (c) => paletaDaClasse(classId, c));
+function montaArte16() {
+  const versao = (titulo, origem, extras = []) => el('div', {}, palco(copiaDe(128, origem), ...extras), el('small', { text: titulo }));
+  const claroes = (faz) => [copiaDe(48, faz('#ffffff')), copiaDe(48, faz('#ff4a3a'))];
+  const ficha = (nome, grupo, hoje, faz, nota) => el('article', { class: 'ficha' },
+    el('div', {}, el('div', { class: 'nome', text: nome }), el('small', { text: grupo })),
+    el('div', { class: 'topo', style: 'align-items:flex-start;flex-wrap:wrap' },
+      hoje ? versao('Hoje · 10×10', hoje) : null, versao('Novo · 16×16', faz(), claroes(faz))),
+    nota ? el('p', { text: nota }) : null);
+  const classes = Object.entries(A.classes).map(([id, c]) => ficha(c.nome, 'Herói', J.heroSprite({ classId: id, eq: {} }), (cor) => heroi16(id, [], cor), `Arma: ${c.arma}.`));
+  const pecas = el('article', { class: 'ficha' },
+    el('div', {}, el('div', { class: 'nome', text: 'Camadas do herói' }), el('small', { text: 'Herói' })),
+    palco(...[...A.heroi, ...new Set(Object.values(A.classes).map((c) => c.arma)), 'cutelo'].map((c) => tela(48, A.desenhos[c]))),
+    el('small', { text: 'Corpo, bota, armadura com escudo, amuleto, elmo e as armas: espada, cajado, arco, faca, alaúde e cutelo.' }),
+    palco(copiaDe(96, heroi16('warrior', ['bota', 'amuleto']))),
+    el('small', { text: 'Guerreiro com bota e amuleto equipados.' }));
+  const outros = A.fichas.map((f) => ficha(f.nome, f.grupo, pinta(document.createElement('canvas'), J.SP[f.atual]), (cor) => compoe16([f.desenho], cor)));
+  $('#arte16Lista').replaceChildren(...classes, pecas, ...outros);
+  // Cena: piso do navio com a arte de hoje em cima e a nova embaixo, no tamanho em que aparecem no jogo.
+  const cv = $('#arte16Cena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.FLR[0];
+  cx.imageSmoothingEnabled = false;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) {
+    for (let r = 0; r < 2; r++) { cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2); }
+  }
+  const cena = [[J.heroSprite({ classId: 'warrior', eq: {} }), heroi16('warrior')], ...A.fichas.filter((f) => f.atual !== 'redeU').map((f) => [pinta(document.createElement('canvas'), J.SP[f.atual]), compoe16([f.desenho])])];
+  cena.forEach(([hoje, novo], col) => {
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(col * C + 10, 41, 28, 5); cx.fillRect(col * C + 10, 2 * C + 41, 28, 5);
+    cx.drawImage(copiaDe(50, hoje), col * C - 1, -1, 50, 50); // copiaDe: heroSprite reaproveita o mesmo canvas
+    cx.drawImage(novo, col * C, 2 * C, 48, 48);
+  });
 }
 
 function montaClasses() {
@@ -117,7 +172,7 @@ function desenhaProvador() {
 function montaInimigos() {
   $('#inimigosLista').replaceChildren(...Object.entries(J.FOES).map(([id, f]) => el('article', { class: 'ficha' },
     el('div', { class: 'topo' },
-      palco(tela(80, J.SP[f.s]), tela(30, J.SP[f.s], J.P, '#ffffff'), tela(30, J.SP[f.s], J.P, '#ff4a3a')),
+      palco(tela(80, J.SP[f.s]), tela(30, J.SP[f.s], PAL, '#ffffff'), tela(30, J.SP[f.s], PAL, '#ff4a3a')),
       el('div', {}, el('div', { class: 'nome', text: f.n }), el('small', { class: 'mono', text: id }))),
     f.boss ? el('span', { class: 'selo chefe', text: 'Chefe' }) : null,
     dl([['Vida', f.hp], ['Ataque', f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Acerto', f.acc + '%'], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
@@ -241,37 +296,40 @@ function montaMapas() {
 }
 
 // ---------- Estado da bancada (o trabalho em andamento fica no localStorage do navegador) ----------
-const VAZIO = () => Array(10).fill('..........');
+const VAZIO = (n = 10) => Array(n).fill('.'.repeat(n));
+const lado = () => estado.sprite.length; // 10 (arte atual) ou 16 (arte nova)
 const ITEM_VAZIO = () => ({ nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
 let estado = { sprite: VAZIO(), cor: 'k', ferr: 'lapis', nome: '', categoria: 'inimigo', sobre: 'warrior', idSprite: null, item: ITEM_VAZIO(), idItem: null };
 let historico = [];
-const spriteValido = (v) => Array.isArray(v) && v.length === 10 && v.every((l) => typeof l === 'string' && /^[.a-z]{10}$/.test(l));
+const spriteValido = (v) => Array.isArray(v) && (v.length === 10 || v.length === 16) && v.every((l) => typeof l === 'string' && l.length === v.length && /^[.a-zA-Z]+$/.test(l));
 const nomeCodigo = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9_]/g, '').slice(0, 24);
 
 // ---------- Bancada: sprite ----------
 function desenhaGrade() {
-  const cv = $('#grade'), cx = cv.getContext('2d'), C = 32;
-  for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
+  const cv = $('#grade'), cx = cv.getContext('2d'), N = lado(), C = 320 / N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const ch = estado.sprite[y][x];
-    cx.fillStyle = J.P[ch] || ((x + y) % 2 ? '#111c25' : '#0b1218');
+    cx.fillStyle = PAL[ch] || ((x + y) % 2 ? '#111c25' : '#0b1218');
     cx.fillRect(x * C, y * C, C, C);
   }
   cx.strokeStyle = 'rgba(255,255,255,.14)'; cx.lineWidth = 1; cx.beginPath();
-  for (let i = 1; i < 10; i++) { cx.moveTo(i * C + .5, 0); cx.lineTo(i * C + .5, 320); cx.moveTo(0, i * C + .5); cx.lineTo(320, i * C + .5); }
+  for (let i = 1; i < N; i++) { cx.moveTo(i * C + .5, 0); cx.lineTo(i * C + .5, 320); cx.moveTo(0, i * C + .5); cx.lineTo(320, i * C + .5); }
   cx.stroke();
 }
 function atualizaSprite() {
   desenhaGrade();
   const s = estado.sprite, peca = PECAS.includes(estado.categoria);
-  const previas = [tela(40, s), tela(80, s), tela(40, s, J.P, '#ffffff'), tela(40, s, J.P, '#ff4a3a')];
+  const novo = lado() === 16, px = novo ? 48 : 40; // 48 px é o tamanho da arte nova no jogo
+  const previas = [tela(px, s), tela(px * 2, s), tela(px, s, PAL, '#ffffff'), tela(px, s, PAL, '#ff4a3a')];
   if (peca) {
-    const c = heroi(80, estado.sobre), x = c.getContext('2d');
+    const c = novo ? copiaDe(96, compoe16(['corpo'])) : heroi(80, estado.sobre), x = c.getContext('2d');
     x.drawImage(pinta(document.createElement('canvas'), s), 0, 0);
     previas.push(c);
   }
+  $('#spTamanho').value = String(lado());
   $('#spPrevia').replaceChildren(...previas);
   $('#spPreviaLegenda').textContent = 'Tamanho no jogo, ampliado e os dois clarões de dano' + (peca ? '; por último, a peça sobre o herói.' : '.');
-  $('#spSobre').closest('label').hidden = !peca;
+  $('#spSobre').closest('label').hidden = !peca || novo;
   $('#spCodigo').textContent = `// ${CATEGORIAS[estado.categoria]}\n${nomeCodigo(estado.nome) || 'novo'}:[\n` + s.map((l) => ` "${l}"`).join(',\n') + '\n]';
   guardaEstado();
 }
@@ -280,11 +338,11 @@ function poePixel(x, y, ch) { const l = estado.sprite[y]; estado.sprite[y] = l.s
 function balde(x, y, ch) {
   const alvo = estado.sprite[y][x]; if (alvo === ch) return;
   const fila = [[x, y]];
-  while (fila.length) { const [a, b] = fila.pop(); if (a < 0 || b < 0 || a > 9 || b > 9 || estado.sprite[b][a] !== alvo) continue; poePixel(a, b, ch); fila.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+  while (fila.length) { const [a, b] = fila.pop(); if (a < 0 || b < 0 || a >= lado() || b >= lado() || estado.sprite[b][a] !== alvo) continue; poePixel(a, b, ch); fila.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
 }
 function ligaGrade() {
   const cv = $('#grade'); let pintando = false;
-  const celula = (e) => { const r = cv.getBoundingClientRect(); return [Math.min(9, Math.max(0, Math.floor((e.clientX - r.left) / r.width * 10))), Math.min(9, Math.max(0, Math.floor((e.clientY - r.top) / r.height * 10)))]; };
+  const celula = (e) => { const r = cv.getBoundingClientRect(), n = lado(); return [Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * n))), Math.min(n - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * n)))]; };
   const aplica = (e, primeiro) => {
     const [x, y] = celula(e);
     if (estado.ferr === 'pega') { if (primeiro) { estado.cor = estado.sprite[y][x]; marcaTinta(); defineFerr('lapis'); } return; }
@@ -300,26 +358,29 @@ function defineFerr(f) { estado.ferr = f; for (const b of document.querySelector
 function carregaSprite(linhas) { guardaHistorico(); estado.sprite = linhas.slice(); atualizaSprite(); }
 
 function montaBancadaSprite() {
-  const tintas = [...Object.keys(J.P), '.'];
+  const tintas = [...Object.keys(PAL), '.'];
+  const nomeDaCor = (ch) => NOME_COR[ch] || (A.tons[ch] && A.tons[ch][1]) || ch;
   $('#tintas').replaceChildren(...tintas.map((ch) => {
-    const b = el('button', { type: 'button', text: ch === '.' ? '×' : ch, title: ch === '.' ? 'apagar' : NOME_COR[ch], 'aria-label': ch === '.' ? 'Apagar (transparente)' : `Cor ${ch}: ${NOME_COR[ch]}` });
-    b.dataset.cor = ch; b.style.background = J.P[ch] || '#0b1218';
+    const b = el('button', { type: 'button', text: ch === '.' ? '×' : ch, title: ch === '.' ? 'apagar' : nomeDaCor(ch), 'aria-label': ch === '.' ? 'Apagar (transparente)' : `Cor ${ch}: ${nomeDaCor(ch)}` });
+    b.dataset.cor = ch; b.style.background = PAL[ch] || '#0b1218';
     b.addEventListener('click', () => { estado.cor = ch; marcaTinta(); if (estado.ferr === 'pega') defineFerr('lapis'); });
     return b;
   }));
   for (const b of document.querySelectorAll('[data-ferr]')) b.addEventListener('click', () => defineFerr(b.dataset.ferr));
   for (const b of document.querySelectorAll('[data-mover]')) b.addEventListener('click', () => {
     const [dx, dy] = b.dataset.mover.split(',').map(Number); guardaHistorico();
-    const novo = VAZIO().map((_, y) => [...Array(10)].map((__, x) => (estado.sprite[y - dy] || '')[x - dx] || '.').join(''));
+    const novo = VAZIO(lado()).map((_, y) => [...Array(lado())].map((__, x) => (estado.sprite[y - dy] || '')[x - dx] || '.').join(''));
     estado.sprite = novo; atualizaSprite();
   });
   $('#spDesfazer').addEventListener('click', () => { if (historico.length) { estado.sprite = historico.pop(); atualizaSprite(); } });
   $('#spEspelhar').addEventListener('click', () => { guardaHistorico(); estado.sprite = estado.sprite.map((l) => [...l].reverse().join('')); atualizaSprite(); });
-  $('#spLimpar').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(); atualizaSprite(); });
+  $('#spLimpar').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(lado()); atualizaSprite(); });
+  $('#spTamanho').addEventListener('change', (e) => { const n = Number(e.target.value); if (n !== lado()) { guardaHistorico(); estado.sprite = VAZIO(n); estado.idSprite = null; atualizaSprite(); $('#spEstado').textContent = `Grade de ${n}×${n} em branco. "Desfazer" traz o desenho anterior de volta.`; } });
   const bases = { '': null };
   for (const [k, v] of Object.entries(J.SP)) bases['sprite: ' + k] = v;
   bases['peça: armadura'] = J.HERO_ARMOR; bases['peça: capacete'] = J.HERO_HELMET; bases['peça: amuleto'] = J.HERO_AMULET;
   for (const [k, v] of Object.entries(J.HERO_WEAPONS)) bases['arma: ' + k] = v;
+  for (const [k, v] of Object.entries(A.desenhos)) bases['16×16: ' + k] = v;
   $('#spBase').replaceChildren(...Object.keys(bases).map((k) => el('option', { value: k, text: k || 'Escolha para copiar…' })));
   $('#spBase').addEventListener('change', (e) => { const v = bases[e.target.value]; if (v) carregaSprite(v); e.target.value = ''; });
   $('#spSobre').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
@@ -327,7 +388,7 @@ function montaBancadaSprite() {
   $('#spCategoria').addEventListener('change', (e) => { estado.categoria = e.target.value; atualizaSprite(); });
   $('#spSobre').addEventListener('change', (e) => { estado.sobre = e.target.value; atualizaSprite(); });
   $('#spCopiar').addEventListener('click', () => copia($('#spCodigo'), $('#spEstado')));
-  $('#spNovo').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(); estado.nome = ''; estado.idSprite = null; preencheSprite(); $('#spEstado').textContent = 'Sprite novo em branco.'; });
+  $('#spNovo').addEventListener('click', () => { guardaHistorico(); estado.sprite = VAZIO(lado()); estado.nome = ''; estado.idSprite = null; preencheSprite(); $('#spEstado').textContent = 'Sprite novo em branco.'; });
   $('#spSalvar').addEventListener('click', salvaSprite);
   ligaGrade();
 }
@@ -510,10 +571,10 @@ function inicia() {
     if (!spriteValido(estado.item.linhas)) estado.item.linhas = null;
     if (!CATEGORIAS[estado.categoria]) estado.categoria = 'inimigo';
     if (!J.CLASSES[estado.sobre]) estado.sobre = 'warrior';
-    if (!(estado.cor in J.P) && estado.cor !== '.') estado.cor = 'k';
+    if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaArte16(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }
