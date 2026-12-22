@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3B e 3C; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3C e 3B, todas com as regras fechadas; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -13,15 +13,16 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0, 2A e 2B** estão implementadas.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
-- A **Fase 3** foi revisada em 22/12/2026 e dividida em três: 3A e 3B com as regras fechadas, 3C (regras de combate com dados) ainda por revisar.
+- A **Fase 3** foi revisada em 22/12/2026 e dividida em três, todas com as regras fechadas: 3A (estrutura dos minibosses), 3C (regras de combate com dados) e 3B (mecânicas dos minibosses), nessa ordem.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Desenhar Midna, Nayru e Luna** em 16×16 no ateliê e mostrar antes de ligar ao jogo.
+1. **No ateliê:** desenhar Midna, Nayru e Luna em 16×16, para aprovação, e acrescentar a seção de telas e menus do jogo (ver "Ateliê do Vesbend", em "Assuntos que atravessam as fases").
 2. **Implementar a Fase 3A** (estrutura dos minibosses).
-3. **Revisar a Fase 3C** (regras de combate com dados) por rodada de perguntas. Ela muda as contas do combate inteiro, então vale decidir o alcance dela antes de fechar a 3B e os números de balanceamento.
-4. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
+3. **Implementar a Fase 3C** (regras de combate com dados), em quatro etapas.
+4. **Implementar a Fase 3B** (mecânicas dos minibosses), já no combate definitivo.
+5. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
 
 A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
 
@@ -97,8 +98,8 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 | 2A | Modo História ativado: mapa 12×3, dificuldade por salas, morte e checkpoint de arco | G | 0 |
 | 2B | Recompensas e itens: cadência de cartas e itens, botas, 40 itens, épico de chefe | G | 2A |
 | 3A | Minibosses (Midna, Nayru, Luna): salas, porta trancada → Loja → Boss, contador, portal, item forte; opcionais no Arcade | G | 2A, 2B |
-| 3B | Mecânica própria de cada miniboss | M | 3A |
 | 3C | Regras de combate com dados: turno com recursos independentes, rolagens, contra-ataque e Bloqueio/Esquiva | G | 3A |
+| 3B | Mecânica própria de cada miniboss | M | 3C |
 | 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
 | 5 | Arco 2 — Floresta, estética de fogo, cobras de fogo e Minsay a Fênix | G | 3, 4 |
 | 6 | Final da Minsay: caixa de texto estilo Game Boy, evento dos 25% e retrato | M | 5 |
@@ -407,7 +408,7 @@ do CAPITÃO!! Vesbend
 
 ## Fase 3 — Minibosses, portal e porta do chefe
 
-**Status:** revisada em 22/12/2026 e dividida em três. A 3A e a 3B estão com as regras fechadas; a 3C ainda precisa da sua própria revisão. Nenhuma foi implementada.
+**Status:** revisada em 22/12/2026 e dividida em três, todas com as regras fechadas. A ordem é 3A, 3C e 3B. Nenhuma foi implementada.
 
 **Objetivo:** o Arco 1 ganha a estrutura completa: achar e derrotar os três minibosses abre a porta para a Loja e o chefe. No Arcade, o miniboss é um desafio opcional para quem quer uma build melhor.
 
@@ -471,7 +472,7 @@ As mesmas mecânicas valem no Arcade.
 
 ### Fase 3C — Regras de combate com dados
 
-**Status:** incluída em 22/12/2026, a pedido. Ainda não revisada: precisa de uma rodada de perguntas própria antes de qualquer código.
+**Status:** incluída e revisada em 22/12/2026, com as decisões fechadas. Ainda não implementada. Vem depois da 3A e antes da 3B.
 
 **Fonte:** `docs-local/regras_de_combate.txt`. Essa pasta fica fora do git, então este resumo é a única cópia versionada das regras.
 
@@ -508,16 +509,44 @@ As mesmas mecânicas valem no Arcade.
 - A fórmula de redução defensiva contra skills.
 - O resultado necessário para passar no teste de Esquiva.
 
-**Pontos que a revisão precisa fechar** (além dos quatro acima)
-1. **Alcance da mudança.** É uma troca das contas do combate inteiro, não um acréscimo. Vida, ataque, itens, cartas, melhorias de nível e a curva do História foram ajustados para dano fixo e precisam ser revistos.
-2. **Cartas de ação e a "ação de skill".** Hoje o jogador tem a carta de classe e até duas cartas de ação, todas usáveis no mesmo turno. O documento fala em uma ação de skill por turno.
-3. **Ataques por turno.** O Arqueiro atira duas vezes no primeiro turno e há a melhoria "+1 ataque por turno". O documento fala em uma ação de ataque básico.
-4. **Acerto dos inimigos.** Hoje cada inimigo tem uma chance de acerto, que a Provocação do Guerreiro e algumas cartas alteram. Com dados, o erro passa a ser o 1 no dado.
-5. **Que dado cada inimigo usa** e quando há vantagem ou desvantagem.
-6. **O dado do jogador no História.** O documento diz que ele se perde ao morrer; no História, morrer mantém os status.
-7. **Ordem das fases.** A 3B e os números de balanceamento dependem das contas do combate. ➡️ Fazer a 3C antes da 3B, para as mecânicas dos minibosses nascerem no combate definitivo.
-8. **Versionar o documento.** ➡️ Copiar para `docs/` quando as regras estiverem fechadas, para o autor do jogo também ter acesso.
-9. **Dividir a 3C em etapas**, por exemplo: turno com recursos independentes; dados e dano; contra-ataque; Bloqueio/Esquiva; apresentação.
+**Decisões fechadas na revisão (22/12/2026)**
+
+*Alcance e ordem*
+- **Um combate só:** as regras com dados valem para o Arcade e para o História.
+- **Ordem:** 3A, depois 3C e por último 3B, para as mecânicas dos minibosses nascerem no combate definitivo.
+- **Quatro etapas**, cada uma jogável: (1) turno com recursos independentes; (2) dados, dano, defesa, crítico e a apresentação das rolagens; (3) contra-ataque; (4) Bloqueio/Esquiva.
+- **Números de hoje na primeira versão:** vida, ataque e armadura de heróis, inimigos e itens ficam como estão e são ajustados depois de jogar. Caso típico calculado: Guerreiro contra Marujo dá cerca de 7 de dano por golpe (hoje, 5); Marujo contra Guerreiro, perto de 2 (igual a hoje).
+
+*Encaixe com o que o jogo já tem*
+- **Ação de skill:** uma carta de ação por turno (a de classe ou outra da mão), além do ataque básico e do movimento. A mana continua sendo o custo.
+- **Ataques extras:** a "ação de ataque básico" vale o número de ataques do herói, 1 por padrão. Continuam somando os dois tiros do Arqueiro no primeiro turno, a melhoria "+1 ataque por turno" e a carta Ação Dupla.
+- **Chance de acerto:** deixa de existir; o erro é o 1 no dado principal. O que dependia dela muda assim:
+  - Provocação do Guerreiro: inimigos atacam com desvantagem naquele turno;
+  - Barril de Rum: inimigos somam +1 ao dado de ataque;
+  - fim do arco no História: no terço final, os inimigos comuns sobem um degrau de dado.
+
+*Dados*
+
+| Combatente | Dado |
+|---|---|
+| Herói, no início | D6 |
+| Marujo, Canhoneiro | D4 |
+| Craca Viva | D6 |
+| Midna, Nayru, Luna | D8 |
+| Vesbend | D12 |
+
+- **Evolução do dado do herói:** é um status do herói, sem ocupar espaço de equipamento, e sobe um degrau a cada chefe vencido (D6, D8, D12, D20). No Arcade, morrer encerra a viagem e o dado se perde com ela. No História, o dado entra no checkpoint: morrer devolve o dado do último arco concluído.
+
+*Valores que o documento deixava em aberto* (para rever depois de jogar)
+- **Defensor tira 1:** o atacante ganha +2 de dano.
+- **Contra-ataque:** causa metade do dano, arredondado para baixo.
+- **Skill com dano:** o defensor reduz metade do que tirar no dado, arredondado para baixo, mais a armadura.
+- **Esquiva:** passa quem tirar 3 ou mais.
+
+*Contra-ataque e apresentação*
+- **Contra-ataque para os dois lados:** o herói também contra-ataca quando é atacado e tem alcance. Se o turno inimigo ficar lento no celular, a animação é encurtada antes de mexer na regra.
+- **Rolagens na tela:** um dado em pixel art rola no canto superior esquerdo, só como sinal de que houve rolagem; sobre cada combatente sobem os valores tirados e o dano; 1 em vermelho e crítico em dourado, com os avisos "ERROU", "SEM DEFESA", "CRÍTICO", "ESQUIVOU" e "BLOQUEADO"; o registro de mensagens guarda as contas completas.
+- **Documento:** com as regras fechadas, vai para `docs/regras-de-combate.md`, já com os valores acima, para o autor do jogo também ter acesso.
 
 **Riscos:** é a mudança que mais afeta a sensação do jogo e o equilíbrio; o Arcade deixa de ser comparável com partidas antigas; mais animação por ataque pode deixar o combate lento no celular.
 
@@ -606,6 +635,7 @@ As mesmas mecânicas valem no Arcade.
 
 ## Assuntos que atravessam as fases
 
+- **Telas e menus no ateliê (pedido em 22/12/2026).** O ateliê ganha uma seção com as telas e os menus do jogo, para ver como ficam e de onde vêm os dados sempre que algo for editado. Entra junto com o desenho dos minibosses. O formato exato ainda está em decisão.
 - **Ateliê do Vesbend.** Ferramenta local do projeto, em `tools/atelie/`, com o catálogo da arte e dos dados do jogo (classes, inimigos, chefe, cenário, itens, cartas e mapas) e uma bancada para desenhar sprites de 10×10 e montar itens. Abre com `npm run atelie`, em http://127.0.0.1:3131. O catálogo é copiado do jogo a cada abertura, e os rascunhos ficam em `tools/atelie/rascunhos.json`, versionados com o projeto. Não faz parte do site: a Vercel publica só `public/`. Minibosses, chefes, itens e cenários novos são preparados lá antes de entrar no código.
 - **Um arquivo só.** Resolvido em 22/12/2026: o jogo foi dividido em módulos antes da Fase 2A. Falta combinar a mudança com o autor, porque ela altera o jeito de editar o jogo.
 - **Testes.** A API tem testes; do jogo, há testes dos dados e da ligação entre os módulos, mas as regras ainda são validadas jogando. ➡️ Escrever o gerador de mapa do História e o salvar/carregar como funções testáveis.
