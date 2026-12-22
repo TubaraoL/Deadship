@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: Fase 1 implementada (aguardando commit e PR); fases 0, 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas na branch `feat/novo-nome`; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -10,12 +10,12 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. A **Fase 1** está implementada na branch `feat/novo-nome`; as outras ainda não.
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas na branch `feat/novo-nome`; a 2A e a 2B ainda não.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-**Implementar a Fase 0** (progresso salvo, Nick lembrado, abas de modo, instalar), depois que a Fase 1 for mesclada.
+**Implementar a Fase 2A** (Modo História ativado), na mesma branch.
 
 O plano e o ateliê foram commitados na branch `chore/plano-e-atelie`.
 
@@ -25,9 +25,9 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | Ordem | Fase | Branch sugerida | Depende de |
 |---|---|---|---|
 | 1 | Fase 1 — Novo nome (implementada) | `feat/novo-nome` | — |
-| 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar | `feat/progresso-salvo` | — |
-| 3 | Fase 2A — Modo História ativado | `feat/historia-base` | Fase 0 |
-| 4 | Fase 2B — Recompensas e itens | `feat/itens-e-recompensas` | Fase 2A |
+| 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/novo-nome` | — |
+| 3 | Fase 2A — Modo História ativado | `feat/novo-nome` | Fase 0 |
+| 4 | Fase 2B — Recompensas e itens | `feat/novo-nome` | Fase 2A |
 
 Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 
@@ -41,7 +41,7 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - **Fases 3 a 7:** todas as "Decisões em aberto" listadas em cada fase.
 
 ### Como o trabalho é feito
-- **Uma fase por vez**, cada uma numa branch e num PR, testada no preview da Vercel antes do merge.
+- **Uma fase por vez.** As fases 1, 0, 2A e 2B vão juntas, na branch `feat/novo-nome`, num PR só para a `main` (decisão de 22/12/2026); cada fase tem o seu commit. O preview da Vercel é conferido antes do merge.
 - **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
 - **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
 - **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`.
@@ -99,7 +99,7 @@ Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes;
 
 ## Fase 0 — Progresso salvo, Nick lembrado e instalar na primeira tela
 
-**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada.
+**Status:** implementada em 22/12/2026, na branch `feat/novo-nome`. Validada localmente, sem a API; falta conferir no preview da Vercel e o botão de instalar num aparelho.
 
 **Objetivo:** quem fecha o jogo volta de onde parou, sem digitar o Nick de novo, e o convite para instalar o app aparece logo na primeira tela. A fase já nasce preparada para dois modos de jogo.
 
@@ -130,7 +130,7 @@ TOP 10 GERAL …
 **Quando o jogo salva: "fora de combate"**
 - Ao entrar numa sala.
 - Ao limpar a sala.
-- Ao comprar, equipar, descansar, pegar uma carta ou escolher a melhoria de nível.
+- Ao comprar, equipar, descansar, pegar uma carta ou dobrões, usar poção fora de combate, mexer no baralho ou escolher a melhoria de nível.
 - **Durante o combate, nada é salvo.** Quem fechar o app no meio de uma luta volta ao momento em que entrou na sala, com a vida, a mana e os equipamentos que tinha ali. Uma troca de equipamento feita durante a luta só fica valendo se a sala for limpa.
 - Limitação aceita por enquanto: fechar o app permite refazer um combate que ia mal.
 

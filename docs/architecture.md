@@ -60,8 +60,9 @@ Navegador / app instalado (PWA)
 
 - `shipdead_leaderboard`: um melhor recorde por Nick normalizado (`nick_key`, sem diferenciar maiúsculas/minúsculas). A classificação usa `rank_score = cycle × 1.000.000 + rooms × 1.000 + level`, ou seja, andar, depois salas limpas, depois nível. O recorde só é trocado quando o novo é estritamente maior.
 - `shipdead_runs`: histórico deduplicado pelo UUID da partida (`run_id`), usado para partidas, andar médio, melhor andar e média de salas limpas por classe.
-- O Nick fica no armazenamento local do navegador e é solicitado em cada nova sessão; é público no placar. Não há conta, e-mail nem verificação de identidade. Como a partida roda no cliente, os resultados enviados não são prova antitrapaça.
-- A tela inicial coloca o Top 10 abaixo do carrossel de classes; a expansão e o menu in-game consultam o ranking completo. Comparações destacam a maior média apenas com amostra mínima de três partidas.
+- O Nick fica no armazenamento local do navegador (`shipdeadNick`) e, se válido, dispensa a pergunta nas aberturas seguintes; é público no placar.
+- A viagem em andamento fica em `shipdeadSave` (`localStorage`), com número de versão (`SAVE_VERSION`) e uma gaveta por modo: `arcade.run` e, reservadas para o Modo História, `historia.run`, `historia.checkpoint` e `historia.status`. Só os campos de `RUN_KEYS` são gravados; inimigos, portas e efeitos são recriados por `enter()` ao continuar. A gravação acontece fora de combate (`saveRun`). Mudança incompatível no formato pede aumentar `SAVE_VERSION`; campo novo recebe o padrão de `freshState()`. Não há conta, e-mail nem verificação de identidade. Como a partida roda no cliente, os resultados enviados não são prova antitrapaça.
+- A tela inicial coloca o Top 10 abaixo do bloco do modo de jogo; a expansão e o menu in-game consultam o ranking completo. Comparações destacam a maior média apenas com amostra mínima de três partidas.
 
 ## PWA e modo offline
 
@@ -69,7 +70,7 @@ Navegador / app instalado (PWA)
 - **Offline:** o service worker busca a página na rede primeiro (para pegar versões novas) e cai para o cache após 4 s ou sem conexão. Ícones e manifesto vêm do cache; a fonte Press Start 2P é guardada na primeira visita.
 - **Atualização:** mudanças no `index.html` chegam sozinhas quando o jogador está online. Ao trocar ícones ou o manifesto, aumente `VERSION` em `public/sw.js` para os aparelhos baixarem a versão nova.
 - **Fila de resultados:** se o envio do resultado falhar, o jogo tenta de novo após cerca de 2 s; se ainda falhar (ou se estiver offline), guarda a partida no `localStorage` (até 20). A fila é reenviada, uma partida por vez, ao abrir o jogo, ao voltar a conexão e após cada envio bem-sucedido. Erro 400 (dado inválido) descarta a partida; 5xx, 429 ou falta de rede a mantém. Reenviar é seguro porque o servidor ignora `runId` repetido. O horário registrado é o do envio.
-- O endereço (domínio) define a instalação e os dados locais: trocar de domínio exige reinstalar e perde Nick e fila salvos no aparelho (o ranking fica no banco).
+- O endereço (domínio) define a instalação e os dados locais: trocar de domínio exige reinstalar e perde Nick, viagem salva e fila guardados no aparelho (o ranking fica no banco).
 
 ## Desenvolvimento local
 
