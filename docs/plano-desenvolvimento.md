@@ -9,24 +9,39 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 **Atualizado em 22/12/2026.** Quem retomar o trabalho começa por aqui.
 
 ### Onde estamos
-- O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D** estão implementadas na `feat/beta0.1`. **A Fase 3 está completa.**
-- O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
-- A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
-- **Fase 3A (22/12/2026):** Midna, Nayru e Luna no jogo, nos dois modos, com a porta trancada, o contador, o portal e o item forte.
-- **Fase 3C (22/12/2026):** combate com dados nos dois modos, nas quatro etapas: turno com recursos independentes, dados e apresentação das rolagens, contra-ataque e Bloqueio/Esquiva. As regras estão em `docs/regras-de-combate.md`.
-- **Fase 3B (22/12/2026):** mecânica própria de cada miniboss, já no combate com dados.
-- **Fase 3D (22/12/2026):** cenas de introdução e de transição feitas com a skill codixel: a abertura do História e as entradas dos minibosses e do Vesbend.
+- **A versão Beta 0.1 está no ar** em https://deadship.vercel.app desde 22/12/2026, para os testers. Ela entrou pelo PR #3 (`feat/beta0.1` para a `main`), e o deploy de produção funcionou.
+- O que essa versão tem: novo nome, progresso salvo, jogo em módulos, arte em 16×16, Modo História (Arco 1), 41 itens, os três minibosses com mecânica própria, combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
+- As regras do combate estão em `docs/regras-de-combate.md` e a lore, na seção "História do jogo (lore)" deste arquivo.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, a seção "Em validação" (vazia no momento) e a seção "Telas e menus", com o jogo de verdade em 33 telas.
+- O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 40 telas.
+
+### O que foi feito em 22/12/2026, em ordem
+1. Fase 1 (novo nome) e Fase 0 (progresso salvo, Nick lembrado, abas de modo).
+2. Divisão do jogo em módulos ES, sem framework e sem build.
+3. Arte em 16×16, com lote piloto aprovado no ateliê.
+4. Fase 2A (Modo História) e Fase 2B (itens e recompensas).
+5. Revisão da Fase 3, dividida em 3A, 3C e 3B; a 3C nasceu do documento de regras de combate do autor.
+6. Ateliê: seção "Telas e menus" e os desenhos dos minibosses, aprovados depois de três rodadas de ajuste.
+7. Fase 3A (minibosses nos dois modos, porta trancada, portal, item forte).
+8. Fase 3C (combate com dados, nas quatro etapas) e Fase 3B (mecânica de cada miniboss), feitas em sequência.
+9. Fase 3D (cenas com a skill codixel): piloto aprovado, depois as cinco cenas ligadas ao jogo.
+10. PR #3 mesclado na `main` e deploy de produção conferido pelo dono do repositório.
 
 ### Próximo passo
-0. **Fase 3D, cenas:** estão no jogo. Falta o autor revisar os textos, que são rascunho (seção "Fase 3D").
-1. **O dono do repositório joga a Fase 3** (um arco do História e algumas viagens do Arcade) e diz o que ajustar. O combate mudou de sensação e os números são ponto de partida; os pontos de atenção estão em "O que ainda está em aberto".
-2. **Revisar a Fase 4**, por rodada de perguntas, e seguir a revisão das fases 5 a 7, uma a uma.
-3. Antes do PR da `feat/beta0.1` para a `main`: conferir o preview da Vercel no celular.
+**Em andamento: Ajustes da Beta 0.1** (seção própria, antes da Fase 4). Vieram do retorno dos testers, em 22/12/2026, e foram decididos por rodada de perguntas. São três levas, cada uma com o seu PR, todas na `feat/beta0.1` atualizada com a `main`:
 
-A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos, minibosses e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
+1. **Leva A, usabilidade:** refresh e zoom travados, gaveta de cartas, poções e ouro na linha do MENU, mapa inteiro pelo minimapa.
+2. **Leva B, balanceamento e Arcade:** menos ouro e menos cartas, venda na loja, chefes mais fortes e Arcade por andares.
+3. **Leva C, console novo:** setas no desenho WASD e o artefato de recursos do turno, com protótipo aprovado no ateliê antes.
+
+Depois dos ajustes:
+
+1. **Revisar a Fase 4**, por rodada de perguntas, e seguir a revisão das fases 5 a 7, uma a uma. Antes, acertar as diferenças entre a lore e o rascunho das fases 5 e 6 (ilha ou floresta; Feiticeira Minsay ou Minsay a Fênix) e decidir onde entra o prólogo jogável.
+2. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
+
+**Ainda não conferido por ninguém do desenvolvimento:** o jogo num celular de verdade, a instalação como aplicativo e a preferência "reduzir movimento".
+
+A arte em 16×16 está em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. As cenas são geradas com `npm run cenas:jogo`, que precisa da skill codixel instalada.
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -78,7 +93,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 - **Não jogado de ponta a ponta por uma pessoa:** a Fase 3 foi conferida por cenários montados no navegador e por partidas automáticas com as seis classes, não por um arco ou ciclo jogado de verdade.
 
 ### Como o trabalho é feito
-- **Uma branch só até o lançamento: `feat/beta0.1`.** Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
+- **Uma branch só até o lançamento: `feat/beta0.1`** (mesclada na `main` pelo PR #3 em 22/12/2026; a próxima leva pede uma branch nova). Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
 - **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
 - **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
 - **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`. O `npm test` grava nessa branch pelo teste de integração; para rodar só os testes sem banco: `node --import tsx --test "test/**/*.test.ts"`.
@@ -686,6 +701,79 @@ As mesmas mecânicas valem no Arcade.
 
 ---
 
+## Ajustes da Beta 0.1 — retorno dos testers
+
+**Objetivo:** corrigir o que os testers apontaram na Beta 0.1 antes de seguir para a Fase 4. Decidido em 22/12/2026, por rodada de perguntas.
+
+### Leva A — Usabilidade
+
+- **Tela cortada no iPhone.** Causa encontrada no simulador (iPhone 17 Pro, iOS 26): o campo do Nick tinha letra de 14px, e o Safari do iPhone dá zoom automático em campo com letra menor que 16px. O zoom ficava depois do teclado fechar. O campo passa a ter 16px.
+- **Refresh e zoom.** O puxar-para-atualizar fica travado, e também o zoom de pinça e o de dois toques na página inteira. O tabuleiro tem os próprios botões de zoom. A rolagem vertical continua, porque em celular pequeno o console não cabe inteiro.
+- **Gaveta de cartas.** Tocar em qualquer parte da barra abre (as cartas pequenas continuam selecionando a carta). Arrastar a barra para cima abre e para baixo fecha. Aberta, tem um X no canto superior esquerdo, com área de toque de 44px, no lugar da setinha; o resto da tela escurece e um toque fora só fecha a gaveta. Em combate, tocar numa carta de ação com a gaveta aberta fecha a gaveta, para o alcance aparecer no tabuleiro.
+- **Poções e ouro.** Saem do topo e vão para a linha de baixo: `MENU · ♥ · ◆ · dobrões · ◎ − +`. O contador (`C1` no Arcade, `A1 ☠0/3` no História) sobe para a linha do nível.
+- **Mapa pelo minimapa.** Tocar no minimapa abre o mapa inteiro, nos dois modos, com legenda. O mapa tem casas maiores e pode ser arrastado para os lados, para ver todas as salas.
+
+**Implementada em 22/12/2026.** Decisões fechadas na implementação:
+- O bloqueio de zoom usa `touch-action:pan-y` e `overscroll-behavior:none` na página, `maximum-scale=1` no viewport e, no Safari, o cancelamento de `gesturestart`.
+- A barra da gaveta ficou acima da faixa do indicador de início do iPhone (antes ficava em cima dela no app instalado).
+- O mapa completo também aparece na aba "Mapa" do menu no Arcade.
+- A dica de instalação do iPhone passou a citar o caminho do iOS 26 (⋯ → Compartilhar → Mais).
+- A versão do cache do app instalado subiu para `v7`.
+
+**Validado em 22/12/2026**
+- Navegador, sem banco, em 375 e 320 px: linha do MENU com poções e dobrões (com 12 poções e 888 dobrões), contador na linha do nível, gaveta por toque na barra, X, arrasto para cima e para baixo e toque fora, gaveta fechando ao escolher carta em combate, mapa pelo minimapa nos dois modos e rolagem do mapa do História.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari: o campo do Nick não dá mais zoom; puxar para baixo não atualiza; pinça e dois toques não dão zoom; gaveta abre por arrasto e fecha com toque fora; o mapa do História arrasta para os lados.
+- Simulador, app instalado pela Tela de Início: abre sem as barras do Safari, com o jogo inteiro na tela e a barra da gaveta acima do indicador de início.
+- Não validado: aparelho de verdade e Android.
+- Fica para a Leva C: em telas de 320 px o console ainda passa um pouco da largura (o botão A é cortado).
+
+### Leva B — Balanceamento e Arcade
+
+- **Ouro, cerca de um terço, nos dois modos, sem mexer nos preços.** Fixo por sala: 8 → 2. Por inimigo: Marujo 3 → 1, Craca 4 → 1, Canhoneiro 5 → 2, minibosses 12 → 5, Vesbend 15 → 8. Pilhas: sala sem carta nova 15 → 5, miniboss 30 → 12, Vesbend no Arcade 50 → 20, com +5 por volta em vez de +10.
+- **Cartas, pela metade.** Arcade: 1 carta a cada 2 salas limpas, e a sala dupla dá 1 em vez de 2. História: 1 carta a cada 4 salas (nada, carta, item, nada).
+- **Venda na loja.** A loja compra itens da mochila (não os equipados) por 40% do preço. O item vendido vai para a prateleira daquela loja pelo preço cheio: dá para recomprar, e ele não volta a cair no chão. Itens fortes e épicos também podem ser vendidos. Cartas não entram.
+- **Chefes mais fortes (ponto de partida, a conferir com a simulação de duelos).** Vida dos minibosses em dobro: Midna 40 a 64, Nayru 24 a 40, Luna 32 a 52. Vesbend de 40 para 60 (80 no História). O teto do golpe crítico passa a valer também para os minibosses. Um tester derrotou a Luna em um turno.
+- **Arcade por andares, em blocos de 4.** Nos andares 1, 2 e 3 de cada bloco, um miniboss é o chefe do andar, em rodízio. O quarto andar de cada bloco é o do chefe grande:
+
+  | Andar | Chefe |
+  |---|---|
+  | 4 | Vesbend sozinho |
+  | 8 | Vesbend + 1 miniboss |
+  | 12 | Os 3 minibosses juntos, sem o Vesbend |
+  | 16 | Vesbend + 2 minibosses |
+  | 20 em diante | Os quatro juntos, cada vez mais fortes |
+
+- **Consequências no Arcade.** A sala opcional de miniboss deixa de existir (isto desfaz a decisão da Fase 3A de miniboss opcional no Arcade): o miniboss vira o chefe obrigatório do andar e deixa o item forte ao cair. O item épico continua vindo da primeira vitória sobre o Vesbend, agora no andar 4. O dado do herói só sobe ao vencer o Vesbend.
+- **Ranking.** Passa a mostrar "Andar" no lugar de "Ciclo". Os registros antigos ficam como estão, mesmo não sendo comparáveis.
+- **Segunda rodada (22/12/2026):** cada andar usa o mapa do Arcade de hoje, sem a sala opcional. Os inimigos comuns crescem a cada andar, como cresciam a cada volta (o autor recusou suavizar: os primeiros andares estavam fáceis). Os minibosses seguem o bloco: começo da tabela no bloco 1, meio no 2, fim no 3 e depois crescem. Recompensas: miniboss dá item forte; o trio do andar 12, item forte e dobrões; o Vesbend, o épico e depois dobrões. O dado sobe a cada vitória sobre o Vesbend (D8 no 4, D12 no 8, D20 no 16). Entre andares vale o que valia entre voltas. Viagens salvas continuam sem conversão.
+
+**Implementada em 22/12/2026.** Decisões fechadas na implementação:
+- A regra dos andares está em `public/js/arcade-floors.js` (funções puras) e os números, em `CONFIG_ARCADE`.
+- O Vesbend cresce por bloco (+18 de vida por bloco e +1 de dano a cada dois), não por andar. No andar 4 ele vem sem marujos de escolta; a convocação de marujos durante a luta continua.
+- O fixo por sala e o valor de cada inimigo sobem 1 por bloco no Arcade (antes subiam por volta).
+- No andar 8, quem acompanha o Vesbend é sorteado; nos grupos, os minibosses não se repetem.
+- A recompensa do chefe do andar vai direto para a mochila e aparece na janela "Andar concluído".
+- Vender o épico ou um item forte o deixa na loja daquele andar; no andar seguinte ele pode voltar a ser entregue por um chefe.
+- O painel mostra `AND 3` no lugar de `C3`. O ranking já falava em "andar".
+- A versão do cache do app instalado subiu para `v8`.
+
+**Validado em 22/12/2026**
+- Testes automáticos: composição do chefe em cada andar, força por bloco, mapa do andar sem sala de miniboss, cadência de cartas dos dois modos e teto do crítico nos minibosses.
+- Navegador, sem banco: chefes dos andares 1, 4, 8, 12, 16 e 20 com vida, recompensa, dado e janela de andar concluído; ouro por sala (5 a 8 dobrões com 3 a 5 inimigos; antes, 20 ou mais); 3 cartas num andar inteiro; venda, prateleira e recompra na loja; História com minibosses de 32, 25 e 43 de vida, Vesbend de 88 e dado subindo no fim do arco.
+- Ateliê: as 40 telas abrem sem erro, com as telas novas dos chefes de andar, da venda e do andar concluído.
+- Simulação de duelos (um contra um, sem cartas nem poções): Guerreiro de nível 2 vence a Luna do andar 1 em 76% das vezes, em 5 turnos (antes, 99% em 3); Guerreiro de nível 10 com itens vence o Vesbend do andar 4 em 95%; de nível 8, em 46%.
+- Não validado: partida inteira jogada por uma pessoa e o equilíbrio dos andares 8 em diante, que só o teste de verdade mostra.
+- Em aberto: a Dança Coletiva do Bardo faz os minibosses perderem o turno (só o Vesbend é imune). Pode ser o que permitiu derrotar a Luna tão rápido.
+
+### Leva C — Console novo
+
+- **Setas no desenho WASD:** ▲ em cima e ◀ ▼ ▶ numa fileira embaixo, sem a caveira do centro.
+- **Artefato no meio do console:** mostra dois recursos em gomos, movimento em verde e ataque em azul, e apaga fora de combate. A carta de ação não entra nele.
+- **Botões:** o A fica cinza com o aviso "já atacou" quando o ataque do turno foi usado; o B fica cinza quando a carta do turno foi usada. O texto `»2 ⚔1 ★1` do topo sai.
+- **Protótipo no ateliê, antes do jogo:** três variantes para escolher (orbe dividido ao meio, losango dividido e duas telinhas), cada uma já com o encaixe resolvido, porque sobram só uns 40px entre as setas e os botões.
+
+---
+
 ## Fase 4 — Estética progressiva do Arco 1
 
 **Objetivo:** o navio começa normal e fica mais amaldiçoado a cada sala explorada, até o máximo na sala do chefe.
@@ -788,6 +876,7 @@ Resumo passado pelo dono do repositório em 22/12/2026. É a base das cenas de i
 - **Conflitos de edição.** Duas pessoas mexendo no mesmo arquivo de linhas longas gera conflito fácil. ➡️ PRs pequenos, uma fase por vez, e combinar quem mexe em quê.
 - **Conteúdo que depende do autor:** mecânica dos minibosses, sprites, textos finais e números de balanceamento.
 - **Service worker:** aumentar o `VERSION` sempre que ícones ou manifesto mudarem.
+- **Ateliê online (só uma ideia, levantada em 22/12/2026; nada foi feito nem decidido).** Dá para publicar o ateliê na Vercel, mas não como rota do site do jogo: no mesmo endereço, as telas do ateliê apagariam o progresso salvo e o Nick de quem abrisse, e a tela "Fim da viagem" enviaria um resultado falso ao ranking de produção. O caminho seria um segundo projeto na Vercel, com endereço próprio, saindo do mesmo repositório. Ficaram em aberto: se é só para ver ou também para desenhar (os rascunhos teriam de ficar no navegador, com exportar e importar, porque na Vercel o disco é só de leitura); quem pode abrir (o plano Hobby não tem proteção por senha); e se ele acompanha a `main` sozinho.
 
 ## Rastreabilidade — checklist da especificação
 

@@ -1,4 +1,4 @@
-// Estado da viagem (G), melhor ciclo (M), consultas rápidas ao estado e início/continuação de uma viagem.
+// Estado da viagem (G), melhor andar (M), consultas rápidas ao estado e início/continuação de uma viagem.
 import { recalcCm } from './cards.js';
 import { cycleDone } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_LEVEL, CONFIG_STORY } from './config.js';
@@ -42,7 +42,7 @@ for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny
 export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,cardLeft:CONFIG_COMBAT.cardsPerTurn,dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],runId:makeRunId()}}
 export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);setTitleMode(null);G=freshState(CLASSES[classId]?classId:'warrior');genMap();enter(G.cur,'w')}
 // Continuar: restaura a viagem e entra de novo na sala salva, pelo mesmo lado. Sala ainda não limpa: os inimigos nascem de novo.
-// Janelas obrigatórias (melhoria de nível, "Ciclo concluído" ou "Arco concluído") reabrem; as opcionais voltam fechadas.
+// Janelas obrigatórias (melhoria de nível, "Andar concluído" ou "Arco concluído") reabrem; as opcionais voltam fechadas.
 export function continueRun(mode='arcade'){if(!nickConfirmed)return showNickPrompt();const run=savedRun(mode);if(!run)return showTitle();
  try{if(!run.h||!CLASSES[run.h.classId]||!run.rooms||!run.rooms[run.cur])throw new Error('viagem salva inválida');
   const base=freshState(run.h.classId);setFL([]);setFX([]);setTitleMode(null);G={...base,...run,h:{...base.h,...run.h},mode,over:0};

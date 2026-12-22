@@ -19,7 +19,7 @@ $('#hpf').style.width=Math.max(0,h.hp/h.max*100)+'%';$('#hpb').classList.toggle(
 mpBar();
 $('#lvlt').textContent=`NV ${h.level} · D${h.die}`;$('#xpf').style.width=Math.min(100,h.xp/h.xpNext*100)+'%';
 $('#hpPotCount').textContent=G.pots.hp;$('#mpPotCount').textContent=G.pots.mp;$('#quickItems [data-k="itemHP"]').setAttribute('aria-label',`Usar poção de vida: ${G.pots.hp}`);$('#quickItems [data-k="itemMP"]').setAttribute('aria-label',`Usar poção de mana: ${G.pots.mp}`);
-$('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTotal()?` <b title="Guardiões derrotados">☠${minisDown()}/${minisTotal()}</b>`:''):'C'+(G.cy+1),el=$('#cyc');if(el.dataset.s!==cyc){el.innerHTML=cyc;el.dataset.s=cyc}} // no História, o contador de minibosses derrotados
+$('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTotal()?` <b title="Guardiões derrotados">☠${minisDown()}/${minisTotal()}</b>`:''):'AND '+(G.cy+1),el=$('#cyc');if(el.dataset.s!==cyc){el.innerHTML=cyc;el.dataset.s=cyc}} // no História, o contador de minibosses derrotados
 $('#skillButton').classList.toggle('skill-ready',!!G.skillPreview);renderDeck();{const el=$('#atkb'),t=G.es.length?`»${G.blocked?'×':Math.max(0,G.mvLeft)} ⚔${Math.max(0,G.attacksLeft)} ★${Math.max(0,G.cardLeft)}`:'';el.textContent=t; // recursos do turno: movimento, ataques e carta de ação
  el.setAttribute('aria-label',t?`Neste turno: ${G.blocked?'bloqueado, sem movimento':Math.max(0,G.mvLeft)+' de movimento'}, ${Math.max(0,G.attacksLeft)} ataque, ${Math.max(0,G.cardLeft)} carta de ação`:'')}
 $('#mml').textContent=`${SECN[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;

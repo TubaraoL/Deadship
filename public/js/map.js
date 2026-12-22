@@ -1,7 +1,8 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
+import { blockOf, bossGrowth, floorBoss, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
+import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { FOES, MINI_IDS } from './data/foes.js';
 import { DIRS, RN, SECN, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
@@ -18,23 +19,31 @@ import { clamp, rnd } from './util.js';
 export let W=16;
 export let H=12;
 export let T=40;
-// Miniboss do ciclo no Arcade: um diferente a cada ciclo, até os três terem aparecido; então a ordem recomeça.
+// Miniboss do andar no Arcade, em rodízio: um diferente a cada andar, até os três terem aparecido; então a ordem recomeça.
 function nextMini(){let seen=G.miniSeq||[];if(seen.length>=MINI_IDS.length)seen=[];
  const pool=MINI_IDS.filter(id=>!seen.includes(id)),id=pool[rnd(pool.length)];G.miniSeq=[...seen,id];return id}
-// Mapa do Arcade: o sorteio em si está em arcade-map.js (função pura).
-export function genMap(){const m=genArcadeMap(rnd,CONFIG_MAP,nextMini());G.rooms=m.rooms;G.cur=m.start}
-// Nome da sala para o painel e para as mensagens: a do miniboss leva o nome dele.
-export const roomName=r=>r.t=='mini'?FOES[r.mini].n:RN[r.t];
+// Quem espera na sala do chefe do andar (ver arcade-floors.js): um miniboss do rodízio nos andares comuns;
+// no último andar do bloco, o Vesbend e/ou um grupo de minibosses sorteados sem repetir.
+function floorPlan(){const b=floorBoss(G.cy+1,CONFIG_ARCADE);if(!b.vesbend&&b.minis==1)return[nextMini()];
+ const ids=[...MINI_IDS];for(let i=ids.length-1;i>0;i--){const j=rnd(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ return[...(b.vesbend?['capitao']:[]),...ids.slice(0,b.minis)]}
+// Mapa do Arcade: o sorteio em si está em arcade-map.js (função pura). O chefe do andar já fica decidido aqui.
+export function genMap(){const m=genArcadeMap(rnd,CONFIG_MAP);m.rooms[m.boss].plan=floorPlan();G.rooms=m.rooms;G.cur=m.start}
+// O Vesbend está entre os inimigos da sala do chefe? (No História e nas viagens salvas antes dos andares, sempre.)
+export const hasVesbend=r=>!r.plan||r.plan.includes('capitao');
+// Nome da sala para o painel e para as mensagens: a do miniboss leva o nome dele, e a do chefe do andar também.
+export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):RN[r.t];
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
- if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o ciclo
-  const f=story?tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier):Math.min(1,G.cy/M.arcadeFullCycle);
-  return{...miniFoe(key,FOES[key],f,M,story?0:Math.max(0,G.cy-M.arcadeFullCycle)),x,y,stolen:0}}
+ if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
+  const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M);
+  return{...miniFoe(key,FOES[key],s.f,M,s.extra),x,y,stolen:0}}
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
   return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),CONFIG_STORY,CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
- const hp=Math.max(1,Math.round((f.hp+(b?18*cy:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?Math.floor(cy/2):Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
- return{...f,hp,max:hp,atk,x,y,bounty:(f.bounty||0)+Math.floor(cy/2),stolen:0}}
+ const grow=bossGrowth(cy+1,CONFIG_ARCADE); // os inimigos comuns crescem a cada andar; o Vesbend, a cada bloco
+ const hp=Math.max(1,Math.round((f.hp+(b?grow.hp:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?grow.atk:Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
+ return{...f,hp,max:hp,atk,x,y,bounty:(f.bounty||0)+CONFIG_LOOT.bountyPerBlock*(blockOf(cy+1,CONFIG_ARCADE)-1),stolen:0}}
 // Dificuldade dinâmica: avalia o dano sofrido na sala. Pouco/nenhum dano -> inimigos mais fortes/numerosos; muito dano -> alivia.
 export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max*100,low=h.hp/h.max*100<=D.hardHpPct;let d=0;
  if(loss<=D.easyLossPct)d=D.step;else if(loss>=D.hardLossPct||low)d=-D.step;
@@ -44,7 +53,7 @@ function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
  const pick=()=>{const q=rnd(10);return q<4?'marujo':q<7?'craca':'canh'};
  if(G.mode=='historia')return storyPlan(r,pick);
  if(r.t=='mini')return[r.mini];
- if(r.t=='boss'){list=['capitao'];for(let i=0;i<Math.min(cy,3)+Math.max(0,Math.trunc((G.heat||0)/4));i++)list.push('marujo')}
+ if(r.t=='boss')list=['capitao']; // só para viagens salvas antes dos andares: hoje o chefe do andar já vem decidido em genMap
  else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+cy+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
  return list}
 // Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
@@ -70,7 +79,7 @@ if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
 L(`— ${SECN[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
-if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:'chefe')} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
+if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});

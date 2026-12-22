@@ -44,7 +44,7 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 3. **Dano = ATQ + dado de ataque − dado de defesa − armadura**, com mínimo 0.
 
 - **Defensor tira 1:** fica sem defesa e o atacante ganha +2 de dano.
-- **Crítico:** só com 20 num D20. Dobra o dano. Contra chefe, o golpe crítico não passa de 40% da vida máxima dele.
+- **Crítico:** só com 20 num D20. Dobra o dano. Contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo.
 - **Desvantagem:** dois dados, vale o menor; se o usado for 1, erra. Acontece com os inimigos provocados pelo Guerreiro.
 - **Unidade à distância atacando um alvo encostado:** rola um dado só, com −1 no resultado. Vale para o herói e para os inimigos.
 - **Barril de Rum:** os inimigos somam +1 ao dado de ataque.

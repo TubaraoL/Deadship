@@ -25,7 +25,7 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluí-lo, a aba mostra o arco concluído e o próximo como "em breve".
 - O mapa do arco é um navio comprido, numa grade de 12×3 com 20 a 28 salas: entrada na proa, chefe na popa e, em cada metade, uma loja, um descanso e uma sala dupla. O mapa é sorteado a cada tentativa e revelado conforme o jogador explora.
 - A popa é fixa e em linha: porta trancada, Loja final e chefe. A Loja final e a sala do chefe aparecem no mapa desde o início.
-- O minimapa mostra 6 colunas e acompanha o jogador; o mapa completo fica na aba "Mapa" do menu.
+- O minimapa mostra 6 colunas e acompanha o jogador. Tocar nele abre o mapa completo, nos dois modos; o mesmo mapa fica na aba "Mapa" do menu. O mapa completo tem casas grandes com o símbolo de cada sala, legenda, e pode ser arrastado para os lados.
 - A dificuldade sobe um nível ("tier") a cada sala de combate nova, incluindo as salas de miniboss. Entrada, lojas (também a Loja final), descansos e salas revisitadas não contam. O chefe usa sempre o tier máximo. A primeira sala equivale ao começo do Arcade; a última, ao fim do 2º ciclo do Arcade, com inimigos que acertam sempre e andam uma casa a mais no terço final. A dificuldade que reage ao desempenho ("calor") não vale no História.
 - Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
 - Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
@@ -34,19 +34,38 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em resumo:
 - O turno do jogador tem três recursos independentes: movimento, ataques básicos e uma carta de ação. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
 - Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
-- Crítico só com 20 num D20. O dado do herói começa em D6 e sobe um degrau a cada chefe vencido.
+- Crítico só com 20 num D20; contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo. O dado do herói começa em D6 e sobe um degrau a cada vitória sobre o Vesbend.
 - Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
 - Quem está encostado num oponente e tenta se afastar testa a Esquiva, uma vez por turno; se falhar, fica Bloqueado.
 - Durante a rolagem e a animação o jogo não aceita comandos. Os dados rolados e o dano sobem sobre os combatentes, e a aba Mensagens guarda a conta de cada golpe.
 
+## Arcade por andares
+- A viagem do Arcade é contada em andares. Cada andar é um mapa novo de 6×3, com entrada, loja, descanso, sala dupla e a sala do chefe do andar.
+- Os andares vêm em blocos de quatro. Nos três primeiros de cada bloco, o chefe do andar é um miniboss, em rodízio sorteado sem repetir dentro do bloco. O quarto é o do chefe grande:
+
+  | Andar | Chefe |
+  |---|---|
+  | 4 | Vesbend sozinho |
+  | 8 | Vesbend e um miniboss |
+  | 12 | Os três minibosses, sem o Vesbend |
+  | 16 | Vesbend e dois minibosses |
+  | 20 em diante, a cada quatro | Vesbend e os três minibosses |
+
+- Os inimigos comuns ficam mais fortes a cada andar: mais um por sala, mais vida e, de tempos em tempos, mais dano. O Vesbend (60 de vida base) e os minibosses crescem por bloco.
+- Recompensa do chefe do andar, direto na mochila: o miniboss dá um item forte (sem item forte novo, 12 dobrões); o trio do andar 12 dá um item forte e uma pilha de dobrões; o Vesbend dá o item épico e, se o jogador já o tem, uma pilha de dobrões.
+- O dado do herói sobe a cada vitória sobre o Vesbend: D8 no andar 4, D12 no andar 8 e D20 no andar 16.
+- Entre um andar e outro: cura de 50% da vida, mana cheia, e as cartas de equipamento expiram.
+- Viagens salvas antes dos andares continuam de onde estão: a volta em que estavam conta como o andar de mesmo número, o mapa salvo ainda termina no Vesbend, e as regras novas valem do andar seguinte em diante.
+- O ranking ordena por andar, depois salas limpas e nível. Registros anteriores aos andares não são comparáveis e ficam como estão.
+
 ## Minibosses
-- São três: Midna (água), Nayru (ar) e Luna (terra). Cada um luta sozinho, numa sala própria, e tem uma mecânica própria: a Midna lança um jato em linha que empurra o herói, a Nayru ataca duas vezes por turno e a Luna entra na terra, fica um turno sem poder ser atingida e emerge atacando. O jogo avisa o jato e o mergulho um turno antes.
-- Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 20 a 32 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 12 a 20 e de 2 a 3, com 4 de movimento; Luna de 16 a 26 e de 3 a 4, com 2 de movimento.
+- São três: Midna (água), Nayru (ar) e Luna (terra). No História cada um luta sozinho, numa sala própria; no Arcade eles são chefes de andar e, nos andares de chefe grande, lutam em grupo. Cada um tem uma mecânica própria: a Midna lança um jato em linha que empurra o herói, a Nayru ataca duas vezes por turno e a Luna entra na terra, fica um turno sem poder ser atingida e emerge atacando. O jogo avisa o jato e o mergulho um turno antes.
+- Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 40 a 64 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 24 a 40 e de 2 a 3, com 4 de movimento; Luna de 32 a 52 e de 3 a 4, com 2 de movimento.
 - No História, há um miniboss em cada terço do navio (proa, meio e popa), em ordem sorteada. A sala só ganha o símbolo no mapa depois de descoberta, e o símbolo fica apagado quando ele é derrotado.
 - No História, a entrada da Loja final fica trancada até os três caírem. Tentar passar antes mostra "A porta só abre com os três guardiões derrotados (1/3)". O painel mostra o contador "☠ 1/3" ao lado do arco.
-- No Arcade, cada ciclo tem um miniboss opcional, sorteado sem repetir até os três terem aparecido. A sala aparece no mapa desde o começo do ciclo e nunca é passagem obrigatória: o chefe, a loja e o descanso são sempre alcançáveis sem ela. Não há contador nem porta trancada.
-- No Arcade, a força segue o ciclo: ciclo 1 com os números iniciais, ciclo 2 com os do meio, ciclo 3 com os finais e, depois disso, crescendo a cada ciclo. A dificuldade que reage ao desempenho não muda o miniboss.
-- Ao ser derrotado, o miniboss é puxado por um portal que se abre no chão e deixa um item forte que o jogador ainda não tem. Se o jogador já tem todos, deixa dobrões.
+- No Arcade não há sala de miniboss: o miniboss é o chefe do andar (ver "Arcade por andares"). Não há contador nem porta trancada.
+- No Arcade, a força segue o bloco de quatro andares: bloco 1 com os números iniciais, bloco 2 com os do meio, bloco 3 com os finais e, depois disso, crescendo a cada bloco. A dificuldade que reage ao desempenho não muda o miniboss.
+- Ao ser derrotado, o miniboss é puxado por um portal que se abre no chão. No História ele deixa no chão um item forte que o jogador ainda não tem; se o jogador já tem todos, deixa dobrões.
 - No História, o Vesbend também some pelo portal no fim do arco. No Arcade, ele continua se desfazendo em névoa.
 
 ## Cenas de introdução e de transição
@@ -60,18 +79,20 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
 - São 41 itens, em quatro faixas: 12 iniciais, 16 intermediários, 12 fortes e 1 épico. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e no épico. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
 - Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
-- A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; por ciclo no Arcade).
-- Itens fortes e o épico nunca aparecem na loja nem em sala comum. O item forte só vem de miniboss. O chefe entrega o épico direto na mochila, anunciado na tela de vitória, no História e na primeira vitória do Arcade; nas vitórias seguintes do Arcade, ele dá uma pilha de dobrões que cresce com o ciclo.
-- No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, carta. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões, vida e mana.
+- A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; nos três primeiros andares, no Arcade).
+- Itens fortes e o épico nunca são sorteados para a loja nem para sala comum. O item forte só vem de miniboss e o épico, do Vesbend, direto na mochila e anunciado na tela de vitória. No Arcade, o Vesbend que não tem mais o épico para dar entrega uma pilha de dobrões que cresce a cada bloco.
+- No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, nada. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões, vida e mana.
 - O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
-- No Arcade, as salas continuam deixando só cartas.
+- No Arcade, as salas só deixam cartas: uma a cada duas salas comuns limpas (a primeira não dá, a segunda dá). A sala dupla dá sempre uma carta e não entra na contagem.
+- Dobrões: cada sala limpa dá 2 fixos mais o valor de cada inimigo (Marujo 1, Craca 1, Canhoneiro 2, miniboss 5). No Arcade, o fixo e o valor de cada inimigo sobem 1 a cada bloco de andares. A pilha que substitui uma carta vale 5.
+- A loja compra os itens da mochila (não os equipados) por 40% do preço, inclusive fortes e o épico. O item vendido vai para a prateleira daquela loja, pelo preço cheio: dá para recomprar, e enquanto estiver lá ele não volta a ser sorteado. Cartas não são vendidas.
 
 ## Progresso salvo
 - A viagem em andamento fica salva no aparelho, uma por modo, sem sincronizar entre aparelhos. A classe da viagem salva não muda ao continuar.
 - O jogo salva fora de combate: ao entrar numa sala, ao limpá-la e ao comprar, equipar, descansar, pegar carta ou dobrões, usar poção e escolher a melhoria de nível.
 - Durante o combate nada é salvo. Quem fecha o jogo no meio de uma luta volta ao momento em que entrou na sala; os inimigos nascem de novo.
-- Ao continuar, as janelas obrigatórias reabrem (melhoria de nível, "Ciclo concluído" e "Arco concluído"); as opcionais (loja, menu, equipamentos) voltam fechadas.
-- No Arcade, morrer apaga a viagem salva e envia o resultado ao ranking; vencer o chefe mantém a viagem e segue para o próximo ciclo.
+- Ao continuar, as janelas obrigatórias reabrem (melhoria de nível, "Andar concluído" e "Arco concluído"); as opcionais (loja, menu, equipamentos) voltam fechadas.
+- No Arcade, morrer apaga a viagem salva e envia o resultado ao ranking; vencer o chefe do andar mantém a viagem e segue para o próximo andar.
 - Uma viagem salva ilegível ou de versão incompatível é descartada com o aviso "Sua viagem anterior não pôde ser recuperada após a atualização", sem travar a abertura.
 
 ## Resultados sem conexão
@@ -83,11 +104,16 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## App instalável (PWA)
 - O jogo pode ser instalado na tela inicial e abre em tela cheia, sem barras do navegador, travado em retrato.
-- No Android/Chrome, a tela do Nick (abaixo do cartão) e a tela inicial mostram um botão "Instalar app" quando o navegador permite; no iPhone, uma dica de "Adicionar à Tela de Início". Nada disso aparece com o jogo já instalado.
+- No Android/Chrome, a tela do Nick (abaixo do cartão) e a tela inicial mostram um botão "Instalar app" quando o navegador permite; no iPhone, uma dica de "Adicionar à Tela de Início", que no iOS 26 fica em ⋯ → Compartilhar → Mais. Nada disso aparece com o jogo já instalado.
+- No iPhone, o app instalado guarda Nick e progresso separados dos do Safari: quem instala começa do zero.
 - Depois da primeira visita, o jogo abre sem internet; só o ranking depende de rede.
 - Ícones em pixel art nítida (192, 512 e versão maskable para Android).
 
 ## Interface e controles
+- A página não dá zoom (pinça, dois toques ou foco em campo de texto) nem atualiza ao ser puxada para baixo. Campos de texto usam letra de 16px ou mais, porque abaixo disso o Safari do iPhone dá zoom ao focar. A rolagem vertical continua.
+- Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
+- A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
+
 Preservar pixel art modular, HUD temática, contraste de estados, controles adaptados a toque e teclado, botões de recentralizar/zoom out/zoom in nesta ordem e câmera arrastável. Manter alcances distintos de ataque e movimento. O ranking deve seguir a moldura e a paleta atuais e usar a pixel art do personagem da partida.
 
 ## Plataforma e persistência

@@ -21,6 +21,8 @@ $('#gb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]')
 // Click fallback for mobile WebViews or accessibility activation when pointer events are unavailable.
 $('#gb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(e.detail&&Date.now()-lastPointer<800)return;press(b.dataset.k)});
 $('#quickItems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});
+// Safari do iPhone: sem zoom de pinça na página (reforço do touch-action do CSS).
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
 addEventListener('pointerup',()=>{lastPointer=Date.now();stop()});
 addEventListener('pointercancel',stop);
 addEventListener('blur',stop);

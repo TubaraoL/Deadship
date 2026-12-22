@@ -11,7 +11,12 @@ import { $ } from '../util.js';
 // ---- baralho (gaveta na parte de baixo) ----
 let toastT=null;
 export function toast(title,text){const el=$('#toast');if(!el)return;el.innerHTML=`<b>${title}</b><br><small>${text}</small>`;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
-export function toggleDeck(){const d=$('#deck');d.classList.toggle('open');$('#deckHandle').setAttribute('aria-expanded',d.classList.contains('open'));deckCache='';renderDeck()}
+// A gaveta abre e fecha por toque na barra, arrasto, X, toque fora (na sombra) ou tecla C.
+const deckEl=$('#deck'),handle=$('#deckHandle'),shade=$('#deckShade');
+let peek=false; // corpo desenhado durante o arrasto, antes de a gaveta estar aberta
+const isOpen=()=>deckEl.classList.contains('open');
+export function setDeck(open){deckEl.classList.toggle('open',open);handle.setAttribute('aria-expanded',open);shade.hidden=!open;deckCache='';if(G)renderDeck()}
+export function toggleDeck(){setDeck(!isOpen())}
 function deckEquip(id){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');const c=CARDS[id];
  if(c.t=='skill'){const i=G.hand.skills.indexOf(null);if(i<1)return toast('Baralho','Sem espaço na mão: devolva uma carta de ação antes.');G.hand.skills[i]=id}
  else{const i=G.hand.equips.indexOf(null);if(i<0)return toast('Baralho','Sem espaço: devolva um equipamento antes.');equipCard(id,i)}saveRun();R()}
@@ -22,7 +27,22 @@ export function renderDeck(){const el=$('#deckMini'),body=$('#deckBody');if(!el)
  let mini='';for(let i=0;i<3;i++){const id=G.hand.skills[i];mini+=id?`<button class="mc${G.cardSel==i&&G.skillPreview?' sel':''}${h.mp<cardCost(id)||(combat&&G.cardLeft<=0)?' bad':''}" data-act="tap" data-i="${i}" aria-label="${CARDS[id].n}, custo ${cardCost(id)}"><em>${CARDS[id].ic}</em><b>${cardCost(id)}</b></button>`:'<span class="mc empty"></span>'}
  for(let i=0;i<2;i++){const id=G.hand.equips[i];mini+=id?`<span class="mc eqm" title="${CARDS[id].n}"><em>${CARDS[id].ic}</em></span>`:'<span class="mc empty eq"></span>'}
  const coll=G.own.filter(id=>!G.hand.skills.includes(id)&&!G.hand.equips.includes(id));
- const html=mini+'|'+(document.querySelector('#deck').classList.contains('open')?`<div class="dkh"><b>Baralho</b><small>MP ${h.mp}/${h.maxMp} · +${CONFIG_CARDS.manaPerRoom} MP por sala</small></div><div class="dks">Mão · ações (uma por turno, gastam mana)</div><div class="row">${[0,1,2].map(i=>G.hand.skills[i]?cardHTML(G.hand.skills[i],`data-act="${combat?'tap':'rm'}" data-k="s" data-i="${i}"`,G.cardSel==i&&G.skillPreview?' sel':''):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Mão · equipamentos (duram até o fim do andar)</div><div class="row">${[0,1].map(i=>G.hand.equips[i]?cardHTML(G.hand.equips[i],`data-act="rm" data-k="e" data-i="${i}"`):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Coleção</div><div class="row">${coll.length?coll.map(id=>cardHTML(id,`data-act="eq" data-id="${id}"`)).join(''):'<small class="dkn">Nenhuma carta guardada.</small>'}</div><small class="dkn">${combat?'Em combate: toque numa carta de ação para ver o alcance e de novo para usar.':'Toque numa carta da mão para devolvê-la, ou na coleção para equipar.'}</small>`:'');
+ const html=mini+'|'+(isOpen()||peek?`<div class="dkh"><b>Baralho</b><small>MP ${h.mp}/${h.maxMp} · +${CONFIG_CARDS.manaPerRoom} MP por sala</small></div><div class="dks">Mão · ações (uma por turno, gastam mana)</div><div class="row">${[0,1,2].map(i=>G.hand.skills[i]?cardHTML(G.hand.skills[i],`data-act="${combat?'tap':'rm'}" data-k="s" data-i="${i}"`,G.cardSel==i&&G.skillPreview?' sel':''):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Mão · equipamentos (duram até o fim do andar)</div><div class="row">${[0,1].map(i=>G.hand.equips[i]?cardHTML(G.hand.equips[i],`data-act="rm" data-k="e" data-i="${i}"`):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Coleção</div><div class="row">${coll.length?coll.map(id=>cardHTML(id,`data-act="eq" data-id="${id}"`)).join(''):'<small class="dkn">Nenhuma carta guardada.</small>'}</div><small class="dkn">${combat?'Em combate: toque numa carta de ação para ver o alcance e de novo para usar.':'Toque numa carta da mão para devolvê-la, ou na coleção para equipar.'}</small>`:'');
  if(html===deckCache)return;deckCache=html;const parts=html.split('|');el.innerHTML=parts[0];body.innerHTML=parts.slice(1).join('|')}
-$('#deck').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||!G)return;const act=a.dataset.act,i=+a.dataset.i;
- if(act=='tog')toggleDeck();else if(act=='tap')tapCard(i);else if(act=='rm')deckRemove(a.dataset.k,i);else if(act=='eq')deckEquip(a.dataset.id)});
+// Arrasto pela barra: a gaveta acompanha o dedo; ao soltar, abre se foi puxada para cima e fecha se foi para baixo.
+let drag=null,dragged=0;
+handle.addEventListener('pointerdown',e=>{if(!G||e.button)return;drag={id:e.pointerId,y:e.clientY,open:isOpen(),on:false,off:0,dy:0}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dy=e.clientY-drag.y;
+ if(!drag.on){if(Math.abs(dy)<8)return;drag.on=true;if(!drag.open){peek=true;deckCache='';renderDeck()}
+  drag.off=Math.max(0,deckEl.offsetHeight-handle.offsetHeight-(parseFloat(getComputedStyle(deckEl).paddingBottom)||0));deckEl.style.transition='none'}
+ drag.dy=dy;deckEl.style.transform=`translateY(${Math.max(0,Math.min(drag.off,(drag.open?0:drag.off)+dy))}px)`});
+function endDrag(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.on)return;
+ dragged=Date.now();deckEl.style.transition='';deckEl.style.transform='';peek=false;setDeck(d.dy<-24?true:d.dy>24?false:d.open)}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+// Toque: carta pequena ou carta da gaveta age; o resto da barra (e o X) abre e fecha. Em combate, escolher uma carta
+// de ação com a gaveta aberta fecha a gaveta, para o alcance aparecer no tabuleiro.
+deckEl.addEventListener('click',e=>{if(!G||Date.now()-dragged<350)return;const a=e.target.closest('[data-act]');
+ if(a){const act=a.dataset.act,i=+a.dataset.i;
+  if(act=='tap'){tapCard(i);if(isOpen()&&G.es.length)setDeck(false)}else if(act=='rm')deckRemove(a.dataset.k,i);else if(act=='eq')deckEquip(a.dataset.id);return}
+ if(e.target.closest('#deckHandle'))toggleDeck()});
+shade.addEventListener('click',()=>setDeck(false));

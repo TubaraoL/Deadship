@@ -26,10 +26,10 @@ export function storyFoe(base, f, S, baseHpPct) {
 }
 
 // Miniboss: vida e dano vêm da tabela própria (M[id]), do começo (f = 0) ao fim (f = 1); movimento e dado não mudam.
-// `extraCycles` são os ciclos do Arcade além do fim da tabela. Vale para os dois modos.
-export function miniFoe(id, base, f, M, extraCycles = 0) {
+// `extraBlocks` são os blocos de andares do Arcade além do fim da tabela. Vale para os dois modos.
+export function miniFoe(id, base, f, M, extraBlocks = 0) {
   const table = M[id];
-  const hp = Math.round(between(table.hp, f)) + extraCycles * M.hpPerCycle;
-  const atk = Math.round(between(table.atk, f)) + Math.floor(extraCycles / M.atkEveryCycles);
+  const hp = Math.round(between(table.hp, f)) + extraBlocks * M.hpPerBlock;
+  const atk = Math.round(between(table.atk, f)) + Math.floor(extraBlocks / M.atkEveryBlocks);
   return { ...base, hp, max: hp, atk, bounty: base.bounty || 0 };
 }

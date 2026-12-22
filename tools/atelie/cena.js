@@ -46,9 +46,11 @@ function derrotaMinis(quantos = 3) {
   Object.values(G().rooms).filter((r) => r.t === 'mini').slice(0, quantos).forEach((r) => { r.cleared = true; r.visited = 1; });
 }
 // Sala vizinha da porta trancada do História: a que fica logo antes da Loja final.
-// Sala de miniboss do Arcade com um miniboss escolhido, parado a duas casas do herói.
+// Viagem do Arcade já no andar pedido (o mapa e o chefe do andar são sorteados de novo).
+function noAndar(andar) { S.newGame(classe); exemplo(); G().cy = andar - 1; Mp.genMap(); }
+// Sala do chefe do andar, no Arcade, com um miniboss escolhido, parado a duas casas do herói.
 function comMini(id) {
-  S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w');
+  S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w');
   const g = G(), h = g.h, e = Mp.mk(id, h.x + 2, h.y); e.vx = e.x; e.vy = e.y;
   g.es.length = 0; g.es.push(e); g.obs.clear(); g.spk.clear();
   return e;
@@ -65,7 +67,10 @@ const CENAS = {
   'titulo-historia-concluido': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'miniboss': () => { St.startArc(classe); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
-  'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); },
+  'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-8': () => { noAndar(8); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-12': () => { noAndar(12); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-20': () => { noAndar(20); Mp.enter(sala('boss'), 'w'); },
   'midna-jato': () => { comMini('midna').warn = 'jet'; Hud.R(); },
   'luna-terra': () => { const e = comMini('luna'); e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; Hud.R(); },
   'bloqueado': () => { const e = comMini('nayru'); e.x = e.vx = G().h.x + 1; G().blocked = true; G().mvLeft = 0; Hud.R(); },
@@ -73,21 +78,25 @@ const CENAS = {
   'menu-status': () => { S.newGame(classe); exemplo(); Mn.openMenu(); },
   'menu-mensagens': () => { S.newGame(classe); exemplo(); avanca(2); Mn.openMenu(); botao('Mensagens').click(); },
   'menu-mapa': () => { St.startArc(classe); avanca(5); Mn.openMenu(); botao('Mapa').click(); },
+  'mapa': () => { St.startArc(classe); avanca(5); Mn.openMap(); },
+  'mapa-arcade': () => { S.newGame(classe); exemplo(); avanca(3); Mn.openMap(); },
   'equipamentos': () => { S.newGame(classe); exemplo(); Mn.openEq(); },
   'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
+  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); Sh.sellList(); },
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },
-  'ciclo-dobroes': () => { S.newGame(classe); exemplo(); G().cy = 1; venceChefe(); },
+  'ciclo-vesbend': () => { noAndar(4); venceChefe(); },
+  'ciclo-dobroes': () => { noAndar(8); G().inv.push(I.ITEMS.find((i) => i.tier === 'epico')); venceChefe(); },
   'caiu': () => { St.startArc(classe); avanca(2); C.lose(); },
   'arco': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); },
   'ranking': () => { aba('arcade'); Rk.openRanking(); },
   'cena-abertura': () => { St.resetStory(); St.startArc(classe); },
-  'cena-midna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-midna'); },
-  'cena-nayru': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-nayru'); },
-  'cena-luna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-luna'); },
-  'cena-vesbend': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
+  'cena-midna': () => { comMini('midna'); Cut.playCutscene('mini-midna'); },
+  'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
+  'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
+  'cena-vesbend': () => { noAndar(4); Mp.enter(sala('boss'), 'w'); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
 
@@ -104,7 +113,7 @@ function resumo() {
   if (!g) return { 'Nick': localStorage.getItem('shipdeadNick') || '(nenhum)', 'Viagem': 'nenhuma em andamento na tela' };
   const h = g.h, nomes = (lista) => lista.map((x) => x.n).join(', ') || 'nada';
   return {
-    'Modo': g.mode === 'historia' ? `História, arco ${g.arc}` : `Arcade, ciclo ${g.cy + 1}`,
+    'Modo': g.mode === 'historia' ? `História, arco ${g.arc}` : `Arcade, andar ${g.cy + 1}`,
     'Classe': h.n,
     'Nível': `${h.level} (${h.xp}/${h.xpNext} de experiência)`,
     'Vida e mana': `${h.hp}/${h.max} · ${h.mp}/${h.maxMp}`,

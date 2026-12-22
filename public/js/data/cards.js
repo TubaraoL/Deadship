@@ -2,7 +2,7 @@
 import { CLASSES, CLASS_IDS } from './classes.js';
 
 // ===================== CARTAS =====================
-// 'skill' = carta de ação: gasta mana, não encerra o turno e só pode ser usada uma por turno. 'equip' = passiva com pró/contra; dura só até o fim do andar (ciclo).
+// 'skill' = carta de ação: gasta mana, não encerra o turno e só pode ser usada uma por turno. 'equip' = passiva com pró/contra; dura só até o fim do andar.
 export const CARDS={
  golpe_pesado:{t:'skill',n:'Golpe Pesado',ic:'⚔',cost:2,rar:1,kind:'adj',desc:'Golpeia um inimigo adjacente com 2× ATQ.'},
  passo_rapido:{t:'skill',n:'Passo Rápido',ic:'»',cost:1,rar:1,kind:'self',desc:'+2 de movimento neste turno.'},

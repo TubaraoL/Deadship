@@ -4,8 +4,8 @@ import { attackCells, tgt } from './combat.js';
 import { CONFIG_MINI } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
-import { DIRS, FLR } from './data/map.js';
-import { H, T, W } from './map.js';
+import { DIRS, FLR, SECN } from './data/map.js';
+import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
 import { G, doorLocked, mapCols, reach, secOf } from './state.js';
 import { $, now } from './util.js';
@@ -149,7 +149,7 @@ cx.setTransform(1,0,0,1,0,0);
 for(const f of FX)if(f.k=='dice')drawCornerDie(f,Math.min(1,(n-f.t)/f.d));
 if(busy||FX.length||FL.length)kick()}
 // Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada, a do chefe ou a da porta trancada).
-// Sala de miniboss: no Arcade aparece desde o início do ciclo; no História, só depois de descoberta. Derrotado, o símbolo fica apagado.
+// Sala de miniboss (só no História; no Arcade o miniboss é o chefe do andar): aparece depois de descoberta. Derrotado, o símbolo fica apagado.
 const miniShown=r=>r.t=='mini'&&(r.visited||G.mode!='historia');
 const roomColor=r=>miniShown(r)?(r.cleared?'#7a8b5a':'#8a2f6a'):r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';
 const roomKnown=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return r.visited||r.t=='boss'||r.lock||miniShown(r)||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
@@ -161,10 +161,15 @@ mm.fillStyle=roomColor(r);mm.fillRect(X+1,Y+1,16,16);
 if(mark){mm.fillStyle=r.t=='mini'&&r.cleared?'rgba(255,255,255,.4)':'#fff';mm.font='10px monospace';mm.fillText(mark,X+(r.t=='boss'?3:5),Y+13)}
 if(doorLocked(k)){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+6.5,Y+4,5,5);mm.fillStyle='#1a110a';mm.fillRect(X+4,Y+7,10,7)} // cadeado
 if(k==G.cur){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+2,Y+2,14,14)}}}
-// Mapa completo, para o menu: uma grade com as mesmas cores do minimapa.
-export function fullMapHTML(){const cols=mapCols();let h=`<div class="fullmap" style="grid-template-columns:repeat(${cols},1fr)">`;
+// Mapa completo (toque no minimapa ou aba Mapa do menu): casas grandes com o símbolo de cada sala, as mesmas cores
+// do minimapa e uma legenda. No navio comprido do História ele rola para os lados.
+const ROOM_ICON={start:'⚑',shop:'$',rest:'☾',double:'‼',boss:'☠',mini:'◆'};
+const LEGEND=[['#3f7a46','⚑','Entrada'],['#a8322e','⚔','Combate'],['#7a8b5a','✓','Sala limpa'],['#e0752a','‼','Sala dupla'],['#c9972b','$','Loja'],['#3a7fa0','☾','Redes'],['#8a2f6a','◆','Guardião'],['#4a2a6a','☠','Chefe'],['#bfa874','?','Não visitada']];
+export function fullMapHTML(){const cols=mapCols(),cur=G.rooms[G.cur];let h=`<div class="mapScroll"><div class="fullmap" style="grid-template-columns:repeat(${cols},42px)">`,minis=0,locked=0;
  for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];if(!r||!roomKnown(k)){h+='<i class="none"></i>';continue}
-  const mark=doorLocked(k)?'🔒':roomMark(r);h+=`<i class="${k==G.cur?'cur':''}" style="background:${roomColor(r)}">${r.t=='mini'&&r.cleared?`<span style="opacity:.4">${mark}</span>`:mark}</i>`}
- return h+'</div><small>Verde: entrada · vermelho: combate · laranja: sala dupla · amarelo: loja · azul: redes · roxo ☠: chefe · vinho ◆: guardião (apagado depois de derrotado) · 🔒: porta trancada · claro: ainda não visitada.</small>'}
+  const seen=r.visited||r.t=='boss'||miniShown(r),lock=doorLocked(k),mark=lock?'🔒':seen?(ROOM_ICON[r.t]||(r.cleared?'✓':'⚔')):'?';if(r.t=='mini')minis++;if(lock)locked++;
+  h+=`<i class="${k==G.cur?'cur':''}${r.t=='mini'&&r.cleared?' dim':''}${r.visited||miniShown(r)?'':' unk'}" style="background:${roomColor(r)}" title="${seen?roomName(r):'Ainda não visitada'}">${mark}</i>`}
+ const leg=LEGEND.filter(l=>l[1]!='◆'||minis).map(l=>`<span><i style="background:${l[0]}${l[1]=='?'?';color:#5a4a2a':''}">${l[1]}</i>${l[2]}</span>`).join('')+(locked?'<span><i style="background:#c9972b">🔒</i>Porta trancada</span>':'');
+ return h+`</div></div><p><small>Você está em <b>${SECN[secOf()]} · ${roomName(cur)}</b> (casa com a borda amarela).${cols>6?' Arraste o mapa para os lados para ver o navio inteiro.':''}</small></p><div class="mapLegend">${leg}</div>`}
 export const setFX=v=>{FX=v};
 export const setFL=v=>{FL=v};

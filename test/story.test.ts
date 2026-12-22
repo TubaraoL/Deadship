@@ -82,38 +82,57 @@ test('o mapa do História sempre liga a entrada ao chefe e tem as salas de apoio
   assert.ok(orders.size > 1);
 });
 
-test('no Arcade, a sala do miniboss nunca fica no caminho obrigatório', async () => {
+test('o mapa de um andar do Arcade tem entrada, chefe, loja, descanso e sala dupla, sem sala de miniboss', async () => {
   const { genArcadeMap } = await load('arcade-map.js');
   const { CONFIG_MAP } = await load('config.js');
-  const reach = (rooms: Record<string, any>, start: string, skip?: string) => {
+  const reach = (rooms: Record<string, any>, start: string) => {
     const seen = new Set([start]), queue = [start];
     while (queue.length) {
       const [c, r] = queue.shift()!.split(',').map(Number);
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const k = `${c + dc},${r + dr}`;
-        if (rooms[k] && k !== skip && !seen.has(k)) { seen.add(k); queue.push(k); }
+        if (rooms[k] && !seen.has(k)) { seen.add(k); queue.push(k); }
       }
     }
     return seen;
   };
   for (let seed = 1; seed <= 300; seed++) {
-    const map = genArcadeMap(seeded(seed), CONFIG_MAP, 'nayru');
+    const map = genArcadeMap(seeded(seed), CONFIG_MAP);
     const keys = Object.keys(map.rooms), count = (t: string) => keys.filter((k) => map.rooms[k].t === t).length;
     assert.ok(keys.length >= 10 && keys.length <= 14, `sorteio ${seed}: ${keys.length} salas`);
     assert.equal(map.rooms[map.start].t, 'start');
     assert.equal(map.rooms[map.boss].t, 'boss');
-    for (const kind of ['shop', 'rest', 'mini']) assert.equal(count(kind), 1, `sorteio ${seed}: ${kind}`);
+    assert.equal(map.rooms[map.boss].cleared, false);
+    for (const kind of ['shop', 'rest']) assert.equal(count(kind), 1, `sorteio ${seed}: ${kind}`);
+    assert.equal(count('mini'), 0, `sorteio ${seed}: sala de miniboss`);
     assert.equal(count('double'), CONFIG_MAP.DOUBLE_ROOMS);
     assert.equal(reach(map.rooms, map.start).size, keys.length, `sorteio ${seed}: sala isolada`);
-    const mini = keys.find((k) => map.rooms[k].t === 'mini')!;
-    assert.equal(map.rooms[mini].mini, 'nayru');
-    assert.equal(map.rooms[mini].cleared, false);
-    // sem a sala do miniboss, todo o resto do navio continua alcançável: chefe, loja e descanso
-    assert.equal(reach(map.rooms, map.start, mini).size, keys.length - 1, `sorteio ${seed}: miniboss no caminho`);
   }
-  // sem miniboss pedido, o mapa sai como antes
-  const plain = genArcadeMap(seeded(5), CONFIG_MAP, null);
-  assert.ok(Object.values<any>(plain.rooms).every((r) => r.t !== 'mini'));
+});
+
+test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o chefe grande no último de cada bloco', async () => {
+  const { blockOf, bossGrowth, floorBoss, isBigFloor, miniStrength } = await load('arcade-floors.js');
+  const { CONFIG_ARCADE: A, CONFIG_MINI: M } = await load('config.js');
+  const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? 'V' : ''}${b.minis}`; };
+
+  assert.deepEqual([1, 4, 5, 8, 9, 12, 13, 20, 21].map((f) => blockOf(f, A)), [1, 1, 2, 2, 3, 3, 4, 5, 6]);
+  // andares comuns: um miniboss sozinho
+  for (const floor of [1, 2, 3, 5, 6, 7, 9, 13, 17, 21, 23]) { assert.equal(isBigFloor(floor, A), false); assert.equal(boss(floor), '1', `andar ${floor}`); }
+  // último andar de cada bloco: Vesbend sozinho, com um, o trio sem ele, com dois e, do 20 em diante, os quatro
+  assert.deepEqual([4, 8, 12, 16, 20, 24, 40].map(boss), ['V0', 'V1', '3', 'V2', 'V3', 'V3', 'V3']);
+
+  // minibosses: começo da tabela no bloco 1, meio no 2, fim no 3; depois crescem a cada bloco
+  assert.deepEqual(miniStrength(1, A, M), { f: 0, extra: 0 });
+  assert.deepEqual(miniStrength(4, A, M), { f: 0, extra: 0 });
+  assert.deepEqual(miniStrength(5, A, M), { f: 0.5, extra: 0 });
+  assert.deepEqual(miniStrength(12, A, M), { f: 1, extra: 0 });
+  assert.deepEqual(miniStrength(13, A, M), { f: 1, extra: 1 });
+  assert.deepEqual(miniStrength(20, A, M), { f: 1, extra: 2 });
+
+  // Vesbend: cresce por bloco, não por andar
+  assert.deepEqual(bossGrowth(4, A), { hp: 0, atk: 0 });
+  assert.deepEqual(bossGrowth(8, A), { hp: A.bossHpPerBlock, atk: Math.floor(1 / A.bossAtkEveryBlocks) });
+  assert.deepEqual(bossGrowth(16, A), { hp: 3 * A.bossHpPerBlock, atk: Math.floor(3 / A.bossAtkEveryBlocks) });
 });
 
 test('a dificuldade do História começa como o início do Arcade e termina como o fim do 2º ciclo', async () => {
@@ -166,7 +185,7 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
   const { CONFIG_MINI: M } = await load('config.js');
   const { FOES, MINI_IDS } = await load('data/foes.js');
   const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, extra);
-  const expected: Record<string, number[]> = { midna: [20, 32, 3, 4, 2], nayru: [12, 20, 2, 3, 4], luna: [16, 26, 3, 4, 2] };
+  const expected: Record<string, number[]> = { midna: [40, 64, 3, 4, 2], nayru: [24, 40, 2, 3, 4], luna: [32, 52, 3, 4, 2] };
   for (const id of MINI_IDS) {
     const [hp0, hp1, atk0, atk1, mov] = expected[id];
     const first = at(id, 0), last = at(id, 1);
@@ -179,21 +198,29 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
     // nunca fica mais fraco conforme avança, e no Arcade continua crescendo depois do fim da tabela
     let previous = first;
     for (let step = 1; step <= 10; step++) { const foe = at(id, step / 10); assert.ok(foe.hp >= previous.hp && foe.atk >= previous.atk); previous = foe; }
-    assert.equal(at(id, 1, 2).hp, hp1 + 2 * M.hpPerCycle);
-    assert.equal(at(id, 1, 2).atk, atk1 + Math.floor(2 / M.atkEveryCycles));
+    assert.equal(at(id, 1, 2).hp, hp1 + 2 * M.hpPerBlock);
+    assert.equal(at(id, 1, 2).atk, atk1 + Math.floor(2 / M.atkEveryBlocks));
   }
 });
 
-test('a cadência do História entrega nada, carta, item e carta a cada quatro salas comuns', async () => {
-  const { storyLoot, interChance, rollItem } = await load('story/loot.js');
+test('a cadência do História entrega nada, carta, item e nada a cada quatro salas comuns; a do Arcade, uma carta a cada duas', async () => {
+  const { arcadeLoot, storyLoot, interChance, rollItem } = await load('story/loot.js');
   const cycle = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => storyLoot('fight', i));
-  assert.deepEqual(cycle.map((l) => (l.card ? 'carta' : l.item ? 'item' : '-')), ['-', 'carta', 'item', 'carta', '-', 'carta', 'item', 'carta']);
+  assert.deepEqual(cycle.map((l) => (l.card ? 'carta' : l.item ? 'item' : '-')), ['-', 'carta', 'item', '-', '-', 'carta', 'item', '-']);
   assert.ok(cycle.every((l) => l.counts));
-  assert.equal(cycle.filter((l) => l.card).length, 4);
+  assert.equal(cycle.filter((l) => l.card).length, 2);
   assert.equal(cycle.filter((l) => l.item).length, 2);
   // sala dupla: carta e item, sem mexer na contagem; chefe e salas neutras não deixam nada no chão
   assert.deepEqual(storyLoot('double', 5), { card: true, item: true, counts: false });
   for (const type of ['boss', 'shop', 'rest', 'start']) assert.deepEqual(storyLoot(type, 2), { card: false, item: false, counts: false });
+
+  // Arcade: a primeira sala comum não dá carta, a segunda dá; a sala dupla dá sempre uma e não entra na contagem
+  const { CONFIG_CARDS } = await load('config.js');
+  const arcade = [0, 1, 2, 3, 4, 5].map((i) => arcadeLoot('fight', i, CONFIG_CARDS.cardEvery));
+  assert.deepEqual(arcade.map((l) => (l.card ? 'carta' : '-')), ['-', 'carta', '-', 'carta', '-', 'carta']);
+  assert.ok(arcade.every((l) => l.counts));
+  assert.deepEqual(arcadeLoot('double', 0, CONFIG_CARDS.cardEvery), { card: true, counts: false });
+  for (const type of ['boss', 'shop', 'rest', 'start', 'mini']) assert.deepEqual(arcadeLoot(type, 1, CONFIG_CARDS.cardEvery), { card: false, counts: false });
 
   assert.deepEqual([interChance(0), interChance(0.4), interChance(0.9)], [0.2, 0.5, 0.8]);
 
