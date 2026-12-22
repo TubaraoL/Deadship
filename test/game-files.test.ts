@@ -55,3 +55,30 @@ test('nenhum módulo do jogo usa nome sem import nem altera variável importada'
   const problems = output.split('\n').filter((line) => linking.some((code) => line.includes(`error ${code}:`)));
   assert.deepEqual(problems, []);
 });
+
+// Cenas de introdução e de transição: as folhas de quadros ficam em public/cenas e são geradas por tools/cenas.
+test('toda cena tem a sua folha de quadros, está na lista do service worker e as sequências só usam cenas que existem', async () => {
+  const load = (path: string): Promise<any> => import(new URL(`../public/js/${path}`, import.meta.url).href);
+  const { SCENES } = await load('data/scene-list.js');
+  const { SEQUENCES } = await load('data/cutscenes.js');
+  const { MINI_IDS } = await load('data/foes.js');
+  const files = readdirSync(join(pub, 'cenas')).filter((f) => f.endsWith('.png')).map((f) => `/cenas/${f}`).sort();
+  assert.deepEqual(Object.keys(SCENES).map((id) => `/cenas/${id}.png`).sort(), files);
+  const sw = readFileSync(join(pub, 'sw.js'), 'utf8');
+  const block = sw.match(/const SCENE_FILES = \[([\s\S]*?)\];/);
+  assert.ok(block, 'SCENE_FILES não encontrado em public/sw.js');
+  assert.deepEqual([...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort(), files);
+  for (const [id, scene] of Object.entries<any>(SCENES)) {
+    assert.ok(scene.n > 0 && scene.cols > 0 && scene.loop >= 0 && scene.loop < scene.n, `${id}: quadros`);
+    for (const actor of scene.atores) {
+      assert.ok(['heroi', 'amigo1', 'amigo2', 'maga'].includes(actor.quem), `${id}: ator ${actor.quem}`);
+      assert.equal(actor.luz.length, scene.n, `${id}: luz do ator em todos os quadros`);
+    }
+  }
+  for (const [id, steps] of Object.entries<any>(SEQUENCES)) {
+    assert.ok(steps.length > 0, id);
+    for (const step of steps) assert.ok(SCENES[step.scene], `${id}: cena ${step.scene} não existe`);
+  }
+  // o jogo pede estas sequências pelo nome: a abertura, a do chefe e uma por miniboss
+  for (const id of ['abertura', 'chefe', ...MINI_IDS.map((m: string) => `mini-${m}`)]) assert.ok(SEQUENCES[id], `falta a sequência ${id}`);
+});

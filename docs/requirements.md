@@ -49,6 +49,13 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Ao ser derrotado, o miniboss é puxado por um portal que se abre no chão e deixa um item forte que o jogador ainda não tem. Se o jogador já tem todos, deixa dobrões.
 - No História, o Vesbend também some pelo portal no fim do arco. No Arcade, ele continua se desfazendo em névoa.
 
+## Cenas de introdução e de transição
+- O Modo História abre com uma sequência de cinco quadros que conta a história até a subida no navio: a visão do navio, o pirata chamando o Nick do jogador, a vila, a maga e o porto. Ela toca ao começar a história pela primeira vez e depois de "Recomeçar a história do zero".
+- A entrada na sala de um miniboss mostra uma cena curta, com o nome e o título dele, e segue sozinha. A entrada na sala do Vesbend tem dois quadros com fala. As duas tocam sempre que a luta começa, nos dois modos.
+- A cena ocupa o lugar do tabuleiro. As falas aparecem numa caixa de texto, letra por letra; um toque completa a fala e o seguinte avança. O botão "Pular" encerra a sequência.
+- O herói que aparece nas cenas é o do jogador, com a classe e o equipamento dele.
+- Durante a cena o jogo não aceita comandos. Com "reduzir movimento" ligado no aparelho, a cena fica parada e o texto aparece de uma vez.
+
 ## Itens e recompensas
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
 - São 41 itens, em quatro faixas: 12 iniciais, 16 intermediários, 12 fortes e 1 épico. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e no épico. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.

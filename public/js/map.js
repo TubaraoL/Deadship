@@ -7,6 +7,7 @@ import { DIRS, RN, SECN, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
 import { fl, fx, setFX } from './render.js';
 import { saveRun } from './save.js';
+import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
 import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, secOf } from './state.js';
@@ -68,7 +69,8 @@ const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=
 if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
-L(`— ${SECN[secOf()]}: ${roomName(r)} —`);saveRun(true);R()} // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
+L(`— ${SECN[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
+if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:'chefe')} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});

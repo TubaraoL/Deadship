@@ -10,10 +10,10 @@ for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage
 if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
 
 await import('/js/main.js');
-const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud] = await Promise.all([
+const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut] = await Promise.all([
   import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
   import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
-  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'),
+  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'), import('/js/screens/cutscene.js'),
 ]);
 
 const G = () => S.G;
@@ -83,11 +83,20 @@ const CENAS = {
   'caiu': () => { St.startArc(classe); avanca(2); C.lose(); },
   'arco': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); },
   'ranking': () => { aba('arcade'); Rk.openRanking(); },
+  'cena-abertura': () => { St.resetStory(); St.startArc(classe); },
+  'cena-midna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-midna'); },
+  'cena-nayru': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-nayru'); },
+  'cena-luna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-luna'); },
+  'cena-vesbend': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
 
 let erro = null;
-try { (CENAS[cena] || CENAS['titulo-arcade'])(); } catch (e) { erro = e.message; console.error(e); }
+try {
+  (CENAS[cena] || CENAS['titulo-arcade'])();
+  // Só as telas "cena-..." mostram a cena de introdução; nas outras ela é pulada, para a tela pedida aparecer.
+  if (!cena.startsWith('cena-')) Cut.skipCutscene();
+} catch (e) { erro = e.message; console.error(e); }
 
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {

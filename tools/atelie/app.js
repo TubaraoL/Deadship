@@ -194,6 +194,32 @@ function montaValidacao() {
   fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
 }
 
+// ---------- Cenas: as cenas de introdução e de transição, tocadas a partir das folhas de quadros do jogo ----------
+// A lista vem de tools/cenas/cenas.json e os quadros, de public/cenas e public/js/data/scene-list.js (os mesmos que o jogo usa).
+// Aqui a cena toca sem os atores: o herói e o texto entram no jogo, e dá para ver em "Telas e menus".
+async function montaCenas() {
+  const lista = $('#cenasLista');
+  let cenas = [], dados = null;
+  try { cenas = await (await fetch('cenas/cenas.json')).json(); dados = await import('/js/data/scene-list.js'); } catch { /* sem lista: mostra o aviso abaixo */ }
+  if (!cenas.length || !dados) return lista.replaceChildren(el('p', { class: 'mu', text: 'Nenhuma cena ainda. Gere com "npm run cenas:jogo".' }));
+  const { SCENES, SCENE_W, SCENE_H, SCENE_DELAY } = dados, v = Date.now(); // v evita mostrar uma folha antiga depois de gerar de novo
+  lista.replaceChildren(...cenas.filter((c) => SCENES[c.id]).map((c) => {
+    const sc = SCENES[c.id], cv = el('canvas', { class: 'anim', width: SCENE_W, height: SCENE_H, 'aria-label': 'Animação da cena: ' + c.nome });
+    const cx = cv.getContext('2d'), folha = new Image();
+    let f = 0;
+    folha.src = `/cenas/${c.id}.png?v=${v}`;
+    setInterval(() => {
+      if (!folha.complete || !folha.naturalWidth) return;
+      cx.drawImage(folha, (f % sc.cols) * SCENE_W, Math.floor(f / sc.cols) * SCENE_H, SCENE_W, SCENE_H, 0, 0, SCENE_W, SCENE_H);
+      f = f < sc.n - 1 ? f + 1 : sc.loop;
+    }, SCENE_DELAY);
+    return el('article', { class: 'cena' },
+      el('div', {}, el('div', { class: 'nome', text: c.nome }), el('small', { class: 'mono', text: c.id })),
+      cv, el('p', { text: c.nota }), el('p', { class: 'mu', text: c.quadros }),
+      el('details', {}, el('summary', { text: 'Folha de quadros' }), el('img', { class: 'folha', src: folha.src, alt: 'Folha de quadros da cena: ' + c.nome, loading: 'lazy' })));
+  }));
+}
+
 // ---------- Telas e menus: o jogo de verdade numa moldura, colocado na tela escolhida por tools/atelie/cena.js ----------
 const TELAS = [
   ['Abertura', 'nick', 'Nick', 'screens/nick.js', 'showNickPrompt'],
@@ -218,6 +244,11 @@ const TELAS = [
   ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
   ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
   ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
+  ['Cenas', 'cena-abertura', 'Abertura do História', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-midna', 'Entrada da Midna', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-vesbend', 'Entrada do Vesbend', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
   ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
   ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
   ['Fim de sala e de viagem', 'ciclo', 'Ciclo concluído', 'combat.js', 'cycleDone'],
@@ -608,7 +639,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

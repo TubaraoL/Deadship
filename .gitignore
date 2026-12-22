@@ -6,3 +6,4 @@ node_modules/
 .claude/settings.local.json
 tools/atelie/jogo.js
 docs-local/
+tools/cenas/previa/

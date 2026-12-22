@@ -1,0 +1,62 @@
+[
+  {
+    "id": "entrada-midna",
+    "nome": "Entrada na sala da Midna",
+    "nota": "O porão alagado: os olhos acendem no escuro e a Midna aparece com a névoa da água e o reflexo.",
+    "quadros": "26 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 14."
+  },
+  {
+    "id": "entrada-nayru",
+    "nome": "Entrada na sala da Nayru",
+    "nota": "O convés varrido pelo vento: os olhos acendem e a Nayru aparece entre as rajadas.",
+    "quadros": "26 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 14."
+  },
+  {
+    "id": "entrada-luna",
+    "nome": "Entrada na sala da Luna",
+    "nota": "O fundo do navio, sobre a pedra rachada: os olhos em brasa acendem e a lava sobe pelas frestas.",
+    "quadros": "26 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 14."
+  },
+  {
+    "id": "vesbend-1",
+    "nome": "Entrada do Vesbend, quadro 1",
+    "nota": "A cabine do capitão no escuro, com a janela de popa aberta para a lua. O Vesbend é só uma silhueta de olhos acesos.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "vesbend-2",
+    "nome": "Entrada do Vesbend, quadro 2",
+    "nota": "As chamas fantasmas acendem dos dois lados e o capitão aparece em cores.",
+    "quadros": "22 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 10. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "abertura-1",
+    "nome": "Abertura do História, quadro 1",
+    "nota": "A visão: o navio fantasma no mar, de noite, entre a névoa.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "abertura-2",
+    "nome": "Abertura do História, quadro 2",
+    "nota": "O pirata chamando o nome do jogador: o Vesbend em silhueta, na névoa, com os olhos acesos.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "abertura-3",
+    "nome": "Abertura do História, quadro 3",
+    "nota": "O despertar: a vila ao amanhecer, com o herói em primeiro plano.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "abertura-4",
+    "nome": "Abertura do História, quadro 4",
+    "nota": "A maga da vila, junto à fogueira, falando do navio visto perto do porto.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "abertura-5",
+    "nome": "Abertura do História, quadro 5",
+    "nota": "O porto: o herói e os amigos no cais, diante do navio fantasma atracado.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  }
+]

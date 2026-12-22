@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -16,10 +16,12 @@ const GAME_FILES = [
   '/js/config.js',
   '/js/data/cards.js',
   '/js/data/classes.js',
+  '/js/data/cutscenes.js',
   '/js/data/foes.js',
   '/js/data/item-list.js',
   '/js/data/items.js',
   '/js/data/map.js',
+  '/js/data/scene-list.js',
   '/js/dice.js',
   '/js/input.js',
   '/js/level.js',
@@ -30,6 +32,7 @@ const GAME_FILES = [
   '/js/ranking.js',
   '/js/render.js',
   '/js/save.js',
+  '/js/screens/cutscene.js',
   '/js/screens/deck.js',
   '/js/screens/hud.js',
   '/js/screens/menu.js',
@@ -45,7 +48,20 @@ const GAME_FILES = [
   '/js/story/run.js',
   '/js/util.js',
 ];
-const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES];
+// Folhas de quadros das cenas (geradas por tools/cenas). O teste test/game-files.test.ts acusa a que faltar aqui.
+const SCENE_FILES = [
+  '/cenas/abertura-1.png',
+  '/cenas/abertura-2.png',
+  '/cenas/abertura-3.png',
+  '/cenas/abertura-4.png',
+  '/cenas/abertura-5.png',
+  '/cenas/entrada-luna.png',
+  '/cenas/entrada-midna.png',
+  '/cenas/entrada-nayru.png',
+  '/cenas/vesbend-1.png',
+  '/cenas/vesbend-2.png',
+];
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
 

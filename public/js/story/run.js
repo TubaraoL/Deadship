@@ -12,6 +12,7 @@ import { levelThen } from '../level.js';
 import { bossLootHTML } from '../loot.js';
 import { enter } from '../map.js';
 import { setFL, setFX } from '../render.js';
+import { playCutscene } from '../screens/cutscene.js';
 import { readStore, writeStore } from '../save.js';
 import { R } from '../screens/hud.js';
 import { nickConfirmed, showNickPrompt } from '../screens/nick.js';
@@ -70,9 +71,11 @@ export function startArc(classId) {
   if (data.checkpoint) applyCheckpoint(g, data.checkpoint);
   const map = genStoryMap(rnd, CONFIG_STORY, MINI_IDS);
   g.rooms = map.rooms; g.cur = map.start; g.tier = 0; g.maxTier = map.combat;
-  if (!data.status) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
+  const first = !data.status; // primeira vez (ou depois de recomeçar do zero): toca a abertura
+  if (first) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
   setG(g);
   enter(g.cur, 'w');
+  if (first && arc === 1) playCutscene('abertura');
   if (g.pendingUps > 0) levelThen(null); // níveis ganhos na sala em que o herói caiu
 }
 

@@ -13,7 +13,9 @@
     "test": "node --env-file-if-exists=.env.local --import tsx --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "atelie": "node tools/atelie/servidor.mjs",
-    "atelie:itens": "node tools/atelie/exporta-itens.mjs"
+    "atelie:itens": "node tools/atelie/exporta-itens.mjs",
+    "cenas": "node tools/cenas/cenas.mjs",
+    "cenas:jogo": "node tools/cenas/cenas.mjs --jogo"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.2",

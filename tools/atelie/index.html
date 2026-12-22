@@ -131,6 +131,10 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 .aviso{font-size:13px;color:var(--no)}
 .estado{font-size:13px;color:var(--mu);min-height:1.4em}
 .rasc{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+#cenasLista{display:grid;gap:18px}
+.cena{display:grid;gap:10px;border:1px solid var(--bd);padding:12px}
+.cena .anim{width:480px;max-width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;border:3px solid #000}
+.cena .folha{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -142,7 +146,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#telas">Telas e menus</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
   <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
@@ -250,6 +254,12 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <div class="palco"><canvas id="validacaoCena" class="px" width="384" height="96" aria-label="Desenhos em validação sobre o piso do navio, ao lado de um herói e de um inimigo comum"></canvas></div>
   <p class="mu">Da esquerda para a direita: o Guerreiro, um Marujo e os desenhos em validação, para comparar o tamanho e o estilo.</p>
   </div>
+</section>
+
+<section id="cenas">
+  <h2>Cenas</h2>
+  <p>Cenas de introdução e de transição, feitas com a skill codixel a partir dos sprites do jogo. Cada cena toca aqui a partir da mesma folha de quadros que o jogo usa, sem os atores: o herói do jogador e o texto entram no jogo. Para ver a cena completa, abra-a em "Telas e menus", no grupo "Cenas". Para gerar de novo: <span class="mono">npm run cenas:jogo</span> (precisa da skill codixel instalada).</p>
+  <div id="cenasLista"></div>
 </section>
 
 <section id="telas">

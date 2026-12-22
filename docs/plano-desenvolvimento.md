@@ -10,16 +10,18 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **1, 0, 2A, 2B, 3A, 3C e 3B** estão implementadas na `feat/beta0.1`. **A Fase 3 está completa.**
+- As fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D** estão implementadas na `feat/beta0.1`. **A Fase 3 está completa.**
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - **Fase 3A (22/12/2026):** Midna, Nayru e Luna no jogo, nos dois modos, com a porta trancada, o contador, o portal e o item forte.
 - **Fase 3C (22/12/2026):** combate com dados nos dois modos, nas quatro etapas: turno com recursos independentes, dados e apresentação das rolagens, contra-ataque e Bloqueio/Esquiva. As regras estão em `docs/regras-de-combate.md`.
 - **Fase 3B (22/12/2026):** mecânica própria de cada miniboss, já no combate com dados.
+- **Fase 3D (22/12/2026):** cenas de introdução e de transição feitas com a skill codixel: a abertura do História e as entradas dos minibosses e do Vesbend.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, a seção "Em validação" (vazia no momento) e a seção "Telas e menus", com o jogo de verdade em 28 telas.
+- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, a seção "Em validação" (vazia no momento) e a seção "Telas e menus", com o jogo de verdade em 33 telas.
 
 ### Próximo passo
+0. **Fase 3D, cenas:** estão no jogo. Falta o autor revisar os textos, que são rascunho (seção "Fase 3D").
 1. **O dono do repositório joga a Fase 3** (um arco do História e algumas viagens do Arcade) e diz o que ajustar. O combate mudou de sensação e os números são ponto de partida; os pontos de atenção estão em "O que ainda está em aberto".
 2. **Revisar a Fase 4**, por rodada de perguntas, e seguir a revisão das fases 5 a 7, uma a uma.
 3. Antes do PR da `feat/beta0.1` para a `main`: conferir o preview da Vercel no celular.
@@ -38,9 +40,10 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 5 | Fase 3A — Estrutura dos minibosses (implementada) | `feat/beta0.1` | Fases 2A e 2B |
 | 6 | Fase 3C — Regras de combate com dados (implementada) | `feat/beta0.1` | Fase 3A |
 | 7 | Fase 3B — Mecânica de cada miniboss (implementada) | `feat/beta0.1` | Fase 3C |
+| 8 | Fase 3D — Cenas de introdução e de transição (implementada) | `feat/beta0.1` | Fase 3A |
 
 ### Estrutura em módulos (feita em 22/12/2026)
-- O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 37, com os do Modo História, o sorteio do mapa do Arcade e as regras de dados), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
+- O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
 - Foi uma mudança mecânica: cada função foi movida como estava. A descrição dos módulos e as regras de convivência estão em `docs/architecture.md`.
 - Passos seguintes possíveis, ainda não decididos: Vite e TypeScript, se os módulos sem build ficarem pequenos para o projeto; trocar os `onclick` das janelas por eventos ligados no código; reduzir o estado global `G`.
 - Um motor de jogo (Phaser e parecidos) foi avaliado e descartado por ora: o jogo é por turnos, em grade, com muita interface em HTML.
@@ -100,7 +103,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 - Catálogo da arte e dos dados atuais do jogo, lidos direto do código.
 - Bancada para desenhar sprites de 10×10 e montar itens, com a régua de poder e preço.
 - Lista dos **41 itens** (40 mais o épico do Vesbend), cada um com ícone em pixel art e o brilho da faixa.
-- Seção "Em validação" para desenhos novos (por onde passaram os minibosses) e seção "Telas e menus", com o jogo de verdade em 28 telas.
+- Seção "Em validação" para desenhos novos (por onde passaram os minibosses) e seção "Telas e menus", com o jogo de verdade em 33 telas.
 
 ## Visão geral
 
@@ -617,6 +620,70 @@ As mesmas mecânicas valem no Arcade.
 
 **Riscos:** é a mudança que mais afeta a sensação do jogo e o equilíbrio; o Arcade deixa de ser comparável com partidas antigas; mais animação por ataque pode deixar o combate lento no celular.
 
+### Fase 3D — Cenas de introdução e de transição
+
+**Status:** implementada em 22/12/2026. A cena piloto foi aprovada e as cinco cenas estão no jogo. Os textos são rascunho e aguardam a revisão do autor.
+
+**Objetivo:** dar ao jogo cenas curtas em pixel art: a abertura do Modo História e a entrada nas salas dos minibosses e do chefe. A base é a seção "História do jogo (lore)".
+
+**Ferramenta:** a skill codixel (https://github.com/mankidev/codixel, licença MIT), instalada em `~/.claude/skills/codixel`. Ela traz uma biblioteca que roda com Node e gera imagens. O método dela: cenário e efeito saem do código; personagem complexo pede imagem de referência; e a prévia vem antes dos arquivos do jogo.
+
+**Decisões fechadas (22/12/2026)**
+- **Cinco cenas nesta leva:** a abertura do História, uma entrada para cada miniboss (mesma estrutura, mudando a fera e o elemento) e a entrada do Vesbend.
+- **Como aparece:** um quadro animado no lugar do tabuleiro, com uma caixa de texto embaixo no estilo Game Boy. Um toque avança e há sempre um botão "Pular". A caixa de texto nasce reutilizável, porque a Fase 6 precisa dela.
+- **Tamanho:** abertura com cinco quadros (a visão do navio no mar, o pirata chamando o nome, o despertar na vila, a maga falando do navio no porto e a subida a bordo). Entrada de miniboss com um quadro de 2 a 3 segundos, com nome e elemento. Entrada do Vesbend com dois quadros.
+- **Quando aparecem:** a abertura só na primeira vez que a história começa, e de novo depois de "Recomeçar a história do zero". As entradas de miniboss e de chefe, toda vez que a luta começa, nos dois modos, puláveis com um toque.
+- **Imagens:** sem imagem externa nesta leva. Mar, céu, névoa, silhueta do navio, portal e fogo saem do código; os personagens são os sprites do próprio jogo, ampliados. Referências entram depois, se o autor quiser retratos mais detalhados.
+- **Protagonista e textos:** o pirata chama o Nick do jogador e o herói da cena é o da classe escolhida. Os textos saem como rascunho curto e são revisados pelo autor antes de entrar no jogo.
+- **Prólogo:** a vila, as lojas, o tutorial e a Floresta de Xarompson aparecem só narrados, na abertura. O prólogo jogável fica como fase futura, a revisar com as fases 4 a 7.
+- **Formato:** cenas geradas antes e guardadas como folhas de quadros em PNG numa pasta do jogo, tocadas por um módulo pequeno. A biblioteca da skill não entra no jogo. Os roteiros que geram as cenas ficam em `tools/cenas/`. Resolução de 160×120, ampliada 4 vezes no tabuleiro de 640×480.
+- **Ordem e aprovação:** piloto primeiro (a entrada de um miniboss), mostrado no ateliê. Com o estilo aprovado, vêm as outras quatro cenas e a ligação com o jogo.
+
+**As cenas**
+
+| Cena | O que mostra |
+|---|---|
+| Abertura, quadro 1 | A visão: o navio fantasma no mar, de noite, entre a névoa |
+| Abertura, quadro 2 | O pirata chamando o Nick do jogador: o Vesbend em silhueta, de olhos acesos |
+| Abertura, quadro 3 | O despertar: a vila ao amanhecer, com o herói em primeiro plano |
+| Abertura, quadro 4 | A maga da vila junto à fogueira, falando do navio visto perto do porto |
+| Abertura, quadro 5 | O porto: o herói e dois amigos no cais, diante do navio atracado |
+| Entrada da Midna | O porão alagado; os olhos acendem e ela aparece com a névoa e o reflexo na água |
+| Entrada da Nayru | O convés varrido pelo vento; ela aparece entre as rajadas |
+| Entrada da Luna | A pedra rachada do fundo do navio; a lava sobe pelas frestas, com brasas |
+| Entrada do Vesbend, quadros 1 e 2 | A cabine com a janela de popa aberta para a lua: primeiro a silhueta, depois as chamas fantasmas e o capitão em cores |
+
+**Decisões fechadas na implementação (22/12/2026)**
+- **Estilo aprovado no piloto:** cena de 160×120 com os sprites do jogo ampliados 4 vezes. No quadro do porto os três heróis entram ampliados 2 vezes, para caberem diante do navio.
+- **Atores desenhados pelo jogo:** as folhas de quadros não têm personagens jogáveis. O jogo desenha por cima o herói do jogador, com a classe e o equipamento dele; os dois amigos do porto são de duas outras classes; a maga usa o desenho do Mago.
+- **Texto:** é escrito pela tela, com a fonte do jogo. A caixa cresce para cima quando a fala é comprida. `{nick}` vira o Nick do jogador.
+- **Vesbend:** em vez de título, o nome aparece numa etiqueta sobre a caixa de texto: "???" no primeiro quadro e "CAPITÃO!! Vesbend" no segundo. O título no canto ficou só para os minibosses.
+- **Avanço:** em cena com fala, um toque completa a fala que está sendo escrita e o seguinte avança. Cena sem fala (miniboss) toca uma vez, fica 0,9 segundo no fim e segue sozinha; um toque pula. "Pular" encerra a sequência inteira. No teclado: Enter, espaço, Z ou X avançam e Esc pula.
+- **Quando toca:** a entrada de miniboss e a do chefe tocam sempre que a luta começa, inclusive ao continuar uma viagem salva dentro da sala. A abertura toca ao começar a história pela primeira vez e depois de "Recomeçar a história do zero"; não toca ao tentar de novo depois de cair.
+- **Durante a cena** o jogo não aceita comandos.
+- **Ciclo das animações:** todo movimento que se repete fecha em 12 quadros (1,2 s), sem salto na emenda. O fogo é a exceção: ele não fecha o ciclo, mas a troca não aparece.
+- **"Reduzir movimento":** com essa preferência ligada no aparelho, a cena fica parada no quadro final e o texto aparece inteiro de uma vez.
+- **Aplicativo instalado:** as dez folhas de quadros (432 KB no total) entram na lista de arquivos guardados para abrir sem internet.
+
+**Textos (rascunho, para o autor revisar)** em `public/js/data/cutscenes.js`:
+- Abertura: "Cem anos se passaram." · "Então vieram os sonhos: um navio na névoa, noite após noite..." · "...e um pirata chamando o seu nome." · "«{nick}...»" · "Você acorda na vila, mas a visão não vai embora." · "Alguém há de saber o que ela quer dizer." · "A maga da vila sabia do que se tratava." · "«Um navio fantasma foi visto perto do porto.»" · "Você reúne os amigos, cruza a Floresta de Xarompson e chega ao porto." · "O navio está lá. Esperando por você."
+- Vesbend: "«Cem anos... e enfim alguém atende ao meu chamado.»" · "«Bem-vindo a bordo, {nick}. Do meu navio, ninguém sai.»"
+- Minibosses: "Guardiã da água", "Guardiã do ar" e "Guardiã da terra".
+
+**Onde ficou**
+- `tools/cenas/cenas.mjs`: o roteiro que desenha as cenas com a biblioteca da skill. `npm run cenas` gera prévias (fora do git); `npm run cenas:jogo` gera os arquivos do jogo.
+- `public/cenas/*.png`: as folhas de quadros. `public/js/data/scene-list.js`: a lista gerada (quadros, ciclo, atores e título de cada cena).
+- `public/js/data/cutscenes.js`: as sequências e os textos, editados à mão.
+- `public/js/screens/cutscene.js`: o módulo que toca as cenas, com a caixa de texto. A marcação está em `public/index.html` e o estilo, em `public/css/game.css`.
+- `map.js` (entrada nas salas), `story/run.js` (abertura) e `public/sw.js` (lista do aplicativo instalado).
+- Ateliê: seção "Cenas" (cada cena tocando, sem atores) e o grupo "Cenas" em "Telas e menus" (a cena completa, no jogo de verdade).
+
+**Validado em 22/12/2026**
+- Cada cena foi conferida na folha de quadros e medida: no trecho que se repete, de 1% a 7% dos pixels mudam por quadro, e a emenda do ciclo muda o mesmo que um quadro comum.
+- No navegador, sem banco: a abertura inteira, com as dez falas e o Nick; comandos travados durante a cena; a abertura não repete ao tentar de novo; entrada de miniboss seguindo sozinha depois de 3,6 s; pular com um toque e com o botão; os dois quadros do Vesbend com a etiqueta; a caixa de texto em 320 e 375 px de largura com o Nick mais comprido possível.
+- Teste automático: toda cena tem a sua folha, está na lista do aplicativo instalado e as sequências só usam cenas que existem.
+- Não validado: celular de verdade, preview da Vercel e a preferência "reduzir movimento".
+
 ---
 
 ## Fase 4 — Estética progressiva do Arco 1
@@ -699,6 +766,18 @@ As mesmas mecânicas valem no Arcade.
 1. **O História entra no ranking?** (a) não; (b) ranking separado por modo (ex.: quem concluiu, com menos turnos ou mais vida). ➡️ (a) no lançamento; (b) quando houver jogadores pedindo.
 
 ---
+
+## História do jogo (lore)
+
+Resumo passado pelo dono do repositório em 22/12/2026. É a base das cenas de introdução e de transição e das fases 5 e 6.
+
+- **Antes do jogo:** cem anos se passam. O protagonista (Joãozinho, no resumo) começa a ter visões de um navio e de um pirata chamando o seu nome.
+- **Prólogo, na vila:** ele acorda em casa, incomodado com as visões, e vai atrás de respostas conversando com as pessoas do vilarejo; é onde entram as lojas e o tutorial. Uma maga conta que um navio fantasma foi visto perto do porto. Ele reúne os amigos e vai até o porto, passando pela Floresta de "Xarompson", até subir no navio.
+- **Ato 1, o navio:** o jogador explora o convés e encontra três minibosses, que entram num portal antes de morrer. O chefe também some num portal antes de morrer. O barco atraca numa ilha e o jogador decide explorar.
+- **Ato 2, a ilha:** os mesmos minibosses, numa versão mais forte ("xablau"). A chefe é a Feiticeira Minsay; antes de ela ser derrotada a tela fica preta e acontece um diálogo.
+- **Ideia para depois:** com a ajuda da Feiticeira, o jogador "exorciza" a tripulação do Vesbend, e os membros da tripulação viram chefes.
+
+**Diferenças para o rascunho das fases 5 e 6**, a resolver quando elas forem revisadas: o rascunho fala em "floresta" e em "Minsay a Fênix"; a lore fala em ilha e em "Feiticeira Minsay", e põe a Floresta de Xarompson no prólogo. O prólogo jogável (vila, lojas e tutorial) ainda não está em nenhuma fase.
 
 ## Assuntos que atravessam as fases
 
