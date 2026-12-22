@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 0, 1, 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. Nenhuma fase foi implementada. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: Fase 1 implementada (aguardando commit e PR); fases 0, 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -10,21 +10,21 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. **Nenhuma foi implementada no jogo.**
+- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. A **Fase 1** está implementada na branch `feat/novo-nome`; as outras ainda não.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-**Implementar a Fase 1** (novo nome). É a primeira da ordem abaixo.
+**Implementar a Fase 0** (progresso salvo, Nick lembrado, abas de modo, instalar), depois que a Fase 1 for mesclada.
 
-Antes disso, uma pendência de organização: o plano, o ateliê e as mudanças em `package.json` e `.gitignore` ainda **não foram commitados** e estão na branch `main` local. O commit é feito pelo dono do repositório local, numa branch própria (sugestão: `chore/plano-e-atelie`).
+O plano e o ateliê foram commitados na branch `chore/plano-e-atelie`.
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
 
 | Ordem | Fase | Branch sugerida | Depende de |
 |---|---|---|---|
-| 1 | Fase 1 — Novo nome | `feat/novo-nome` | — |
+| 1 | Fase 1 — Novo nome (implementada) | `feat/novo-nome` | — |
 | 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar | `feat/progresso-salvo` | — |
 | 3 | Fase 2A — Modo História ativado | `feat/historia-base` | Fase 0 |
 | 4 | Fase 2B — Recompensas e itens | `feat/itens-e-recompensas` | Fase 2A |
@@ -61,7 +61,7 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - Revisão das fases 0, 1, 2A e 2B concluída, com as decisões registradas em cada fase.
 - A Fase 2 original foi dividida em 2A (mapa, dificuldade, morte) e 2B (recompensas e itens).
 
-### Ateliê do Vesbend (pronto, sem commit)
+### Ateliê do Vesbend (pronto)
 - Ferramenta local em `tools/atelie/`, aberta com `npm run atelie`. Ver `tools/atelie/README.md`.
 - Catálogo da arte e dos dados atuais do jogo, lidos direto do código.
 - Bancada para desenhar sprites de 10×10 e montar itens, com a régua de poder e preço.
@@ -191,7 +191,7 @@ save (com número de versão)
 
 ## Fase 1 — Novo nome
 
-**Status:** revisada em 22/12/2026, decisões fechadas. Ainda não implementada. **É a primeira a ser implementada**, antes da Fase 0.
+**Status:** implementada em 22/12/2026, na branch `feat/novo-nome`. Falta conferir no preview da Vercel e o nome embaixo do ícone num aparelho.
 
 **Objetivo:** o jogo passa a se chamar **O Navio Amaldiçoado do CAPITÃO!! Vesbend** em todos os lugares que o jogador vê.
 

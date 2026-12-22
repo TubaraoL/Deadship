@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["tools/atelie/servidor.mjs"],
       "port": 3131
+    },
+    {
+      "name": "jogo-estatico",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "public"],
+      "port": 4173
     }
   ]
 }

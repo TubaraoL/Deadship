@@ -1,7 +1,7 @@
 # Arquitetura e direção visual
 
 ## Produto
-Jogo tático de exploração pirata em uma página HTML com renderização em Canvas, lógica de jogo em JavaScript e pixel art modular. A fonte visual e as regras canônicas permanecem em `public/index.html`. O jogo tem identificação obrigatória por Nick, ranking compartilhado e pode ser instalado como app (PWA), em tela cheia e jogável offline.
+*O Navio Amaldiçoado do CAPITÃO!! Vesbend*: jogo tático de exploração pirata em uma página HTML com renderização em Canvas, lógica de jogo em JavaScript e pixel art modular. A fonte visual e as regras canônicas permanecem em `public/index.html`. O jogo tem identificação obrigatória por Nick, ranking compartilhado e pode ser instalado como app (PWA), em tela cheia e jogável offline.
 
 ## Direção visual aplicada
 
@@ -13,7 +13,7 @@ Jogo tático de exploração pirata em uma página HTML com renderização em Ca
 - **Interação e animação:** entradas diretas por toque/teclado, gestos para câmera/carrossel e animações curtas em passos discretos para manter a leitura pixelada.
 - **Tipografia:** Press Start 2P para títulos/controles e fonte monoespaçada de sistema para texto funcional, com fallback local.
 - **Essência da marca:** uma incursão tática, compacta e assombrada por um navio pirata; personalidade aventureira, áspera e lúdica.
-- **Voz:** microtextos curtos e temáticos, por exemplo “Zarpar” e “Captain Vesbend”.
+- **Voz:** microtextos curtos e temáticos, por exemplo “Zarpar” e “CAPITÃO!! Vesbend”.
 
 ## Visão geral
 

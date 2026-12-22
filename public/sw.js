@@ -1,6 +1,6 @@
-// Service worker do Ship of the Dead: deixa o jogo abrir offline. O ranking (/api) sempre vai à rede.
+// Service worker do jogo (O Navio Amaldiçoado do CAPITÃO!! Vesbend): deixa o jogo abrir offline. O ranking (/api) sempre vai à rede.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png'];
