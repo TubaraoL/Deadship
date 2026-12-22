@@ -1,7 +1,7 @@
 # Arquitetura e direção visual
 
 ## Produto
-*O Navio Amaldiçoado do CAPITÃO!! Vesbend*: jogo tático de exploração pirata em uma página HTML com renderização em Canvas, lógica de jogo em JavaScript e pixel art modular. A fonte visual e as regras canônicas permanecem em `public/index.html`. O jogo tem identificação obrigatória por Nick, ranking compartilhado e pode ser instalado como app (PWA), em tela cheia e jogável offline.
+*O Navio Amaldiçoado do CAPITÃO!! Vesbend*: jogo tático de exploração pirata numa página HTML com renderização em Canvas, lógica de jogo em módulos JavaScript (sem framework e sem etapa de build) e pixel art modular. A marcação fica em `public/index.html`, o estilo em `public/css/` e as regras em `public/js/`. O jogo tem identificação obrigatória por Nick, ranking compartilhado e pode ser instalado como app (PWA), em tela cheia e jogável offline.
 
 ## Direção visual aplicada
 
@@ -20,7 +20,7 @@
 ```
 Navegador / app instalado (PWA)
   ├── public/  ── site estático, servido pelo CDN da Vercel
-  │     index.html (jogo) · manifest.webmanifest · sw.js · icons/
+  │     index.html · css/ · js/ (módulos do jogo) · manifest.webmanifest · sw.js · icons/
   └── /api/*  ── uma função Vercel (Node.js, região gru1 — São Paulo)
                  api/index.ts → app Hono (src/api.ts) → Neon Postgres (São Paulo)
 ```
@@ -32,7 +32,9 @@ Navegador / app instalado (PWA)
 
 | Caminho | Papel |
 |---|---|
-| `public/index.html` | O jogo: Canvas, tela de Nick, ranking, sprites, fila offline de resultados e botão de instalar |
+| `public/index.html` | Só a marcação da página: painel, tabuleiro, console de controles e a gaveta do baralho |
+| `public/css/game.css` | Estilo do jogo |
+| `public/js/` | O jogo, em módulos ES carregados direto pelo navegador (ver "Módulos do jogo") |
 | `public/manifest.webmanifest`, `public/icons/` | Manifesto do PWA (tela cheia, retrato, cores e ícones 192/512/maskable) |
 | `public/sw.js` | Service worker: guarda o jogo e a fonte para abrir offline; `/api` sempre vai à rede |
 | `api/index.ts` | Entrada da função Vercel; restaura o caminho original da API e repassa ao Hono |
@@ -41,9 +43,35 @@ Navegador / app instalado (PWA)
 | `src/db.ts` | Acesso à Neon (driver HTTP `@neondatabase/serverless`) por trás da interface `RankingRepository` |
 | `src/dev.ts` | Servidor local (`npm run dev`): a mesma API mais os arquivos de `public/` |
 | `db/schema.sql`, `scripts/db-setup.ts` | Tabelas e índices; o script aplica o schema (idempotente) |
-| `test/` | Testes unitários, de rotas (com repositório falso), da entrada da Vercel e de integração com o banco |
+| `test/` | Testes da API (unitários, de rotas, da entrada da Vercel e de integração com o banco) e do jogo (dados, lista de arquivos do service worker e ligação entre módulos) |
 | `tools/atelie/` | Ateliê do Vesbend: ferramenta local com o catálogo de arte do jogo e a bancada de sprites e itens. Não vai para o site |
 | `docs/plano-desenvolvimento.md` | Plano em fases das próximas entregas, com o ponto de retomada |
+
+## Módulos do jogo
+
+O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há empacotador: cada arquivo é servido como está.
+
+| Arquivo em `public/js/` | Papel |
+|---|---|
+| `main.js` | Entrada: carrega os módulos, expõe em `window` as funções usadas pelos botões das janelas e abre a tela inicial |
+| `config.js` | Números de balanceamento (`CONFIG_*`, marcados com `// BALANCE`) |
+| `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`) |
+| `art/sprites.js`, `art/canvas.js` | Paleta e desenhos em texto; e a conversão deles em imagens (inclui o herói em camadas) |
+| `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
+| `map.js` | Geração do mapa, inimigos de cada sala e entrada nas salas |
+| `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops |
+| `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
+| `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` |
+| `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
+| `util.js` | Utilidades sem estado |
+
+Regras de convivência entre os módulos:
+
+- **Variável de outro módulo é só leitura.** Quem precisa alterá-la chama a função do módulo dono (`setG`, `setFX`, `setFL`, `setTitleMode`, `setSaveNotice`).
+- **Os módulos se importam em círculo** (combate chama a tela, a tela chama o combate). Isso funciona porque as funções só rodam depois de tudo carregado. No nível superior de um módulo, use só o que vem de módulos sem dependências (`util.js`, `config.js`, `data/`, `art/sprites.js`).
+- **Botões das janelas:** as janelas são montadas como texto HTML com `onclick="..."`. Função nova chamada assim precisa entrar na lista de `main.js`.
+- **Arquivo novo em `public/js` ou `public/css`** precisa entrar em `GAME_FILES`, em `public/sw.js`. O teste `test/game-files.test.ts` acusa o que faltar, e também acusa nome usado sem `import`.
+- **Abrir o `index.html` com duplo clique não funciona mais:** módulos precisam de um servidor (`npm run dev`).
 
 ## API
 
@@ -67,8 +95,8 @@ Navegador / app instalado (PWA)
 ## PWA e modo offline
 
 - **Instalação:** no Android/Chrome, a tela inicial mostra o botão "Instalar app" quando o navegador oferece a instalação; no iPhone, uma dica para usar "Adicionar à Tela de Início". Instalado, o jogo abre em tela cheia e travado em retrato.
-- **Offline:** o service worker busca a página na rede primeiro (para pegar versões novas) e cai para o cache após 4 s ou sem conexão. Ícones e manifesto vêm do cache; a fonte Press Start 2P é guardada na primeira visita.
-- **Atualização:** mudanças no `index.html` chegam sozinhas quando o jogador está online. Ao trocar ícones ou o manifesto, aumente `VERSION` em `public/sw.js` para os aparelhos baixarem a versão nova.
+- **Offline:** o service worker guarda a página, o CSS e todos os módulos na instalação. Esses arquivos são buscados na rede primeiro (para pegar versões novas) e caem para o cache após 4 s ou sem conexão. Ícones e manifesto vêm do cache; a fonte Press Start 2P é guardada na primeira visita.
+- **Atualização:** mudanças na página, no CSS e nos módulos chegam sozinhas quando o jogador está online. Ao trocar ícones ou o manifesto, aumente `VERSION` em `public/sw.js` para os aparelhos baixarem a versão nova. Com conexão muito lenta, uma abertura pode misturar módulos novos e antigos; recarregar resolve.
 - **Fila de resultados:** se o envio do resultado falhar, o jogo tenta de novo após cerca de 2 s; se ainda falhar (ou se estiver offline), guarda a partida no `localStorage` (até 20). A fila é reenviada, uma partida por vez, ao abrir o jogo, ao voltar a conexão e após cada envio bem-sucedido. Erro 400 (dado inválido) descarta a partida; 5xx, 429 ou falta de rede a mantém. Reenviar é seguro porque o servidor ignora `runId` repetido. O horário registrado é o do envio.
 - O endereço (domínio) define a instalação e os dados locais: trocar de domínio exige reinstalar e perde Nick, viagem salva e fila guardados no aparelho (o ranking fica no banco).
 
@@ -85,7 +113,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 |---|---|
 | `npm install` | Instala as dependências |
 | `npm run db:setup` | Cria tabelas e índices no banco do `.env.local` (usa a conexão direta) |
-| `npm run dev` | Jogo e API em http://localhost:3000 (sem `DATABASE_URL`, o ranking responde 503) |
+| `npm run dev` | Jogo e API em http://localhost:3000 (sem `DATABASE_URL`, o ranking responde 503). Os arquivos saem sem cache, para toda edição aparecer ao recarregar |
 | `npm test` | Testes; o de integração só roda com `DATABASE_URL` e grava Nicks de teste nesse banco |
 | `npm run typecheck` | Verificação de tipos |
 | `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |

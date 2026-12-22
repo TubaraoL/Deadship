@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas na branch `feat/novo-nome`; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas na branch `feat/novo-nome`; jogo reorganizado em módulos na branch `refactor/modulos`, criada a partir dela; arte em 16×16 decidida e em preparo no ateliê; fases 2A e 2B revisadas e prontas para implementar; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -11,11 +11,15 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
 - As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1 e 0** estão implementadas na branch `feat/novo-nome`; a 2A e a 2B ainda não.
+- O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
+- A **arte passa de 10×10 para 16×16**. Ver "Arte em 16×16", abaixo.
 - As fases **3 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-**Implementar a Fase 2A** (Modo História ativado), na mesma branch.
+1. **Ateliê em 16×16 e lote piloto** (Guerreiro, Marujo e barril), para aprovar o estilo.
+2. **Implementar a Fase 2A** (Modo História ativado), na mesma branch, enquanto a arte é validada.
+3. Com o estilo aprovado: desenhar o restante, levar a arte nova ao jogo e só então fazer a Fase 2B.
 
 O plano e o ateliê foram commitados na branch `chore/plano-e-atelie`.
 
@@ -30,6 +34,22 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 4 | Fase 2B — Recompensas e itens | `feat/novo-nome` | Fase 2A |
 
 Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
+
+### Estrutura em módulos (feita em 22/12/2026)
+- Está na branch `refactor/modulos`, criada a partir da `feat/novo-nome`, para ser conferida no preview da Vercel separada das fases.
+- O arquivo único foi dividido em 29 módulos ES em `public/js/`, com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
+- Foi uma mudança mecânica: cada função foi movida como estava. A descrição dos módulos e as regras de convivência estão em `docs/architecture.md`.
+- Passos seguintes possíveis, ainda não decididos: Vite e TypeScript, se os módulos sem build ficarem pequenos para o projeto; trocar os `onclick` das janelas por eventos ligados no código; reduzir o estado global `G`.
+- Um motor de jogo (Phaser e parecidos) foi avaliado e descartado por ora: o jogo é por turnos, em grade, com muita interface em HTML.
+
+### Arte em 16×16 (decidido em 22/12/2026)
+- **Escopo:** tudo é redesenhado em 16×16: herói e suas camadas, inimigos, cenário e os 41 ícones de item. São 58 desenhos, mais a camada de bota.
+- **Tamanho na tela:** a casa do tabuleiro continua com 40 px e o zoom inicial passa de 1,25 para 1,2. Cada ponto do sprite vira exatamente 3 pixels e o personagem fica com 48 px (hoje, 50).
+- **Paleta:** pode ganhar poucos tons novos de sombra e luz (até uns 8), registrados no ateliê.
+- **Estilo:** mantém a identidade de hoje (mesmas cores e mesma leitura de cada personagem), com mais detalhe.
+- **Herói em camadas:** o sistema continua (corpo, armadura, elmo, arma, amuleto) e já ganha a camada de bota da Fase 2B.
+- **Validação:** primeiro um lote piloto de três desenhos (Guerreiro, Marujo e barril), mostrado no ateliê ao lado da versão atual. Os outros só são desenhados depois da aprovação do estilo.
+- **Ordem:** ateliê e lote piloto → Fase 2A (que não acrescenta sprites) → arte nova no jogo → Fase 2B.
 
 ### O que muda por fazer a 2A e a 2B antes da 3
 - **Sem minibosses ainda:** no Arco 1 o chefe fica acessível direto, sem a porta trancada. O fim do arco mostra a tela provisória "Arco 1 concluído".
@@ -85,7 +105,7 @@ Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes;
 
 ## Como o jogo funciona hoje (o que o plano precisa respeitar)
 
-- **Tudo em `public/index.html`**: um arquivo só, com as regras em objetos `CONFIG_*` e os números de balanceamento marcados com `// BALANCE`.
+- **Código em módulos** (`public/js/`), desde 22/12/2026; antes era tudo em `public/index.html`. As regras ficam em objetos `CONFIG_*` e os números de balanceamento são marcados com `// BALANCE`. O restante desta lista descreve o jogo como era antes das fases 0 e 1.
 - **Estado da partida** no objeto `G` (herói, salas, inimigos, cartas, ouro). Nada dele é salvo: fechar o jogo perde a partida. Só o Nick (`shipdeadNick`) e o melhor ciclo (`cp5`) ficam no `localStorage`.
 - **Nick**: fica salvo, mas a variável `nickConfirmed` começa falsa a cada abertura, então o jogo pede o Nick de novo toda vez (isso está escrito como requisito em `docs/requirements.md`).
 - **Mapa** (`genMap`): gerado inteiro no início, numa grade fixa de 6×3 com 10 a 14 salas; entrada à esquerda, chefe à direita. O minimapa desenha essa grade num canvas de 108×54.
@@ -283,8 +303,8 @@ do CAPITÃO!! Vesbend
 - Enquanto o Arco 2 não existir, a aba História mostra "Arco 2 em breve" e "Recomeçar a história do zero".
 
 **Código**
-- O código novo do História vai para um arquivo próprio (`public/historia.js`), legível, carregado pelo `index.html`. O Arcade continua onde está.
-- O service worker é ajustado para esse arquivo também ser atualizado sozinho (hoje, arquivos que não são a página ficam em cache até o `VERSION` mudar).
+- O código novo do História vai para módulos próprios em `public/js/story/`. O Arcade continua onde está.
+- O service worker já busca os módulos na rede primeiro; cada arquivo novo entra na lista `GAME_FILES` de `public/sw.js`.
 
 ### Onde mexe
 - `showTitle` (aba História), `newGame`, `mk`, `enemyPlan`, `secOf`, `mmap`, `win`, `lose`.
@@ -490,8 +510,8 @@ do CAPITÃO!! Vesbend
 ## Assuntos que atravessam as fases
 
 - **Ateliê do Vesbend.** Ferramenta local do projeto, em `tools/atelie/`, com o catálogo da arte e dos dados do jogo (classes, inimigos, chefe, cenário, itens, cartas e mapas) e uma bancada para desenhar sprites de 10×10 e montar itens. Abre com `npm run atelie`, em http://127.0.0.1:3131. O catálogo é copiado do jogo a cada abertura, e os rascunhos ficam em `tools/atelie/rascunhos.json`, versionados com o projeto. Não faz parte do site: a Vercel publica só `public/`. Minibosses, chefes, itens e cenários novos são preparados lá antes de entrar no código.
-- **Um arquivo só.** O `index.html` tem cerca de 105 KB e o História vai aumentá-lo bastante. Separar em vários arquivos facilita o trabalho, mas muda o estilo do projeto e exige atualizar o service worker. ➡️ Manter um arquivo até a fase 2 e reavaliar ali, junto com o autor.
-- **Testes.** Só a API tem testes; a lógica do jogo é validada jogando. ➡️ Escrever o gerador de mapa do História e o salvar/carregar como funções testáveis.
+- **Um arquivo só.** Resolvido em 22/12/2026: o jogo foi dividido em módulos antes da Fase 2A. Falta combinar a mudança com o autor, porque ela altera o jeito de editar o jogo.
+- **Testes.** A API tem testes; do jogo, há testes dos dados e da ligação entre os módulos, mas as regras ainda são validadas jogando. ➡️ Escrever o gerador de mapa do História e o salvar/carregar como funções testáveis.
 - **Conflitos de edição.** Duas pessoas mexendo no mesmo arquivo de linhas longas gera conflito fácil. ➡️ PRs pequenos, uma fase por vez, e combinar quem mexe em quê.
 - **Conteúdo que depende do autor:** mecânica dos minibosses, sprites, textos finais e números de balanceamento.
 - **Service worker:** aumentar o `VERSION` sempre que ícones ou manifesto mudarem.

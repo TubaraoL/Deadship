@@ -1,7 +1,7 @@
 # Requisitos do jogo publicado
 
 ## Objetivo e experiência
-Manter uma versão jogável em português brasileiro de *O Navio Amaldiçoado do CAPITÃO!! Vesbend*, acessível pelo navegador e instalável no celular como app em tela cheia. `public/index.html` é a fonte canônica do jogo.
+Manter uma versão jogável em português brasileiro de *O Navio Amaldiçoado do CAPITÃO!! Vesbend*, acessível pelo navegador e instalável no celular como app em tela cheia. O jogo é feito de `public/index.html` (marcação), `public/css/` (estilo) e `public/js/` (regras, em módulos).
 
 ## Jogo
 O jogador explora um navio pirata fantasma por salas conectadas, com portas, minimapa, obstáculos, encontros e uma sala de chefe. Preservar as regras e a geração definidas em `CONFIG_MAP`, as seis classes, combate, cartas, níveis, mana, poções, itens, loja e efeitos existentes. Aumentar moderadamente a dificuldade com PV base dos inimigos 10% maiores e escalonamento por calor de 10% por ponto, sem alterar mapa nem quantidade de salas.

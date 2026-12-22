@@ -1,9 +1,43 @@
 // Service worker do jogo (O Navio Amaldiçoado do CAPITÃO!! Vesbend): deixa o jogo abrir offline. O ranking (/api) sempre vai à rede.
+// A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
-const VERSION = 'v2';
+// Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
+const VERSION = 'v3';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
-const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png'];
+const GAME_FILES = [
+  '/css/game.css',
+  '/js/ai.js',
+  '/js/art/canvas.js',
+  '/js/art/sprites.js',
+  '/js/cards.js',
+  '/js/combat.js',
+  '/js/config.js',
+  '/js/data/cards.js',
+  '/js/data/classes.js',
+  '/js/data/foes.js',
+  '/js/data/items.js',
+  '/js/data/map.js',
+  '/js/input.js',
+  '/js/level.js',
+  '/js/main.js',
+  '/js/map.js',
+  '/js/pwa.js',
+  '/js/ranking.js',
+  '/js/render.js',
+  '/js/save.js',
+  '/js/screens/deck.js',
+  '/js/screens/hud.js',
+  '/js/screens/menu.js',
+  '/js/screens/nick.js',
+  '/js/screens/ranking.js',
+  '/js/screens/shop.js',
+  '/js/screens/title.js',
+  '/js/skills.js',
+  '/js/state.js',
+  '/js/util.js',
+];
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
 
@@ -25,23 +59,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
-  if (request.mode === 'navigate') return event.respondWith(networkFirstPage(request));
+  if (request.mode === 'navigate') return event.respondWith(networkFirst(request, '/'));
+  const sameOrigin = url.origin === self.location.origin;
+  if (sameOrigin && (url.pathname.startsWith('/js/') || url.pathname.startsWith('/css/'))) return event.respondWith(networkFirst(request, request));
   if (FONT_HOSTS.includes(url.hostname)) return event.respondWith(staleWhileRevalidate(request));
-  if (url.origin === self.location.origin) event.respondWith(cacheFirst(request));
+  if (sameOrigin) event.respondWith(cacheFirst(request));
 });
 
-// Página: tenta a rede (para pegar versões novas do jogo) e cai para o cache se estiver offline ou lenta.
-async function networkFirstPage(request) {
+// Página, CSS e módulos: tenta a rede (para pegar versões novas do jogo) e cai para o cache se estiver offline ou lenta.
+async function networkFirst(request, cacheKey) {
   const cache = await caches.open(SHELL);
   try {
     const response = await Promise.race([
       fetch(request),
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), NAVIGATION_TIMEOUT_MS)),
     ]);
-    if (response.ok) cache.put('/', response.clone());
+    if (response.ok) cache.put(cacheKey, response.clone());
     return response;
   } catch {
-    return (await cache.match('/')) || Response.error();
+    return (await cache.match(cacheKey)) || Response.error();
   }
 }
 

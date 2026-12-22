@@ -8,9 +8,9 @@
       "port": 3131
     },
     {
-      "name": "jogo-estatico",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "public"],
+      "name": "jogo-sem-banco",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=4173", "node", "--import", "tsx", "src/dev.ts"],
       "port": 4173
     }
   ]

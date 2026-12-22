@@ -35,7 +35,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 |---|---|
 | `index.html`, `app.js` | A página |
 | `servidor.mjs` | Servidor local: serve a página e grava `rascunhos.json` |
-| `build.mjs` | Copia de `public/index.html` as declarações de arte e de dados e gera `jogo.js` |
+| `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |
 | `rascunhos.json` | A lista de itens e os sprites em rascunho. Vai para o git |
 

@@ -9,6 +9,12 @@ const port = Number(process.env.PORT) || 3000;
 const dev = new Hono();
 
 dev.route('/', createApp());
+// O jogo é feito de vários módulos: sem isto o navegador pode reaproveitar um arquivo antigo depois de uma edição.
+// Na Vercel o CDN já manda os arquivos estáticos com revalidação obrigatória.
+dev.use('/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'no-cache');
+});
 dev.use('/*', serveStatic({ root: './public' }));
 
 serve({ fetch: dev.fetch, port }, (info) => {

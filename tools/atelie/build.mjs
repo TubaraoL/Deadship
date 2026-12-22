@@ -1,12 +1,14 @@
 // Gera tools/atelie/jogo.js copiando, sem alterar, as declarações de arte e de dados
-// de public/index.html. Assim o ateliê mostra exatamente o que o jogo usa.
+// dos módulos do jogo (public/js). Assim o ateliê mostra exatamente o que o jogo usa.
 // Uso: node tools/atelie/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../../', import.meta.url);
-const html = readFileSync(new URL('public/index.html', raiz), 'utf8');
-const codigo = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+// Módulos de onde as declarações saem. Os "import" e "export" são retirados: aqui tudo vira um arquivo só.
+const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/cards.js', 'map.js'];
+const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 'utf8')
+  .replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 
 // Declarações copiadas, na ordem em que aparecem no jogo.
 // modo ';' = vai até o ponto e vírgula que fecha a declaração; modo '}' = até fechar o bloco.
@@ -17,8 +19,8 @@ const TRECHOS = [
   ['const HERO_BODY=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
   ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'],
-  ['const RELICS=', ';'], ['const SLN=', ';'], ['const ITEMS=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
-  ['const TPL=', ';'], ['const SECN=', ';'], ['const FLR=', ';'],
+  ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const ITEMS=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
+  ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['const FLR=', ';'],
   ['const rnd=', ';'],
   ['const CC=', ';'], ['const CLASSES=', ';'], ['const CLASS_IDS=', ';'],
   ['const CARDS=', ';'], ['for(const id of CLASS_IDS){', '}'],
@@ -71,7 +73,7 @@ const partes = TRECHOS.map(([marca, modo]) => {
   return codigo.slice(inicio, fimDaDeclaracao(codigo, inicio, modo));
 });
 
-const saida = `// GERADO por tools/atelie/build.mjs a partir de public/index.html. Não edite à mão:
+const saida = `// GERADO por tools/atelie/build.mjs a partir dos módulos em public/js. Não edite à mão:
 // altere o jogo e rode "node tools/atelie/build.mjs" de novo.
 (function(){
 let G={};

@@ -1,0 +1,45 @@
+// Estado da viagem (G), melhor ciclo (M), consultas rápidas ao estado e início/continuação de uma viagem.
+import { recalcCm } from './cards.js';
+import { cycleDone } from './combat.js';
+import { CONFIG_LEVEL } from './config.js';
+import { CLASSES } from './data/classes.js';
+import { ANC } from './data/map.js';
+import { levelThen } from './level.js';
+import { H, W, enter, genMap } from './map.js';
+import { makeRunId } from './ranking.js';
+import { setFL, setFX } from './render.js';
+import { SAVE_LOST, clearRun, savedRun, setSaveNotice } from './save.js';
+import { nickConfirmed, showNickPrompt } from './screens/nick.js';
+import { setTitleMode, showTitle } from './screens/title.js';
+
+export let G=null;
+export let M={best:0};
+try{M={...M,...JSON.parse(localStorage.getItem('cp5')||'null')}}catch(e){}
+export const save=()=>{try{localStorage.setItem('cp5',JSON.stringify(M))}catch(e){}};
+export const secOf=k=>{const c=+(k||G.cur).split(',')[0];return c<2?0:c<4?1:2};
+export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
+export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r&&r.o&&r.o.x==x&&r.o.y==y?r.o:null};
+const at=(x,y)=>[G.h,...G.es].find(u=>u.x==x&&u.y==y);
+export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!objAt(x,y)&&!(G.es.length&&G.doors.some(d=>d.x==x&&d.y==y));
+export const ex=()=>!G.es.length&&!G.modal;
+export const cmv=k=>(G.h.cm&&G.h.cm[k])||0;
+export const atkNow=()=>Math.max(1,Math.round((G.h.atk+cmv('atk'))*(G.h.cm?G.h.cm.dmgMult:1)));
+export const heroRange=()=>Math.max(1,CLASSES[G.h.classId||'warrior'].range+cmv('range'));
+export const heroMov=()=>Math.max(1,G.h.mov+cmv('mov'));
+export const attacksPerTurn=()=>Math.max(1,G.h.attacks||1);
+export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h.hp,h.max);h.hp=Math.max(1,Math.min(h.hp,h.max))}
+export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];
+while(q.length){const[x,y,d]=q.shift();if(d>=lim)continue;
+for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}}}return r}
+function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,red:0,eq:{},mov:c.mov,attacks:1,cm:{mov:0,range:0,atk:0,red:0,enemyAcc:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,runId:makeRunId()}}
+export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);setTitleMode(null);G=freshState(CLASSES[classId]?classId:'warrior');genMap();enter(G.cur,'w')}
+// Continuar: restaura a viagem e entra de novo na sala salva, pelo mesmo lado. Sala ainda não limpa: os inimigos nascem de novo.
+// Janelas obrigatórias (melhoria de nível, "Ciclo concluído") reabrem; as opcionais voltam fechadas.
+export function continueRun(mode='arcade'){if(!nickConfirmed)return showNickPrompt();const run=savedRun(mode);if(!run)return showTitle();
+ try{if(!run.h||!CLASSES[run.h.classId]||!run.rooms||!run.rooms[run.cur])throw new Error('viagem salva inválida');
+  const base=freshState(run.h.classId);setFL([]);setFX([]);setTitleMode(null);G={...base,...run,h:{...base.h,...run.h},mode,over:0};
+  for(const k in G.rooms)for(const d of G.rooms[k].drops||[])d.t0=0; // o relógio das animações recomeça a cada abertura
+  recalcCm();enter(G.cur,ANC[G.side]?G.side:'w');
+  if(G.bossDone)levelThen(cycleDone);else if(G.pendingUps>0)levelThen(null)}
+ catch(e){G=null;clearRun(mode);setSaveNotice(SAVE_LOST);showTitle()}}
+export const setG=v=>{G=v};

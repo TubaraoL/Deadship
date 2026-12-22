@@ -1,0 +1,67 @@
+// Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
+import { die, lose, stealthCheck } from './combat.js';
+import { CONFIG_CLASSES, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP } from './config.js';
+import { FOES } from './data/foes.js';
+import { DIRS, RN, SECN, SIDE, TPL } from './data/map.js';
+import { stopHold } from './input.js';
+import { fl, fx, setFX } from './render.js';
+import { saveRun } from './save.js';
+import { R } from './screens/hud.js';
+import { G, L, attacksPerTurn, free, heroMov, secOf } from './state.js';
+import { clamp, rnd } from './util.js';
+
+export let W=16;
+export let H=12;
+export let T=40;
+export function genMap(){let cs=new Set();TPL.forEach((row,r)=>row.forEach((v,c)=>v&&cs.add(c+','+r)));
+const S='0,1',B='5,1',target=10+rnd(5);
+const conn=s=>{const q=[S],seen=new Set(q);while(q.length){const[c,r]=q.shift().split(',').map(Number);for(const d of DIRS){const k=(c+d[0])+','+(r+d[1]);if(s.has(k)&&!seen.has(k)){seen.add(k);q.push(k)}}}return seen.size==s.size};
+for(let g=0;g<400&&cs.size>target;g++){const k=[...cs][rnd(cs.size)];if(k==S||k==B)continue;const t=new Set(cs);t.delete(k);if(conn(t))cs=t}
+const mid=[...cs].filter(k=>k!=S&&k!=B).sort(()=>Math.random()-.5);
+const shop=mid.find(k=>+k[0]==2||+k[0]==3)||mid[0],rest=mid.find(k=>k!=shop&&+k[0]>=3)||mid.find(k=>k!=shop);
+const dbl=mid.filter(k=>k!=shop&&k!=rest&&+k[0]>=2).slice(0,CONFIG_MAP.DOUBLE_ROOMS);
+G.rooms={};for(const k of cs){const t=k==S?'start':k==B?'boss':k==shop?'shop':k==rest?'rest':dbl.includes(k)?'double':'fight';G.rooms[k]={t,cleared:t!='fight'&&t!='boss'&&t!='double'}}
+G.cur=S}
+function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
+export function mk(key,x,y){const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
+ const hp=Math.max(1,Math.round((f.hp+(b?18*cy:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?Math.floor(cy/2):Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
+ return{...f,hp,max:hp,atk,x,y,bounty:(f.bounty||0)+Math.floor(cy/2),stolen:0}}
+// Dificuldade dinâmica: avalia o dano sofrido na sala. Pouco/nenhum dano -> inimigos mais fortes/numerosos; muito dano -> alivia.
+export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max*100,low=h.hp/h.max*100<=D.hardHpPct;let d=0;
+ if(loss<=D.easyLossPct)d=D.step;else if(loss>=D.hardLossPct||low)d=-D.step;
+ const nh=clamp((G.heat||0)+d,D.min,D.max);if(nh!=G.heat){L(d>0?'Sala limpa sem esforço: a tripulação inimiga se reforça! (dificuldade +)':'Você sofreu bastante: os inimigos hesitam. (dificuldade −)');G.heat=nh}}
+// Plano de inimigos da sala: definido na 1ª visita (antes do tamanho), para dimensionar a sala pela quantidade.
+function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
+ const pick=()=>{const q=rnd(10);return q<4?'marujo':q<7?'craca':'canh'};
+ if(r.t=='boss'){list=['capitao'];for(let i=0;i<Math.min(cy,3)+Math.max(0,Math.trunc((G.heat||0)/4));i++)list.push('marujo')}
+ else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+cy+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
+ return list}
+// Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
+function roomDims(r){const C=CONFIG_MAP;
+ if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}
+ if(r.t=='fight'||r.t=='double'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=Math.max(1,r.plan.length)*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);return[w,clamp(Math.round(w*.75),C.MIN_H,mxh)]}
+ return C.QUIET[r.t]||C.QUIET.start}
+function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3));
+ for(const k of r.plan){let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
+const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss';
+export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;setFX([]);
+const midX=Math.floor(W/2),midY=Math.floor(H/2);
+if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
+ while(r.obs.length<n&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&q!=ox+','+oy&&!r.obs.includes(q))r.obs.push(q)}
+ if(isCombatRoom(r)){r.spikes=[];const sp=CONFIG_MAP.SPIKE_PER_CELL,ns=Math.max(1,Math.round(W*H*(sp[0]+Math.random()*(sp[1]-sp[0]))));g=0;
+  while(r.spikes.length<ns&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&!r.obs.includes(q)&&!r.spikes.includes(q))r.spikes.push(q)}}
+ if(r.t=='shop')r.o={k:'mer',x:ox,y:oy};if(r.t=='rest')r.o={k:'rede',x:ox,y:oy}}
+G.obs=new Set(r.obs);G.spk=new Set(r.spikes||[]);G.drops=r.drops||(r.drops=[]);const[c,rw]=k.split(',').map(Number);G.doors=[];
+for(const d of DIRS)if(G.rooms[(c+d[0])+','+(rw+d[1])])G.doors.push({x:d[0]<0?0:d[0]>0?W-1:midX,y:d[1]<0?0:d[1]>0?H-1:midY,dx:d[0],dy:d[1],g:d[4]});
+const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
+if(!r.cleared)spawn(r,a);
+G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
+if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
+L(`— ${SECN[secOf()]}: ${RN[r.t]} —`);saveRun(true);R()} // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
+// Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
+export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
+export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
+ if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
+ else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}
+export function moved(){const h=G.h,d=G.doors.find(d=>d.x==h.x&&d.y==h.y);if(!d||G.es.length)return;const[c,r]=G.cur.split(',').map(Number);enter((c+d.dx)+','+(r+d.dy),SIDE[d.dx+','+d.dy])}
