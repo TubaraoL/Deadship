@@ -104,6 +104,12 @@ td.ic{font-size:18px}
 .salas canvas{max-width:100%;height:auto}
 figcaption{font-size:13px;color:var(--mu)}
 
+.telas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+@media (max-width:860px){.telas{grid-template-columns:minmax(0,1fr)}}
+.telas .grupo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.telas .grupo small{flex-basis:100%}
+.moldura{background:#000;border:3px solid var(--palco-borda);box-shadow:0 0 0 1px #000;padding:6px;justify-self:center;max-width:100%;overflow:auto}
+.moldura iframe{display:block;border:0;height:720px;background:#0f1a22}
+#telaDados{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13px}#telaDados dt{color:var(--mu)}#telaDados dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
 .bancada{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
 .painel{background:var(--sf);border:2px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -136,7 +142,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#telas">Telas e menus</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
   <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
@@ -232,6 +238,34 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <div class="sub">
     <h3>Regras de tamanho</h3>
     <div class="tabela"><table id="regrasTabela"></table></div>
+  </div>
+</section>
+
+<section id="validacao">
+  <h2 id="validacaoTitulo">Em validação</h2>
+  <p>Desenhos novos que ainda não estão no jogo. Aprovados, vão para o arquivo de arte do jogo; até lá, podem ser retocados na bancada, em "Começar de um sprite do jogo".</p>
+  <div class="grade" id="validacaoLista"></div>
+  <h3>No tabuleiro, no tamanho do jogo</h3>
+  <div class="palco"><canvas id="validacaoCena" class="px" width="384" height="96" aria-label="Desenhos em validação sobre o piso do navio, ao lado de um herói e de um inimigo comum"></canvas></div>
+  <p class="mu">Da esquerda para a direita: o Guerreiro, um Marujo e os desenhos em validação, para comparar o tamanho e o estilo.</p>
+</section>
+
+<section id="telas">
+  <h2>Telas e menus</h2>
+  <p>O jogo de verdade, numa moldura de celular, já colocado na tela escolhida. Mudou um texto ou um estilo no código? Escolha a tela de novo para ver. O ranking é uma lista de exemplo e nada aqui é gravado no jogo publicado.</p>
+  <div class="telas">
+    <div class="painel">
+      <div class="campos">
+        <label>Classe<select id="telaClasse"></select></label>
+        <label>Largura da tela<select id="telaLargura"><option value="390">390 px</option><option value="360">360 px</option><option value="320">320 px</option></select></label>
+      </div>
+      <div id="telaLista"></div>
+      <h3 id="telaNome"></h3>
+      <p id="telaOnde"></p>
+      <p class="estado" id="telaEstado" role="status"></p>
+      <dl id="telaDados"></dl>
+    </div>
+    <div class="moldura"><iframe id="telaQuadro" title="Preview do jogo na tela escolhida"></iframe></div>
   </div>
 </section>
 
@@ -334,6 +368,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </section>
 </main>
 <script src="jogo.js"></script>
+<script src="validacao.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

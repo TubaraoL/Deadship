@@ -167,6 +167,77 @@ function montaCartas() {
   $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
 }
 
+// ---------- Em validação: desenhos novos, ainda fora do jogo ----------
+const V = window.VALIDACAO;
+function montaValidacao() {
+  $('#validacaoTitulo').textContent = 'Em validação: ' + V.titulo;
+  const claroes = (linhas) => [tela(48, linhas, PAL, '#ffffff'), tela(48, linhas, PAL, '#ff4a3a')];
+  $('#validacaoLista').replaceChildren(...V.desenhos.map((d) => el('article', { class: 'ficha' },
+    el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
+    palco(tela(144, d.linhas), ...claroes(d.linhas)),
+    el('p', { text: d.nota }))));
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.FLR[0];
+  cx.imageSmoothingEnabled = false;
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) for (let r = 0; r < 2; r++) {
+    cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2);
+  }
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
+}
+
+// ---------- Telas e menus: o jogo de verdade numa moldura, colocado na tela escolhida por tools/atelie/cena.js ----------
+const TELAS = [
+  ['Abertura', 'nick', 'Nick', 'screens/nick.js', 'showNickPrompt'],
+  ['Abertura', 'titulo-arcade', 'Inicial · Arcade', 'screens/title.js', 'showTitle e renderModeBlock'],
+  ['Abertura', 'titulo-arcade-viagem', 'Inicial · Arcade com viagem', 'screens/title.js', 'renderModeBlock'],
+  ['Abertura', 'titulo-historia', 'Inicial · História', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-andamento', 'Inicial · História em andamento', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-caiu', 'Inicial · depois de cair', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'titulo-historia-concluido', 'Inicial · arco concluído', 'screens/title.js', 'renderStoryBlock'],
+  ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
+  ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
+  ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
+  ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
+  ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
+  ['Em jogo', 'equipamentos', 'Equipamentos', 'screens/shop.js', 'eq'],
+  ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
+  ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
+  ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
+  ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
+  ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
+  ['Fim de sala e de viagem', 'ciclo', 'Ciclo concluído', 'combat.js', 'cycleDone'],
+  ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
+  ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
+].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
+let telaAtual = 'titulo-arcade';
+function abreTela(id) {
+  telaAtual = id;
+  const t = TELAS.find((x) => x.id === id), largura = Number($('#telaLargura').value);
+  for (const b of document.querySelectorAll('#telaLista button')) b.setAttribute('aria-pressed', String(b.dataset.tela === id));
+  $('#telaNome').textContent = t.nome;
+  $('#telaOnde').replaceChildren('Onde fica no código: ', el('span', { class: 'mono', text: `public/js/${t.arquivo}` }), ' · ', el('span', { class: 'mono', text: t.funcao }));
+  $('#telaDados').replaceChildren(); $('#telaEstado').textContent = 'Abrindo o jogo…';
+  const quadro = $('#telaQuadro');
+  quadro.style.width = largura + 'px';
+  quadro.src = `cena?cena=${encodeURIComponent(id)}&classe=${encodeURIComponent($('#telaClasse').value)}&t=${Date.now()}`;
+}
+function montaTelas() {
+  $('#telaClasse').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
+  $('#telaClasse').value = 'warrior';
+  const grupos = [...new Set(TELAS.map((t) => t.grupo))];
+  $('#telaLista').replaceChildren(...grupos.map((g) => el('div', { class: 'grupo' }, el('small', { text: g }),
+    ...TELAS.filter((t) => t.grupo === g).map((t) => { const b = el('button', { class: 'bt', type: 'button', text: t.nome, 'aria-pressed': 'false' }); b.dataset.tela = t.id; b.addEventListener('click', () => abreTela(t.id)); return b; }))));
+  for (const s of ['#telaClasse', '#telaLargura']) $(s).addEventListener('change', () => abreTela(telaAtual));
+  // O jogo dentro da moldura avisa quando a cena ficou pronta e com que dados ela foi montada.
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.tipo !== 'atelie-cena' || e.data.cena !== telaAtual) return;
+    $('#telaEstado').textContent = e.data.erro ? 'A cena deu erro: ' + e.data.erro : 'Dados de exemplo usados nesta tela:';
+    $('#telaDados').replaceChildren(...Object.entries(e.data.dados || {}).flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: String(v) })]));
+  });
+  abreTela(telaAtual);
+}
+
 // ---------- Mapas ----------
 function sorteiaMapa() {
   const { rooms } = J.mapaDeExemplo();
@@ -326,6 +397,7 @@ function montaBancadaSprite() {
   $('#spTamanho').addEventListener('change', (e) => { const n = Number(e.target.value); if (n !== lado()) { guardaHistorico(); estado.sprite = VAZIO(n); estado.idSprite = null; atualizaSprite(); $('#spEstado').textContent = `Grade de ${n}×${n} em branco. "Desfazer" traz o desenho anterior de volta.`; } });
   const bases = { '': null };
   for (const [k, v] of Object.entries(J.SP)) bases['sprite: ' + k] = v;
+  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas;
   bases['peça: bota'] = J.HERO_BOOTS; bases['peça: armadura'] = J.HERO_ARMOR; bases['peça: escudo'] = J.HERO_SHIELD; bases['peça: capacete'] = J.HERO_HELMET; bases['peça: amuleto'] = J.HERO_AMULET;
   for (const [k, v] of Object.entries(J.HERO_WEAPONS)) bases['arma: ' + k] = v;
   $('#spBase').replaceChildren(...Object.keys(bases).map((k) => el('option', { value: k, text: k || 'Escolha para copiar…' })));
@@ -521,7 +593,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

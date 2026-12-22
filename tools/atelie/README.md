@@ -23,6 +23,10 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
+**Em validação:** desenhos novos que ainda não estão no jogo (hoje, os minibosses Midna, Nayru e Luna), com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados.
+
+**Telas e menus:** o jogo de verdade, numa moldura de celular, já colocado na tela escolhida (Nick, tela inicial, menu, equipamentos, loja, fim de viagem e as demais). Ao lado, onde a tela fica no código e os dados de exemplo usados para montá-la. Dá para trocar a classe e a largura da tela. O ranking é uma lista fictícia e nada é gravado no jogo publicado.
+
 **Lista de itens:** os itens do jogo, com ícone em pixel art de 16×16, faixa, efeitos e preço. A lista é editada aqui e levada ao jogo com `npm run atelie:itens`, que confere as regras de faixa e gera `public/js/data/item-list.js`. O brilho do ícone mostra a faixa: branco para inicial, verde para intermediário, roxo para forte e dourado para épico.
 
 **Bancada:**
@@ -34,8 +38,10 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | Arquivo | Papel |
 |---|---|
 | `index.html`, `app.js` | A página |
-| `servidor.mjs` | Servidor local: serve a página e grava `rascunhos.json` |
+| `servidor.mjs` | Servidor local: serve a página, grava `rascunhos.json` e entrega o jogo (`public/`) e um ranking de exemplo para o preview das telas |
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
+| `validacao.js` | Desenhos em validação, ainda fora do jogo |
+| `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida |
 | `exporta-itens.mjs` | Gera a lista de itens do jogo a partir de `rascunhos.json` (`npm run atelie:itens`) |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |
 | `rascunhos.json` | A lista de itens e os sprites em rascunho. Vai para o git |

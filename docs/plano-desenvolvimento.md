@@ -18,7 +18,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **No ateliê:** desenhar Midna, Nayru e Luna em 16×16, para aprovação, e acrescentar a seção de telas e menus do jogo (ver "Ateliê do Vesbend", em "Assuntos que atravessam as fases").
+1. **Aprovar os desenhos de Midna, Nayru e Luna**, que estão na seção "Em validação" do ateliê (`tools/atelie/validacao.js`). A seção "Telas e menus" do ateliê também está pronta.
 2. **Implementar a Fase 3A** (estrutura dos minibosses).
 3. **Implementar a Fase 3C** (regras de combate com dados), em quatro etapas.
 4. **Implementar a Fase 3B** (mecânicas dos minibosses), já no combate definitivo.
@@ -415,10 +415,11 @@ do CAPITÃO!! Vesbend
 ### Fase 3A — Estrutura dos minibosses
 
 **Os três**
-- **Midna:** gato grande branco, com detalhes azuis (água). Forte.
-- **Nayru:** gata branca esguia, com detalhes em ciano claro (ar). Ágil.
-- **Luna:** cachorra musculosa caramelo, com detalhes em marrom (terra).
-- Desenhados em 16×16 no ateliê e mostrados antes de entrar no jogo. As cores são proposta; se forem inspirados em bichos de verdade, valem as cores reais.
+- **Direção de arte (22/12/2026):** são minibosses e precisam parecer chefes, dar medo. Não precisam ser fiéis ao animal: são feras quase humanoides, de pé, com o elemento de cada uma nos detalhes.
+- **Midna (água):** fera branca de ombros enormes, olhos azuis acesos, dentes à mostra, ombreiras em onda e o símbolo da água no peito. A mais forte.
+- **Nayru (ar):** figura branca alta e muito fina, de braços normais, empunhando uma rapieira erguida; olhos em fenda com brilho ciano, lenço ao vento e faixa na cor do ar. A mais ágil.
+- **Luna (terra):** fera **preta** e corpulenta, olhos em brasa, presas, ombreiras e manoplas de pedra rachada com brilho de lava e uma runa no peito.
+- Desenhados em 16×16 no ateliê (seção "Em validação", arquivo `tools/atelie/validacao.js`) e aprovados antes de entrar no jogo.
 - Na 3A eles entram como inimigos fortes com o comportamento comum; a mecânica própria é a 3B.
 
 **Força** (do primeiro ao último tier do arco; os números vão para `CONFIG_STORY`)
@@ -635,7 +636,7 @@ As mesmas mecânicas valem no Arcade.
 
 ## Assuntos que atravessam as fases
 
-- **Telas e menus no ateliê (pedido em 22/12/2026).** O ateliê ganha uma seção com as telas e os menus do jogo, para ver como ficam e de onde vêm os dados sempre que algo for editado. Entra junto com o desenho dos minibosses. O formato exato ainda está em decisão.
+- **Telas e menus no ateliê (feito em 22/12/2026).** O ateliê mostra o jogo de verdade numa moldura de celular, já colocado em cada uma das 21 telas, com o lugar de cada tela no código e os dados de exemplo usados. Não são cópias: mudou o código, o preview muda junto. O ranking é uma lista fictícia do ateliê. Tela nova no jogo pede uma cena nova em `tools/atelie/cena.js` e uma linha na lista de telas de `tools/atelie/app.js`.
 - **Ateliê do Vesbend.** Ferramenta local do projeto, em `tools/atelie/`, com o catálogo da arte e dos dados do jogo (classes, inimigos, chefe, cenário, itens, cartas e mapas) e uma bancada para desenhar sprites de 10×10 e montar itens. Abre com `npm run atelie`, em http://127.0.0.1:3131. O catálogo é copiado do jogo a cada abertura, e os rascunhos ficam em `tools/atelie/rascunhos.json`, versionados com o projeto. Não faz parte do site: a Vercel publica só `public/`. Minibosses, chefes, itens e cenários novos são preparados lá antes de entrar no código.
 - **Um arquivo só.** Resolvido em 22/12/2026: o jogo foi dividido em módulos antes da Fase 2A. Falta combinar a mudança com o autor, porque ela altera o jeito de editar o jogo.
 - **Testes.** A API tem testes; do jogo, há testes dos dados e da ligação entre os módulos, mas as regras ainda são validadas jogando. ➡️ Escrever o gerador de mapa do História e o salvar/carregar como funções testáveis.

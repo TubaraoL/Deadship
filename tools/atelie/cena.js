@@ -1,0 +1,90 @@
+// Coloca o jogo numa tela específica, para o preview "Telas e menus" do Ateliê.
+// Este arquivo roda DENTRO do jogo de verdade (os módulos de public/js), servido pelo servidor do Ateliê em /cena.
+// Nada aqui vai para o site: só monta um estado de exemplo e chama as funções que o jogo já tem.
+const params = new URLSearchParams(location.search);
+const cena = params.get('cena') || 'titulo-arcade';
+const classe = params.get('classe') || 'warrior';
+
+// Cada preview começa do zero. O armazenamento é o do endereço do Ateliê, separado do jogo publicado.
+for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage.removeItem(chave);
+if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
+
+await import('/js/main.js');
+const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud] = await Promise.all([
+  import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
+  import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
+  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'),
+]);
+
+const G = () => S.G;
+const botao = (texto) => [...document.querySelectorAll('#m button')].find((b) => b.textContent.includes(texto));
+const aba = (modo) => document.querySelector(`.modeTabs [data-mode="${modo}"]`).click();
+const sala = (tipo) => Object.keys(G().rooms).find((k) => G().rooms[k].t === tipo);
+const item = (nome) => I.ITEM_BY_NAME[nome];
+const fechaJanela = () => { G().modal = null; Hud.R(); };
+
+// Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
+function exemplo() {
+  const g = G();
+  g.inv.push(item('Sabre Enferrujado'), item('Casaco de Oficial'), item('Pérola Turva'), item('Botas de Convés'), item('Anzol da Sorte'), item('Colete Remendado'));
+  g.back = fechaJanela;
+  for (let i = 0; i < 4; i++) Sh.eqp(0);
+  fechaJanela();
+  g.own.push('golpe_pesado', 'curativo', 'ancora');
+  g.hand.skills[1] = 'golpe_pesado';
+  Cd.equipCard('ancora', 0);
+  g.gold = 64;
+}
+// Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
+function avanca(quantas) {
+  const salas = Object.keys(G().rooms).filter((k) => G().rooms[k].t === 'fight').slice(0, quantas);
+  for (const k of salas) { Mp.enter(k, 'w'); G().es.length = 0; G().rooms[k].cleared = true; G().cleared++; }
+}
+function venceChefe() { Mp.enter(sala('boss'), 'w'); G().es.length = 0; C.win(); }
+
+const CENAS = {
+  'nick': () => {},
+  'titulo-arcade': () => aba('arcade'),
+  'titulo-arcade-viagem': () => { S.newGame(classe); exemplo(); avanca(3); Mn.exitToTitle(); },
+  'titulo-historia': () => aba('historia'),
+  'titulo-historia-andamento': () => { St.startArc(classe); exemplo(); avanca(4); Mn.exitToTitle(); },
+  'titulo-historia-caiu': () => { St.startArc(classe); avanca(2); C.lose(); botao('Tela inicial').click(); },
+  'titulo-historia-concluido': () => { St.startArc(classe); exemplo(); venceChefe(); botao('Tela inicial').click(); },
+  'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'menu-status': () => { S.newGame(classe); exemplo(); Mn.openMenu(); },
+  'menu-mensagens': () => { S.newGame(classe); exemplo(); avanca(2); Mn.openMenu(); botao('Mensagens').click(); },
+  'menu-mapa': () => { St.startArc(classe); avanca(5); Mn.openMenu(); botao('Mapa').click(); },
+  'equipamentos': () => { S.newGame(classe); exemplo(); Mn.openEq(); },
+  'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
+  'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
+  'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
+  'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
+  'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },
+  'caiu': () => { St.startArc(classe); avanca(2); C.lose(); },
+  'arco': () => { St.startArc(classe); exemplo(); venceChefe(); },
+  'ranking': () => { aba('arcade'); Rk.openRanking(); },
+  'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
+};
+
+let erro = null;
+try { (CENAS[cena] || CENAS['titulo-arcade'])(); } catch (e) { erro = e.message; console.error(e); }
+
+// Conta ao Ateliê que dados montaram a tela.
+function resumo() {
+  const g = G();
+  if (!g) return { 'Nick': localStorage.getItem('shipdeadNick') || '(nenhum)', 'Viagem': 'nenhuma em andamento na tela' };
+  const h = g.h, nomes = (lista) => lista.map((x) => x.n).join(', ') || 'nada';
+  return {
+    'Modo': g.mode === 'historia' ? `História, arco ${g.arc}` : `Arcade, ciclo ${g.cy + 1}`,
+    'Classe': h.n,
+    'Nível': `${h.level} (${h.xp}/${h.xpNext} de experiência)`,
+    'Vida e mana': `${h.hp}/${h.max} · ${h.mp}/${h.maxMp}`,
+    'Ataque, redução e movimento': `${h.atk} · ${h.red} · ${h.mov}`,
+    'Dobrões': g.gold,
+    'Equipados': nomes(Object.values(h.eq)),
+    'Mochila': nomes(g.inv),
+    'Cartas': g.own.join(', ') || 'só a de classe',
+    'Salas limpas': g.cleared,
+  };
+}
+if (parent !== window) parent.postMessage({ tipo: 'atelie-cena', cena, erro, dados: resumo() }, location.origin);

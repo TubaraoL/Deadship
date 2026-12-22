@@ -10,8 +10,27 @@ import { fileURLToPath } from 'node:url';
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const ARQUIVO = path.join(pasta, 'rascunhos.json');
 const PORTA = Number(process.env.PORT) || 3131;
-const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js' };
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const PUBLICO = path.join(pasta, '..', '..', 'public');
+const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/cena.js': 'cena.js' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8' };
+
+// Ranking de exemplo para o preview das telas. É fixo e fictício: o Ateliê nunca fala com o banco.
+const RANKING_EXEMPLO = {
+  entries: [
+    { nickname: 'Vesbend', classId: 'warrior', cycle: 4, rooms: 31, level: 12 },
+    { nickname: 'Midna', classId: 'mage', cycle: 3, rooms: 27, level: 10 },
+    { nickname: 'Nayru', classId: 'assassin', cycle: 3, rooms: 22, level: 9 },
+    { nickname: 'Luna', classId: 'archer', cycle: 2, rooms: 18, level: 7 },
+    { nickname: 'Minsay', classId: 'bard', cycle: 2, rooms: 15, level: 6 },
+    { nickname: 'Grumete', classId: 'ladino', cycle: 1, rooms: 8, level: 4 },
+  ],
+  classStats: [
+    { classId: 'warrior', runs: 14, bestCycle: 4, avgCycle: 2.1 }, { classId: 'mage', runs: 9, bestCycle: 3, avgCycle: 1.8 },
+    { classId: 'archer', runs: 7, bestCycle: 2, avgCycle: 1.4 }, { classId: 'assassin', runs: 6, bestCycle: 3, avgCycle: 1.7 },
+    { classId: 'bard', runs: 4, bestCycle: 2, avgCycle: 1.3 }, { classId: 'ladino', runs: 3, bestCycle: 1, avgCycle: 1 },
+  ],
+  total: 6, truncated: false,
+};
 const LIMITE = 64 * 1024;
 
 // Copia do jogo os dados e a arte atuais antes de servir a página.
@@ -82,6 +101,29 @@ const servidor = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       }
       return json(res, 405, { erro: 'método não permitido' });
+    }
+
+    // ---- Preview "Telas e menus": o jogo de verdade, servido por aqui, com um ranking de exemplo.
+    if (url.pathname === '/api/leaderboard' && req.method === 'GET') return json(res, 200, RANKING_EXEMPLO);
+    if (url.pathname === '/api/scores' && req.method === 'POST') return json(res, 200, { ok: true }); // finge que gravou; nada é guardado
+    const leitura = req.method === 'GET' || req.method === 'HEAD';
+    if (url.pathname === '/cena' && leitura) {
+      // A página do jogo, trocando só a entrada: em vez de abrir a tela inicial, carrega a cena pedida.
+      const pagina = await readFile(path.join(PUBLICO, 'index.html'), 'utf8');
+      const entrada = '<script type="module" src="/js/main.js"></script>';
+      if (!pagina.includes(entrada)) return json(res, 500, { erro: 'não achei a entrada do jogo em public/index.html' });
+      res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' });
+      return res.end(req.method === 'HEAD' ? undefined : pagina.replace(entrada, '<script type="module" src="/cena.js"></script>'));
+    }
+    if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
+      const alvo = path.normalize(path.join(PUBLICO, decodeURIComponent(url.pathname)));
+      const tipo = TIPOS[path.extname(alvo)];
+      if (!alvo.startsWith(PUBLICO + path.sep) || !tipo) return json(res, 404, { erro: 'não encontrado' });
+      try {
+        const conteudo = await readFile(alvo);
+        res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'no-store' });
+        return res.end(req.method === 'HEAD' ? undefined : conteudo);
+      } catch { return json(res, 404, { erro: 'não encontrado' }); }
     }
 
     const arquivo = PAGINAS[url.pathname];
