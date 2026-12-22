@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; fases 3 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3B e 3C; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -13,12 +13,15 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0, 2A e 2B** estão implementadas.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
-- As fases **3 a 7** são rascunho e ainda não foram revisadas.
+- A **Fase 3** foi revisada em 22/12/2026 e dividida em três: 3A e 3B com as regras fechadas, 3C (regras de combate com dados) ainda por revisar.
+- As fases **4 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) está pronto, com a lista dos 41 itens e seus ícones.
 
 ### Próximo passo
-1. **Revisar a Fase 3** (minibosses, portal e porta do chefe), por rodada de perguntas, e seguir fase a fase.
-2. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
+1. **Desenhar Midna, Nayru e Luna** em 16×16 no ateliê e mostrar antes de ligar ao jogo.
+2. **Implementar a Fase 3A** (estrutura dos minibosses).
+3. **Revisar a Fase 3C** (regras de combate com dados) por rodada de perguntas. Ela muda as contas do combate inteiro, então vale decidir o alcance dela antes de fechar a 3B e os números de balanceamento.
+4. Antes do PR para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
 
 A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
 
@@ -93,7 +96,9 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 | 1 | Novo nome: *O Navio Amaldiçoado do CAPITÃO!! Vesbend* | P | — |
 | 2A | Modo História ativado: mapa 12×3, dificuldade por salas, morte e checkpoint de arco | G | 0 |
 | 2B | Recompensas e itens: cadência de cartas e itens, botas, 40 itens, épico de chefe | G | 2A |
-| 3 | Minibosses (Midna, Nayru, Luna), portal, porta trancada → Loja → Boss | G | 2A, 2B |
+| 3A | Minibosses (Midna, Nayru, Luna): salas, porta trancada → Loja → Boss, contador, portal, item forte; opcionais no Arcade | G | 2A, 2B |
+| 3B | Mecânica própria de cada miniboss | M | 3A |
+| 3C | Regras de combate com dados: turno com recursos independentes, rolagens, contra-ataque e Bloqueio/Esquiva | G | 3A |
 | 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
 | 5 | Arco 2 — Floresta, estética de fogo, cobras de fogo e Minsay a Fênix | G | 3, 4 |
 | 6 | Final da Minsay: caixa de texto estilo Game Boy, evento dos 25% e retrato | M | 5 |
@@ -367,7 +372,7 @@ do CAPITÃO!! Vesbend
 - **40 itens:** 12 iniciais, 16 intermediários e 12 fortes (3, 4 e 3 por tipo), mais **1 épico por chefe**.
 - **Efeitos por faixa:** inicial com 1; intermediário e forte com até 2; épico com até 3.
 - **Chefe:** dá só o épico, fixo. Os fortes ficam com os minibosses.
-- **Arcade:** a loja vende iniciais e intermediários; o Vesbend dá um forte sorteado a cada ciclo e o épico na primeira vitória.
+- **Arcade:** a loja vende iniciais e intermediários; o Vesbend dá um forte sorteado a cada ciclo e o épico na primeira vitória. (Mudou na revisão da Fase 3: o forte passa a vir do miniboss opcional e o Vesbend, depois do épico, dá dobrões.)
 - **Bota no herói:** camada visual própria, nos pés, desenhada no Ateliê. A tela de equipamentos ganha o 4º espaço.
 
 ### Lista dos itens
@@ -402,34 +407,119 @@ do CAPITÃO!! Vesbend
 
 ## Fase 3 — Minibosses, portal e porta do chefe
 
-**Objetivo:** o Arco 1 ganha a estrutura completa: achar e derrotar os três minibosses abre a porta para a Loja e o chefe.
+**Status:** revisada em 22/12/2026 e dividida em três. A 3A e a 3B estão com as regras fechadas; a 3C ainda precisa da sua própria revisão. Nenhuma foi implementada.
 
-**O que entra**
-- **Três minibosses**, cada um na sua sala, espalhados pelo mapa em ordem aleatória:
-  - **Midna** — gato grande branco, água: forte, ataques de água.
-  - **Nayru** — gata branca esguia, ar: rápida e ágil.
-  - **Luna** — cachorra musculosa, terra: entra dentro da terra.
-- Mais fortes que os inimigos comuns e mais fracos que o chefe; a força acompanha o tier do momento em que são encontrados.
-- **Portal na derrota:** em vez de morrer, abre um portal no chão e o miniboss é teleportado. O mesmo vale para o Vesbend no fim do Arco 1.
-- **Porta trancada:** só abre com os três derrotados → **Loja** (sala neutra: não sobe tier e mantém o visual do ponto em que o jogador chegou) → **Boss**.
-- Indicador de progresso (0/3) no HUD e no minimapa.
+**Objetivo:** o Arco 1 ganha a estrutura completa: achar e derrotar os três minibosses abre a porta para a Loja e o chefe. No Arcade, o miniboss é um desafio opcional para quem quer uma build melhor.
 
-**Onde mexe:** `FOES`, `CONFIG_FOES`, `SP` (sprites), o turno dos inimigos (comportamentos novos), `die`, o gerador do História e `mmap`.
+### Fase 3A — Estrutura dos minibosses
 
-**Decisões em aberto**
-1. **Mecânica exata de cada miniboss.** A especificação dá o tema. Proposta inicial:
-   - Midna: jato em linha a distância, que empurra o herói;
-   - Nayru: movimento alto e dois ataques por turno, com pouca vida;
-   - Luna: some no chão por um turno (não pode ser atingida) e emerge ao lado do herói.
-   ➡️ Validar com o autor do jogo antes de implementar.
-2. **Recompensa por miniboss.** Decidido na revisão da Fase 2: cada miniboss dá 1 item forte.
-3. **Portal do Vesbend no Arcade.** ➡️ Só no História; no Arcade ele continua "se desfazendo em névoa".
-4. **Onde fica a porta trancada.** ➡️ Numa sala de passagem fixa antes da Loja, visível no minimapa desde cedo.
-5. **Quem desenha os sprites.** São grades de 10×10 em código. ➡️ Eu proponho os rascunhos e o autor aprova ou redesenha.
+**Os três**
+- **Midna:** gato grande branco, com detalhes azuis (água). Forte.
+- **Nayru:** gata branca esguia, com detalhes em ciano claro (ar). Ágil.
+- **Luna:** cachorra musculosa caramelo, com detalhes em marrom (terra).
+- Desenhados em 16×16 no ateliê e mostrados antes de entrar no jogo. As cores são proposta; se forem inspirados em bichos de verdade, valem as cores reais.
+- Na 3A eles entram como inimigos fortes com o comportamento comum; a mecânica própria é a 3B.
 
-**Como validar:** os três sempre presentes e alcançáveis; porta fechada com 2/3 e aberta com 3/3; Loja sem subir tier; animação do portal; salvar e continuar com 1 ou 2 derrotados.
+**Força** (do primeiro ao último tier do arco; os números vão para `CONFIG_STORY`)
 
-**Riscos:** os comportamentos novos mexem no turno dos inimigos, a parte mais delicada do código; minibosses fáceis ou impossíveis conforme o tier em que são achados.
+| Miniboss | Vida | Dano | Movimento |
+|---|---|---|---|
+| Midna | 20 → 32 | 3 → 4 | 2 |
+| Nayru | 12 → 20 | 2 → 3 (duas vezes, a partir da 3B) | 4 |
+| Luna | 16 → 26 | 3 → 4 | 2 |
+
+- Lutam sozinhos na sala. Para comparar: um Marujo vai de 6 a 11 de vida e o Vesbend tem 64.
+
+**No História**
+- Um miniboss em cada terço do navio (proa, meio e popa), com a ordem sorteada, cada um na sua sala, no lugar de uma sala de combate.
+- A sala conta para a dificuldade como qualquer sala de combate e só aparece no mapa depois de descoberta.
+- **Porta trancada:** é a própria entrada da Loja final, sem sala extra. A popa fica fixa: porta trancada → Loja → Chefe, numa linha só. As duas salas aparecem no mapa desde o início, e a porta mostra um cadeado até os três caírem. Tentar passar antes mostra "A porta só abre com os três guardiões derrotados (1/3)".
+- A Loja final é neutra: não sobe a dificuldade.
+- **Contador:** o painel mostra "☠ 1/3" ao lado do arco. No mapa, a sala de miniboss ganha um símbolo próprio depois de descoberta, que fica apagado quando ele é derrotado.
+
+**No Arcade** (opcional)
+- Um miniboss por ciclo, sorteado entre os três. A cada ciclo sai um diferente, até os três terem aparecido; então a ordem recomeça.
+- A sala nunca fica no único caminho até o chefe. O sorteio do mapa escolhe uma sala lateral; se o mapa não tiver nenhuma, ele é sorteado de novo.
+- A sala aparece no mapa desde o começo do ciclo, com o símbolo próprio, para o jogador decidir se vale o risco.
+- A força acompanha o ciclo, pela mesma tabela: ciclo 1 com os números iniciais, ciclo 2 com os do meio, ciclo 3 com os finais; daí em diante cresce a cada ciclo, como os outros inimigos.
+- Sem contador e sem porta trancada.
+
+**Recompensa**
+- Ao cair, o miniboss deixa no chão um item forte sorteado, que o jogador ainda não tem, fora da cadência das quatro salas.
+- **Mudança na regra da Fase 2B:** no Arcade, o item forte passa a vir só do miniboss. O Vesbend dá o épico na primeira vitória e, nas seguintes, uma pilha de dobrões.
+
+**Portal na derrota**
+- É uma animação, no lugar do "fantasma" branco: um portal se abre no chão e puxa o miniboss. Vale nos dois modos.
+- O Vesbend também some pelo portal no fim do Arco 1, só no História. No Arcade ele continua se desfazendo em névoa.
+
+**Onde mexe:** `data/foes.js` e `CONFIG_FOES`, `art/sprites.js`, `story/map.js` (salas de miniboss e popa fixa), `map.js` (mapa do Arcade com sala lateral, força do miniboss), `loot.js` (item forte e recompensa do Vesbend), `render.js` (portal, símbolos no mapa, cadeado), `screens/hud.js` (contador).
+
+**Como validar:** os três sempre presentes e alcançáveis no História; porta fechada com 2/3 e aberta com 3/3; Loja final sem subir a dificuldade; no Arcade, a sala do miniboss nunca no único caminho até o chefe; item forte no chão ao derrotar; animação do portal; salvar e continuar com 1 ou 2 derrotados.
+
+### Fase 3B — Mecânica própria de cada miniboss
+
+Ponto de partida, para o autor validar jogando:
+- **Midna (água):** corpo a corpo pesado. A cada 2 turnos lança um jato em linha reta, de até 3 casas, que causa dano e empurra o herói 1 casa.
+- **Nayru (ar):** pouca vida, 4 de movimento e 2 ataques por turno.
+- **Luna (terra):** a cada 3 turnos entra na terra e fica 1 turno sem poder ser atingida; depois emerge ao lado do herói e ataca com +1 de dano.
+
+As mesmas mecânicas valem no Arcade.
+
+**Onde mexe:** `ai.js` (turno dos inimigos), a parte mais delicada do jogo. Por isso ficou separada da 3A.
+
+**Riscos:** minibosses fáceis ou impossíveis conforme o ponto em que são achados; as mecânicas dependem das contas do combate, que a 3C pode mudar.
+
+### Fase 3C — Regras de combate com dados
+
+**Status:** incluída em 22/12/2026, a pedido. Ainda não revisada: precisa de uma rodada de perguntas própria antes de qualquer código.
+
+**Fonte:** `docs-local/regras_de_combate.txt`. Essa pasta fica fora do git, então este resumo é a única cópia versionada das regras.
+
+**Objetivo:** avaliar o documento de regras de combate e levar para o jogo o que for aprovado.
+
+**O que o documento propõe**
+- **Turno do jogador com recursos independentes:** pontos de movimento, uma ação de ataque básico e uma ação de skill. Uma não consome a outra, o jogador se move antes ou depois de agir, e o turno só acaba quando faltam recursos ou alvos.
+- **Dados:** D4, D6, D8, D12 e D20. Cada combatente tem o seu. O jogador começa com um D6, visível no painel e no menu; mantém o dado entre andares, perde ao morrer, e um chefe pode dar um dado melhor. As rolagens são automáticas.
+- **Ataque básico como duelo:** o atacante rola dois dados com vantagem e usa o maior; se o dado principal der 1, erra. O defensor rola defesa. Dano = ATQ + dado de ataque − dado de defesa − armadura, com mínimo 0. Defensor que tira 1 não se defende e concede bônus de dano.
+- **Crítico:** só com 20 num D20; dobra o dano, limitado a 40% da vida máxima do chefe por golpe.
+- **Contra-ataque:** depois de um ataque básico, o defensor que sobreviver e tiver alcance contra-ataca, com um dado sem vantagem e dano reduzido. Sem contra-ataques em cadeia. Skills nunca provocam contra-ataque.
+- **Skills:** acertam sempre e não rolam ataque; se causam dano, o defensor rola para reduzi-lo.
+- **Bloqueio/Esquiva:** quem está ao lado de um oponente e tenta se afastar de todos faz um teste automático, uma vez por turno. Se falha, fica Bloqueado e perde o movimento restante. Unidades à distância e corpo a corpo rolam de formas diferentes. Empurrões, recuos e teleportes não testam. Inimigos também testam.
+- **Turno inimigo e estados:** orçamento de movimento, um ataque por turno, cerco, linha livre, stun, slow e invisibilidade.
+- **Apresentação:** dados mostrados durante o ataque, 1 em vermelho e crítico em dourado, avisos de erro, defesa ausente e crítico, comandos bloqueados durante a resolução. Um dado em pixel art rola no canto superior esquerdo sem mostrar o resultado; os valores sobem sobre os combatentes.
+- **Testes:** o documento lista os casos a cobrir.
+
+**Comparação com o jogo de hoje**
+
+| Regra do documento | Hoje |
+|---|---|
+| Turno inimigo, orçamento de movimento, um ataque por turno, cerco, linha livre | Já funciona assim |
+| Stun, slow, invisibilidade | Já existem |
+| Fim do combate sem nova fase inimiga, comandos bloqueados na fase inimiga | Já funciona assim |
+| Turno não acaba enquanto houver movimento ou ação | Diferente: quando os ataques do turno acabam, o turno passa, mesmo com movimento sobrando |
+| Uma ação de skill por turno | Diferente: cartas de ação não têm limite por turno, só o custo de mana |
+| Dano com dados, defesa rolada, erro com 1 | Não existe: o dano é fixo; só os inimigos erram, por porcentagem |
+| Crítico, contra-ataque, Bloqueio/Esquiva | Não existem |
+| Dado como equipamento | Não existe |
+
+**O que o documento deixa "para definição posterior"**
+- O bônus de dano quando o defensor tira 1.
+- A redução de dano do contra-ataque.
+- A fórmula de redução defensiva contra skills.
+- O resultado necessário para passar no teste de Esquiva.
+
+**Pontos que a revisão precisa fechar** (além dos quatro acima)
+1. **Alcance da mudança.** É uma troca das contas do combate inteiro, não um acréscimo. Vida, ataque, itens, cartas, melhorias de nível e a curva do História foram ajustados para dano fixo e precisam ser revistos.
+2. **Cartas de ação e a "ação de skill".** Hoje o jogador tem a carta de classe e até duas cartas de ação, todas usáveis no mesmo turno. O documento fala em uma ação de skill por turno.
+3. **Ataques por turno.** O Arqueiro atira duas vezes no primeiro turno e há a melhoria "+1 ataque por turno". O documento fala em uma ação de ataque básico.
+4. **Acerto dos inimigos.** Hoje cada inimigo tem uma chance de acerto, que a Provocação do Guerreiro e algumas cartas alteram. Com dados, o erro passa a ser o 1 no dado.
+5. **Que dado cada inimigo usa** e quando há vantagem ou desvantagem.
+6. **O dado do jogador no História.** O documento diz que ele se perde ao morrer; no História, morrer mantém os status.
+7. **Ordem das fases.** A 3B e os números de balanceamento dependem das contas do combate. ➡️ Fazer a 3C antes da 3B, para as mecânicas dos minibosses nascerem no combate definitivo.
+8. **Versionar o documento.** ➡️ Copiar para `docs/` quando as regras estiverem fechadas, para o autor do jogo também ter acesso.
+9. **Dividir a 3C em etapas**, por exemplo: turno com recursos independentes; dados e dano; contra-ataque; Bloqueio/Esquiva; apresentação.
+
+**Riscos:** é a mudança que mais afeta a sensação do jogo e o equilíbrio; o Arcade deixa de ser comparável com partidas antigas; mais animação por ataque pode deixar o combate lento no celular.
 
 ---
 
