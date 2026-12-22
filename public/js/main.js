@@ -8,6 +8,7 @@ import './data/items.js';
 import './data/map.js';
 import './data/classes.js';
 import './data/cards.js';
+import './dice.js';
 import './state.js';
 import './save.js';
 import './arcade-map.js';

@@ -22,15 +22,20 @@ test('cada classe tem os atributos básicos e a sua carta de classe', async () =
 test('cartas e inimigos têm os campos que as regras usam', async () => {
   const { CARDS } = await load('data/cards.js');
   const { FOES } = await load('data/foes.js');
+  const { DICE } = await load('dice.js');
   for (const [id, card] of Object.entries<any>(CARDS)) {
     assert.ok(card.t === 'skill' || card.t === 'equip', id);
     if (card.t === 'equip') assert.ok(card.mods && card.pro && card.con, id);
   }
   for (const [id, foe] of Object.entries<any>(FOES)) {
-    for (const key of ['hp', 'atk', 'mov', 'rng', 'acc']) assert.ok(foe[key] > 0, `${id}.${key}`);
+    for (const key of ['hp', 'atk', 'mov', 'rng']) assert.ok(foe[key] > 0, `${id}.${key}`);
+    assert.ok(DICE.includes(foe.die), `${id}.die`);
     assert.ok(['tank', 'flank', 'ranged'].includes(foe.role), `${id}.role`);
   }
   assert.equal(FOES.capitao.boss, 1);
+  // dados da Fase 3C: comuns D4 ou D6, minibosses D8 e o Vesbend D12; a Nayru ataca duas vezes
+  assert.deepEqual(['marujo', 'canh', 'craca', 'midna', 'nayru', 'luna', 'capitao'].map((id) => FOES[id].die), [4, 4, 6, 8, 8, 8, 12]);
+  assert.equal(FOES.nayru.attacks, 2);
 });
 
 test('todo sprite é quadrado e só usa letras da paleta', async () => {

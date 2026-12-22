@@ -14,7 +14,7 @@ const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 
 // modo ';' = vai até o ponto e vírgula que fecha a declaração; modo '}' = até fechar o bloco.
 const TRECHOS = [
   ['const CONFIG_CLASSES=', ';'], ['const CONFIG_MAP=', ';'], ['const CONFIG_HAZARD=', ';'],
-  ['const CONFIG_LEVEL=', ';'], ['const CONFIG_DIFF=', ';'], ['const CONFIG_CARDS=', ';'], ['const CONFIG_FOES=', ';'], ['const CONFIG_STORY=', ';'], ['const CONFIG_MINI=', ';'], ['const CONFIG_LOOT=', ';'],
+  ['const CONFIG_LEVEL=', ';'], ['const CONFIG_DIFF=', ';'], ['const CONFIG_CARDS=', ';'], ['const CONFIG_FOES=', ';'], ['const CONFIG_STORY=', ';'], ['const CONFIG_MINI=', ';'], ['const CONFIG_LOOT=', ';'], ['const CONFIG_COMBAT=', ';'],
   ['const P=', ';'], ['const SP=', ';'], ['SP.redeU=', ';'],
   ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
   ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
@@ -77,7 +77,7 @@ const saida = `// GERADO por tools/atelie/build.mjs a partir dos módulos em pub
 // altere o jogo e rode "node tools/atelie/build.mjs" de novo.
 (function(){
 ${partes.join('\n')}
-window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,CONFIG_STORY,CONFIG_MINI,CONFIG_LOOT,
+window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,CONFIG_STORY,CONFIG_MINI,CONFIG_LOOT,CONFIG_COMBAT,
  P,SP,HERO_BODY,HERO_BOOTS,HERO_ARMOR,HERO_SHIELD,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,heroSprite,
  FOES,MINI_IDS,RELICS,SLN,MK,ITEMS,ITEM_ART,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,FLR,CLASSES,CLASS_IDS,CARDS,
  mapaDeExemplo(){const m=genArcadeMap(rnd,CONFIG_MAP,MINI_IDS[rnd(MINI_IDS.length)]);return{rooms:m.rooms,inicio:m.start}}};

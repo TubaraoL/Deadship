@@ -132,44 +132,46 @@ test('a dificuldade do História começa como o início do Arcade e termina como
   const first = storyFoe(marujo, 0, S, CONFIG_DIFF.baseHpPct);
   assert.equal(first.hp, Math.round(marujo.hp * (1 + CONFIG_DIFF.baseHpPct / 100)));
   assert.equal(first.atk, marujo.atk);
-  assert.equal(first.acc, marujo.acc);
+  assert.equal(first.die, marujo.die);
   assert.equal(first.mov, marujo.mov);
 
-  // última sala: 5 inimigos, +5 de vida, +1 de dano, acerto em 100% e +1 de movimento
+  // última sala: 5 inimigos, +5 de vida, +1 de dano, +1 de movimento e um degrau de dado (D4 vira D6)
   assert.equal(storyEnemyCount('fight', 1, S, C), 5);
   const last = storyFoe(marujo, 1, S, CONFIG_DIFF.baseHpPct);
   assert.equal(last.hp, Math.round((marujo.hp + 5) * (1 + CONFIG_DIFF.baseHpPct / 100)));
   assert.equal(last.atk, marujo.atk + 1);
-  assert.equal(last.acc, 100);
+  assert.equal(last.die, 6);
   assert.equal(last.mov, marujo.mov + 1);
   assert.equal(storyFoe(marujo, 0.5, S, CONFIG_DIFF.baseHpPct).mov, marujo.mov);
+  assert.equal(storyFoe(marujo, 0.5, S, CONFIG_DIFF.baseHpPct).die, marujo.die);
+  assert.equal(storyFoe(FOES.craca, 1, S, CONFIG_DIFF.baseHpPct).die, 8);
 
   // nunca fica mais fácil conforme o arco avança
   let previous = first;
   for (let step = 1; step <= 20; step++) {
     const foe = storyFoe(marujo, step / 20, S, CONFIG_DIFF.baseHpPct);
-    assert.ok(foe.hp >= previous.hp && foe.atk >= previous.atk && foe.acc >= previous.acc && foe.mov >= previous.mov);
+    assert.ok(foe.hp >= previous.hp && foe.atk >= previous.atk && foe.die >= previous.die && foe.mov >= previous.mov);
     previous = foe;
   }
 
-  // o chefe tem bônus próprios e não ganha movimento
+  // o chefe tem bônus próprios e não ganha movimento nem dado
   const boss = storyFoe(FOES.capitao, 1, S, CONFIG_DIFF.baseHpPct);
   assert.equal(boss.hp, Math.round((FOES.capitao.hp + S.bossHpAdd) * (1 + CONFIG_DIFF.baseHpPct / 100)));
   assert.equal(boss.mov, FOES.capitao.mov);
-  assert.equal(boss.acc, 100);
+  assert.equal(boss.die, 12);
 });
 
 test('os minibosses seguem a tabela própria de força nos dois modos', async () => {
   const { miniFoe } = await load('story/difficulty.js');
-  const { CONFIG_MINI: M, CONFIG_STORY: S } = await load('config.js');
+  const { CONFIG_MINI: M } = await load('config.js');
   const { FOES, MINI_IDS } = await load('data/foes.js');
-  const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, S.accEnd, extra);
+  const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, extra);
   const expected: Record<string, number[]> = { midna: [20, 32, 3, 4, 2], nayru: [12, 20, 2, 3, 4], luna: [16, 26, 3, 4, 2] };
   for (const id of MINI_IDS) {
     const [hp0, hp1, atk0, atk1, mov] = expected[id];
     const first = at(id, 0), last = at(id, 1);
     assert.deepEqual([first.hp, first.max, first.atk, first.mov], [hp0, hp0, atk0, mov], id);
-    assert.deepEqual([last.hp, last.atk, last.mov, last.acc], [hp1, atk1, mov, 100], id);
+    assert.deepEqual([last.hp, last.atk, last.mov, last.die], [hp1, atk1, mov, 8], id);
     assert.equal(first.mini, 1);
     assert.ok(!first.boss);
     // os números de partida em FOES são os do começo da tabela

@@ -121,7 +121,7 @@ function montaInimigos() {
       palco(tela(80, J.SP[f.s]), tela(30, J.SP[f.s], PAL, '#ffffff'), tela(30, J.SP[f.s], PAL, '#ff4a3a')),
       el('div', {}, el('div', { class: 'nome', text: f.n }), el('small', { class: 'mono', text: id }))),
     f.boss ? el('span', { class: 'selo chefe', text: 'Chefe' }) : f.mini ? el('span', { class: 'selo chefe', text: 'Miniboss' }) : null,
-    dl([['Vida', f.mini ? J.CONFIG_MINI[id].hp.join(' → ') : f.hp], ['Ataque', f.mini ? J.CONFIG_MINI[id].atk.join(' → ') : f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Acerto', f.acc + '%'], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
+    dl([['Vida', f.mini ? J.CONFIG_MINI[id].hp.join(' → ') : f.hp], ['Ataque', f.mini ? J.CONFIG_MINI[id].atk.join(' → ') : f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Dado', 'D' + f.die], ['Ataques por turno', f.attacks || 1], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
     el('p', { class: 'mu', text: 'Branco e vermelho são os clarões de quando o inimigo é atingido.' }))));
 }
 
@@ -130,6 +130,7 @@ function montaCenario() {
     ['barril', 'Barril', 'Obstáculo das salas.'], ['mercador', 'Lojista Espectral', 'Vende itens e poções na loja.'],
     ['rede', 'Redes', 'Descanso: recupera 60% da vida, uma vez.'], ['redeU', 'Redes usadas', 'Como as redes ficam depois do descanso.'],
     ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
+    ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
   ];
   $('#cenarioLista').replaceChildren(...itens.map(([id, nome, desc]) => el('article', { class: 'ficha' },
     el('div', { class: 'topo' }, palco(tela(80, J.SP[id])), el('div', {}, el('div', { class: 'nome', text: nome }), el('small', { class: 'mono', text: id }))),
@@ -207,6 +208,9 @@ const TELAS = [
   ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
   ['Em jogo', 'miniboss-arcade', 'Miniboss no Arcade', 'arcade-map.js e render.js', 'genArcadeMap e mmap'],
   ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
+  ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
+  ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
+  ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
   ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],

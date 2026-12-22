@@ -59,7 +59,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
 | `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
 | `map.js`, `arcade-map.js` | Inimigos de cada sala, entrada nas salas e portas (inclui a porta trancada); o sorteio do mapa do Arcade fica em `arcade-map.js`, como função pura, e escolhe a sala lateral do miniboss |
-| `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate do herói, níveis, skills e cartas de ação, turno dos inimigos, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
+| `dice.js` | Regras de dados do combate, como funções puras: rolagem de ataque, defesa, dano, contra-ataque, redução de skill e Esquiva |
+| `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
 | `story/` | Modo História: sorteio do mapa do arco, com os minibosses e a popa fixa (`map.js`), dificuldade por tier e força dos minibosses (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` |

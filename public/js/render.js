@@ -1,6 +1,7 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
 import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
 import { attackCells, tgt } from './combat.js';
+import { CONFIG_MINI } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS, FLR } from './data/map.js';
@@ -17,7 +18,12 @@ let FL=[];
 let FX=[];
 let anim=0;
 export const fx=o=>{o.t=now();FX.push(o);kick()};
-export const fl=(u,txt,c)=>{FL.push({x:u.x,y:u.y,txt,c,t:now()});kick()};
+// Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
+// Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
+export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>!f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
+// Dados rolados, mostrados acima da unidade: cada um é {v, on, bad, gold, def}. `on` = o resultado usado; `bad` = 1 que custou caro
+// (erro, sem defesa ou Esquiva falha); `gold` = crítico; `def` = dado de defesa.
+export const fd=(u,dice)=>{const t=now(),row=FL.filter(f=>f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,dice,t,row});kick()};
 const cv=$('#b');
 const cx=cv.getContext('2d');
 const mm=$('#mm').getContext('2d');
@@ -58,7 +64,14 @@ function drawPortal(f,p){const X=f.x*T+T/2,Y=f.y*T+31,open=Math.min(1,p/.2,(1-p)
  const s=1-pull;if(s>.03){const w=T*s;cx.globalAlpha=.35+.65*s;cx.drawImage(CV[f.s],X-w/2,Y+3-w*(1-pull*.25),w,w);cx.globalAlpha=1}
  for(let i=0;i<6;i++){const g=a*1.7+i*Math.PI/3,r=(22-14*pull)*open;cx.fillStyle=`rgba(216,180,255,${.8*open})`;cx.fillRect(X+Math.cos(g)*r-1.5,Y+Math.sin(g)*r*.42-1.5-pull*6,3,3)}
  cx.restore()}
+// Dado em pixel art que rola no canto de cima do tabuleiro a cada rolagem. É só um sinal: os quadros se alternam e ele some sem mostrar resultado.
+function drawCornerDie(f,p){const q=Math.floor(p*f.d/70),s=CV[['dado1','dado2','dado3','dado2'][q%4]],b=Math.abs(Math.sin(p*Math.PI*3))*9*(1-p);
+ cx.save();cx.imageSmoothingEnabled=false;cx.globalAlpha=Math.min(1,(1-p)*5);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(14,54,36,5);cx.drawImage(s,8,10-b,48,48);cx.restore()}
+// Buraco de terra remexida: onde a Luna entrou no chão.
+function drawBurrow(x,y){const X=x*T+T/2,Y=y*T+T/2+4;cx.fillStyle='#1c120a';cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.fill();cx.strokeStyle='#7d4e26';cx.lineWidth=3;cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.stroke();
+ cx.strokeStyle='#553319';cx.lineWidth=2;for(const[a,b,c,d]of[[-18,-3,-25,-9],[17,-2,25,-7],[-13,8,-19,14],[13,8,20,13]]){cx.beginPath();cx.moveTo(X+a,Y+b);cx.lineTo(X+c,Y+d);cx.stroke()}}
 function statusIcons(e){const X=e.vx*T,Y=e.vy*T,n=now();
+ if(e.warn){const jet=e.warn=='jet';cx.fillStyle=jet?'#5ad2ea':'#ee8a22';cx.strokeStyle='#000';cx.lineWidth=3;cx.font='bold 17px monospace';cx.textAlign='center';const y=Y+2+Math.sin(n/140)*2;cx.strokeText(jet?'≈':'▼',X+T/2,y);cx.fillText(jet?'≈':'▼',X+T/2,y)}
  if(e.stun>0){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
  if(e.slow){cx.strokeStyle='#9fe8ff';cx.lineWidth=2;const sx=X+T-10,sy=Y+10;for(let a=0;a<3;a++){const g=a*Math.PI/3;cx.beginPath();cx.moveTo(sx-Math.cos(g)*6,sy-Math.sin(g)*6);cx.lineTo(sx+Math.cos(g)*6,sy+Math.sin(g)*6);cx.stroke()}}}
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
@@ -83,6 +96,9 @@ if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
 for(const e of G.es)if(e.rng>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,e.y+e.rng);y++)for(let x=Math.max(0,e.x-e.rng);x<=Math.min(W-1,e.x+e.rng);x++)if((x!=e.x||y!=e.y)&&Math.abs(x-e.x)+Math.abs(y-e.y)<=e.rng){const X=x*T,Y=y*T;cx.fillStyle='rgba(255,65,50,.11)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,85,65,.28)';cx.lineWidth=1;cx.strokeRect(X+1.5,Y+1.5,T-3,T-3)}}
+// Jato da Midna pronto para o próximo turno: as casas em linha reta que ele alcança ficam marcadas em azul.
+for(const e of G.es)if(e.warn=='jet')for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=1;i<=CONFIG_MINI.midna.jetRange;i++){const x=e.x+dx*i,y=e.y+dy*i;if(x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y))break;
+ cx.fillStyle='rgba(90,210,234,.16)';cx.fillRect(x*T+1,y*T+1,T-2,T-2);cx.strokeStyle='rgba(90,210,234,.55)';cx.lineWidth=1;cx.strokeRect(x*T+1.5,y*T+1.5,T-3,T-3)}
 // Azul/ciano = ataque, com transparência maior. Verde é movimento e fica por cima.
 if(G.turn=='p'){const ar=attackCells();for(const key of ar){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(90,210,234,.045)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(90,210,234,.58)';cx.lineWidth=Math.max(1,T/24);cx.strokeRect(X+3,Y+3,T-6,T-6)}
 const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle='rgba(95,209,110,.13)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(95,209,110,.88)';cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
@@ -98,7 +114,7 @@ for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Ma
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
 for(const f of FX)if(f.k=='ghost'){const p=(n-f.t)/f.d;cx.globalAlpha=Math.max(0,.8*(1-p));cx.drawImage(WH[f.s],f.x*T,f.y*T-p*16,T,T);cx.globalAlpha=1}
-for(const e of G.es){const[X,Y]=drawU(e);statusIcons(e);
+for(const e of G.es){if(e.under){drawBurrow(e.ux,e.uy);continue}const[X,Y]=drawU(e);statusIcons(e);
 if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,T-4,T-4)}
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+36,Math.max(0,30*e.hp/e.max),3)}
 {const[X,Y]=drawU(h);cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
@@ -116,10 +132,21 @@ if(f.k=='muzzle'){cx.fillStyle=`rgba(255,220,120,${1-p})`;cx.beginPath();cx.arc(
 if(f.k=='boom'){cx.strokeStyle=`rgba(255,170,60,${1-p})`;cx.lineWidth=5;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*28,0,7);cx.stroke();cx.fillStyle=`rgba(255,230,140,${.8*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,15*(1-p),0,7);cx.fill()}
 if(f.k=='cardpop'){const X=f.x*T+20,Y=f.y*T+20;cx.strokeStyle=`rgba(255,226,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,8+p*30,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=10+p*28;cx.fillStyle=`rgba(255,240,170,${1-p})`;cx.fillRect(X+Math.cos(a)*rr-2,Y+Math.sin(a)*rr-2,4,4)}}
 if(f.k=='poof'){cx.strokeStyle=`rgba(190,120,255,${1-p})`;cx.lineWidth=4;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*26,0,7);cx.stroke();cx.fillStyle=`rgba(60,30,90,${.6*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,16*(1-p*.5),0,7);cx.fill()}
+if(f.k=='jet'){const x0=f.x0*T+20,y0=f.y0*T+20,x1=f.x1*T+20,y1=f.y1*T+20,q=Math.min(1,p*2.2),xe=x0+(x1-x0)*q,ye=y0+(y1-y0)*q,a=1-Math.max(0,(p-.6)/.4);
+ cx.lineCap='round';cx.strokeStyle=`rgba(58,111,216,${.8*a})`;cx.lineWidth=14;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(xe,ye);cx.stroke();cx.strokeStyle=`rgba(90,210,234,${a})`;cx.lineWidth=8;cx.stroke();cx.strokeStyle=`rgba(244,244,244,${a})`;cx.lineWidth=3;cx.stroke();cx.lineCap='butt';
+ for(let i=0;i<6;i++){const g=i*1.05+p*9;cx.fillStyle=`rgba(159,232,255,${a})`;cx.fillRect(xe+Math.cos(g)*(6+p*16)-2,ye+Math.sin(g)*(6+p*16)-2,4,4)}}
+if(f.k=='dust'){const X=f.x*T+20,Y=f.y*T+26;cx.strokeStyle=`rgba(168,115,63,${1-p})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(X,Y,6+p*24,3+p*11,0,0,7);cx.stroke();
+ for(let i=0;i<8;i++){const g=i*Math.PI/4,r=6+p*24;cx.fillStyle=`rgba(125,78,38,${1-p})`;cx.fillRect(X+Math.cos(g)*r-2,Y+Math.sin(g)*r*.5-3-p*14,4,4)}}
 if(f.k=='guard'){const X=h.vx*T,Y=h.vy*T,r=8+p*22;cx.strokeStyle=`rgba(140,240,255,${1-p})`;cx.lineWidth=3;cx.strokeRect(X+20-r,Y+20-r,r*2,r*2)}}
-cx.font='bold 22px monospace';cx.textAlign='center';
-for(const f of FL){const a=(n-f.t)/900,X=f.x*T+T/2,Y=f.y*T+14-a*16;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
+cx.textAlign='center';
+for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
+ if(f.dice){ // dados: quadradinhos acima da cabeça; o usado em destaque, o 1 que custou caro em vermelho e o crítico em dourado
+  const S=15,w=f.dice.length*(S+2)-2,Y=f.y*T-19-f.row*(S+3)-a*5;cx.globalAlpha=Math.min(1,(1-a)*4);cx.font='bold 11px monospace';
+  f.dice.forEach((d,i)=>{const x=X-w/2+i*(S+2);cx.fillStyle='#000';cx.fillRect(x-1,Y-1,S+2,S+2);cx.fillStyle=d.gold?'#f2d230':d.bad?'#d93a32':d.on?(d.def?'#b9d8ff':'#f4f4f4'):'#6f7480';cx.fillRect(x,Y,S,S);
+   cx.fillStyle=d.bad?'#fff':'#12161c';cx.fillText(d.v,x+S/2,Y+11.5)});cx.globalAlpha=1;continue}
+ const big=f.txt.length<=4,Y=f.y*T+18+f.row*19-a*11;cx.font=big?'bold 22px monospace':'bold 13px monospace';cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
 cx.setTransform(1,0,0,1,0,0);
+for(const f of FX)if(f.k=='dice')drawCornerDie(f,Math.min(1,(n-f.t)/f.d));
 if(busy||FX.length||FL.length)kick()}
 // Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada, a do chefe ou a da porta trancada).
 // Sala de miniboss: no Arcade aparece desde o início do ciclo; no História, só depois de descoberta. Derrotado, o símbolo fica apagado.

@@ -12,7 +12,7 @@ import { G, L, addMax, free } from './state.js';
 import { storyLoot } from './story/loot.js';
 import { now } from './util.js';
 
-export function recalcCm(){const h=G.h,cm={mov:0,range:0,atk:0,red:0,enemyAcc:0,healKill:0,dmgMult:1};
+export function recalcCm(){const h=G.h,cm={mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1};
  for(const id of G.hand.equips){if(!id)continue;const m=CARDS[id].mods;for(const k in m){if(k=='hp'||k=='maxMp')continue;if(k=='dmgMult')cm.dmgMult*=m[k];else cm[k]=(cm[k]||0)+m[k]}}h.cm=cm}
 export function equipCard(id,slot){const h=G.h,m=CARDS[id].mods;G.hand.equips[slot]=id;if(m.hp)addMax(h,m.hp);if(m.maxMp){h.maxMp=Math.max(1,h.maxMp+m.maxMp);h.mp=Math.min(h.maxMp,h.mp+Math.max(0,m.maxMp))}recalcCm()}
 export function unequipCard(slot){const h=G.h,id=G.hand.equips[slot];if(!id)return;const m=CARDS[id].mods;G.hand.equips[slot]=null;if(m.hp)addMax(h,-m.hp);if(m.maxMp){h.maxMp=Math.max(1,h.maxMp-m.maxMp);h.mp=Math.min(h.mp,h.maxMp)}recalcCm()}
@@ -21,7 +21,7 @@ function rollCard(){const w=CONFIG_CARDS.rarity,pool=Object.keys(CARDS).filter(i
  const tot=pool.reduce((s,id)=>s+(w[CARDS[id].rar]||10),0);let r=Math.random()*tot;for(const id of pool){r-=(w[CARDS[id].rar]||10);if(r<=0)return id}return pool[0]}
 function gainCard(id){if(!G.own.includes(id))G.own.push(id);const c=CARDS[id];let placed=false;
  if(c.t=='skill'){const i=G.hand.skills.indexOf(null);if(i>0){G.hand.skills[i]=id;placed=true}}else{const i=G.hand.equips.indexOf(null);if(i>=0){equipCard(id,i);placed=true}}
- toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · ação extra.`:`${c.pro} · ${c.con}. Dura até o fim do andar.`);L(`Carta obtida: ${c.n}${placed?' (equipada)':' (na coleção)'}.`)}
+ toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · uma carta de ação por turno.`:`${c.pro} · ${c.con}. Dura até o fim do andar.`);L(`Carta obtida: ${c.n}${placed?' (equipada)':' (na coleção)'}.`)}
 // O que a sala limpa deixa no chão. Arcade: cartas, como sempre. História: a cadência de cartas e itens (ver story/loot.js).
 // Miniboss, nos dois modos: um item forte, fora da cadência. Sem carta ou item novo para sortear, cai uma pilha de dobrões.
 export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(H/2),cells=[];r.drops=r.drops||[];

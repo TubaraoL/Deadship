@@ -60,8 +60,11 @@ export function grantBossReward() {
   return gold;
 }
 
-// Trecho da tela de vitória que anuncia a recompensa do chefe.
+// Trecho da tela de vitória que anuncia a recompensa do chefe e, se houve, o dado novo do herói.
 export function bossLootHTML() {
+  return lootHTML() + (G.dieUp ? `<p>Seu dado subiu para <b>D${G.dieUp}</b>.</p>` : '');
+}
+function lootHTML() {
   if (typeof G.bossLoot === 'number') return `<p>Você recebeu <b>${G.bossLoot} dobrões</b> do tesouro do capitão.</p>`;
   const it = ITEM_BY_NAME[G.bossLoot];
   return it ? `<p>Você recebeu ${itemIconHTML(it)}<b>${it.n}</b><br><small>${mdesc(it)} · está na mochila.</small></p>` : '';

@@ -1,7 +1,7 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
+import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { FOES, MINI_IDS } from './data/foes.js';
 import { DIRS, RN, SECN, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
@@ -28,7 +28,7 @@ function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o ciclo
   const f=story?tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier):Math.min(1,G.cy/M.arcadeFullCycle);
-  return{...miniFoe(key,FOES[key],f,M,CONFIG_STORY.accEnd,story?0:Math.max(0,G.cy-M.arcadeFullCycle)),x,y,stolen:0}}
+  return{...miniFoe(key,FOES[key],f,M,story?0:Math.max(0,G.cy-M.arcadeFullCycle)),x,y,stolen:0}}
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
   return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),CONFIG_STORY,CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
@@ -55,7 +55,7 @@ function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3));
  for(const k of r.plan){let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
 const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
  while(r.obs.length<n&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&q!=ox+','+oy&&!r.obs.includes(q))r.obs.push(q)}

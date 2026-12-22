@@ -1,0 +1,118 @@
+# Regras de combate
+
+Regras do combate de *O Navio Amaldiçoado do CAPITÃO!! Vesbend*, como estão no jogo desde a Fase 3C. Valem para o Arcade e para o História. Os números ficam em `public/js/config.js` (`CONFIG_COMBAT`, `CONFIG_FOES`, `CONFIG_MINI`) e são ponto de partida: só se confirmam jogando.
+
+## Turno do jogador
+
+Cada turno tem três recursos independentes, mostrados no painel durante a luta:
+
+| Símbolo | Recurso | Quanto |
+|---|---|---|
+| » | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
+| ⚔ | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
+| ★ | Carta de ação | 1 por turno, a de classe ou outra da mão |
+
+- Um recurso não gasta o outro. O jogador pode andar, atacar e usar a carta em qualquer ordem.
+- Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.
+- O turno só termina sozinho quando não sobra nada utilizável: nem movimento, nem ataque com alvo, nem carta que possa ser usada (com mana e, se pedir alvo, com alvo).
+- Ação sem alvo válido ou sem mana fica indisponível e não gasta mana nem a ação.
+- Usar poção em combate continua encerrando o turno.
+
+## Dados
+
+Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dado para atacar, defender e testar a Esquiva. As rolagens são automáticas.
+
+| Combatente | Dado |
+|---|---|
+| Herói, no início | D6 |
+| Marujo, Canhoneiro | D4 |
+| Craca Viva | D6 |
+| Midna, Nayru, Luna | D8 |
+| CAPITÃO!! Vesbend | D12 |
+
+- O dado do herói aparece no painel, ao lado do nível, e no menu de status.
+- Ele sobe um degrau a cada chefe vencido: D6, D8, D12, D20.
+- No Arcade, o dado se perde com a viagem. No História, ele entra no checkpoint: morrer devolve o dado do último arco concluído.
+- No terço final do arco do História, os inimigos comuns sobem um degrau de dado.
+
+## Ataque básico
+
+É um duelo de dados.
+
+1. **O atacante rola dois dados, com vantagem,** e usa o maior. O primeiro é o dado principal: se ele der 1, o ataque erra, mesmo que o outro seja maior.
+2. **O defensor rola um dado de defesa.**
+3. **Dano = ATQ + dado de ataque − dado de defesa − armadura**, com mínimo 0.
+
+- **Defensor tira 1:** fica sem defesa e o atacante ganha +2 de dano.
+- **Crítico:** só com 20 num D20. Dobra o dano. Contra chefe, o golpe crítico não passa de 40% da vida máxima dele.
+- **Desvantagem:** dois dados, vale o menor; se o usado for 1, erra. Acontece com os inimigos provocados pelo Guerreiro.
+- **Unidade à distância atacando um alvo encostado:** rola um dado só, com −1 no resultado. Vale para o herói e para os inimigos.
+- **Barril de Rum:** os inimigos somam +1 ao dado de ataque.
+- **Armadura do herói:** redução dos itens e cartas, mais a armadura temporária de Provocar e do Escudo de Madeira. O escudo de pontos absorve o que sobrar. Os inimigos não têm armadura.
+- A chance de acerto em porcentagem deixou de existir. O erro é o 1 no dado.
+
+## Contra-ataque
+
+- Depois de um ataque básico, acertando ou errando, o defensor contra-ataca se sobreviver e tiver o atacante no alcance.
+- O contra-ataque usa um dado só, erra com 1 e causa metade do dano, arredondado para baixo. O atacante original rola a defesa.
+- Vale para os dois lados: o herói também contra-ataca.
+- Não há contra-ataque em cadeia.
+- Skills nunca provocam contra-ataque.
+- Inimigo dançando (Dança Coletiva do Bardo) não contra-ataca.
+
+## Skills e cartas de ação
+
+- Uma skill válida acerta sempre e não rola ataque.
+- Se causa dano, o defensor rola o dado e reduz metade do que tirar, arredondado para baixo, mais a armadura. O dano não fica abaixo de 0.
+- Skills sem dano não pedem rolagem.
+- **Provocar (Guerreiro):** os inimigos atacam com desvantagem e o Guerreiro ganha armadura, por um turno.
+
+## Bloqueio e Esquiva
+
+- Uma unidade encostada num oponente que tenta ir para uma casa sem nenhum oponente ao lado faz um teste de Esquiva. Ir para uma casa que continua ao lado de um oponente não pede teste.
+- O teste usa o dado da unidade e passa com 3 ou mais.
+- Cada unidade testa no máximo uma vez por turno. Quem passa segue livre até o fim do turno.
+- **Herói que falha:** fica Bloqueado até o fim do turno e perde o movimento que restava. Ainda pode atacar, usar carta ou esperar.
+- **Inimigo que falha:** não se move naquele turno.
+- **Quem rola como:** unidade à distância fugindo de alguém corpo a corpo rola dois dados e usa o menor; unidade corpo a corpo fugindo só de unidades à distância rola dois e usa o maior; nos outros casos, um dado.
+- Empurrões, recuos e teleportes não testam.
+- Inimigo dançando não bloqueia, e ninguém bloqueia o herói invisível.
+
+## Turno dos inimigos
+
+- Cada inimigo tem um orçamento de movimento. Pode andar antes de atacar e gastar o que sobrou depois.
+- Cada inimigo faz um ataque básico por turno. A Nayru faz dois.
+- Corpo a corpo: aproxima e cerca. À distância: procura o alcance máximo com linha livre.
+- Dança impede movimento e ataque. Lentidão reduz o movimento. Invisibilidade impede que os inimigos localizem ou ataquem o herói.
+
+## Minibosses
+
+| Miniboss | Mecânica |
+|---|---|
+| Midna (água) | A cada 2 turnos, com o herói em linha reta a até 3 casas e sem nada no caminho, troca o ataque por um jato. O jato é uma skill: causa ATQ × 2, reduzido pela defesa, e empurra o herói 1 casa. |
+| Nayru (ar) | 4 de movimento e 2 ataques básicos por turno. Cada um pode receber contra-ataque. |
+| Luna (terra) | A cada 3 turnos entra na terra e some do tabuleiro: não pode ser atingida, alvejada nem posta para dançar. No turno seguinte emerge ao lado do herói e ataca com +1 de ATQ. |
+
+- O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
+- As mecânicas valem nos dois modos.
+
+## Resolução e apresentação
+
+- Durante a rolagem e a animação, o jogo não aceita comandos.
+- Um dado em pixel art rola no canto de cima do tabuleiro a cada rolagem, só como sinal: ele não mostra o resultado.
+- Os valores sobem sobre cada combatente: os dados rolados em quadradinhos, com o usado em destaque, e o dano embaixo.
+- O 1 que custou caro aparece em vermelho e o crítico, em dourado.
+- Avisos: ERROU, SEM DEFESA, CRÍTICO, ESQUIVOU e BLOQUEADO.
+- A aba Mensagens do menu guarda a conta completa de cada golpe.
+- A morte do último inimigo encerra o combate sem nova fase inimiga. Morte e experiência são aplicadas uma vez só.
+
+## Valores definidos na revisão de 22/12/2026
+
+O documento original deixava quatro valores em aberto. Ficaram assim, para rever depois de jogar:
+
+| Regra | Valor |
+|---|---|
+| Bônus quando o defensor tira 1 | +2 de dano |
+| Contra-ataque | metade do dano, arredondado para baixo |
+| Redução de skill | metade do dado de defesa, arredondado para baixo, mais a armadura |
+| Esquiva | passa com 3 ou mais |

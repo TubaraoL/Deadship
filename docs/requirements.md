@@ -30,8 +30,17 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
 - Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
 
+## Combate
+As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em resumo:
+- O turno do jogador tem três recursos independentes: movimento, ataques básicos e uma carta de ação. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
+- Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
+- Crítico só com 20 num D20. O dado do herói começa em D6 e sobe um degrau a cada chefe vencido.
+- Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
+- Quem está encostado num oponente e tenta se afastar testa a Esquiva, uma vez por turno; se falhar, fica Bloqueado.
+- Durante a rolagem e a animação o jogo não aceita comandos. Os dados rolados e o dano sobem sobre os combatentes, e a aba Mensagens guarda a conta de cada golpe.
+
 ## Minibosses
-- São três: Midna (água), Nayru (ar) e Luna (terra). Cada um luta sozinho, numa sala própria, e por enquanto se comporta como um inimigo comum; a mecânica própria de cada um vem depois.
+- São três: Midna (água), Nayru (ar) e Luna (terra). Cada um luta sozinho, numa sala própria, e tem uma mecânica própria: a Midna lança um jato em linha que empurra o herói, a Nayru ataca duas vezes por turno e a Luna entra na terra, fica um turno sem poder ser atingida e emerge atacando. O jogo avisa o jato e o mergulho um turno antes.
 - Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 20 a 32 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 12 a 20 e de 2 a 3, com 4 de movimento; Luna de 16 a 26 e de 3 a 4, com 2 de movimento.
 - No História, há um miniboss em cada terço do navio (proa, meio e popa), em ordem sorteada. A sala só ganha o símbolo no mapa depois de descoberta, e o símbolo fica apagado quando ele é derrotado.
 - No História, a entrada da Loja final fica trancada até os três caírem. Tentar passar antes mostra "A porta só abre com os três guardiões derrotados (1/3)". O painel mostra o contador "☠ 1/3" ao lado do arco.

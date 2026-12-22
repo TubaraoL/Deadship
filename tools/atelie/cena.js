@@ -46,6 +46,13 @@ function derrotaMinis(quantos = 3) {
   Object.values(G().rooms).filter((r) => r.t === 'mini').slice(0, quantos).forEach((r) => { r.cleared = true; r.visited = 1; });
 }
 // Sala vizinha da porta trancada do História: a que fica logo antes da Loja final.
+// Sala de miniboss do Arcade com um miniboss escolhido, parado a duas casas do herói.
+function comMini(id) {
+  S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w');
+  const g = G(), h = g.h, e = Mp.mk(id, h.x + 2, h.y); e.vx = e.x; e.vy = e.y;
+  g.es.length = 0; g.es.push(e); g.obs.clear(); g.spk.clear();
+  return e;
+}
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
@@ -59,6 +66,9 @@ const CENAS = {
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'miniboss': () => { St.startArc(classe); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
   'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); },
+  'midna-jato': () => { comMini('midna').warn = 'jet'; Hud.R(); },
+  'luna-terra': () => { const e = comMini('luna'); e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; Hud.R(); },
+  'bloqueado': () => { const e = comMini('nayru'); e.x = e.vx = G().h.x + 1; G().blocked = true; G().mvLeft = 0; Hud.R(); },
   'porta-trancada': () => { St.startArc(classe); exemplo(); avanca(4); derrotaMinis(1); Mp.enter(antessala(), 'w'); const g = G(), h = g.h, d = g.doors.find((x) => x.dx === 1); g.es.length = 0; h.x = h.vx = d.x - 1; h.y = h.vy = d.y; C.step(1, 0); },
   'menu-status': () => { S.newGame(classe); exemplo(); Mn.openMenu(); },
   'menu-mensagens': () => { S.newGame(classe); exemplo(); avanca(2); Mn.openMenu(); botao('Mensagens').click(); },
@@ -90,6 +100,7 @@ function resumo() {
     'Nível': `${h.level} (${h.xp}/${h.xpNext} de experiência)`,
     'Vida e mana': `${h.hp}/${h.max} · ${h.mp}/${h.maxMp}`,
     'Ataque, redução e movimento': `${h.atk} · ${h.red} · ${h.mov}`,
+    'Dado': 'D' + h.die,
     'Dobrões': g.gold,
     'Equipados': nomes(Object.values(h.eq)),
     'Mochila': nomes(g.inv),

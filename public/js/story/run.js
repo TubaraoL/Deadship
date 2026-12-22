@@ -2,10 +2,11 @@
 // No aparelho, a gaveta "historia" do save guarda três coisas:
 //   run        = a viagem em andamento (mesma regra de gravação do Arcade);
 //   status     = o que sobrevive à morte: classe, nível, experiência e melhorias de nível;
-//   checkpoint = o que o jogador leva de um arco concluído para o próximo: cartas de habilidade, itens, dobrões e poções.
+//   checkpoint = o que o jogador leva de um arco concluído para o próximo: cartas de habilidade, itens, dobrões, poções e o dado.
 import { CONFIG_MAP, CONFIG_STORY } from '../config.js';
 import { CARDS } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
+import { DICE } from '../dice.js';
 import { MINI_IDS } from '../data/foes.js';
 import { levelThen } from '../level.js';
 import { bossLootHTML } from '../loot.js';
@@ -41,7 +42,7 @@ function applyStatus(g, s) {
 }
 function checkpointOf(g) {
   return { arc: g.arc, skills: g.own.filter((id) => CARDS[id] && CARDS[id].t === 'skill'), hand: [...g.hand.skills],
-    inv: [...g.inv], eq: { ...g.h.eq }, gold: g.gold, pots: { ...g.pots } };
+    inv: [...g.inv], eq: { ...g.h.eq }, gold: g.gold, pots: { ...g.pots }, die: g.h.die };
 }
 function applyCheckpoint(g, cp) {
   const h = g.h, known = (id) => id && CARDS[id] && CARDS[id].t === 'skill';
@@ -51,6 +52,7 @@ function applyCheckpoint(g, cp) {
   g.inv = [...(cp.inv || [])];
   for (const [slot, item] of Object.entries(cp.eq || {})) if (item && item.m) { app(h, item.m, 1); h.eq[slot] = item; }
   h.hp = h.max;
+  if (DICE.includes(cp.die)) h.die = cp.die; // o dado do herói é o do último arco concluído
   g.gold = cp.gold || 0; g.pots = { hp: 1, mp: 1, ...(cp.pots || {}) };
 }
 
@@ -99,7 +101,7 @@ export function storyArcDone() {
   const store = readStore(), arc = G.arc;
   store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null; writeStore(store);
   G.over = 1;
-  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões e poções.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
+  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
   R();
 }
 
