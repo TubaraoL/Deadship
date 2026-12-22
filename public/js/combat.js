@@ -10,10 +10,11 @@ import { submitRunScore } from './ranking.js';
 import { fl, fx } from './render.js';
 import { clearRun, saveRun } from './save.js';
 import { R } from './screens/hud.js';
+import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { storyArcDone, storyLose } from './story/run.js';
-import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, objAt, save } from './state.js';
-import { clamp, man, rnd } from './util.js';
+import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, minisTotal, objAt, save } from './state.js';
+import { clamp, man, now, rnd } from './util.js';
 
 export const foesAdj=()=>G.es.filter(e=>man(G.h,e)==1);
 function rangedTargets(range){const h=G.h,found=[];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=range;n++){const x=h.x+dx*n,y=h.y+dy*n,k=x+','+y;if(x<0||y<0||x>=W||y>=H||G.obs.has(k)||G.doors.some(d=>d.x==x&&d.y==y))break;const e=G.es.find(u=>u.x==x&&u.y==y);if(e){found.push({e,d:n,dx,dy});break}}return found}
@@ -25,8 +26,12 @@ export function skillCells(){const id=G.h.classId||'warrior',c=CLASSES[id],cells
  return lineCells(c.skillRange||1)}
 export function skillTarget(){const c=CLASSES[G.h.classId||'warrior'];if(c.skillKind=='global')return null;return c.skillRange?rangedTarget(c.skillRange):tgt()}
 export function tgt(){const range=heroRange();if(range>1)return rangedTarget(range);const l=foesAdj();if(!l.length)return null;return l.find(e=>e.x==G.h.x+G.face[0]&&e.y==G.h.y+G.face[1])||l.sort((a,b)=>a.hp-b.hp)[0]}
+// Minibosses (e o Vesbend, no História) não viram névoa: um portal se abre no chão e os puxa. A sala só é dada como limpa quando ele fecha.
+const PORTAL_MS=1100;
 export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
-awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0);if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}fx({k:'ghost',s:e.s,x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy,d:450})}
+awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0);if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}
+const portal=e.mini||(e.boss&&G.mode=='historia'),at={s:e.s,x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy};
+if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450})}
 const lunge=(a,b)=>fx({k:'lunge',u:a,dx:Math.sign(b.x-a.x),dy:Math.sign(b.y-a.y),d:220});
 function strike(e){breakStealth();G.hit=1;const v=atkNow(),ranged=heroRange()>1;if(ranged)fx({k:'proj',x0:G.h.x,y0:G.h.y,x1:e.x,y1:e.y,d:300});else lunge(G.h,e);e.hp-=v;fl(e,'-'+v,'#ffe45a');
 fx({k:'slash',x:e.x,y:e.y,d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280});L(`${G.h.n} → ${e.n}: ${v}`);if(e.hp<=0)die(e)}
@@ -57,16 +62,20 @@ export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=fa
 const en=G.es.find(u=>u.x==x&&u.y==y);if(en){strike(en);return afterBasic()}
 if(!free(x,y))return R();
 if(G.es.length&&G.mvLeft<=0){const m='Sem movimento neste turno: ataque, use a skill ou ESPERAR.';if(G.log[G.log.length-1]!==m)L(m);return R()}
-const before=G.cur;h.x=x;h.y=y;moved();if(G.cur!==before)return;if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
+const before=G.cur,ox=h.x,oy=h.y;h.x=x;h.y=y;if(moved()=='locked'){h.x=ox;h.y=oy;fx({k:'lunge',u:h,dx,dy,d:220});return R()}if(G.cur!==before)return;if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
 export function lose(){if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
 G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();
 G.modal=`<h2>Fim da viagem</h2><p>${G.h.n} foi arrastado para o fundo do mar no ciclo ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="showTitle()">Nova viagem</button>`;R();submitRunScore()}
-export function win(){const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.skillPreview=false;G.attacksLeft=attacksPerTurn();G.mvLeft=heroMov();
+export function win(){const wait=(G.portalEnd||0)-now();
+ if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
+ const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.skillPreview=false;G.attacksLeft=attacksPerTurn();G.mvLeft=heroMov();
  const story=G.mode=='historia';
  if(!story)updateHeat();
  if(r.t=='boss'){G.h.mp=G.h.maxMp;if(!story){M.best=Math.max(M.best,G.cy+1);save()}
   G.bossLoot=grantBossReward();G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=8+2*G.cy+(G.roomGold||0),mpg=Math.min(G.h.maxMp-G.h.mp,CONFIG_CARDS.manaPerRoom);G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);G.h.mp+=mpg;L(`Sala livre! +${g} dobrões, +8 vida, +${mpg} MP.`);
+ if(r.t=='mini'){const all=minisDown()>=minisTotal();
+  if(story){L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' A porta da popa se destrancou!':''}`);if(all)toast('🔓 Porta destrancada','Os três guardiões caíram: o caminho até o CAPITÃO!! Vesbend está aberto.')}}
  spawnDrops(r);saveRun();R();levelThen(null)}
 export function cycleDone(){G.modal=`<h2>Ciclo ${G.cy+1} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa. Sua mana foi restaurada, mas as cartas de equipamento do andar se desfazem; o navio renascerá mais forte.</p>${bossLootHTML()}<button onclick="loop()">Recomeçar o navio</button>`;R()}
 export function loop(){G.bossDone=0;G.bossLoot=null;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));G.h.mp=G.h.maxMp;L(`Ciclo ${G.cy+1}: o navio renasce; mana restaurada.`);genMap();enter(G.cur,'w')}

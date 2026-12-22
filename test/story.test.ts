@@ -17,9 +17,11 @@ function seeded(seed: number) {
 test('o mapa do História sempre liga a entrada ao chefe e tem as salas de apoio nas duas metades', async () => {
   const { genStoryMap } = await load('story/map.js');
   const { CONFIG_STORY } = await load('config.js');
-  const half = CONFIG_STORY.COLS / 2;
+  const { MINI_IDS } = await load('data/foes.js');
+  const half = CONFIG_STORY.COLS / 2, third = CONFIG_STORY.COLS / 3, gate = `${CONFIG_STORY.COLS - 2},1`;
+  assert.equal(MINI_IDS.length, 3);
   for (let seed = 1; seed <= 300; seed++) {
-    const map = genStoryMap(seeded(seed), CONFIG_STORY);
+    const map = genStoryMap(seeded(seed), CONFIG_STORY, MINI_IDS);
     const keys = Object.keys(map.rooms);
     assert.ok(keys.length >= 2 * CONFIG_STORY.HALF_ROOMS[0] && keys.length <= 2 * CONFIG_STORY.HALF_ROOMS[1], `sorteio ${seed}: ${keys.length} salas`);
     assert.equal(map.rooms[map.start].t, 'start');
@@ -40,12 +42,78 @@ test('o mapa do História sempre liga a entrada ao chefe e tem as salas de apoio
 
     for (const first of [0, half]) {
       const types = keys.filter((k) => { const c = Number(k.split(',')[0]); return c >= first && c < first + half; }).map((k) => map.rooms[k].t);
-      for (const kind of ['shop', 'rest', 'double']) assert.equal(types.filter((t) => t === kind).length, 1, `sorteio ${seed}: ${kind} na metade ${first}`);
+      // a segunda metade tem a loja comum e a Loja final, que fica atrás da porta trancada
+      for (const kind of ['shop', 'rest', 'double']) assert.equal(types.filter((t) => t === kind).length, kind === 'shop' && first ? 2 : 1, `sorteio ${seed}: ${kind} na metade ${first}`);
     }
-    const combat = keys.filter((k) => ['fight', 'double'].includes(map.rooms[k].t));
+    const combat = keys.filter((k) => ['fight', 'double', 'mini'].includes(map.rooms[k].t));
     assert.equal(map.combat, combat.length);
-    for (const k of keys) assert.equal(map.rooms[k].cleared, !['fight', 'double', 'boss'].includes(map.rooms[k].t));
+    for (const k of keys) assert.equal(map.rooms[k].cleared, !['fight', 'double', 'boss', 'mini'].includes(map.rooms[k].t));
+
+    // popa fixa e em linha: só se chega ao chefe pela Loja final, e só se chega a ela pela porta trancada
+    assert.equal(map.gate, gate);
+    assert.equal(map.rooms[gate].t, 'shop');
+    assert.equal(map.rooms[gate].lock, 1);
+    assert.equal(keys.filter((k) => map.rooms[k].lock).length, 1);
+    const [gc] = gate.split(',').map(Number);
+    assert.ok(!map.rooms[`${gc},0`] && !map.rooms[`${gc},2`] && map.rooms[`${gc - 1},1`], `sorteio ${seed}: popa fora de linha`);
+
+    // os três minibosses: um em cada terço do navio, e todos alcançáveis sem passar pela porta trancada
+    const minis = keys.filter((k) => map.rooms[k].t === 'mini');
+    assert.deepEqual(minis.map((k) => map.rooms[k].mini).sort(), [...MINI_IDS].sort(), `sorteio ${seed}: minibosses`);
+    assert.deepEqual(minis.map((k) => Math.floor(Number(k.split(',')[0]) / third)).sort(), [0, 1, 2], `sorteio ${seed}: um por terço`);
+    const open = new Set([map.start]), line = [map.start];
+    while (line.length) {
+      const [c, r] = line.shift()!.split(',').map(Number);
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${c + dc},${r + dr}`;
+        if (map.rooms[k] && !map.rooms[k].lock && !open.has(k)) { open.add(k); line.push(k); }
+      }
+    }
+    for (const k of minis) assert.ok(open.has(k), `sorteio ${seed}: miniboss atrás da porta`);
+    assert.ok(!open.has(map.boss), `sorteio ${seed}: chefe alcançável sem a porta`);
   }
+
+  // a ordem dos minibosses pelos terços muda de um sorteio para outro
+  const orders = new Set<string>();
+  for (let seed = 1; seed <= 60; seed++) {
+    const map = genStoryMap(seeded(seed), CONFIG_STORY, MINI_IDS);
+    orders.add(Object.keys(map.rooms).filter((k) => map.rooms[k].t === 'mini').sort((a, b) => Number(a.split(',')[0]) - Number(b.split(',')[0])).map((k) => map.rooms[k].mini).join());
+  }
+  assert.ok(orders.size > 1);
+});
+
+test('no Arcade, a sala do miniboss nunca fica no caminho obrigatório', async () => {
+  const { genArcadeMap } = await load('arcade-map.js');
+  const { CONFIG_MAP } = await load('config.js');
+  const reach = (rooms: Record<string, any>, start: string, skip?: string) => {
+    const seen = new Set([start]), queue = [start];
+    while (queue.length) {
+      const [c, r] = queue.shift()!.split(',').map(Number);
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${c + dc},${r + dr}`;
+        if (rooms[k] && k !== skip && !seen.has(k)) { seen.add(k); queue.push(k); }
+      }
+    }
+    return seen;
+  };
+  for (let seed = 1; seed <= 300; seed++) {
+    const map = genArcadeMap(seeded(seed), CONFIG_MAP, 'nayru');
+    const keys = Object.keys(map.rooms), count = (t: string) => keys.filter((k) => map.rooms[k].t === t).length;
+    assert.ok(keys.length >= 10 && keys.length <= 14, `sorteio ${seed}: ${keys.length} salas`);
+    assert.equal(map.rooms[map.start].t, 'start');
+    assert.equal(map.rooms[map.boss].t, 'boss');
+    for (const kind of ['shop', 'rest', 'mini']) assert.equal(count(kind), 1, `sorteio ${seed}: ${kind}`);
+    assert.equal(count('double'), CONFIG_MAP.DOUBLE_ROOMS);
+    assert.equal(reach(map.rooms, map.start).size, keys.length, `sorteio ${seed}: sala isolada`);
+    const mini = keys.find((k) => map.rooms[k].t === 'mini')!;
+    assert.equal(map.rooms[mini].mini, 'nayru');
+    assert.equal(map.rooms[mini].cleared, false);
+    // sem a sala do miniboss, todo o resto do navio continua alcançável: chefe, loja e descanso
+    assert.equal(reach(map.rooms, map.start, mini).size, keys.length - 1, `sorteio ${seed}: miniboss no caminho`);
+  }
+  // sem miniboss pedido, o mapa sai como antes
+  const plain = genArcadeMap(seeded(5), CONFIG_MAP, null);
+  assert.ok(Object.values<any>(plain.rooms).every((r) => r.t !== 'mini'));
 });
 
 test('a dificuldade do História começa como o início do Arcade e termina como o fim do 2º ciclo', async () => {
@@ -89,6 +157,29 @@ test('a dificuldade do História começa como o início do Arcade e termina como
   assert.equal(boss.hp, Math.round((FOES.capitao.hp + S.bossHpAdd) * (1 + CONFIG_DIFF.baseHpPct / 100)));
   assert.equal(boss.mov, FOES.capitao.mov);
   assert.equal(boss.acc, 100);
+});
+
+test('os minibosses seguem a tabela própria de força nos dois modos', async () => {
+  const { miniFoe } = await load('story/difficulty.js');
+  const { CONFIG_MINI: M, CONFIG_STORY: S } = await load('config.js');
+  const { FOES, MINI_IDS } = await load('data/foes.js');
+  const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, S.accEnd, extra);
+  const expected: Record<string, number[]> = { midna: [20, 32, 3, 4, 2], nayru: [12, 20, 2, 3, 4], luna: [16, 26, 3, 4, 2] };
+  for (const id of MINI_IDS) {
+    const [hp0, hp1, atk0, atk1, mov] = expected[id];
+    const first = at(id, 0), last = at(id, 1);
+    assert.deepEqual([first.hp, first.max, first.atk, first.mov], [hp0, hp0, atk0, mov], id);
+    assert.deepEqual([last.hp, last.atk, last.mov, last.acc], [hp1, atk1, mov, 100], id);
+    assert.equal(first.mini, 1);
+    assert.ok(!first.boss);
+    // os números de partida em FOES são os do começo da tabela
+    assert.deepEqual([FOES[id].hp, FOES[id].atk], [hp0, atk0], id);
+    // nunca fica mais fraco conforme avança, e no Arcade continua crescendo depois do fim da tabela
+    let previous = first;
+    for (let step = 1; step <= 10; step++) { const foe = at(id, step / 10); assert.ok(foe.hp >= previous.hp && foe.atk >= previous.atk); previous = foe; }
+    assert.equal(at(id, 1, 2).hp, hp1 + 2 * M.hpPerCycle);
+    assert.equal(at(id, 1, 2).atk, atk1 + Math.floor(2 / M.atkEveryCycles));
+  }
 });
 
 test('a cadência do História entrega nada, carta, item e carta a cada quatro salas comuns', async () => {

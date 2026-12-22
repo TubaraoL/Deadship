@@ -41,6 +41,12 @@ function avanca(quantas) {
   for (const k of salas) { Mp.enter(k, 'w'); G().es.length = 0; G().rooms[k].cleared = true; G().cleared++; }
 }
 function venceChefe() { Mp.enter(sala('boss'), 'w'); G().es.length = 0; C.win(); }
+// Dá os minibosses como derrotados, sem lutar (todos, ou só os primeiros `quantos`).
+function derrotaMinis(quantos = 3) {
+  Object.values(G().rooms).filter((r) => r.t === 'mini').slice(0, quantos).forEach((r) => { r.cleared = true; r.visited = 1; });
+}
+// Sala vizinha da porta trancada do História: a que fica logo antes da Loja final.
+function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
   'nick': () => {},
@@ -49,8 +55,11 @@ const CENAS = {
   'titulo-historia': () => aba('historia'),
   'titulo-historia-andamento': () => { St.startArc(classe); exemplo(); avanca(4); Mn.exitToTitle(); },
   'titulo-historia-caiu': () => { St.startArc(classe); avanca(2); C.lose(); botao('Tela inicial').click(); },
-  'titulo-historia-concluido': () => { St.startArc(classe); exemplo(); venceChefe(); botao('Tela inicial').click(); },
+  'titulo-historia-concluido': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'miniboss': () => { St.startArc(classe); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
+  'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); },
+  'porta-trancada': () => { St.startArc(classe); exemplo(); avanca(4); derrotaMinis(1); Mp.enter(antessala(), 'w'); const g = G(), h = g.h, d = g.doors.find((x) => x.dx === 1); g.es.length = 0; h.x = h.vx = d.x - 1; h.y = h.vy = d.y; C.step(1, 0); },
   'menu-status': () => { S.newGame(classe); exemplo(); Mn.openMenu(); },
   'menu-mensagens': () => { S.newGame(classe); exemplo(); avanca(2); Mn.openMenu(); botao('Mensagens').click(); },
   'menu-mapa': () => { St.startArc(classe); avanca(5); Mn.openMenu(); botao('Mapa').click(); },
@@ -60,8 +69,9 @@ const CENAS = {
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },
+  'ciclo-dobroes': () => { S.newGame(classe); exemplo(); G().cy = 1; venceChefe(); },
   'caiu': () => { St.startArc(classe); avanca(2); C.lose(); },
-  'arco': () => { St.startArc(classe); exemplo(); venceChefe(); },
+  'arco': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); },
   'ranking': () => { aba('arcade'); Rk.openRanking(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
@@ -85,6 +95,7 @@ function resumo() {
     'Mochila': nomes(g.inv),
     'Cartas': g.own.join(', ') || 'só a de classe',
     'Salas limpas': g.cleared,
+    'Minibosses': Object.values(g.rooms).filter((r) => r.t === 'mini').map((r) => `${r.mini}${r.cleared ? ' (derrotado)' : ''}`).join(', ') || 'nenhum neste mapa',
   };
 }
 if (parent !== window) parent.postMessage({ tipo: 'atelie-cena', cena, erro, dados: resumo() }, location.origin);

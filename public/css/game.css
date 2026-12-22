@@ -32,7 +32,7 @@ h1{font-size:clamp(8px,2.8vw,11px);line-height:1.4;margin:1px 0 3px;color:var(--
 .quick-slot b{font-size:7px;color:#8ff}.quick-slot strong{margin-left:auto;color:#f2d230;font-size:9px}.quick-slot:active{transform:translateY(1px)}
 .ph{color:#ff6a6a;font-size:11px}.pm{color:#6adfff;font-size:11px}
 #coin{margin-left:auto;display:flex;align-items:center;gap:5px;font:8px 'Press Start 2P',monospace;color:#f2d230;white-space:nowrap}
-#coin small{font:6px 'Press Start 2P',monospace;color:var(--mu)}
+#coin small{font:6px 'Press Start 2P',monospace;color:var(--mu)}#coin small b{font:9px/1 monospace;color:#e9c6ff;margin-left:3px}
 .coin{width:15px;height:15px;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 35% 30%,#ffe58a,#d6a732 55%,#7a5518);border:2px solid #4a3410;box-shadow:inset 0 0 0 2px #b8861f}
 #skillHint{margin:4px 0;padding:7px 9px;border:1px solid #b8861f;background:rgba(10,17,23,.94);color:#e8f4f2;font-size:10px;line-height:1.4}
 #skillHint[hidden]{display:none}

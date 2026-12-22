@@ -1,5 +1,6 @@
 // Itens na viagem: o que o jogador já tem, sorteio para salas e lojas, e a recompensa do chefe.
 import { itemIconHTML } from './art/canvas.js';
+import { CONFIG_LOOT } from './config.js';
 import { ITEMS, ITEM_BY_NAME, mdesc } from './data/items.js';
 import { G, secOf } from './state.js';
 import { tierFraction } from './story/difficulty.js';
@@ -39,19 +40,29 @@ export function rollShopItems(r, count) {
   return list;
 }
 
-// Recompensa do chefe, direto na mochila. História e primeira vitória do Arcade: o item épico.
-// Vitórias seguintes do Arcade: um item forte por ciclo. Devolve o nome do item, para a tela de vitória anunciar.
-export function grantBossReward() {
-  const taken = takenItems();
-  let it = null;
-  if (G.mode === 'historia' || G.cy === 0) it = ITEMS.find((i) => i.tier === 'epico' && !taken.has(i.n)) || null;
-  else { const pool = ITEMS.filter((i) => i.tier === 'forte' && !taken.has(i.n)); it = pool.length ? pool[rnd(pool.length)] : null; }
-  if (it) G.inv.push(it);
-  return it ? it.n : null;
+// Item forte para o chão da sala de um miniboss (ou null, se o jogador já tem todos). É a única origem dos itens fortes.
+export function rollStrongItem() {
+  const taken = takenItems(), pool = ITEMS.filter((i) => i.tier === 'forte' && !taken.has(i.n));
+  return pool.length ? pool[rnd(pool.length)] : null;
 }
 
-// Trecho da tela de vitória que anuncia o item do chefe.
+// Recompensa do chefe. História e primeira vitória do Arcade: o item épico, direto na mochila.
+// Vitórias seguintes do Arcade: uma pilha de dobrões que cresce com o ciclo.
+// Devolve o nome do item ou a quantidade de dobrões, para a tela de vitória anunciar.
+export function grantBossReward() {
+  if (G.mode === 'historia' || G.cy === 0) {
+    const taken = takenItems(), it = ITEMS.find((i) => i.tier === 'epico' && !taken.has(i.n));
+    if (it) { G.inv.push(it); return it.n; }
+    if (G.mode === 'historia') return null;
+  }
+  const gold = CONFIG_LOOT.bossGold + CONFIG_LOOT.bossGoldPerCycle * G.cy;
+  G.gold += gold;
+  return gold;
+}
+
+// Trecho da tela de vitória que anuncia a recompensa do chefe.
 export function bossLootHTML() {
+  if (typeof G.bossLoot === 'number') return `<p>Você recebeu <b>${G.bossLoot} dobrões</b> do tesouro do capitão.</p>`;
   const it = ITEM_BY_NAME[G.bossLoot];
   return it ? `<p>Você recebeu ${itemIconHTML(it)}<b>${it.n}</b><br><small>${mdesc(it)} · está na mochila.</small></p>` : '';
 }

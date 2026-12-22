@@ -2,11 +2,12 @@
 import { autoEnd } from '../combat.js';
 import { CONFIG_CLASSES } from '../config.js';
 import { CLASSES } from '../data/classes.js';
-import { RN, SECN } from '../data/map.js';
+import { SECN } from '../data/map.js';
+import { roomName } from '../map.js';
 import { draw, mmap } from '../render.js';
 import { renderDeck } from './deck.js';
 import { cardCost } from '../skills.js';
-import { G, attacksPerTurn, secOf } from '../state.js';
+import { G, attacksPerTurn, minisDown, minisTotal, secOf } from '../state.js';
 import { $ } from '../util.js';
 
 function mpBar(){const h=G.h,cost=cardCost(G.hand.skills[G.cardSel==null?0:G.cardSel]||G.hand.skills[0]),pv=G.skillPreview&&G.es.length>0;let s='';
@@ -18,7 +19,7 @@ $('#hpf').style.width=Math.max(0,h.hp/h.max*100)+'%';$('#hpb').classList.toggle(
 mpBar();
 $('#lvlt').textContent=`NV ${h.level}`;$('#xpf').style.width=Math.min(100,h.xp/h.xpNext*100)+'%';
 $('#hpPotCount').textContent=G.pots.hp;$('#mpPotCount').textContent=G.pots.mp;$('#quickItems [data-k="itemHP"]').setAttribute('aria-label',`Usar poção de vida: ${G.pots.hp}`);$('#quickItems [data-k="itemMP"]').setAttribute('aria-label',`Usar poção de mana: ${G.pots.mp}`);
-$('#gold').textContent=G.gold;$('#cyc').textContent=G.mode=='historia'?'A'+G.arc:'C'+(G.cy+1);
+$('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTotal()?` <b title="Guardiões derrotados">☠${minisDown()}/${minisTotal()}</b>`:''):'C'+(G.cy+1),el=$('#cyc');if(el.dataset.s!==cyc){el.innerHTML=cyc;el.dataset.s=cyc}} // no História, o contador de minibosses derrotados
 $('#skillButton').classList.toggle('skill-ready',!!G.skillPreview);renderDeck();$('#atkb').textContent=(G.es.length&&attacksPerTurn()>1)?'⚔'+G.attacksLeft:'';
-$('#mml').textContent=`${SECN[secOf()]} · ${RN[r.t]}${r.t=='shop'?' · LOJA':''}`;
+$('#mml').textContent=`${SECN[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;
 $('#m').innerHTML=G.modal?`<div class="card">${G.modal}</div>`:'';$('#m').hidden=!G.modal}

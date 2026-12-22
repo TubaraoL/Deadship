@@ -6,6 +6,7 @@
 import { CONFIG_MAP, CONFIG_STORY } from '../config.js';
 import { CARDS } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
+import { MINI_IDS } from '../data/foes.js';
 import { levelThen } from '../level.js';
 import { bossLootHTML } from '../loot.js';
 import { enter } from '../map.js';
@@ -65,7 +66,7 @@ export function startArc(classId) {
   g.mode = 'historia'; g.arc = arc;
   if (data.status) applyStatus(g, data.status);
   if (data.checkpoint) applyCheckpoint(g, data.checkpoint);
-  const map = genStoryMap(rnd, CONFIG_STORY);
+  const map = genStoryMap(rnd, CONFIG_STORY, MINI_IDS);
   g.rooms = map.rooms; g.cur = map.start; g.tier = 0; g.maxTier = map.combat;
   if (!data.status) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
   setG(g);
@@ -77,8 +78,9 @@ export function startArc(classId) {
 export function storyPlan(r, pick) {
   const S = CONFIG_STORY;
   if (r.t === 'boss') { r.tier = G.maxTier; return ['capitao', ...Array.from({ length: S.bossMinions }, () => 'marujo')]; }
-  if (r.t !== 'fight' && r.t !== 'double') return [];
+  if (r.t !== 'fight' && r.t !== 'double' && r.t !== 'mini') return [];
   r.tier = G.tier; G.tier++;
+  if (r.t === 'mini') return [r.mini]; // o miniboss luta sozinho e conta como uma sala de combate
   return Array.from({ length: storyEnemyCount(r.t, tierFraction(r.tier, G.maxTier), S, CONFIG_MAP) }, pick);
 }
 
@@ -97,7 +99,7 @@ export function storyArcDone() {
   const store = readStore(), arc = G.arc;
   store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null; writeStore(store);
   G.over = 1;
-  G.modal = `<h2>Arco ${arc} concluído!</h2><p>O CAPITÃO!! Vesbend se desfaz em névoa.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões e poções.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
+  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões e poções.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p><button onclick="showTitle()">Tela inicial</button>`;
   R();
 }
 

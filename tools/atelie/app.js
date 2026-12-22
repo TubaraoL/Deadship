@@ -18,7 +18,7 @@ function el(tag, props = {}, ...filhos) {
 
 // ---------- Valores espelhados de funções do jogo (draw e mmap), que não são dados soltos ----------
 const NOME_COR = { k: 'preto', w: 'branco', s: 'pele', r: 'vermelho', b: 'azul', c: 'ciano', g: 'verde', y: 'amarelo', o: 'laranja', p: 'roxo', d: 'cinza escuro', l: 'cinza claro', n: 'marrom', m: 'rosa' , S: 'pele, sombra', R: 'vermelho, sombra', B: 'azul, sombra', G: 'verde, sombra', Y: 'amarelo, sombra', N: 'madeira, sombra', L: 'metal, sombra', D: 'cinza, sombra', P: 'roxo, sombra', T: 'madeira clara' };
-const COR_SALA = { start: '#3f7a46', fight: '#a8322e', double: '#e0752a', shop: '#c9972b', rest: '#3a7fa0', boss: '#4a2a6a' };
+const COR_SALA = { start: '#3f7a46', fight: '#a8322e', double: '#e0752a', shop: '#c9972b', rest: '#3a7fa0', boss: '#4a2a6a', mini: '#8a2f6a' };
 const PAPEL = { flank: 'cerca o herói', tank: 'avança e segura a frente', ranged: 'ataca de longe' };
 const RARIDADE = { 0: 'de classe', 1: 'comum', 2: 'incomum', 3: 'rara' };
 const FAIXAS = { inicial: 'Inicial', intermediario: 'Intermediário', forte: 'Forte', epico: 'Épico' };
@@ -68,7 +68,7 @@ function linhaTabela(celulas, tag = 'td') {
 function montaResumo() {
   const cartas = Object.values(J.CARDS);
   const dados = [
-    [J.CLASS_IDS.length, 'classes'], [Object.values(J.FOES).filter((f) => !f.boss).length, 'inimigos'],
+    [J.CLASS_IDS.length, 'classes'], [Object.values(J.FOES).filter((f) => !f.boss && !f.mini).length, 'inimigos'], [J.MINI_IDS.length, 'minibosses'],
     [Object.values(J.FOES).filter((f) => f.boss).length, 'chefe'], [J.ITEMS.length, 'itens'],
     [cartas.filter((c) => !c.cls).length, 'cartas'], [Object.keys(PAL).length, 'cores'],
   ];
@@ -120,8 +120,8 @@ function montaInimigos() {
     el('div', { class: 'topo' },
       palco(tela(80, J.SP[f.s]), tela(30, J.SP[f.s], PAL, '#ffffff'), tela(30, J.SP[f.s], PAL, '#ff4a3a')),
       el('div', {}, el('div', { class: 'nome', text: f.n }), el('small', { class: 'mono', text: id }))),
-    f.boss ? el('span', { class: 'selo chefe', text: 'Chefe' }) : null,
-    dl([['Vida', f.hp], ['Ataque', f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Acerto', f.acc + '%'], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
+    f.boss ? el('span', { class: 'selo chefe', text: 'Chefe' }) : f.mini ? el('span', { class: 'selo chefe', text: 'Miniboss' }) : null,
+    dl([['Vida', f.mini ? J.CONFIG_MINI[id].hp.join(' → ') : f.hp], ['Ataque', f.mini ? J.CONFIG_MINI[id].atk.join(' → ') : f.atk], ['Movimento', f.mov], ['Alcance', f.rng], ['Acerto', f.acc + '%'], ['Recompensa', f.bounty + ' dobrões'], ['Papel', PAPEL[f.role] || f.role]]),
     el('p', { class: 'mu', text: 'Branco e vermelho são os clarões de quando o inimigo é atingido.' }))));
 }
 
@@ -170,6 +170,13 @@ function montaCartas() {
 // ---------- Em validação: desenhos novos, ainda fora do jogo ----------
 const V = window.VALIDACAO;
 function montaValidacao() {
+  // Sem desenho à espera de aprovação, a seção fica só com o aviso.
+  if (!V.desenhos.length) {
+    $('#validacaoTitulo').textContent = 'Em validação';
+    $('#validacaoLista').replaceChildren(el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
+    $('#validacaoPalco').hidden = true;
+    return;
+  }
   $('#validacaoTitulo').textContent = 'Em validação: ' + V.titulo;
   const claroes = (linhas) => [tela(48, linhas, PAL, '#ffffff'), tela(48, linhas, PAL, '#ff4a3a')];
   $('#validacaoLista').replaceChildren(...V.desenhos.map((d) => el('article', { class: 'ficha' },
@@ -197,6 +204,9 @@ const TELAS = [
   ['Abertura', 'titulo-historia-concluido', 'Inicial · arco concluído', 'screens/title.js', 'renderStoryBlock'],
   ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
   ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
+  ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
+  ['Em jogo', 'miniboss-arcade', 'Miniboss no Arcade', 'arcade-map.js e render.js', 'genArcadeMap e mmap'],
+  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
   ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
@@ -207,6 +217,7 @@ const TELAS = [
   ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
   ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
   ['Fim de sala e de viagem', 'ciclo', 'Ciclo concluído', 'combat.js', 'cycleDone'],
+  ['Fim de sala e de viagem', 'ciclo-dobroes', 'Ciclo concluído · dobrões', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
   ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
 ].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
@@ -252,7 +263,7 @@ function sorteiaMapa() {
     for (const [dc, dr] of [[1, 0], [0, 1]]) if (rooms[(c + dc) + ',' + (r + dr)]) cx.fillRect(x + (dc ? C : C / 2 - 4), y + (dr ? C : C / 2 - 4), dc ? G : 8, dr ? G : 8);
     cx.fillStyle = COR_SALA[sala.t]; cx.fillRect(x, y, C, C);
     cx.strokeStyle = '#000'; cx.strokeRect(x + .5, y + .5, C - 1, C - 1);
-    if (sala.t === 'boss') { cx.fillStyle = '#fff'; cx.font = '22px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('☠', x + C / 2, y + C / 2 + 1); }
+    if (sala.t === 'boss' || sala.t === 'mini') { cx.fillStyle = '#fff'; cx.font = '22px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(sala.t === 'boss' ? '☠' : '◆', x + C / 2, y + C / 2 + 1); }
   }));
   const conta = {};
   for (const s of Object.values(rooms)) conta[s.t] = (conta[s.t] || 0) + 1;

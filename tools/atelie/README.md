@@ -23,7 +23,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
-**Em validação:** desenhos novos que ainda não estão no jogo (hoje, os minibosses Midna, Nayru e Luna), com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados.
+**Em validação:** desenhos novos que ainda não estão no jogo, com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados. Aprovado, o desenho vai para `public/js/art/sprites.js` e sai de `validacao.js`; foi o caminho dos minibosses Midna, Nayru e Luna, que hoje estão em "Inimigos". Sem nada à espera, a seção mostra só um aviso.
 
 **Telas e menus:** o jogo de verdade, numa moldura de celular, já colocado na tela escolhida (Nick, tela inicial, menu, equipamentos, loja, fim de viagem e as demais). Ao lado, onde a tela fica no código e os dados de exemplo usados para montá-la. Dá para trocar a classe e a largura da tela. O ranking é uma lista fictícia e nada é gravado no jogo publicado.
 

@@ -3,7 +3,7 @@
 // Letra maiúscula = sombra da cor de mesma letra minúscula; T é a madeira clara.
 export const P={k:'#0b0b0f',w:'#f4f4f4',s:'#f2b98a',r:'#d93a32',b:'#3a6fd8',c:'#5ad2ea',g:'#3fb04a',y:'#f2d230',o:'#ee8a22',p:'#8a44c8',d:'#555b6a',l:'#b9bfcc',n:'#7d4e26',m:'#df5aa0',
  S:'#cf8f5f',R:'#9e2a24',B:'#27509f',G:'#2b7d36',Y:'#c29a1c',N:'#553319',L:'#8a91a1',D:'#353a4b',P:'#5f2e8f',T:'#a8733f'};
-// tarq é o corpo do herói sem as camadas; os outros são inimigos e objetos de cenário.
+// tarq é o corpo do herói sem as camadas; os outros são inimigos, minibosses e objetos de cenário.
 export const SP={
 tarq:[
  "................",
@@ -94,6 +94,61 @@ capitao:[
  ".krrrrrkkrRRRRk.",
  "..kkkkkkkkkkkk..",
  "...kk......kk..."
+],
+// Minibosses da Fase 3 (desenhos aprovados em 22/12/2026): feras quase humanoides, com o elemento de cada uma nos detalhes.
+midna:[
+ "..k..........k..",
+ ".kwk........kwk.",
+ ".kwwkkkkkkkkwwk.",
+ ".kwwwwwwwwwwwwk.",
+ ".kwkbbwwwwbbkwk.",
+ ".kwwkcwwwwckwwk.",
+ ".kwwwwwkkwwwwlk.",
+ ".kwkwkkwwkkwklk.",
+ "kbbbkkkkkkkkbbBk",
+ "kbcbkwwwwwwkbcBk",
+ "kbbBkwwbbwwkbBBk",
+ "kkkkkwwbcwwkkkkk",
+ ".kwlkwwwwwlkwlk.",
+ ".kwlkbbbbbBkwlk.",
+ ".kkkkwwkkwlkkkk.",
+ "....kkkkkkkk...."
+],
+nayru:[
+ ".....k...k......",
+ "....kwk.kwk.....",
+ "....kwwkwwk....w",
+ "....kckwkck....l",
+ "....kwwkwwk...l.",
+ ".....kwkwk....l.",
+ ".kcckccccck..l..",
+ "kcck.kwwwwk..l..",
+ ".kk.klwccwk.l...",
+ "....klwwwwwwyy..",
+ "....klwwwwkkkk..",
+ "....klcccck.....",
+ "....kkwkkwk.....",
+ ".....kwkkwk.....",
+ ".....kwkkwk.....",
+ ".....kkkkkk....."
+],
+luna:[
+ "..k..........k..",
+ ".kDk........kDk.",
+ ".kDDkkkkkkkkDDk.",
+ ".kDDDDDDDDDDDDk.",
+ ".kDyyDDDDDDyyDk.",
+ ".kDkoDDDDDDokDk.",
+ "..kDDDdkkdDDDk..",
+ "..kDwDwDDwDwDk..",
+ "kTnNkkkkkkkknnNk",
+ "knonkDDDDDDknoNk",
+ "kNnNkDDyyDDkNnNk",
+ "kkkkkDDoyDDkkkkk",
+ ".kDdkDDDDDdkDdk.",
+ ".kTnkNnnnnNkTnk.",
+ ".kkkkDDkkDdkkkk.",
+ "....kkkkkkkk...."
 ],
 barril:[
  "................",

@@ -21,10 +21,19 @@ export const CONFIG_LEVEL={xpBase:50,xpStep:25,xpPerKill:20,hp:8,dmg:1,milestone
 // Dificuldade dinâmica ("heat"): sala limpa sem sofrer dano -> sobe; sala sofrida -> desce. Afeta quantidade, vida e dano dos inimigos.
 export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:-3,max:10,countPerHeat:.5,baseHpPct:10,hpPctPerHeat:10,atkHeatStep:3}; // BALANCE
 export const CONFIG_CARDS={manaPerRoom:2,dropsPerRoom:1,doubleDrops:2,rarity:{1:60,2:30,3:10}}; // BALANCE  mana recuperada ao limpar uma sala
-export const CONFIG_FOES={marujo:{mov:2,acc:95,bounty:3,role:'flank'},craca:{mov:1,acc:90,bounty:4,role:'tank'},canh:{mov:1,acc:85,bounty:5,role:'ranged'},capitao:{mov:1,acc:95,bounty:15,role:'tank'}}; // BALANCE  role: papel em grupo
+export const CONFIG_FOES={marujo:{mov:2,acc:95,bounty:3,role:'flank'},craca:{mov:1,acc:90,bounty:4,role:'tank'},canh:{mov:1,acc:85,bounty:5,role:'ranged'},capitao:{mov:1,acc:95,bounty:15,role:'tank'},
+ midna:{mov:2,acc:95,bounty:12,role:'tank'},nayru:{mov:4,acc:95,bounty:12,role:'flank'},luna:{mov:2,acc:95,bounty:12,role:'tank'}}; // BALANCE  role: papel em grupo
 // Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
 export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
  enemies:[3,5],hpAdd:[0,5],atkAdd:[0,1],accEnd:100,movBonus:1,movFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras, acerto final e +movimento no trecho final
  bossHpAdd:18,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
+// Minibosses (Fase 3A). Vida e dano vão do primeiro ao último tier do arco e já são os números que aparecem no jogo
+// (não recebem o acréscimo de CONFIG_DIFF.baseHpPct). No Arcade a mesma tabela segue o ciclo: ciclo 1 = começo,
+// ciclo 2 = meio, ciclo 3 = fim; depois disso crescem a cada ciclo. A sala é dimensionada como se tivesse roomWeight inimigos.
+export const CONFIG_MINI={midna:{hp:[20,32],atk:[3,4]},nayru:{hp:[12,20],atk:[2,3]},luna:{hp:[16,26],atk:[3,4]}, // BALANCE
+ arcadeFullCycle:2,hpPerCycle:6,atkEveryCycles:2,roomWeight:4};                                             // BALANCE
+// Dobrões que substituem um item: pilha do Vesbend no Arcade depois da primeira vitória (base + por ciclo)
+// e pilha do miniboss quando o jogador já tem todos os itens fortes.
+export const CONFIG_LOOT={bossGold:50,bossGoldPerCycle:10,miniGold:30}; // BALANCE

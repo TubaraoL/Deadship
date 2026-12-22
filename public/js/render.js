@@ -6,7 +6,7 @@ import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS, FLR } from './data/map.js';
 import { H, T, W } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
-import { G, mapCols, reach, secOf } from './state.js';
+import { G, doorLocked, mapCols, reach, secOf } from './state.js';
 import { $, now } from './util.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
@@ -50,6 +50,14 @@ const TIER_GLOW={inicial:'255,255,255',intermediario:'95,209,110',forte:'178,122
 function drawItemAt(X,Y,name,pop){const ic=itemIcon(name),it=ITEM_BY_NAME[name];if(!ic)return;cx.save();cx.translate(X+T/2,Y+T/2);cx.scale(pop,pop);
  const rgb=TIER_GLOW[it&&it.tier]||TIER_GLOW.inicial,gl=cx.createRadialGradient(0,0,2,0,0,24);gl.addColorStop(0,`rgba(${rgb},.6)`);gl.addColorStop(1,`rgba(${rgb},0)`);cx.fillStyle=gl;cx.fillRect(-26,-26,52,52);
  cx.drawImage(ic.c,-16,-16,32,32);cx.restore()}
+// Portal: abre no chão, puxa o miniboss para dentro (ele encolhe e afunda) e fecha. `p` vai de 0 a 1.
+function drawPortal(f,p){const X=f.x*T+T/2,Y=f.y*T+31,open=Math.min(1,p/.2,(1-p)/.15),pull=Math.min(1,Math.max(0,(p-.15)/.6)),n=now();
+ cx.save();cx.fillStyle='#12061f';cx.beginPath();cx.ellipse(X,Y,19*open,8*open,0,0,7);cx.fill();
+ cx.strokeStyle=`rgba(178,122,255,${.9*open})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(X,Y,19*open,8*open,0,0,7);cx.stroke();
+ cx.strokeStyle=`rgba(90,210,234,${.75*open})`;cx.lineWidth=2;const a=n/130;cx.beginPath();cx.ellipse(X,Y,11*open,4.5*open,0,a,a+3.4);cx.stroke();
+ const s=1-pull;if(s>.03){const w=T*s;cx.globalAlpha=.35+.65*s;cx.drawImage(CV[f.s],X-w/2,Y+3-w*(1-pull*.25),w,w);cx.globalAlpha=1}
+ for(let i=0;i<6;i++){const g=a*1.7+i*Math.PI/3,r=(22-14*pull)*open;cx.fillStyle=`rgba(216,180,255,${.8*open})`;cx.fillRect(X+Math.cos(g)*r-1.5,Y+Math.sin(g)*r*.42-1.5-pull*6,3,3)}
+ cx.restore()}
 function statusIcons(e){const X=e.vx*T,Y=e.vy*T,n=now();
  if(e.stun>0){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
  if(e.slow){cx.strokeStyle='#9fe8ff';cx.lineWidth=2;const sx=X+T-10,sy=Y+10;for(let a=0;a<3;a++){const g=a*Math.PI/3;cx.beginPath();cx.moveTo(sx-Math.cos(g)*6,sy-Math.sin(g)*6);cx.lineTo(sx+Math.cos(g)*6,sy+Math.sin(g)*6);cx.stroke()}}}
@@ -80,11 +88,15 @@ if(G.turn=='p'){const ar=attackCells();for(const key of ar){const[x,y]=key.split
 const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle='rgba(95,209,110,.13)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(95,209,110,.88)';cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
 }
 for(const d of G.doors){const X=d.x*T,Y=d.y*T;cx.fillStyle='#000';cx.fillRect(X+2,Y+2,T-4,T-3);
-if(lk){cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44';cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
+if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadeado dourado, até os três minibosses caírem
+ cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44';cx.fillRect(X+4,Y+8,T-8,4);cx.fillRect(X+4,Y+30,T-8,4);
+ cx.strokeStyle='#d9b459';cx.lineWidth=3;cx.strokeRect(X+15.5,Y+12.5,9,9);cx.fillStyle='#f2d230';cx.fillRect(X+12,Y+18,16,11);cx.fillStyle='#1a110a';cx.fillRect(X+19,Y+21,2,5)}
+else if(lk){cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44';cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
 else{cx.fillStyle='#10242e';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle='#8ff';cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
 if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='mer'?'mercador':(rm.used?'redeU':'rede')],X,Y,T,T)}
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
+for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
 for(const f of FX)if(f.k=='ghost'){const p=(n-f.t)/f.d;cx.globalAlpha=Math.max(0,.8*(1-p));cx.drawImage(WH[f.s],f.x*T,f.y*T-p*16,T,T);cx.globalAlpha=1}
 for(const e of G.es){const[X,Y]=drawU(e);statusIcons(e);
 if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,T-4,T-4)}
@@ -109,18 +121,23 @@ cx.font='bold 22px monospace';cx.textAlign='center';
 for(const f of FL){const a=(n-f.t)/900,X=f.x*T+T/2,Y=f.y*T+14-a*16;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
 cx.setTransform(1,0,0,1,0,0);
 if(busy||FX.length||FL.length)kick()}
-// Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada ou a do chefe).
-const roomColor=r=>r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';
-const roomKnown=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return r.visited||r.t=='boss'||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
+// Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada, a do chefe ou a da porta trancada).
+// Sala de miniboss: no Arcade aparece desde o início do ciclo; no História, só depois de descoberta. Derrotado, o símbolo fica apagado.
+const miniShown=r=>r.t=='mini'&&(r.visited||G.mode!='historia');
+const roomColor=r=>miniShown(r)?(r.cleared?'#7a8b5a':'#8a2f6a'):r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';
+const roomKnown=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return r.visited||r.t=='boss'||r.lock||miniShown(r)||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
+const roomMark=r=>r.t=='boss'?'☠':miniShown(r)?'◆':'';
 // Minimapa: mostra 6 colunas. No navio comprido do História, a janela acompanha o jogador.
 export function mmap(){mm.clearRect(0,0,108,54);const off=Math.max(0,Math.min(mapCols()-6,+G.cur.split(',')[0]-2));
-for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(c<off||c>=off+6||!roomKnown(k))continue;const X=(c-off)*18,Y=rw*18;
+for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(c<off||c>=off+6||!roomKnown(k))continue;const X=(c-off)*18,Y=rw*18,mark=roomMark(r);
 mm.fillStyle=roomColor(r);mm.fillRect(X+1,Y+1,16,16);
-if(r.t=='boss'){mm.fillStyle='#fff';mm.font='10px monospace';mm.fillText('☠',X+3,Y+13)}
+if(mark){mm.fillStyle=r.t=='mini'&&r.cleared?'rgba(255,255,255,.4)':'#fff';mm.font='10px monospace';mm.fillText(mark,X+(r.t=='boss'?3:5),Y+13)}
+if(doorLocked(k)){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+6.5,Y+4,5,5);mm.fillStyle='#1a110a';mm.fillRect(X+4,Y+7,10,7)} // cadeado
 if(k==G.cur){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+2,Y+2,14,14)}}}
 // Mapa completo, para o menu: uma grade com as mesmas cores do minimapa.
 export function fullMapHTML(){const cols=mapCols();let h=`<div class="fullmap" style="grid-template-columns:repeat(${cols},1fr)">`;
- for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];h+=r&&roomKnown(k)?`<i class="${k==G.cur?'cur':''}" style="background:${roomColor(r)}">${r.t=='boss'?'☠':''}</i>`:'<i class="none"></i>'}
- return h+'</div><small>Verde: entrada · vermelho: combate · laranja: sala dupla · amarelo: loja · azul: redes · roxo: chefe · claro: ainda não visitada.</small>'}
+ for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];if(!r||!roomKnown(k)){h+='<i class="none"></i>';continue}
+  const mark=doorLocked(k)?'🔒':roomMark(r);h+=`<i class="${k==G.cur?'cur':''}" style="background:${roomColor(r)}">${r.t=='mini'&&r.cleared?`<span style="opacity:.4">${mark}</span>`:mark}</i>`}
+ return h+'</div><small>Verde: entrada · vermelho: combate · laranja: sala dupla · amarelo: loja · azul: redes · roxo ☠: chefe · vinho ◆: guardião (apagado depois de derrotado) · 🔒: porta trancada · claro: ainda não visitada.</small>'}
 export const setFX=v=>{FX=v};
 export const setFL=v=>{FL=v};

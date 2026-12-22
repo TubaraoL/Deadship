@@ -24,17 +24,28 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 - A classe é escolhida ao começar a história e vale até o fim. "Recomeçar a história do zero" pede confirmação, apaga o progresso da história e libera a escolha de classe.
 - A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluí-lo, a aba mostra o arco concluído e o próximo como "em breve".
 - O mapa do arco é um navio comprido, numa grade de 12×3 com 20 a 28 salas: entrada na proa, chefe na popa e, em cada metade, uma loja, um descanso e uma sala dupla. O mapa é sorteado a cada tentativa e revelado conforme o jogador explora.
+- A popa é fixa e em linha: porta trancada, Loja final e chefe. A Loja final e a sala do chefe aparecem no mapa desde o início.
 - O minimapa mostra 6 colunas e acompanha o jogador; o mapa completo fica na aba "Mapa" do menu.
-- A dificuldade sobe um nível ("tier") a cada sala de combate nova. Entrada, lojas, descansos e salas revisitadas não contam. O chefe usa sempre o tier máximo. A primeira sala equivale ao começo do Arcade; a última, ao fim do 2º ciclo do Arcade, com inimigos que acertam sempre e andam uma casa a mais no terço final. A dificuldade que reage ao desempenho ("calor") não vale no História.
+- A dificuldade sobe um nível ("tier") a cada sala de combate nova, incluindo as salas de miniboss. Entrada, lojas (também a Loja final), descansos e salas revisitadas não contam. O chefe usa sempre o tier máximo. A primeira sala equivale ao começo do Arcade; a última, ao fim do 2º ciclo do Arcade, com inimigos que acertam sempre e andam uma casa a mais no terço final. A dificuldade que reage ao desempenho ("calor") não vale no História.
 - Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
 - Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
+
+## Minibosses
+- São três: Midna (água), Nayru (ar) e Luna (terra). Cada um luta sozinho, numa sala própria, e por enquanto se comporta como um inimigo comum; a mecânica própria de cada um vem depois.
+- Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 20 a 32 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 12 a 20 e de 2 a 3, com 4 de movimento; Luna de 16 a 26 e de 3 a 4, com 2 de movimento.
+- No História, há um miniboss em cada terço do navio (proa, meio e popa), em ordem sorteada. A sala só ganha o símbolo no mapa depois de descoberta, e o símbolo fica apagado quando ele é derrotado.
+- No História, a entrada da Loja final fica trancada até os três caírem. Tentar passar antes mostra "A porta só abre com os três guardiões derrotados (1/3)". O painel mostra o contador "☠ 1/3" ao lado do arco.
+- No Arcade, cada ciclo tem um miniboss opcional, sorteado sem repetir até os três terem aparecido. A sala aparece no mapa desde o começo do ciclo e nunca é passagem obrigatória: o chefe, a loja e o descanso são sempre alcançáveis sem ela. Não há contador nem porta trancada.
+- No Arcade, a força segue o ciclo: ciclo 1 com os números iniciais, ciclo 2 com os do meio, ciclo 3 com os finais e, depois disso, crescendo a cada ciclo. A dificuldade que reage ao desempenho não muda o miniboss.
+- Ao ser derrotado, o miniboss é puxado por um portal que se abre no chão e deixa um item forte que o jogador ainda não tem. Se o jogador já tem todos, deixa dobrões.
+- No História, o Vesbend também some pelo portal no fim do arco. No Arcade, ele continua se desfazendo em névoa.
 
 ## Itens e recompensas
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
 - São 41 itens, em quatro faixas: 12 iniciais, 16 intermediários, 12 fortes e 1 épico. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e no épico. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
 - Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
 - A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; por ciclo no Arcade).
-- Itens fortes e o épico nunca aparecem na loja nem em sala comum. O chefe entrega o item direto na mochila, anunciado na tela de vitória: o épico no História e na primeira vitória do Arcade; um forte por ciclo nas vitórias seguintes do Arcade.
+- Itens fortes e o épico nunca aparecem na loja nem em sala comum. O item forte só vem de miniboss. O chefe entrega o épico direto na mochila, anunciado na tela de vitória, no História e na primeira vitória do Arcade; nas vitórias seguintes do Arcade, ele dá uma pilha de dobrões que cresce com o ciclo.
 - No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, carta. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões, vida e mana.
 - O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
 - No Arcade, as salas continuam deixando só cartas.

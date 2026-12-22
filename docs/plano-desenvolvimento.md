@@ -10,33 +10,30 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ### Onde estamos
 - O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **0, 1, 2A e 2B** estão revisadas e com as regras fechadas. As fases **1, 0, 2A e 2B** estão implementadas.
+- As fases **1, 0, 2A, 2B e 3A** estão implementadas na `feat/beta0.1`.
 - O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
 - A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
 - A **Fase 3** foi revisada em 22/12/2026 e dividida em três, todas com as regras fechadas: 3A (estrutura dos minibosses), 3C (regras de combate com dados) e 3B (mecânicas dos minibosses), nessa ordem.
+- A **Fase 3A foi implementada em 22/12/2026:** Midna, Nayru e Luna estão no jogo, nos dois modos, com a porta trancada, o contador, o portal e o item forte. Os desenhos saíram da validação do ateliê e estão em `public/js/art/sprites.js`.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- Os **desenhos de Midna, Nayru e Luna foram aprovados em 22/12/2026.** Estão em `tools/atelie/validacao.js` (seção "Em validação" do ateliê) e ainda não entraram no jogo.
-- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, os desenhos em validação e a seção "Telas e menus", que mostra o jogo de verdade em cada tela.
+- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, a seção "Em validação" (vazia no momento) e a seção "Telas e menus", que mostra o jogo de verdade em cada tela, já com as cenas de miniboss e de porta trancada.
 
 ### Próximo passo
-**Implementar a Fase 3A** (estrutura dos minibosses). Nada dela foi escrito ainda. As regras estão na seção "Fase 3A", mais abaixo. Roteiro sugerido:
+**Implementar a Fase 3C** (regras de combate com dados). Nada dela foi escrito ainda. As regras estão fechadas na seção "Fase 3C", mais abaixo. Ela entra em quatro etapas, cada uma jogável e com o seu commit:
 
-1. **Arte:** levar os três desenhos de `tools/atelie/validacao.js` para `public/js/art/sprites.js` e esvaziar a lista de validação do ateliê.
-2. **Dados:** os três minibosses em `data/foes.js` e `CONFIG_FOES`; a tabela de força da 3A em `CONFIG_STORY`. Na 3A eles usam o comportamento comum dos inimigos.
-3. **História:** em `story/map.js`, um miniboss por terço do navio e a popa fixa (porta trancada → Loja → Chefe); ampliar o teste do mapa em `test/story.test.ts`.
-4. **Arcade:** em `map.js` (`genMap`), um miniboss opcional por ciclo, numa sala fora do caminho obrigatório e visível no mapa desde o início.
-5. **Recompensa:** item forte no chão ao derrotar o miniboss. No Arcade, o Vesbend passa a dar o épico na primeira vitória e dobrões nas seguintes (`grantBossReward`, em `loot.js`).
-6. **Tela:** portal na derrota (`render.js`), contador "☠ 1/3" no painel (`screens/hud.js`), símbolo do miniboss no mapa e cadeado na porta.
-7. **Ateliê:** se surgir tela nova, uma cena em `tools/atelie/cena.js`.
-8. Validar no navegador, atualizar os docs e entregar o comando de commit.
+1. **Turno com recursos independentes:** movimento, ataque básico e uma carta de ação por turno, sem um consumir o outro. O turno só passa quando faltam recursos ou alvos (`combat.js`, `skills.js`, `screens/hud.js`).
+2. **Dados:** dado de cada combatente, ataque com vantagem, erro com 1, defesa rolada, crítico e a apresentação das rolagens. A chance de acerto deixa de existir e o que dependia dela muda (Provocação, Barril de Rum, terço final do História). O dado do herói vira status e sobe a cada chefe.
+3. **Contra-ataque**, para os dois lados.
+4. **Bloqueio/Esquiva.**
 
-Depois da 3A, nesta ordem:
-- **Fase 3C** (regras de combate com dados), em quatro etapas.
+Ao fechar a 3C, copiar as regras para `docs/regras-de-combate.md`.
+
+Depois da 3C, nesta ordem:
 - **Fase 3B** (mecânicas dos minibosses), já no combate definitivo.
 - Revisar as fases 4 a 7, uma a uma, por rodada de perguntas.
 - Antes do PR da `feat/beta0.1` para a `main`: jogar um arco inteiro do História e algumas viagens do Arcade, e conferir o preview da Vercel no celular.
 
-A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
+A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos, minibosses e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -47,11 +44,12 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 2 | Fase 0 — Progresso salvo, Nick lembrado, abas de modo, instalar (implementada) | `feat/beta0.1` | — |
 | 3 | Fase 2A — Modo História ativado (implementada) | `feat/beta0.1` | Fase 0 |
 | 4 | Fase 2B — Recompensas e itens (implementada) | `feat/beta0.1` | Fase 2A |
-
-Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
+| 5 | Fase 3A — Estrutura dos minibosses (implementada) | `feat/beta0.1` | Fases 2A e 2B |
+| 6 | Fase 3C — Regras de combate com dados | `feat/beta0.1` | Fase 3A |
+| 7 | Fase 3B — Mecânica de cada miniboss | `feat/beta0.1` | Fase 3C |
 
 ### Estrutura em módulos (feita em 22/12/2026)
-- O arquivo único foi dividido em 29 módulos ES em `public/js/`, com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
+- O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 36, com os do Modo História e o sorteio do mapa do Arcade), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
 - Foi uma mudança mecânica: cada função foi movida como estava. A descrição dos módulos e as regras de convivência estão em `docs/architecture.md`.
 - Passos seguintes possíveis, ainda não decididos: Vite e TypeScript, se os módulos sem build ficarem pequenos para o projeto; trocar os `onclick` das janelas por eventos ligados no código; reduzir o estado global `G`.
 - Um motor de jogo (Phaser e parecidos) foi avaliado e descartado por ora: o jogo é por turnos, em grade, com muita interface em HTML.
@@ -65,22 +63,25 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - **Validação:** primeiro um lote piloto de três desenhos (Guerreiro, Marujo e barril), mostrado no ateliê ao lado da versão atual. Os outros só são desenhados depois da aprovação do estilo.
 - **Ordem seguida:** ateliê e lote piloto → restante da arte → arte nova no jogo → Fase 2A → Fase 2B (ícones e bota).
 
-### Limites do jogo até a Fase 3A entrar
-- **Sem minibosses ainda:** no Arco 1 o chefe fica acessível direto, sem a porta trancada. O fim do arco mostra a tela provisória "Arco 1 concluído".
-- **Itens fortes no História:** eles só caem de miniboss, então só aparecem a partir da Fase 3. Até lá, o História entrega iniciais, intermediários e o épico do Vesbend. No Arcade, o Vesbend dá um forte por ciclo depois da primeira vitória; na 3A o forte passa a vir do miniboss opcional.
+### Limites do jogo até as próximas fases
+- **Minibosses sem mecânica própria:** até a Fase 3B, Midna, Nayru e Luna lutam como inimigos comuns fortes. A Nayru ataca uma vez por turno, não duas.
+- **Combate ainda sem dados:** até a Fase 3C, o dano é fixo e só os inimigos erram, por porcentagem.
+- **Fim do arco:** a tela "Arco 1 concluído" é provisória.
 - **Lista de itens:** é implementada como está em `tools/atelie/rascunhos.json`. A revisão do autor pode ajustar nomes e números depois, sem mudar a estrutura.
 
 ### O que ainda está em aberto
 - **Fases 4 a 7:** todas as "Decisões em aberto" listadas em cada fase. Ainda não foram revisadas.
 - **Lista de itens:** aguarda a revisão do autor do jogo (nomes, efeitos e preços). Mudou algo no ateliê, é só rodar `npm run atelie:itens`.
-- **Números de balanceamento** (curva do História, força dos minibosses, pesos dos efeitos de item, valores da 3C): são ponto de partida e só se confirmam jogando.
+- **Números de balanceamento** (curva do História, força dos minibosses, dobrões do Vesbend no Arcade, pesos dos efeitos de item, valores da 3C): são ponto de partida e só se confirmam jogando.
+- **Dança do Bardo contra miniboss:** hoje funciona, porque só o Vesbend é imune. Com o miniboss sozinho na sala, a habilidade pode pesar demais; fica para decidir jogando ou na 3B.
 - **Não testado em aparelho de verdade:** nada desta leva foi conferido no preview da Vercel nem num celular.
+- **Não jogado de ponta a ponta:** a 3A foi conferida por cenários montados no navegador, não por um arco ou ciclo inteiro jogado.
 
 ### Como o trabalho é feito
 - **Uma branch só até o lançamento: `feat/beta0.1`.** Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
 - **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
 - **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
-- **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`.
+- **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`. O `npm test` grava nessa branch pelo teste de integração; para rodar só os testes sem banco: `node --import tsx --test "test/**/*.test.ts"`.
 - **Arte e itens novos** são preparados no Ateliê (`npm run atelie`) antes de entrar no código.
 
 ## Registro do que já foi feito
@@ -102,6 +103,7 @@ Depois da 2B: revisar a Fase 3 e seguir a revisão fase a fase.
 - Catálogo da arte e dos dados atuais do jogo, lidos direto do código.
 - Bancada para desenhar sprites de 10×10 e montar itens, com a régua de poder e preço.
 - Lista dos **41 itens** (40 mais o épico do Vesbend), cada um com ícone em pixel art e o brilho da faixa.
+- Seção "Em validação" para desenhos novos (por onde passaram os minibosses) e seção "Telas e menus", com o jogo de verdade em 25 telas.
 
 ## Visão geral
 
@@ -422,21 +424,23 @@ do CAPITÃO!! Vesbend
 
 ## Fase 3 — Minibosses, portal e porta do chefe
 
-**Status:** revisada em 22/12/2026 e dividida em três, todas com as regras fechadas. A ordem é 3A, 3C e 3B. Nenhuma foi implementada.
+**Status:** revisada em 22/12/2026 e dividida em três, todas com as regras fechadas. A ordem é 3A, 3C e 3B. A 3A está implementada; a 3C e a 3B, não.
 
 **Objetivo:** o Arco 1 ganha a estrutura completa: achar e derrotar os três minibosses abre a porta para a Loja e o chefe. No Arcade, o miniboss é um desafio opcional para quem quer uma build melhor.
 
 ### Fase 3A — Estrutura dos minibosses
+
+**Status:** implementada em 22/12/2026.
 
 **Os três**
 - **Direção de arte (22/12/2026):** são minibosses e precisam parecer chefes, dar medo. Não precisam ser fiéis ao animal: são feras quase humanoides, de pé, com o elemento de cada uma nos detalhes.
 - **Midna (água):** fera branca de ombros enormes, olhos azuis acesos, dentes à mostra, ombreiras em onda e o símbolo da água no peito. A mais forte.
 - **Nayru (ar):** figura branca alta e muito fina, de braços normais, empunhando uma rapieira erguida; olhos em fenda com brilho ciano, lenço ao vento e faixa na cor do ar. A mais ágil.
 - **Luna (terra):** fera **preta** e corpulenta, olhos em brasa, presas, ombreiras e manoplas de pedra rachada com brilho de lava e uma runa no peito.
-- Desenhados em 16×16 no ateliê (seção "Em validação", arquivo `tools/atelie/validacao.js`) e aprovados antes de entrar no jogo.
+- Desenhados em 16×16 no ateliê, aprovados em 22/12/2026 e levados para `public/js/art/sprites.js`.
 - Na 3A eles entram como inimigos fortes com o comportamento comum; a mecânica própria é a 3B.
 
-**Força** (do primeiro ao último tier do arco; os números vão para `CONFIG_STORY`)
+**Força** (do primeiro ao último tier do arco; os números estão em `CONFIG_MINI`, em `config.js`)
 
 | Miniboss | Vida | Dano | Movimento |
 |---|---|---|---|
@@ -468,9 +472,26 @@ do CAPITÃO!! Vesbend
 - É uma animação, no lugar do "fantasma" branco: um portal se abre no chão e puxa o miniboss. Vale nos dois modos.
 - O Vesbend também some pelo portal no fim do Arco 1, só no História. No Arcade ele continua se desfazendo em névoa.
 
-**Onde mexe:** `data/foes.js` e `CONFIG_FOES`, `art/sprites.js`, `story/map.js` (salas de miniboss e popa fixa), `map.js` (mapa do Arcade com sala lateral, força do miniboss), `loot.js` (item forte e recompensa do Vesbend), `render.js` (portal, símbolos no mapa, cadeado), `screens/hud.js` (contador).
+**Decisões fechadas na implementação (22/12/2026)**
+- **Tabela de força:** os números da tabela já são os que aparecem no jogo; o miniboss não recebe o acréscimo geral de 10% de vida dos outros inimigos. O acerto vai de 95% a 100%, como o dos demais, e o movimento não muda ao longo do arco.
+- **Papel em grupo:** Midna e Luna avançam de frente (como a Craca); a Nayru cerca (como o Marujo).
+- **Sala:** tem o tamanho de uma sala de quatro inimigos (8×6), com barris e espinhos, e rende 12 dobrões de recompensa além do prêmio da sala.
+- **Posição no História:** os minibosses são colocados antes das salas de apoio, para nunca faltar sala. Na proa, ficam fora das duas primeiras colunas quando há escolha. Na segunda metade do navio, a loja comum fica longe da Loja final.
+- **Popa:** a coluna da Loja final só tem a própria loja; a sala antes dela é a única entrada. Com a porta trancada, o herói não sai do lugar e aparece o aviso; no tabuleiro a porta mostra um cadeado dourado e, no mapa, a Loja final mostra um cadeado.
+- **Mapa:** sala de miniboss em cor vinho com o símbolo ◆; derrotado, a sala fica na cor de sala limpa e o símbolo, apagado.
+- **Arcade, sala lateral:** a regra adotada é mais forte que "fora do único caminho até o chefe": sem a sala do miniboss, todas as outras salas continuam alcançáveis, então a loja e o descanso também nunca ficam atrás dele.
+- **Arcade, força além do ciclo 3:** +6 de vida por ciclo e +1 de dano a cada dois ciclos. O "calor" não muda o miniboss.
+- **Recompensa:** só o item forte, sem carta junto, nos dois modos. Com todos os fortes já em mãos, caem 30 dobrões.
+- **Vesbend no Arcade:** depois da primeira vitória, dá 50 dobrões mais 10 por ciclo (60 no ciclo 2, 70 no ciclo 3).
+- **Portal:** dura cerca de 1 segundo. A sala só é dada como limpa, e as janelas de nível ou de fim de arco só abrem, depois que ele fecha.
+- **Dança do Bardo:** funciona contra miniboss (só o Vesbend é imune). Ver "O que ainda está em aberto".
 
-**Como validar:** os três sempre presentes e alcançáveis no História; porta fechada com 2/3 e aberta com 3/3; Loja final sem subir a dificuldade; no Arcade, a sala do miniboss nunca no único caminho até o chefe; item forte no chão ao derrotar; animação do portal; salvar e continuar com 1 ou 2 derrotados.
+**Onde ficou:** `data/foes.js`, `CONFIG_FOES`, `CONFIG_MINI` e `CONFIG_LOOT` (dados e números); `art/sprites.js` (desenhos); `story/map.js` (minibosses por terço e popa fixa); `arcade-map.js` (sorteio do mapa do Arcade, agora função pura, com a sala lateral); `map.js` (força, tamanho da sala, porta trancada); `story/difficulty.js` (`miniFoe`); `combat.js` (portal e espera); `loot.js` e `cards.js` (item forte e dobrões do Vesbend); `render.js` (portal, cadeado e símbolos no mapa); `screens/hud.js` e `screens/menu.js` (contador).
+
+**Validado em 22/12/2026**
+- Testes automáticos: o mapa do História em 300 sorteios (um miniboss por terço, todos alcançáveis sem a porta, chefe só pela Loja final), o mapa do Arcade em 300 sorteios (sala do miniboss nunca obrigatória) e a tabela de força.
+- No navegador, sem banco: força pelo tier e pelo ciclo; portal e espera antes de limpar a sala; item forte no chão; contador 0/3 a 3/3; porta fechada com 1/3 e aberta com 3/3; Loja final sem subir a dificuldade; Vesbend pelo portal no fim do arco; salvar e continuar com 1 derrotado; no Arcade, sala visível desde o início, rodízio dos três em quatro ciclos, épico no ciclo 1 e dobrões nos seguintes.
+- Não validado: um arco ou ciclo jogado de ponta a ponta, celular de verdade e preview da Vercel.
 
 ### Fase 3B — Mecânica própria de cada miniboss
 
