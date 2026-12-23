@@ -13,7 +13,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - O que essa versão tem: novo nome, progresso salvo, jogo em módulos, arte em 16×16, Modo História (Arco 1), 41 itens, os três minibosses com mecânica própria, combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
 - As regras do combate estão em `docs/regras-de-combate.md` e a lore, na seção "História do jogo (lore)" deste arquivo.
 - As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 40 telas.
+- O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 41 telas.
 
 ### O que foi feito em 22/12/2026, em ordem
 1. Fase 1 (novo nome) e Fase 0 (progresso salvo, Nick lembrado, abas de modo).
@@ -771,6 +771,25 @@ As mesmas mecânicas valem no Arcade.
 - **Artefato no meio do console:** mostra dois recursos em gomos, movimento em verde e ataque em azul, e apaga fora de combate. A carta de ação não entra nele.
 - **Botões:** o A fica cinza com o aviso "já atacou" quando o ataque do turno foi usado; o B fica cinza quando a carta do turno foi usada. O texto `»2 ⚔1 ★1` do topo sai.
 - **Protótipo no ateliê, antes do jogo:** três variantes para escolher (orbe dividido ao meio, losango dividido e duas telinhas), cada uma já com o encaixe resolvido, porque sobram só uns 40px entre as setas e os botões.
+
+**Protótipo pronto no ateliê em 22/12/2026, aguardando a escolha do autor.** Seção "Console novo (protótipo)": três molduras com o jogo de verdade, cada uma com uma variante, e seletores de classe, largura (375, 430 e 320 px) e situação (turno cheio, já atacou e já usou a carta, bloqueado, fora de combate).
+- O protótipo fica em `tools/atelie/console-proto.js` e `console-proto.css`, carregados por cima do jogo quando o endereço da moldura tem `console=orbe`, `losango` ou `telas`. Nada em `public/` mudou.
+- Encaixe: as setas no desenho WASD ocupam duas fileiras em vez de três, o que deixa o console uns 50 px mais baixo. Teclas, botões A e B e o artefato encolhem com a largura da tela; em 320 px o console inteiro cabe sem passar da largura (o corte do botão A some).
+- Avisos nos botões: "JÁ ATACOU" no A e "JÁ USOU" no B. Bloqueado, o lado do movimento fica vermelho com um ×.
+- **Primeira rodada de ajustes do autor (22/12/2026), já no protótipo:** botões A e B e setas um pouco menores; console um pouco mais alto; a faixa "CAPITÃO!! VESBEND" sai do console em todas as variantes; o orbe virou dois meios círculos separados por alguns pixels, cheios de verdade (o líquido sobe conforme o que resta, com riscos finos marcando os pontos); o ataque deixou de ser azul, que é a cor da mana, e o ateliê deixa escolher entre laranja, roxo e vermelho; as poções ganharam desenho próprio em pixel art, vermelha para a vida e azul para a mana, no lugar do coração e do losango.
+- Aprovada uma variante: a marcação vai para `public/index.html`, o estilo para `game.css`, a atualização para `screens/hud.js`, e os dois arquivos do protótipo saem.
+- **Segunda rodada:** MOV e ATQ escritos em arco, contornando o topo de cada metade do orbe.
+
+**Aprovado e levado ao jogo em 22/12/2026: o orbe, com o ataque em laranja.** As outras duas variantes e os arquivos do protótipo foram apagados do ateliê.
+- No jogo: marcação em `public/index.html`, estilo em `game.css`, atualização em `screens/hud.js` (`turnOrb`) e os frascos das poções em `art/sprites.js` (`pocaoVida` e `pocaoMana`), usados no painel e na loja.
+- O texto `»2 ⚔1 ★1` do topo, a caveira no meio das setas e a faixa do título do console saíram.
+- O ateliê ganhou a tela "Console · já atacou e já usou a carta" e os frascos na seção de cenário. A versão do cache do app instalado subiu para `v9`.
+
+**Validado em 22/12/2026**
+- Navegador, sem banco, em 375 px: turno cheio, ataque e carta gastos, bloqueado e fora de combate; poções no painel e na loja. Em 320 px o console cabe na largura.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari: console novo fora de combate (orbe apagado, rótulos em arco, poções), entrada numa sala de luta pelas setas (orbe cheio, MOV 2 e ATQ 1) e uso da carta pelo botão B (B cinza com "JÁ USOU").
+- Ateliê: as 41 telas abrem sem erro.
+- Não validado: aparelho de verdade e Android.
 
 ---
 

@@ -97,6 +97,7 @@ const CENAS = {
   'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
   'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
   'cena-vesbend': () => { noAndar(4); Mp.enter(sala('boss'), 'w'); },
+  'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
 

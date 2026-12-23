@@ -9,6 +9,8 @@ export const RD={};
 function sprCanvas(k,col){const c=document.createElement('canvas');c.width=c.height=SP[k].length;const x=c.getContext('2d');
 SP[k].forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch]){x.fillStyle=col||P[ch];x.fillRect(i,j,1,1)}}));return c}
 for(const k in SP){CV[k]=sprCanvas(k);WH[k]=sprCanvas(k,'#ffffff');RD[k]=sprCanvas(k,'#ff4a3a');IMG[k]=CV[k].toDataURL()}
+// Endereço da imagem de um sprite, para usar em <img> (as poções do painel e da loja).
+export const spriteURL=k=>IMG[k];
 // Ícone de um item, desenhado uma vez e guardado: `c` é a imagem para o tabuleiro e `url` serve para as janelas em HTML.
 const iconCache={};
 export function itemIcon(name){if(!iconCache[name]){const rows=ITEM_ART[name];if(!rows)return null;const c=document.createElement('canvas');c.width=c.height=rows.length;const x=c.getContext('2d');

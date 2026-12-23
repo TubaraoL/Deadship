@@ -260,6 +260,26 @@ rede:[
  "................"
 ]};
 SP.redeU=SP.rede.map(r=>r.replace(/b/g,'d').replace(/B/g,'D'));
+// Poções do painel e da loja: o frasco vermelho é a de vida; a de mana é o mesmo desenho com o líquido azul.
+SP.pocaoVida=[
+ "................",
+ "......kkkk......",
+ "......kTNk......",
+ ".....kkkkkk.....",
+ "......kwlk......",
+ "......kwlk......",
+ ".....kwllLk.....",
+ "....krrrrrrk....",
+ "...krwwrrrrRk...",
+ "...krwrrrrrRk...",
+ "...krrrrrrrRk...",
+ "...krrrrrrRRk...",
+ "....kRrrrRRk....",
+ ".....kkkkkk.....",
+ "................",
+ "................"
+];
+SP.pocaoMana=SP.pocaoVida.map(r=>r.replace(/r/g,'b').replace(/R/g,'B'));
 // O herói é montado em camadas de 16×16, de baixo para cima: corpo, bota, armadura, amuleto, escudo, capacete e arma.
 // Cada camada usa '.' como transparência e nunca é suavizada. Nelas, b/B e y/Y são trocadas pelas cores
 // da classe ou do equipamento; no capacete e na arma, l/L também. A bota e o amuleto só entram com o item equipado; o escudo, só no Guerreiro.

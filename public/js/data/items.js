@@ -15,6 +15,6 @@ export const MK={atk:'ATQ',max:'Vida',red:'Redução',mov:'Movimento',maxMp:'MP 
 export { ITEMS, ITEM_ART };
 export const ITEM_BY_NAME=Object.fromEntries(ITEMS.map(it=>[it.n,it]));
 export const RUM={n:'Garrafa de Rum',ic:'🍾',heal:1,p:14};
-export const HP_POTION={n:'Poção de Vida',ic:'♥',potion:'hp',healPct:.4,p:18};
-export const MP_POTION={n:'Poção de Mana',ic:'◆',potion:'mp',restore:3,p:18};
+export const HP_POTION={n:'Poção de Vida',ic:'♥',sp:'pocaoVida',potion:'hp',healPct:.4,p:18};
+export const MP_POTION={n:'Poção de Mana',ic:'◆',sp:'pocaoMana',potion:'mp',restore:3,p:18};
 export const mdesc=it=>it.heal?'Cura 40% da vida':Object.entries(it.m).map(([k,v])=>`+${v} ${MK[k]}`).join(', ');

@@ -15,7 +15,7 @@ const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 
 const TRECHOS = [
   ['const CONFIG_CLASSES=', ';'], ['const CONFIG_MAP=', ';'], ['const CONFIG_HAZARD=', ';'],
   ['const CONFIG_LEVEL=', ';'], ['const CONFIG_DIFF=', ';'], ['const CONFIG_CARDS=', ';'], ['const CONFIG_FOES=', ';'], ['const CONFIG_STORY=', ';'], ['const CONFIG_MINI=', ';'], ['const CONFIG_ARCADE=', ';'], ['const CONFIG_LOOT=', ';'], ['const CONFIG_COMBAT=', ';'],
-  ['const P=', ';'], ['const SP=', ';'], ['SP.redeU=', ';'],
+  ['const P=', ';'], ['const SP=', ';'], ['SP.redeU=', ';'], ['SP.pocaoVida=', ';'], ['SP.pocaoMana=', ';'],
   ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'],
   ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'], ['const MINI_IDS=', ';'],

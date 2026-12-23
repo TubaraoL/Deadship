@@ -4,13 +4,16 @@ Regras do combate de *O Navio Amaldiçoado do CAPITÃO!! Vesbend*, como estão n
 
 ## Turno do jogador
 
-Cada turno tem três recursos independentes, mostrados no painel durante a luta:
+Cada turno tem três recursos independentes, mostrados no console durante a luta:
 
-| Símbolo | Recurso | Quanto |
+| Onde aparece | Recurso | Quanto |
 |---|---|---|
-| » | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
-| ⚔ | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
-| ★ | Carta de ação | 1 por turno, a de classe ou outra da mão |
+| Metade esquerda do orbe (MOV, verde) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
+| Metade direita do orbe (ATQ, laranja) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
+| Botão B | Carta de ação | 1 por turno, a de classe ou outra da mão |
+
+- O orbe enche e esvazia conforme o que resta, com o número em cima; bloqueado, o lado do movimento fica vermelho com um ×. Fora de combate ele apaga.
+- Ataque gasto: o botão A fica cinza, com "JÁ ATACOU". Carta gasta: o botão B fica cinza, com "JÁ USOU".
 
 - Um recurso não gasta o outro. O jogador pode andar, atacar e usar a carta em qualquer ordem.
 - Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.

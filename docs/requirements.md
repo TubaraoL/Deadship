@@ -111,6 +111,9 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Interface e controles
 - A página não dá zoom (pinça, dois toques ou foco em campo de texto) nem atualiza ao ser puxada para baixo. Campos de texto usam letra de 16px ou mais, porque abaixo disso o Safari do iPhone dá zoom ao focar. A rolagem vertical continua.
+- O console tem as setas no desenho do teclado (▲ em cima; ◀ ▼ ▶ embaixo), o orbe do turno no meio e os botões A e B à direita. O orbe são dois meios círculos, com MOV e ATQ escritos em arco por cima: o da esquerda mostra o movimento que resta, em verde, e o da direita, os ataques, em laranja (azul é a cor da mana). Ele apaga fora de combate. Com o ataque do turno gasto, o A fica cinza com "JÁ ATACOU"; com a carta gasta, o B fica cinza com "JÁ USOU".
+- As teclas, os botões e o orbe encolhem com a largura da tela, e o console inteiro cabe em 320 px.
+- As poções têm ícone próprio em pixel art, no painel e na loja: frasco vermelho para a vida e azul para a mana.
 - Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
 - A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
 

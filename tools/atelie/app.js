@@ -130,6 +130,7 @@ function montaCenario() {
     ['barril', 'Barril', 'Obstáculo das salas.'], ['mercador', 'Lojista Espectral', 'Vende itens e poções na loja.'],
     ['rede', 'Redes', 'Descanso: recupera 60% da vida, uma vez.'], ['redeU', 'Redes usadas', 'Como as redes ficam depois do descanso.'],
     ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
+    ['pocaoVida', 'Poção de Vida', 'Ícone do painel e da loja.'], ['pocaoMana', 'Poção de Mana', 'O mesmo frasco, com o líquido azul.'],
     ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
   ];
   $('#cenarioLista').replaceChildren(...itens.map(([id, nome, desc]) => el('article', { class: 'ficha' },
@@ -240,6 +241,7 @@ const TELAS = [
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
   ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
+  ['Em jogo', 'console-atacou', 'Console · já atacou e já usou a carta', 'screens/hud.js', 'turnOrb'],
   ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
