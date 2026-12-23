@@ -11,6 +11,7 @@ import './data/cards.js';
 import './dice.js';
 import './state.js';
 import './save.js';
+import './areas.js';
 import './arcade-floors.js';
 import './arcade-map.js';
 import './map.js';

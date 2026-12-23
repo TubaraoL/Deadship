@@ -445,7 +445,60 @@ const TRANSICAO = [
 ];
 const transicao = (i) => ({ fala: true, atores: [], ...TRANSICAO[i], id: `ilha-${i + 1}`, nome: `Transição para a ilha, quadro ${i + 1}: ${TRANSICAO[i].nome}` });
 
-const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i))];
+// ---- Entrada na sala de uma miniboss XABLAU!! (Arco 2): uma clareira da mata, de noite. Os olhos em brasa acendem no escuro,
+// o fogo sobe dos dois lados e ela aparece. Mesma estrutura das entradas do navio; muda o elemento de cada uma.
+const XABLAUS = {
+  midnaX: { nome: 'Midna XABLAU!!', titulo: 'Guardiã da água em chamas', olhos: ['ry', 4, 5], nota: 'A clareira alagada: os olhos em brasa acendem e a Midna aparece entre o vapor da água que ferve.' },
+  nayruX: { nome: 'Nayru XABLAU!!', titulo: 'Guardiã do ar em chamas', olhos: ['r', 3, 3], nota: 'A clareira varrida pelo vento quente: os olhos acendem e a Nayru aparece entre rajadas de fagulhas.' },
+  lunaX: { nome: 'Luna XABLAU!!', titulo: 'Guardiã da terra em chamas', olhos: ['ry', 4, 5], nota: 'A clareira de pedra rachada: os olhos acendem e a lava sobe pelas frestas em volta da Luna.' },
+};
+const terraQueimada = P.hueRamp(6, { hue: 22, shift: 50, sat: 0.3, light: [0.03, 0.26] });
+const BRASA = [226, 100, 30];
+function entradaXablau(id) {
+  const M = XABLAUS[id], boss = sprite(id), CHAO = 86, S = 4, BX = 80, BY = CHAO + 2 - 16 * S, cx = BX + 8 * S, cy = BY + 7 * S;
+  const olhosAcesos = (f) => f >= 4, revela = (f) => P.clamp((f - 7) / 6), g = (f) => (olhosAcesos(f) ? 0.14 : 0) + 0.86 * P.ease.sine(revela(f));
+  const chamas = [new P.Flame({ height: 30, width: 7, cols: FOGO, bits: 0.3, seed: 3 }), new P.Flame({ height: 30, width: 7, cols: FOGO, bits: 0.3, seed: 8 })];
+  const camadas = {};
+  const mata = (b, lista, cor) => { for (const [x, base, h, w, seed] of lista) P.branchTree(b, { x, base, trunk: h, width: w, depth: 4, spread: 0.55, up: 0.22, clumpR: [5, 8], cols: cor, bark: cor, seed, light: [0, -0.5, 0.6] }); };
+  return {
+    id: `entrada-${id.replace('X', '-xablau')}`, nome: `Entrada na sala da ${M.nome}`, quadros: 26, voltaEm: 14, nota: M.nota,
+    atores: [{ quem: 'heroi', x: 4, y: 56, s: S, luz: (f) => 0.14 + 0.5 * g(f) }],
+    titulo: { nome: M.nome.toUpperCase(), sub: M.titulo, cor: [255, 150, 60], aPartirDe: 15 },
+    desenha(buf, f) {
+      const G = g(f), r = revela(f), t = f % LOOP, pulso = 1 + 0.06 * Math.sin((f / LOOP) * TAU);
+      const fundo = P.palette([[5, 9, 14], [26, 14, 16], [84, 32, 18], [170, 72, 26]], 7);
+      buf.field((x, y) => 0.04 + 0.62 * G * pulso * brilho(cx, cy + 6, 74, 48)(x, y), fundo);
+      buf.sprite(umaVez(camadas, 'longe', (b) => mata(b, [[18, 84, 34, 2.4, 41], [44, 82, 30, 2.2, 42], [128, 82, 32, 2.2, 44], [152, 84, 36, 2.6, 45]], [[12, 11, 13], [20, 16, 16], [30, 22, 18]])), 0, 0);
+      if (id === 'lunaX') {
+        buf.sprite(umaVez(camadas, 'chao', (b) => P.surface(b, { height: rocha, cols: pedra, y0: CHAO, y1: H, relief: 5, dither: 0.2, shade: () => 0.5 })), 0, 0);
+        for (let y = CHAO + 1; y < H; y++) for (let x = 0; x < W; x++) {                               // lava nas frestas, a partir dos pés dela
+          const fundura = (rocha(x - 2, y) + rocha(x + 2, y) + rocha(x, y - 2) + rocha(x, y + 2)) / 4 - rocha(x, y);
+          const v = P.clamp(fundura * 2.2) * brilho(cx, CHAO + 4, 70, 32)(x, y) * r * (0.75 + 0.25 * Math.sin((f / LOOP) * TAU + x * 0.2));
+          if (fundura > 0.1 && v > 0.08) buf.pset(x, y, P.ramp(LAVA, v));
+        }
+      } else buf.sprite(umaVez(camadas, 'chao', (b) => P.surface(b, { height: (x, y) => P.fbm(x * 0.06, y * 0.14, 3, 22) * 1.2, cols: terraQueimada, y0: CHAO, y1: H, relief: 3, dither: 0.2, shade: () => 0.6 })), 0, 0);
+      for (let y = CHAO; y < H; y++) for (let x = 0; x < W; x++) P.blend(buf, x, y, BRASA, Math.round(4 * 0.4 * G * brilho(cx, CHAO + 4, 66, 20)(x, y) * pulso) / 4);   // clarão do fogo no chão
+      if (r > 0) for (const [i, x] of [[0, cx - 35], [1, cx + 36]]) { chamas[i].o.height = 6 + 24 * P.ease.quad(r); chamas[i].draw(buf, x, CHAO + 3, t); }
+      const u = Math.round(r * 4) / 4, sombra = [7, 8, 12], [letras, l0, l1] = M.olhos;
+      ampliado(buf, boss, BX, BY, S, (c, x, y) => (letras.includes(SP[id][y][x]) && y >= l0 && y <= l1 ? (olhosAcesos(f) ? c : sombra) : P.mix(sombra, c, u)));
+      if (id === 'midnaX') {
+        P.reflect(buf, { y0: CHAO, y1: H, t, T: LOOP, cols: [[70, 40, 34], [34, 22, 28], [12, 10, 16]], keep: 0.5, falloff: 0.012, squash: 1.2, sp: -0.22 });
+        if (G > 0.14) P.mist(buf, { x: cx, y: CHAO + 2, w: 54, h: 36, below: 12, t, T: LOOP, col: [232, 226, 220], strength: 0.9 * P.ease.sine(r), rise: 0.09 });   // vapor
+      }
+      if (id === 'nayruX' && r > 0) for (let i = 0; i < 10; i++) {                                   // rajadas de fagulhas, da direita para a esquerda
+        const y = 12 + Math.floor(P.hash(i, 7, 5) * 96), len = 16 + Math.floor(P.hash(i, 8, 5) * 22), x0 = 216 - ((f * 18 + Math.floor(P.hash(i, 9, 5) * 216)) % 216) - 28;
+        for (let k = 0; k < len; k++) P.blend(buf, x0 + k, y + Math.round(Math.sin((x0 + k) * 0.05 + i) * 1.5), k < 3 ? FOGO[5] : i % 2 ? FOGO[3] : FOGO[4], 0.6 * r * (1 - k / len));
+      }
+      buf.sprite(umaVez(camadas, 'perto', (b) => mata(b, [[66, 96, 54, 4.5, 3], [158, 96, 52, 4.5, 8]], [[6, 7, 9], [9, 11, 12], [14, 15, 14]])), 0, 0);
+      for (let i = 0; i < 18 && r > 0; i++) {                                                         // brasas subindo
+        const k = (f / LOOP + P.hash(i, 4, 3)) % 1, x = cx + (P.hash(i, 5, 3) - 0.5) * 110 + Math.sin(k * TAU + i) * 3, y = CHAO + 6 - k * 62 - P.hash(i, 6, 3) * 14;
+        P.blend(buf, Math.round(x), Math.round(y), k < 0.5 ? FOGO[4] : FOGO[2], 0.95 * r * (1 - k));
+      }
+    },
+  };
+}
+
+const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau)];
 
 // ---- Geração ----
 const args = process.argv.slice(2), paraJogo = args.includes('--jogo'), so = args.find((a) => !a.startsWith('--'));

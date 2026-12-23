@@ -52,6 +52,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
   | 20 em diante, a cada quatro | Vesbend e os três minibosses |
 
 - Os inimigos comuns ficam mais fortes a cada andar: mais um por sala, mais vida e, de tempos em tempos, mais dano. O Vesbend (60 de vida base) e os minibosses crescem por bloco.
+- Modo História, Arco 2 (a ilha): concluído o Arco 1, a janela de vitória e a tela inicial oferecem "Seguir para a ilha", que toca a cena de transição e começa o arco com o que o herói guardou. A ilha tem praia, mata e santuário, inimigos próprios, o Mascate da Mata no lugar da lojista, a fogueira no lugar das redes e as minibosses XABLAU!!, com ataque em área avisado. O cenário queima conforme o jogador avança. A porta do santuário abre com as três derrotadas e mostra que ele ainda está em preparo.
 - Recompensa do chefe do andar, direto na mochila: o miniboss dá um item forte (sem item forte novo, 12 dobrões); o trio do andar 12 dá um item forte e uma pilha de dobrões; o Vesbend dá o item épico e, se o jogador já o tem, uma pilha de dobrões.
 - O dado do herói sobe a cada vitória sobre o Vesbend: D8 no andar 4, D12 no andar 8 e D20 no andar 16.
 - Entre um andar e outro: cura de 50% da vida, mana cheia, e as cartas de equipamento expiram.

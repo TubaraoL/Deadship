@@ -1,6 +1,7 @@
 // Turno dos inimigos: movimento em grupo por papel (tanque, cerco, à distância), ataques, Bloqueio/Esquiva e as mecânicas dos minibosses.
+import { gustCells, tideCells, tremorCells } from './areas.js';
 import { enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_MINI } from './config.js';
+import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { fd, fl, fx } from './render.js';
@@ -8,9 +9,9 @@ import { R } from './screens/hud.js';
 import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, reach } from './state.js';
 import { man, rnd, sleep } from './util.js';
 
-async function shoot(e){const h=G.h;L(`${e.n} mira e dispara!`);fx({k:'aim',a:e,d:320});await sleep(320);
+async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
-fx({k:'proj',x0:e.x,y0:e.y,x1:h.x,y1:h.y,d:340});await sleep(340)}
+fx({k:'proj',x0:e.x,y0:e.y,x1:h.x,y1:h.y,s:e.shot,d:340});await sleep(340)}
 // ---- IA: movimento com orçamento por inimigo (antes e depois do ataque) ----
 function hasLine(c){let x0=c[0],y0=c[1];const x1=G.h.x,y1=G.h.y,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx-dy;
  while(x0!=x1||y0!=y1){const e2=2*err;if(e2>-dy){err-=dy;x0+=sx}if(e2<dx){err+=dx;y0+=sy}if((x0!=x1||y0!=y1)&&G.obs.has(x0+','+y0))return false}return true} // linha livre = sem obstáculo no caminho
@@ -54,7 +55,7 @@ async function jet(e,dir){const h=G.h,M=CONFIG_MINI.midna;L(`${e.n} lança um ja
  foeSkillHit(e,e.atk*M.jetMult,"Jato d'água");e.jetCd=0;
  if(h.hp>0&&slideUnit(h,dir[0],dir[1],M.jetPush)){fl(h,'EMPURRADO','#9fe8ff',200);L('O jato empurra você.');hazardHit(h)}}
 // Luna: a cada burrowEvery turnos entra na terra e some do tabuleiro (ninguém a atinge); no turno seguinte emerge ao lado do herói e ataca com bônus.
-function burrow(e){fx({k:'dust',x:e.x,y:e.y,d:420});fl(e,'SUBMERGIU','#d8b48a');L(`${e.n} entra na terra: não pode ser atingida.`);e.ux=e.x;e.uy=e.y;e.x=e.y=e.vx=e.vy=-99;e.under=true;e.tick=0;e.warn=null}
+function burrow(e){fx({k:'dust',x:e.x,y:e.y,d:420});fl(e,'SUBMERGIU','#d8b48a');L(`${e.n} entra na terra: não pode ser atingida.`);e.ux=e.x;e.uy=e.y;if(e.xablau)markArea(e,'tremor',tremorCells(G.h,W,H,CONFIG_XABLAU.side));e.x=e.y=e.vx=e.vy=-99;e.under=true;e.tick=0;e.warn=null}
 function emergeCell(e){const h=G.h,near=D4.map(s=>[h.x+s[0],h.y+s[1]]).filter(c=>free(c[0],c[1]));
  if(near.length)return near.sort((a,b)=>(spikeAt(a[0],a[1])?9:0)-(spikeAt(b[0],b[1])?9:0)||(Math.abs(a[0]-e.ux)+Math.abs(a[1]-e.uy))-(Math.abs(b[0]-e.ux)+Math.abs(b[1]-e.uy)))[0];
  const far=Object.values(reach(h,6)).filter(c=>c[2]>0).sort((a,b)=>a[2]-b[2])[0];return far?[far[0],far[1]]:free(e.ux,e.uy)?[e.ux,e.uy]:null}
@@ -62,9 +63,30 @@ async function emerge(e){const c=emergeCell(e);if(!c)return; // sem casa livre: 
  e.x=e.vx=c[0];e.y=e.vy=c[1];e.under=false;fx({k:'dust',x:e.x,y:e.y,d:420});fl(e,'EMERGIU','#d8b48a');L(`${e.n} emerge ao seu lado!`);await sleep(260);
  if(hazardHit(e)&&!G.es.includes(e))return;
  if(man(e,G.h)<=e.rng)await enemyBasic(e,{bonus:CONFIG_MINI.luna.emergeBonus})}
+// ---- Ataques em área das minibosses XABLAU!! (Fase 5A). As casas (areas.js) ficam marcadas um turno antes e não seguem o herói; quem
+// ainda estiver nelas quando o golpe vem toma dano de skill, sem contra-ataque. É um golpe no chão: vale mesmo com o herói invisível,
+// que só não deixa marcar uma área nova. Usar o golpe gasta o turno inteiro da miniboss.
+const AREA_TEXT={tide:'puxa a maré: saia das fileiras marcadas!',gust:'mira um rasante: saia da linha marcada!',tremor:'cava por baixo de você: saia das casas marcadas!'};
+const areaCd=e=>e.areaCd==null?CONFIG_XABLAU.every-CONFIG_XABLAU.first:e.areaCd; // a primeira área vem no turno `first`
+function markArea(e,k,cells){e.area={k,cells};e.warn=null;L(`${e.n} ${AREA_TEXT[k]}`)}
+function setArea(e){if(!e.xablau||e.kind=='luna'||G.stealth>0||e.area||areaCd(e)+1<CONFIG_XABLAU.every)return;
+ if(e.kind=='midna')markArea(e,'tide',tideCells(G.h,W,H,CONFIG_XABLAU.side));else markArea(e,'gust',gustCells(e,G.h,W,H))}
+const inArea=cells=>cells.includes(G.h.x+','+G.h.y);
+const areaHit=(e,label)=>{fx({k:'screen',d:320});return foeSkillHit(e,e.atk*CONFIG_XABLAU.mult,label)};
+async function tide(e,cells){const h=G.h,dir=Math.sign(h.x-e.x)||(h.x<W/2?1:-1);L(`${e.n}: a maré cobre o chão!`);fx({k:'tide',cells,dir,d:900});await sleep(380);
+ if(!inArea(cells))return;areaHit(e,'Maré');
+ if(h.hp>0&&slideUnit(h,dir,0,CONFIG_XABLAU.tidePush)){fl(h,'ARRASTADO','#9fe8ff',200);L('A maré arrasta você.');hazardHit(h)}}
+async function gust(e,cells){const list=cells.map(c=>c.split(',').map(Number)),own=c=>c[0]==e.x&&c[1]==e.y,hit=inArea(cells);
+ L(`${e.n} atravessa a sala num rasante!`);fx({k:'gust',cells,d:620});
+ const back=[...list].reverse(),end=back.find(c=>(free(c[0],c[1])||own(c))&&!spikeAt(c[0],c[1]))||back.find(c=>free(c[0],c[1])||own(c)); // para na última casa livre da linha
+ if(end){[e.vx,e.vy]=list[0];[e.x,e.y]=end}
+ await sleep(260);if(hit)areaHit(e,'Rajada')}
+async function tremor(e,cells){const c=cells[0].split(',').map(Number),hit=inArea(cells),to=free(c[0],c[1])?c:emergeCell(e);
+ L(`${e.n} racha o chão!`);fx({k:'quake',cells,d:900});if(to){e.x=e.vx=to[0];e.y=e.vy=to[1];e.under=false;e.tick=0;fl(e,'EMERGIU','#d8b48a')}
+ await sleep(300);if(hit)areaHit(e,'Tremor');if(to)hazardHit(e)}
 // Aviso para o jogador do que o miniboss fará no próximo turno: o jato da Midna e o mergulho da Luna.
-function setWarn(e){if(e.s=='midna')e.warn=(e.jetCd||0)+1>=CONFIG_MINI.midna.jetEvery?'jet':null;
- else if(e.s=='luna')e.warn=!e.under&&(e.tick||0)+1>=CONFIG_MINI.luna.burrowEvery?'dig':null}
+function setWarn(e){setArea(e);if(e.area)return;if(e.kind=='midna')e.warn=(e.jetCd||0)+1>=CONFIG_MINI.midna.jetEvery?'jet':null;
+ else if(e.kind=='luna')e.warn=!e.under&&(e.tick||0)+1>=CONFIG_MINI.luna.burrowEvery?'dig':null}
 const heroDown=async()=>{if(G.h.hp>0)return false;if(!G.over){await sleep(300);if(!G.over)lose()}return true};
 export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90);G.hit=0;
  const b=G.es.find(e=>e.boss);
@@ -73,9 +95,13 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;e.stun--;fl(e,'♪','#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=enemyBudget(e)} // dança/invisível: pula o turno inteiro
  const endNow=()=>{G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov()};
  // fase 0: mecânicas dos minibosses. A Luna debaixo da terra emerge e ataca; na vez de mergulhar, mergulha. Nos dois casos, o turno dela acaba aí.
+ // Antes de tudo, os ataques em área já marcados: acontecem mesmo com o herói invisível e gastam o turno da miniboss.
+ for(const e of act){if(!e.area||!G.es.includes(e))continue;const{k,cells}=e.area;e.area=null;e.areaCd=0;e.skip=true;
+  if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;await(k=='tide'?tide:k=='gust'?gust:tremor)(e,cells);R();if(await heroDown())return;await sleep(200)}
  for(const e of act){if(e.skip||!G.es.includes(e))continue;
-  if(e.s=='midna')e.jetCd=(e.jetCd||0)+1;
-  if(e.s!='luna')continue;
+  if(e.xablau)e.areaCd=areaCd(e)+1;
+  if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;
+  if(e.kind!='luna')continue;
   if(e.under){e.skip=true;await emerge(e);R();if(await heroDown())return}
   else if((e.tick=(e.tick||0)+1)>=CONFIG_MINI.luna.burrowEvery){e.skip=true;burrow(e);R();await sleep(260)}}
  if(!G.es.length){endNow();return win()}
@@ -88,7 +114,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  // fase 2: ataques. Um ataque básico por inimigo (a Nayru faz dois); cada um pode receber o contra-ataque do herói.
  // A Midna troca o ataque pelo jato quando ele está pronto e o herói está na linha.
  for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0)continue;
-  const dir=e.s=='midna'&&(e.jetCd||0)>=CONFIG_MINI.midna.jetEvery?jetDir(e):null;
+  const dir=e.kind=='midna'&&(e.jetCd||0)>=CONFIG_MINI.midna.jetEvery?jetDir(e):null;
   if(dir){await jet(e,dir);R();if(await heroDown())return;await sleep(160);continue}
   for(let i=0;i<(e.attacks||1);i++){if(!G.es.includes(e)||G.stealth>0||man(e,G.h)>e.rng)break;
    if(e.rng>1)await shoot(e);else await sleep(120);

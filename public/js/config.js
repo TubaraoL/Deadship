@@ -23,13 +23,19 @@ export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:
 export const CONFIG_CARDS={manaPerRoom:2,cardEvery:2,rarity:{1:60,2:30,3:10}}; // BALANCE  mana recuperada ao limpar uma sala; no Arcade, uma carta a cada cardEvery salas comuns (a sala dupla dá sempre uma)
 // die = dado de ataque e de defesa do inimigo (ver CONFIG_COMBAT). attacks = ataques básicos por turno (padrão 1).
 export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:1,die:6,bounty:1,role:'tank'},canh:{mov:1,die:4,bounty:2,role:'ranged'},capitao:{mov:1,die:12,bounty:8,role:'tank'},
- midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}}; // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala
+ midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}, // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala
+ // A ilha (Arco 2): os comuns têm o comportamento dos do navio; as minibosses XABLAU!! ganham redução de dano (red).
+ diabrete:{mov:2,die:4,bounty:1,role:'flank'},casca:{mov:1,die:6,bounty:1,role:'tank'},salamandra:{mov:1,die:4,bounty:2,role:'ranged'},
+ midnaX:{mov:2,die:8,bounty:5,role:'tank',red:1},nayruX:{mov:4,die:8,bounty:5,role:'flank',attacks:2,red:1},lunaX:{mov:2,die:8,bounty:5,role:'tank',red:1}}; // BALANCE
 // Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
 export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
  enemies:[3,5],hpAdd:[0,5],atkAdd:[0,1],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
  bossHpAdd:20,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
+// Arco 2, a ilha: começa onde o Arco 1 termina (vida, dano, movimento e dado) e sobe só vida e dano. A quantidade de inimigos
+// fica no teto do Arco 1, para o turno deles não ficar longo. Só o que muda em relação a CONFIG_STORY.
+export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[5,10],atkAdd:[1,2],movFrom:0,dieUpFrom:0}};              // BALANCE
 // Minibosses (Fase 3A). Vida e dano vão do primeiro ao último tier do arco e já são os números que aparecem no jogo
 // (não recebem o acréscimo de CONFIG_DIFF.baseHpPct). No Arcade a mesma tabela segue o bloco de andares: bloco 1 = começo,
 // bloco 2 = meio, bloco 3 = fim; depois disso crescem a cada bloco. A sala é dimensionada como se tivesse roomWeight inimigos.
@@ -37,7 +43,14 @@ export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BAL
 // a Luna entra na terra a cada burrowEvery turnos, fica um turno sem poder ser atingida e emerge ao lado do herói atacando com +emergeBonus.
 // A Nayru ataca duas vezes por turno (attacks, em CONFIG_FOES).
 export const CONFIG_MINI={midna:{hp:[40,64],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[24,40],atk:[2,3]},luna:{hp:[32,52],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
+ // Arco 2. Bem acima do fim do Arco 1: lá o herói já tem D8, dois ataques por turno e o item épico, e com a tabela antiga a luta acabava
+ // em dois ou três turnos, antes do golpe em área. Valores tirados da simulação de duelos; a confirmar jogando.
+ midnaX:{hp:[104,144],atk:[7,8]},nayruX:{hp:[80,110],atk:[6,7]},lunaX:{hp:[86,118],atk:[7,8]},                 // BALANCE
  arcadeFullBlock:2,hpPerBlock:12,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
+// Ataques em área das minibosses XABLAU!! (ver areas.js). A Midna e a Nayru usam o delas no turno `first` da luta e depois a cada
+// `every` turnos, no lugar do ataque normal (o da Luna vem a cada mergulho, no ritmo de burrowEvery); mult = dano de skill, ATQ × mult;
+// side = quantas casas a área vai para cada lado do herói; tidePush = quantas casas a Maré arrasta.
+export const CONFIG_XABLAU={first:2,every:4,mult:3,side:1,tidePush:2}; // BALANCE
 // Arcade por andares. O navio é vencido em blocos de blockFloors andares: nos primeiros, um miniboss é o chefe do andar;
 // no último de cada bloco vem o chefe grande, conforme bigBosses (um por bloco; o último vale para os blocos seguintes).
 // O Vesbend ganha bossHpPerBlock de vida por bloco e +1 de dano a cada bossAtkEveryBlocks blocos.

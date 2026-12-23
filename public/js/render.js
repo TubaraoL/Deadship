@@ -4,10 +4,10 @@ import { attackCells, tgt } from './combat.js';
 import { CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
-import { DIRS, SECN } from './data/map.js';
+import { DIRS } from './data/map.js';
 import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
-import { G, doorLocked, mapCols, placeOf, reach, secOf } from './state.js';
+import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
 
@@ -42,7 +42,7 @@ export function setThemePreview(level,place){previewLevel=level==null?null:level
 const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Névoa e luzes andam em passos de 1/8 de segundo; com "reduzir movimento", ficam paradas.
 const ambientTime=n=>calm()?0:Math.floor(n/125)/8;
-setInterval(()=>{if(G&&!G.modal&&TH.stage>0&&!calm()&&!document.hidden)kick()},125);
+setInterval(()=>{if(G&&!G.modal&&(TH.stage>0||G.es.some(e=>e.area))&&!calm()&&!document.hidden)kick()},125);
 // Fundo em volta da sala: o mar, com ondas curtas, ou a mata da ilha, com tufos de folhagem.
 function drawBackdrop(){cx.fillStyle=TH.sea;cx.fillRect(0,0,cv.width,cv.height);const forest=TH.bg=='forest';
  for(let by=0;by<cv.height;by+=24)for(let bx=0;bx<cv.width;bx+=32){const q=hs(bx,by,17);
@@ -111,7 +111,15 @@ function drawCornerDie(f,p){const q=Math.floor(p*f.d/70),s=CV[['dado1','dado2','
 // Buraco de terra remexida: onde a Luna entrou no chão.
 function drawBurrow(x,y){const X=x*T+T/2,Y=y*T+T/2+4;cx.fillStyle='#1c120a';cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.fill();cx.strokeStyle='#7d4e26';cx.lineWidth=3;cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.stroke();
  cx.strokeStyle='#553319';cx.lineWidth=2;for(const[a,b,c,d]of[[-18,-3,-25,-9],[17,-2,25,-7],[-13,8,-19,14],[13,8,20,13]]){cx.beginPath();cx.moveTo(X+a,Y+b);cx.lineTo(X+c,Y+d);cx.stroke()}}
+// Ataque em área de uma miniboss XABLAU!!, avisado um turno antes: as casas ficam marcadas com listras e uma borda que pulsa.
+// Cor por golpe: Maré em azul, Rajada em branco e Tremor em laranja.
+const AREA_RGB={tide:'90,170,255',gust:'235,245,255',tremor:'255,150,40'};
+function drawArea(a,n){const rgb=AREA_RGB[a.k],p=calm()?.5:.5+.5*Math.sin(n/170);
+ for(const c of a.cells){const[x,y]=c.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle=`rgba(${rgb},${.2+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);
+  cx.save();cx.beginPath();cx.rect(X+2,Y+2,T-4,T-4);cx.clip();cx.strokeStyle=`rgba(${rgb},.5)`;cx.lineWidth=3;for(let i=-T;i<T;i+=12){cx.beginPath();cx.moveTo(X+i,Y+T);cx.lineTo(X+i+T,Y);cx.stroke()}cx.restore();
+  cx.strokeStyle=`rgba(${rgb},${.6+.4*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4)}}
 function statusIcons(e){const X=e.vx*T,Y=e.vy*T,n=now();
+ if(e.area){cx.fillStyle=AREA_RGB[e.area.k].replace(/^(.*)$/,'rgb($1)');cx.strokeStyle='#000';cx.lineWidth=3;cx.font='bold 19px monospace';cx.textAlign='center';const y=Y+3+Math.sin(n/110)*2;cx.strokeText('‼',X+T/2,y);cx.fillText('‼',X+T/2,y)}
  if(e.warn){const jet=e.warn=='jet';cx.fillStyle=jet?'#5ad2ea':'#ee8a22';cx.strokeStyle='#000';cx.lineWidth=3;cx.font='bold 17px monospace';cx.textAlign='center';const y=Y+2+Math.sin(n/140)*2;cx.strokeText(jet?'≈':'▼',X+T/2,y);cx.fillText(jet?'≈':'▼',X+T/2,y)}
  if(e.stun>0){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
  if(e.slow){cx.strokeStyle='#9fe8ff';cx.lineWidth=2;const sx=X+T-10,sy=Y+10;for(let a=0;a<3;a++){const g=a*Math.PI/3;cx.beginPath();cx.moveTo(sx-Math.cos(g)*6,sy-Math.sin(g)*6);cx.lineTo(sx+Math.cos(g)*6,sy+Math.sin(g)*6);cx.stroke()}}}
@@ -147,6 +155,7 @@ for(const e of G.es)if(e.rng>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,
 // Jato da Midna pronto para o próximo turno: as casas em linha reta que ele alcança ficam marcadas em azul.
 for(const e of G.es)if(e.warn=='jet')for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=1;i<=CONFIG_MINI.midna.jetRange;i++){const x=e.x+dx*i,y=e.y+dy*i;if(x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y))break;
  cx.fillStyle='rgba(90,210,234,.16)';cx.fillRect(x*T+1,y*T+1,T-2,T-2);cx.strokeStyle='rgba(90,210,234,.55)';cx.lineWidth=1;cx.strokeRect(x*T+1.5,y*T+1.5,T-3,T-3)}
+for(const e of G.es)if(e.area)drawArea(e.area,n);
 // Azul/ciano = ataque, com transparência maior. Verde é movimento e fica por cima.
 if(G.turn=='p'){const ar=attackCells();for(const key of ar){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(90,210,234,.045)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(90,210,234,.58)';cx.lineWidth=Math.max(1,T/24);cx.strokeRect(X+3,Y+3,T-6,T-6)}
 const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle='rgba(95,209,110,.13)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(95,209,110,.88)';cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
@@ -180,7 +189,7 @@ if(f.k=='aim'){const a=f.a,x0=a.vx*T+20,y0=a.vy*T+20,x1=h.vx*T+20,y1=h.vy*T+20;c
 const r=14+(1-p)*12;cx.strokeStyle='#ff5a3a';cx.lineWidth=3;cx.strokeRect(x1-r,y1-r,r*2,r*2);cx.strokeStyle='#f2d230';cx.lineWidth=2;cx.strokeRect(a.vx*T+1,a.vy*T+1,T-2,T-2)}
 if(f.k=='proj'){const pos=q=>[(f.x0+(f.x1-f.x0)*q)*T+20,(f.y0+(f.y1-f.y0)*q)*T+20-Math.sin(Math.PI*q)*16];
 for(let i=3;i>=1;i--){const pp=pos(Math.max(0,p-i*.07));cx.globalAlpha=.28*(4-i)/3;cx.fillStyle='#ffb04a';cx.beginPath();cx.arc(pp[0],pp[1],6,0,7);cx.fill()}
-cx.globalAlpha=1;const pp=pos(p);cx.fillStyle='#1a1a22';cx.beginPath();cx.arc(pp[0],pp[1],8,0,7);cx.fill();cx.fillStyle='#9a9aaa';cx.beginPath();cx.arc(pp[0]-2,pp[1]-2,2.5,0,7);cx.fill()}
+cx.globalAlpha=1;const pp=pos(p);if(f.s&&CV[f.s]){cx.drawImage(CV[f.s],pp[0]-13,pp[1]-13,26,26);continue}cx.fillStyle='#1a1a22';cx.beginPath();cx.arc(pp[0],pp[1],8,0,7);cx.fill();cx.fillStyle='#9a9aaa';cx.beginPath();cx.arc(pp[0]-2,pp[1]-2,2.5,0,7);cx.fill()}
 if(f.k=='muzzle'){cx.fillStyle=`rgba(255,220,120,${1-p})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,24*(1-p*.4),0,7);cx.fill()}
 if(f.k=='boom'){cx.strokeStyle=`rgba(255,170,60,${1-p})`;cx.lineWidth=5;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*28,0,7);cx.stroke();cx.fillStyle=`rgba(255,230,140,${.8*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,15*(1-p),0,7);cx.fill()}
 if(f.k=='cardpop'){const X=f.x*T+20,Y=f.y*T+20;cx.strokeStyle=`rgba(255,226,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,8+p*30,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=10+p*28;cx.fillStyle=`rgba(255,240,170,${1-p})`;cx.fillRect(X+Math.cos(a)*rr-2,Y+Math.sin(a)*rr-2,4,4)}}
@@ -190,6 +199,16 @@ if(f.k=='jet'){const x0=f.x0*T+20,y0=f.y0*T+20,x1=f.x1*T+20,y1=f.y1*T+20,q=Math.
  for(let i=0;i<6;i++){const g=i*1.05+p*9;cx.fillStyle=`rgba(159,232,255,${a})`;cx.fillRect(xe+Math.cos(g)*(6+p*16)-2,ye+Math.sin(g)*(6+p*16)-2,4,4)}}
 if(f.k=='dust'){const X=f.x*T+20,Y=f.y*T+26;cx.strokeStyle=`rgba(168,115,63,${1-p})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(X,Y,6+p*24,3+p*11,0,0,7);cx.stroke();
  for(let i=0;i<8;i++){const g=i*Math.PI/4,r=6+p*24;cx.fillStyle=`rgba(125,78,38,${1-p})`;cx.fillRect(X+Math.cos(g)*r-2,Y+Math.sin(g)*r*.5-3-p*14,4,4)}}
+// Golpes em área das minibosses XABLAU!!: a maré varre as fileiras, a rajada risca a linha e o tremor racha as casas.
+if(f.k=='tide'){const a=1-p,front=(f.dir>0?p:1-p)*W*T;for(const c of f.cells){const[x,y]=c.split(',').map(Number);cx.fillStyle=`rgba(58,120,216,${.5*a})`;cx.fillRect(x*T,y*T,T,T);
+  cx.fillStyle=`rgba(159,232,255,${.55*a})`;cx.fillRect(x*T,y*T+8+((x+y)%3)*9+Math.sin(p*12+x)*3,T,3)}
+ const ys=f.cells.map(c=>+c.split(',')[1]),y0=Math.min(...ys)*T,y1=(Math.max(...ys)+1)*T;cx.fillStyle=`rgba(244,250,255,${a})`;cx.fillRect(front-5,y0,10,y1-y0);cx.fillStyle=`rgba(255,140,50,${.8*a})`;cx.fillRect(front-f.dir*11-3,y0,6,y1-y0)}
+if(f.k=='gust'){const a=1-p,q=Math.min(1,p*1.8),n=Math.ceil(f.cells.length*q);for(let i=0;i<n;i++){const[x,y]=f.cells[i].split(',').map(Number),k=1-(n-1-i)/f.cells.length;
+  cx.fillStyle=`rgba(235,245,255,${.45*a*k})`;cx.fillRect(x*T+2,y*T+2,T-4,T-4);cx.fillStyle=`rgba(255,150,50,${.85*a*k})`;cx.fillRect(x*T+6,y*T+10,T-12,4);cx.fillRect(x*T+10,y*T+26,T-20,4);
+  cx.fillStyle=`rgba(255,240,200,${a*k})`;cx.fillRect(x*T+4,y*T+18,T-8,3)}}
+if(f.k=='quake'){const a=1-p,j=p<.4?Math.sin(p*60)*3:0;for(const c of f.cells){const[x,y]=c.split(',').map(Number),X=x*T+j,Y=y*T,q=hs(x,y,7);cx.fillStyle=`rgba(255,140,40,${.42*a})`;cx.fillRect(X+1,Y+1,T-2,T-2);
+  cx.strokeStyle=`rgba(40,14,6,${a})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(X+4+q%10,Y+3);cx.lineTo(X+18+(q>>3)%8,Y+17);cx.lineTo(X+10+(q>>5)%14,Y+26);cx.lineTo(X+28-(q>>7)%8,Y+37);cx.stroke();
+  cx.strokeStyle=`rgba(255,220,120,${a})`;cx.lineWidth=1;cx.stroke();cx.fillStyle=`rgba(125,78,38,${a})`;cx.fillRect(X+6+q%24,Y+20-p*22,4,4);cx.fillRect(X+26-(q>>4)%20,Y+26-p*16,3,3)}}
 if(f.k=='guard'){const X=h.vx*T,Y=h.vy*T,r=8+p*22;cx.strokeStyle=`rgba(140,240,255,${1-p})`;cx.lineWidth=3;cx.strokeRect(X+20-r,Y+20-r,r*2,r*2)}}
 cx.textAlign='center';
 for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
@@ -222,7 +241,7 @@ export function fullMapHTML(){const cols=mapCols(),cur=G.rooms[G.cur];let h=`<di
  for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];if(!r||!roomKnown(k)){h+='<i class="none"></i>';continue}
   const seen=r.visited||r.t=='boss'||miniShown(r),lock=doorLocked(k),mark=lock?'🔒':seen?(ROOM_ICON[r.t]||(r.cleared?'✓':'⚔')):'?';if(r.t=='mini')minis++;if(lock)locked++;
   h+=`<i class="${k==G.cur?'cur':''}${r.t=='mini'&&r.cleared?' dim':''}${r.visited||miniShown(r)?'':' unk'}" style="background:${roomColor(r)}" title="${seen?roomName(r):'Ainda não visitada'}">${mark}</i>`}
- const leg=LEGEND.filter(l=>l[1]!='◆'||minis).map(l=>`<span><i style="background:${l[0]}${l[1]=='?'?';color:#5a4a2a':''}">${l[1]}</i>${l[2]}</span>`).join('')+(locked?'<span><i style="background:#c9972b">🔒</i>Porta trancada</span>':'');
- return h+`</div></div><p><small>Você está em <b>${SECN[secOf()]} · ${roomName(cur)}</b> (casa com a borda amarela).${cols>6?' Arraste o mapa para os lados para ver o navio inteiro.':''}</small></p><div class="mapLegend">${leg}</div>`}
+ const leg=LEGEND.filter(l=>l[1]!='◆'||minis).map(l=>l[1]=='☾'?[l[0],l[1],placeText().rest]:l).map(l=>`<span><i style="background:${l[0]}${l[1]=='?'?';color:#5a4a2a':''}">${l[1]}</i>${l[2]}</span>`).join('')+(locked?'<span><i style="background:#c9972b">🔒</i>Porta trancada</span>':'');
+ return h+`</div></div><p><small>Você está em <b>${placeText().sec[secOf()]} · ${roomName(cur)}</b> (casa com a borda amarela).${cols>6?` Arraste o mapa para os lados para ver ${placeText().whole}.`:''}</small></p><div class="mapLegend">${leg}</div>`}
 export const setFX=v=>{FX=v};
 export const setFL=v=>{FL=v};

@@ -18,7 +18,7 @@ import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
-import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, minisTotal, objAt, save } from './state.js';
+import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, minisTotal, objAt, placeText, save } from './state.js';
 import { man, now, rnd, sleep } from './util.js';
 
 export const foesAdj=()=>G.es.filter(e=>man(G.h,e)==1);
@@ -56,7 +56,7 @@ function hurtHero(v){const h=G.h,absorbed=Math.min(G.shield||0,v);G.shield=Math.
 // Não decide contra-ataque nem derrota: quem chama cuida disso. Devolve o dano causado.
 function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=isRanged(a)&&man(a,d)==1;
  const mode=!hero&&G.prov?'dis':o.counter||close?'one':'adv',mod=(close?C.rangedMeleeMod:0)+(hero?0:cmv('enemyDie'));
- const base=(hero?atkNow():a.atk)+(o.bonus||0),armor=hero?0:heroArmor(),atk=rollAttack(dieOf(a),mode,rnd,mod),def=rollDefense(dieOf(d),rnd);
+ const base=(hero?atkNow():a.atk)+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=rollAttack(dieOf(a),mode,rnd,mod),def=rollDefense(dieOf(d),rnd);
  let v=basicDamage(base,atk,def,armor,C,d);if(o.counter)v=counterDamage(v,C);
  showRoll(a,atk);showDefense(d,def);
  if(isRanged(a)&&!close){if(hero)fx({k:'proj',x0:a.x,y0:a.y,x1:d.x,y1:d.y,d:300});else fx({k:'boom',x:d.x,y:d.y,d:380})}else lunge(a,d);
@@ -83,7 +83,7 @@ async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;brea
 // Ataque básico de um inimigo e o contra-ataque do herói (usado pela fase inimiga, em ai.js). `o.bonus` soma ao ATQ.
 export async function enemyBasic(e,o={}){const g=G;duel(e,G.h,o);R();if(G.h.hp<=0)return;
  if(heroCanCounter(e)){await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e))return;duel(G.h,e,{counter:true});R()}}
-// Skill de inimigo com dano (o jato da Midna): acerta sempre; o herói rola o dado para reduzir. Não provoca contra-ataque.
+// Skill de inimigo com dano (o jato da Midna e os ataques em área): acerta sempre; o herói rola o dado para reduzir. Não provoca contra-ataque.
 export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),armor=heroArmor(),v0=skillDamage(base,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(G.h,def);const r=hurtHero(v0);
  L(`${label} → ${G.h.n}: ${base} − metade da defesa ${def.v}${armor?` − ${armor} de armadura`:''} = ${r.v} de dano${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}.`);stealthCheck();return r.v}
@@ -97,10 +97,10 @@ export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;i
  if(G.attacksLeft<=0){note(NO_ATTACK);return R()}
  const t=tgt();if(!t){L('Nada ao alcance.');return R()}heroBasic(t)}
 // Skill do herói com dano: acerta sempre; o alvo rola o dado e reduz metade do que tirar. Não provoca contra-ataque.
-export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;const def=rollDefense(dieOf(e),rnd),dmg=skillDamage(v,def,0,CONFIG_COMBAT);
+export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;const def=rollDefense(dieOf(e),rnd),armor=e.red||0,dmg=skillDamage(v,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(e,def);if(ranged)fx({k:'proj',x0:G.h.x,y0:G.h.y,x1:e.x,y1:e.y,d:340});else lunge(G.h,e);
  e.hp-=dmg;fl(e,dmg?'-'+dmg:'0',ranged?'#5ad2ea':'#d897ff');if(dmg>0){fx({k:'slash',x:e.x,y:e.y,d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
- L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v} = ${dmg} de dano.`);if(e.hp<=0)die(e)}
+ L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v}${armor?` − ${armor}`:''} = ${dmg} de dano.`);if(e.hp<=0)die(e)}
 // Passiva do Assassino: invisível ao cruzar o limiar de vida (re-arma ao voltar acima dele). Atacar revela.
 function breakStealth(){if(G.stealth>0){G.stealth=0;L('Você reaparece ao atacar.');fl(G.h,'REVELADO','#d8b4ff')}}
 export function stealthCheck(){const h=G.h;if(h.classId!='assassin'||h.hp<=0)return;const cf=CONFIG_CLASSES.assassin,thr=h.max*cf.stealthHpPct/100;
@@ -139,7 +139,7 @@ export function win(){const wait=(G.portalEnd||0)-now();
   G.bossLoot=grantBossReward(r.plan);G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=CONFIG_LOOT.roomGold+(story?0:CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1))+(G.roomGold||0),mpg=Math.min(G.h.maxMp-G.h.mp,CONFIG_CARDS.manaPerRoom);G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);G.h.mp+=mpg;L(`Sala livre! +${g} dobrões, +8 vida, +${mpg} MP.`);
  if(r.t=='mini'){const all=minisDown()>=minisTotal();
-  if(story){L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' A porta da popa se destrancou!':''}`);if(all)toast('🔓 Porta destrancada','Os três guardiões caíram: o caminho até o CAPITÃO!! Vesbend está aberto.')}}
+  if(story){L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' '+placeText().gate:''}`);if(all)toast('🔓 Porta destrancada',`Os três guardiões caíram: ${placeText().goal}.`)}}
  spawnDrops(r);saveRun();R();levelThen(null)}
 // Fim de um andar do Arcade: o chefe do andar caiu (um miniboss, um grupo deles ou o Vesbend com ou sem guardiões).
 export function cycleDone(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;

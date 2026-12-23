@@ -5,19 +5,19 @@ import { HP_POTION, MP_POTION, RUM, SLN, SLN_PLURAL, SLOTS, mdesc } from '../dat
 import { rollShopItems } from '../loot.js';
 import { saveRun } from '../save.js';
 import { R } from './hud.js';
-import { G, L } from '../state.js';
+import { G, L, placeText } from '../state.js';
 
 // A loja sorteia 4 itens iniciais ou intermediários que o jogador ainda não tem, mais as poções e o rum.
 export function interact(o){const r=G.rooms[G.cur];
 if(o.k=='mer'){if(!r.stock)r.stock=rollShopItems(r,4).concat([HP_POTION,MP_POTION,RUM]);G.stock=r.stock;shop()}
-else if(!r.used){r.used=1;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L('Você descansa nas redes: +60% de vida.');saveRun();R()}
-else{const m='As redes já foram usadas.';if(G.log[G.log.length-1]!==m)L(m);R()}}
-export function shop(){G.modal=`<h2>Loja da Lojista Espectral<br>Dobrões: ${G.gold}</h2><p><small>Poções de vida e mana, armas, armaduras, amuletos e botas.</small></p>`+G.stock.map((it,i)=>it?`<button onclick="buy(${i})" ${G.gold<it.p?'disabled':''}>${it.sl?itemIconHTML(it):it.sp?`<img class="ico" src="${spriteURL(it.sp)}" alt="">`:it.ic+' '}${it.n} · ${it.p} dobrões<br><small>${it.potion=='hp'?'Poção de PV · cura 40% da vida máxima':it.potion=='mp'?'Poção de MP · recupera 3 MP':it.heal?'Consumível · cura 40% da vida':SLN[it.sl]+' · '+mdesc(it)}</small></button>`:'').join('')+`<button onclick="sellList()">Vender itens</button><button onclick="G.back=shop;eq()">Equipamentos</button><button onclick="G.modal=null;R()">Seguir viagem</button>`;R()}
+else if(!r.used){r.used=1;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L(placeText().rested);saveRun();R()}
+else{const m=placeText().restUsed;if(G.log[G.log.length-1]!==m)L(m);R()}}
+export function shop(){G.modal=`<h2>${placeText().shop}<br>Dobrões: ${G.gold}</h2><p><small>Poções de vida e mana, armas, armaduras, amuletos e botas.</small></p>`+G.stock.map((it,i)=>it?`<button onclick="buy(${i})" ${G.gold<it.p?'disabled':''}>${it.sl?itemIconHTML(it):it.sp?`<img class="ico" src="${spriteURL(it.sp)}" alt="">`:it.ic+' '}${it.n} · ${it.p} dobrões<br><small>${it.potion=='hp'?'Poção de PV · cura 40% da vida máxima':it.potion=='mp'?'Poção de MP · recupera 3 MP':it.heal?'Consumível · cura 40% da vida':SLN[it.sl]+' · '+mdesc(it)}</small></button>`:'').join('')+`<button onclick="sellList()">Vender itens</button><button onclick="G.back=shop;eq()">Equipamentos</button><button onclick="G.modal=null;R()">Seguir viagem</button>`;R()}
 export function buy(i){const it=G.stock[i];if(!it||G.gold<it.p)return;G.gold-=it.p;if(it.potion)G.pots[it.potion]++;else if(it.heal)G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.4));else G.inv.push(it);G.stock[i]=null;saveRun();shop()}
 // Venda: a loja paga uma parte do preço pelos itens da mochila (os equipados não entram). O item vendido vai para a
 // prateleira desta loja pelo preço cheio: dá para recomprar, e por estar na loja ele não volta a cair no chão.
 const sellPrice=it=>Math.max(1,Math.floor((it.p||0)*CONFIG_LOOT.sellPct/100));
-export function sellList(){G.modal=`<h2>Vender itens<br>Dobrões: ${G.gold}</h2><p><small>A lojista paga ${CONFIG_LOOT.sellPct}% do preço. O item vendido fica na prateleira desta loja, pelo preço cheio. Itens equipados não aparecem aqui.</small></p>`+(G.inv.length?G.inv.map((it,j)=>`<button onclick="sell(${j})">${itemIconHTML(it)}${it.n} · +${sellPrice(it)} dobrões<br><small>${SLN[it.sl]} · ${mdesc(it)}</small></button>`).join(''):'<p><small>A mochila está vazia.</small></p>')+`<button onclick="shop()">Voltar à loja</button>`;R()}
+export function sellList(){G.modal=`<h2>Vender itens<br>Dobrões: ${G.gold}</h2><p><small>${placeText().seller} paga ${CONFIG_LOOT.sellPct}% do preço. O item vendido fica na prateleira desta loja, pelo preço cheio. Itens equipados não aparecem aqui.</small></p>`+(G.inv.length?G.inv.map((it,j)=>`<button onclick="sell(${j})">${itemIconHTML(it)}${it.n} · +${sellPrice(it)} dobrões<br><small>${SLN[it.sl]} · ${mdesc(it)}</small></button>`).join(''):'<p><small>A mochila está vazia.</small></p>')+`<button onclick="shop()">Voltar à loja</button>`;R()}
 export function sell(j){const it=G.inv[j];if(!it)return;G.inv.splice(j,1);G.gold+=sellPrice(it);G.stock.push(it);L(`Vendido: ${it.n} por ${sellPrice(it)} dobrões.`);saveRun();sellList()}
 // Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. Vida e mana máximas levam junto a vida e a mana atuais.
 export function app(u,m,s){for(const k in m){u[k]=(u[k]||0)+m[k]*s;if(k=='max')u.hp=s>0?u.hp+m[k]:Math.max(1,Math.min(u.hp,u.max));if(k=='maxMp')u.mp=s>0?u.mp+m[k]:Math.max(0,Math.min(u.mp,u.maxMp))}}

@@ -35,19 +35,21 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - Fase 4, a maldição do navio: implementada e commitada.
 - Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
 
-**Onde paramos (23/12/2026): Fase 5A, passo 4, na rodada de perguntas antes do código.** Os passos 1, 2 e 3 estão aprovados.
-- **Passo 1, desenhos: concluído.** Todos aprovados e já em `public/js/art/sprites.js`, ainda sem uso no jogo: Diabrete de Brasa, Casca-Viva, Salamandra, bola de fogo, Mascate da Mata, fogueira acesa e apagada e as minibosses "xablau".
-- **Passo 2, cenário da ilha e queimada: aprovado, e os dois ajustes pedidos foram feitos em 23/12/2026.** Árvore e chamas aprovadas em 23/12/2026:
-  1. **Árvore no lugar do toco.** Quatro estados: sã (até um terço), começando a queimar (até dois terços), em chamas (até 90%) e carbonizada (de 90% em diante), os três últimos com dois quadros de chama. O toco saiu de `sprites.js`.
-  2. **Chamas da borda:** em 50% iguais às aprovadas; em 75%, labaredas maiores; em 100%, maiores ainda. São desenhadas antes do piso e nunca cobrem uma casa.
-- **Passo 3, cena de transição: aprovada em 23/12/2026, com os textos.** Os arquivos do jogo foram gerados (`public/cenas/ilha-1.png` a `ilha-4.png`) e a sequência `ilha` está em `cutscenes.js`. Ainda não toca no jogo: falta o botão "Seguir para a ilha" (passo 4). No ateliê, ela está em "Telas e menus", grupo "Cenas".
-- **Sem uso no jogo ainda:** o cenário, os desenhos e a cena da ilha só aparecem no ateliê.
+**Onde paramos (23/12/2026): Fase 5A implementada, esperando o autor jogar e aprovar as três cenas de entrada.**
+- **Passos 1, 2 e 3:** aprovados. A árvore e as chamas da borda foram aprovadas em 23/12/2026, e a cena de transição também, com os textos.
+- **Passo 4, o código do Arco 2: feito em 23/12/2026.** O arco é jogável da praia até a porta do santuário:
+  - "Seguir para a ilha" na janela "Arco 1 concluído" e na tela inicial; a cena de transição toca só na primeira chegada (`arrived` na gaveta do História).
+  - Inimigos da ilha em `data/foes.js` (`ISLE_FOE`), números do arco em `CONFIG_ARCS` e nomes e falas do lugar em `PLACE_TEXT` (`data/map.js`).
+  - Minibosses XABLAU!! (`XABLAU_IDS`): mecânica da original, 1 de redução e o ataque em área (`areas.js`, `ai.js`, `CONFIG_XABLAU`).
+  - Porta do santuário: abre com as três derrotadas e mostra "em preparo"; a viagem continua salva.
+- **Números das minibosses, diferentes da tabela aprovada na rodada.** Com 64 a 88 de vida e ATQ 4 a 5, a simulação deu 100% de vitória em dois ou três turnos, antes de o golpe em área aparecer. Ficou: Midna 104 a 144 de vida e ATQ 7 a 8; Nayru 80 a 110 e 6 a 7; Luna 86 a 118 e 7 a 8; golpe em área com ATQ × 3 (era × 2), no 2º turno e depois a cada 4. Na simulação, o herói bem equipado ainda vence quase sempre; o mal equipado e o Mago ficam entre 35% e 95%, e bem abaixo disso se não saírem das áreas. A confirmar jogando.
+- **Inimigos comuns:** com os valores aprovados (+10 de vida, +2 de ATQ, 5 por sala), sem mudança.
+- **Cenas de entrada das minibosses na mata: só a prévia** (`node tools/cenas/cenas.mjs entrada-`, em `tools/cenas/previa/entrada-*-xablau.gif`). Enquanto não forem aprovadas, a luta começa sem cena.
+- **Conferido:** 37 testes sem banco, o arco no navegador (passagem, sala comum, os três golpes parado e saindo, santuário, derrota, loja, fogueira e mapa) e uma sala de miniboss no simulador de iPhone.
 
 **Ao retomar, nesta ordem:**
-1. Fechar a rodada de perguntas do passo 4: habilidades novas das minibosses, números, nomes e o que acontece na porta do santuário.
-2. Escrever o código do Arco 2 e ligar a cena ao botão "Seguir para a ilha".
-3. Passo 4 da 5A: o código do Arco 2 jogável até a porta do santuário, com os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma. Só então testar no simulador de iPhone.
-4. Depois: a 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
+1. O autor joga o Arco 2 e aprova (ou ajusta) os números das minibosses e as três cenas de entrada; aprovadas, gerar os arquivos delas e ligar em `cutscenes.js` (`mini-midnaX`, `mini-nayruX` e `mini-lunaX`).
+2. A 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), que começa por rodada de perguntas e pelos desenhos; depois a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
 
 **Pendências do autor:** confirmar o nome "Minsay, a Fênix" (ele chegou a dizer que trocaria o nome da Fênix) e a leitura de "primeira vez" do Selo (entendida como o primeiro enigma da luta, com as três tentativas dele). Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
 
@@ -925,6 +927,8 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
      3. O desembarque: o herói na areia, com a mata à frente. "Você desce à praia. A mata está verde, e quieta demais."
      4. O fogo na mata: um clarão acende e se abre como duas asas atrás das árvores. "Então, lá no fundo, alguma coisa acende."
 4. Código: o Arco 2 jogável até a porta do santuário, os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma.
+   - **Feito em 23/12/2026.** Decisões da rodada: golpe em área no lugar do ataque normal, com as casas marcadas um turno antes e sem seguir o herói; Maré centrada na fileira do herói, com arrasto de 2 casas; Rajada na fileira ou coluna mais perto dela; Tremor em volta da casa do herói na hora do mergulho, no lugar do ataque com +1; o golpe já marcado acontece mesmo com o herói invisível; 5 inimigos por sala, com +10 de vida e +2 de ATQ no fim do arco; nomes "Midna XABLAU!!", "Nayru XABLAU!!" e "Luna XABLAU!!" (escolha do autor); cenas de entrada novas na mata; porta do santuário com "em preparo".
+   - Os números das minibosses saíram acima da tabela da rodada, pela simulação (ver "Ponto de retomada").
 
 **Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigos, chefe, enigma e cenas).
 

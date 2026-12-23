@@ -241,3 +241,72 @@ test('a cadência do História entrega nada, carta, item e nada a cada quatro sa
   }
   assert.equal(rollItem(ITEMS, taken, 0.5, random), null);
 });
+
+test('o Arco 2 começa onde o Arco 1 termina e sobe só vida e dano, com cinco inimigos por sala', async () => {
+  const { arcConf, miniFoe, storyEnemyCount, storyFoe } = await load('story/difficulty.js');
+  const { CONFIG_ARCS: A, CONFIG_DIFF, CONFIG_MAP: C, CONFIG_MINI: M, CONFIG_STORY: S } = await load('config.js');
+  const { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } = await load('data/foes.js');
+  const arc1 = arcConf(S, A, 1), arc2 = arcConf(S, A, 2), pct = CONFIG_DIFF.baseHpPct;
+  assert.deepEqual(arc1, S);
+
+  // cada inimigo da ilha parte dos números do inimigo do navio que ele substitui
+  for (const [ship, isle] of Object.entries<string>(ISLE_FOE)) {
+    const a = FOES[ship], b = FOES[isle];
+    assert.deepEqual([b.hp, b.atk, b.mov, b.rng, b.die, b.role, b.bounty], [a.hp, a.atk, a.mov, a.rng, a.die, a.role, a.bounty], isle);
+    const end1 = storyFoe(a, 1, arc1, pct), start2 = storyFoe(b, 0, arc2, pct), end2 = storyFoe(b, 1, arc2, pct);
+    assert.deepEqual([start2.hp, start2.atk, start2.mov, start2.die], [end1.hp, end1.atk, end1.mov, end1.die], isle);
+    assert.ok(end2.hp > start2.hp && end2.atk > start2.atk, isle);
+    assert.deepEqual([end2.mov, end2.die], [start2.mov, start2.die], isle);
+  }
+  assert.equal(FOES.salamandra.shot, 'bolaFogo');
+  for (const f of [0, 0.5, 1]) { assert.equal(storyEnemyCount('fight', f, arc2, C), 5); assert.equal(storyEnemyCount('double', f, arc2, C), 10); }
+
+  // minibosses XABLAU!!: uma para cada original, com a mesma mecânica, 1 de redução e uma tabela mais forte que a da original do começo ao fim
+  assert.deepEqual(XABLAU_IDS, MINI_IDS.map((id: string) => id + 'X'));
+  for (const id of MINI_IDS) {
+    const x = FOES[id + 'X'], last = miniFoe(id, FOES[id], 1, M), first = miniFoe(id + 'X', x, 0, M), end = miniFoe(id + 'X', x, 1, M);
+    assert.deepEqual([x.kind, x.red, x.mini, x.mov, x.die, x.attacks], [FOES[id].kind, 1, 1, FOES[id].mov, FOES[id].die, FOES[id].attacks], id);
+    assert.ok(!FOES[id].red && !FOES[id].xablau && x.n.endsWith('XABLAU!!'));
+    assert.ok(first.hp > last.hp && first.atk > last.atk, id);
+    assert.deepEqual([x.hp, x.atk], [first.hp, first.atk], id);
+    assert.ok(end.hp > first.hp && end.atk > first.atk && end.red === 1, id);
+  }
+});
+
+test('os ataques em área das minibosses XABLAU!! marcam as casas certas e sempre deixam saída', async () => {
+  const { gustCells, tideCells, tremorCells } = await load('areas.js');
+  const W = 8, H = 6, set = (cells: string[]) => new Set(cells);
+
+  // Maré: três fileiras inteiras em volta do herói; junto da parede, duas
+  const tide = tideCells({ x: 3, y: 2 }, W, H);
+  assert.equal(tide.length, 3 * W);
+  assert.deepEqual([...new Set(tide.map((c: string) => c.split(',')[1]))], ['1', '2', '3']);
+  assert.equal(tideCells({ x: 0, y: 0 }, W, H).length, 2 * W);
+  assert.equal(tideCells({ x: 5, y: H - 1 }, W, H).length, 2 * W);
+
+  // Rajada: a fileira do herói quando ela está mais perto na vertical, a coluna quando está mais perto na horizontal,
+  // sempre de parede a parede, com o herói dentro e começando pela ponta em que ela está
+  const row = gustCells({ x: 7, y: 3 }, { x: 2, y: 2 }, W, H);
+  assert.deepEqual(row, ['7,2', '6,2', '5,2', '4,2', '3,2', '2,2', '1,2', '0,2']);
+  const col = gustCells({ x: 3, y: 0 }, { x: 2, y: 4 }, W, H);
+  assert.deepEqual(col, ['2,0', '2,1', '2,2', '2,3', '2,4', '2,5']);
+  assert.deepEqual(gustCells({ x: 0, y: 2 }, { x: 5, y: 2 }, W, H)[0], '0,2');
+
+  // Tremor: as nove casas em volta do herói, com a dele em primeiro; no canto, só as que cabem na sala
+  const quake = tremorCells({ x: 4, y: 3 }, W, H);
+  assert.equal(quake[0], '4,3');
+  assert.equal(set(quake).size, 9);
+  assert.deepEqual(tremorCells({ x: 0, y: 0 }, W, H).sort(), ['0,0', '0,1', '1,0', '1,1']);
+
+  // de qualquer casa, dois passos em linha reta bastam para sair de qualquer uma das três áreas (sala de miniboss, 8×6)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const hero = { x, y }, inside = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < W && cy < H;
+    const areas = [tideCells(hero, W, H), gustCells({ x: 0, y: 0 }, hero, W, H), gustCells({ x: W - 1, y: H - 1 }, hero, W, H), tremorCells(hero, W, H)];
+    for (const cells of areas) {
+      const marked = set(cells);
+      assert.ok(marked.has(`${x},${y}`), `herói fora da área em ${x},${y}`);
+      const out = [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inside(x + dx, y + dy) && !marked.has(`${x + dx},${y + dy}`));
+      assert.ok(out, `sem saída em ${x},${y}`);
+    }
+  }
+});

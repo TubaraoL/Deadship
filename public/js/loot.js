@@ -21,6 +21,7 @@ export function takenItems() {
 
 // Em que ponto do caminho o jogador está: no História, o tier da sala; no Arcade, o andar (os três primeiros).
 function progressPoint(r) {
+  if (G.mode === 'historia' && G.arc > 1) return 1; // a ilha começa onde o navio terminou
   if (G.mode === 'historia') return r.tier == null ? secOf() / 3 + 0.01 : tierFraction(r.tier, G.maxTier);
   return Math.min(2, G.cy) / 3 + 0.01;
 }

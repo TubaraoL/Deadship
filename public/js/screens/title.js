@@ -7,7 +7,7 @@ import { MODES, MODE_NAMES, clearRun, readStore, runPayload, saveNotice, savedRu
 import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
 import { loadTitleRanking, openRanking } from './ranking.js';
 import { M, continueRun, newGame, save, setG } from '../state.js';
-import { STORY_ARCS, nextArc, resetStory, startArc, storyData } from '../story/run.js';
+import { STORY_ARCS, needsArrival, nextArc, resetStory, startArc, storyData } from '../story/run.js';
 import { $ } from '../util.js';
 
 let carouselIndex=0;
@@ -38,6 +38,7 @@ function renderStoryBlock(el){const data=storyData(),run=data.run&&typeof data.r
  if(confirmNew&&(run||st||data.checkpoint)){el.innerHTML='<p>Recomeçar a história do zero?</p><small>Nível, melhorias, checkpoint e a viagem em andamento são apagados. Você poderá escolher outra classe.</small><button type="button" id="storyResetYes">Apagar e recomeçar</button><button type="button" id="storyResetNo">Voltar</button>';$('#storyResetYes').addEventListener('click',()=>{resetStory();confirmNew=false;renderModeBlock()});$('#storyResetNo').addEventListener('click',()=>{confirmNew=false;renderModeBlock()});return}
  if(run){const c=CLASSES[run.h&&run.h.classId],rooms=Number(run.cleared)||0;el.innerHTML=`<button type="button" id="continueRun">Continuar história</button><small class="runSummary">${c?c.n:'História salva'} · Arco ${Number(run.arc)||1} · Nv ${Number(run.h&&run.h.level)||1} · ${rooms} sala${rooms==1?' limpa':'s limpas'}</small>${reset}`;$('#continueRun').addEventListener('click',()=>continueRun('historia'));bindReset();return}
  if(arc>STORY_ARCS){el.innerHTML=`<p class="soon">ARCO ${arc-1} CONCLUÍDO</p><small class="runSummary">${cls?cls.n+' · ':''}Nv ${Number(st&&st.level)||1} · Arco ${arc} em breve</small>${reset}`;bindReset();return}
+ if(st&&needsArrival(data)){el.innerHTML=`<p class="soon">ARCO ${arc-1} CONCLUÍDO</p><button type="button" id="retryArc">Seguir para a ilha</button><small class="runSummary">${cls?cls.n+' · ':''}Arco ${arc} · Nv ${Number(st.level)||1}</small>${reset}`;$('#retryArc').addEventListener('click',()=>startArc());bindReset();return}
  if(st){el.innerHTML=`<button type="button" id="retryArc">Tentar de novo</button><small class="runSummary">${cls?cls.n:'História'} · Arco ${arc} · Nv ${Number(st.level)||1} · você volta ao início do arco</small>${reset}`;$('#retryArc').addEventListener('click',()=>startArc());bindReset();return}
  el.innerHTML=CAROUSEL_HTML+'<button type="button" id="startRun">Começar a história</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>startArc(CLASS_IDS[carouselIndex]))}
 // "Nova viagem" com viagem salva: a abandonada vai para o ranking, como se tivesse terminado ali, e é apagada.

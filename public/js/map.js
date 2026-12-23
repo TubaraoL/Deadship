@@ -2,17 +2,17 @@
 import { blockOf, bossGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
-import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
-import { FOES, MINI_IDS } from './data/foes.js';
-import { DIRS, RN, SECN, SIDE } from './data/map.js';
+import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
+import { FOES, ISLE_FOE, MINI_IDS } from './data/foes.js';
+import { DIRS, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
 import { fl, fx, setFX } from './render.js';
 import { saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
-import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, secOf } from './state.js';
-import { miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
+import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, placeOf, placeText, secOf } from './state.js';
+import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
 import { storyPlan } from './story/run.js';
 import { clamp, rnd } from './util.js';
 
@@ -32,14 +32,14 @@ export function genMap(){const m=genArcadeMap(rnd,CONFIG_MAP);m.rooms[m.boss].pl
 // O Vesbend está entre os inimigos da sala do chefe? (No História e nas viagens salvas antes dos andares, sempre.)
 export const hasVesbend=r=>!r.plan||r.plan.includes('capitao');
 // Nome da sala para o painel e para as mensagens: a do miniboss leva o nome dele, e a do chefe do andar também.
-export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):RN[r.t];
+export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):placeText().rooms[r.t];
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
   const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M);
   return{...miniFoe(key,FOES[key],s.f,M,s.extra),x,y,stolen:0}}
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
-  return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),CONFIG_STORY,CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
+  return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),arcConf(CONFIG_STORY,CONFIG_ARCS,G.arc),CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
  const grow=bossGrowth(cy+1,CONFIG_ARCADE); // os inimigos comuns crescem a cada andar; o Vesbend, a cada bloco
  const hp=Math.max(1,Math.round((f.hp+(b?grow.hp:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?grow.atk:Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
@@ -50,7 +50,7 @@ export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max
  const nh=clamp((G.heat||0)+d,D.min,D.max);if(nh!=G.heat){L(d>0?'Sala limpa sem esforço: a tripulação inimiga se reforça! (dificuldade +)':'Você sofreu bastante: os inimigos hesitam. (dificuldade −)');G.heat=nh}}
 // Plano de inimigos da sala: definido na 1ª visita (antes do tamanho), para dimensionar a sala pela quantidade.
 function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
- const pick=()=>{const q=rnd(10);return q<4?'marujo':q<7?'craca':'canh'};
+ const pick=()=>{const q=rnd(10),k=q<4?'marujo':q<7?'craca':'canh';return placeOf()==2?ISLE_FOE[k]:k};
  if(G.mode=='historia')return storyPlan(r,pick);
  if(r.t=='mini')return[r.mini];
  if(r.t=='boss')list=['capitao']; // só para viagens salvas antes dos andares: hoje o chefe do andar já vem decidido em genMap
@@ -83,7 +83,7 @@ const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=
 if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
-L(`— ${SECN[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
+L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
 if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
@@ -94,4 +94,5 @@ export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HA
 // nesse caso devolve 'locked' e quem chamou põe o herói de volta onde estava.
 export function moved(){const h=G.h,d=G.doors.find(d=>d.x==h.x&&d.y==h.y);if(!d||G.es.length)return;
  if(doorLocked(d.to)){const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
+ if(G.mode=='historia'&&G.arc>1&&G.rooms[d.to].t=='boss'){G.modal='<h2>O santuário</h2><p>Um calor de forno sai pela fresta da porta, mas ela não cede.</p><p><small>O santuário ainda está em preparo. Sua viagem continua salva: quando ele abrir, você segue daqui.</small></p><button onclick="G.modal=null;R()">Voltar</button>';return'locked'} // a chefe da ilha chega na Fase 5B
  enter(d.to,SIDE[d.dx+','+d.dy])}

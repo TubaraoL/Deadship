@@ -6,6 +6,8 @@ import { nextDie } from '../dice.js';
 export function tierFraction(tier, maxTier) {
   return maxTier > 0 ? Math.min(1, Math.max(0, tier / maxTier)) : 1;
 }
+// Números do arco: os do Arco 1 (S) com o que o arco muda (A = CONFIG_ARCS).
+export const arcConf = (S, A, arc) => ({ ...S, ...(A[arc] || {}) });
 const between = ([from, to], f) => from + (to - from) * f;
 
 // Quantos inimigos a sala tem. Sala dupla multiplica, como no Arcade.

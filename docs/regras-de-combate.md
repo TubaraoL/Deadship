@@ -96,6 +96,22 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 | Nayru (ar) | 4 de movimento e 2 ataques básicos por turno. Cada um pode receber contra-ataque. |
 | Luna (terra) | A cada 3 turnos entra na terra e some do tabuleiro: não pode ser atingida, alvejada nem posta para dançar. No turno seguinte emerge ao lado do herói e ataca com +1 de ATQ. |
 
+### Minibosses XABLAU!! (Arco 2, a ilha)
+
+As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de dano** e a mesma mecânica de antes, mais um **ataque em área**:
+
+| Miniboss | Vida e ATQ, do começo ao fim do arco | Ataque em área |
+|---|---|---|
+| Midna XABLAU!! | 104 a 144 · 7 a 8 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
+| Nayru XABLAU!! | 80 a 110 · 6 a 7 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
+| Luna XABLAU!! | 86 a 118 · 7 a 8 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
+
+- As casas ficam marcadas com listras um turno antes e **não seguem o herói**: dois passos sempre bastam para sair.
+- O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
+- A Midna e a Nayru usam o golpe no 2º turno da luta e depois a cada 4. O da Luna vem a cada mergulho.
+- É um golpe no chão: acontece mesmo com o herói invisível. A invisibilidade só impede que uma área nova seja marcada.
+- Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Canhoneiro. O Arco 2 começa com os números do fim do Arco 1 e sobe só vida e dano; são sempre 5 por sala (10 na dupla).
+
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.
 

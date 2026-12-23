@@ -3,7 +3,7 @@ import { recalcCm } from './cards.js';
 import { cycleDone } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_LEVEL, CONFIG_STORY } from './config.js';
 import { CLASSES } from './data/classes.js';
-import { ANC } from './data/map.js';
+import { ANC, PLACE_TEXT } from './data/map.js';
 import { levelThen } from './level.js';
 import { H, W, enter, genMap } from './map.js';
 import { makeRunId } from './ranking.js';
@@ -21,6 +21,7 @@ export const save=()=>{try{localStorage.setItem('cp5',JSON.stringify(M))}catch(e
 export const mapCols=()=>G&&G.mode=='historia'?CONFIG_STORY.COLS:6;
 // Lugar em que a viagem está, para o cenário: 1 = o navio, 2 = a ilha. No História é o arco; o Arcade, por enquanto, é só no navio.
 export const placeOf=()=>G&&G.mode=='historia'?(G.arc||1):1;
+export const placeText=()=>PLACE_TEXT[placeOf()]||PLACE_TEXT[1]; // nomes e falas do lugar
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
 export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
 export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r&&r.o&&r.o.x==x&&r.o.y==y?r.o:null};
