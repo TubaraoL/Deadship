@@ -13,6 +13,10 @@ export const SEQUENCES={
  'mini-midna':[{scene:'entrada-midna'}],
  'mini-nayru':[{scene:'entrada-nayru'}],
  'mini-luna':[{scene:'entrada-luna'}],
+ // As minibosses XABLAU!! do Arco 2, na mata.
+ 'mini-midnaX':[{scene:'entrada-midna-xablau'}],
+ 'mini-nayruX':[{scene:'entrada-nayru-xablau'}],
+ 'mini-lunaX':[{scene:'entrada-luna-xablau'}],
  chefe:[
   {scene:'vesbend-1',who:'???',text:['«Cem anos... e enfim alguém atende ao meu chamado.»']},
   {scene:'vesbend-2',who:'CAPITÃO!! Vesbend',text:['«Bem-vindo a bordo, {nick}. Do meu navio, ninguém sai.»']}

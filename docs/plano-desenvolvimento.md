@@ -35,7 +35,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - Fase 4, a maldição do navio: implementada e commitada.
 - Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
 
-**Onde paramos (23/12/2026): Fase 5A implementada, esperando o autor jogar e aprovar as três cenas de entrada.**
+**Onde paramos (23/12/2026): Fase 5A concluída e commitada, menos as três cenas de entrada, que entraram depois. A próxima é a 5B.**
 - **Passos 1, 2 e 3:** aprovados. A árvore e as chamas da borda foram aprovadas em 23/12/2026, e a cena de transição também, com os textos.
 - **Passo 4, o código do Arco 2: feito em 23/12/2026.** O arco é jogável da praia até a porta do santuário:
   - "Seguir para a ilha" na janela "Arco 1 concluído" e na tela inicial; a cena de transição toca só na primeira chegada (`arrived` na gaveta do História).
@@ -44,11 +44,11 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
   - Porta do santuário: abre com as três derrotadas e mostra "em preparo"; a viagem continua salva.
 - **Números das minibosses, diferentes da tabela aprovada na rodada.** Com 64 a 88 de vida e ATQ 4 a 5, a simulação deu 100% de vitória em dois ou três turnos, antes de o golpe em área aparecer. Ficou: Midna 104 a 144 de vida e ATQ 7 a 8; Nayru 80 a 110 e 6 a 7; Luna 86 a 118 e 7 a 8; golpe em área com ATQ × 3 (era × 2), no 2º turno e depois a cada 4. Na simulação, o herói bem equipado ainda vence quase sempre; o mal equipado e o Mago ficam entre 35% e 95%, e bem abaixo disso se não saírem das áreas. A confirmar jogando.
 - **Inimigos comuns:** com os valores aprovados (+10 de vida, +2 de ATQ, 5 por sala), sem mudança.
-- **Cenas de entrada das minibosses na mata: só a prévia** (`node tools/cenas/cenas.mjs entrada-`, em `tools/cenas/previa/entrada-*-xablau.gif`). Enquanto não forem aprovadas, a luta começa sem cena.
+- **Cenas de entrada das minibosses na mata: aprovadas em 23/12/2026 e ligadas ao jogo** (`entrada-midna-xablau`, `entrada-nayru-xablau` e `entrada-luna-xablau` em `public/cenas/`; sequências `mini-midnaX`, `mini-nayruX` e `mini-lunaX` em `cutscenes.js`). Tocam ao entrar na sala de cada miniboss da ilha.
 - **Conferido:** 37 testes sem banco, o arco no navegador (passagem, sala comum, os três golpes parado e saindo, santuário, derrota, loja, fogueira e mapa) e uma sala de miniboss no simulador de iPhone.
 
 **Ao retomar, nesta ordem:**
-1. O autor joga o Arco 2 e aprova (ou ajusta) os números das minibosses e as três cenas de entrada; aprovadas, gerar os arquivos delas e ligar em `cutscenes.js` (`mini-midnaX`, `mini-nayruX` e `mini-lunaX`).
+1. O autor joga o Arco 2 e diz se a dificuldade das minibosses XABLAU!! está certa (os números saíram acima da tabela da rodada).
 2. A 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), que começa por rodada de perguntas e pelos desenhos; depois a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
 
 **Pendências do autor:** confirmar o nome "Minsay, a Fênix" (ele chegou a dizer que trocaria o nome da Fênix) e a leitura de "primeira vez" do Selo (entendida como o primeiro enigma da luta, com as três tentativas dele). Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
