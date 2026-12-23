@@ -35,17 +35,17 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - Fase 4, a maldição do navio: implementada e commitada.
 - Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
 
-**Onde paramos (23/12/2026): Fase 5A, passos 2 e 3, esperando a aprovação do autor.**
+**Onde paramos (23/12/2026): Fase 5A, passo 4, na rodada de perguntas antes do código.** Os passos 1, 2 e 3 estão aprovados.
 - **Passo 1, desenhos: concluído.** Todos aprovados e já em `public/js/art/sprites.js`, ainda sem uso no jogo: Diabrete de Brasa, Casca-Viva, Salamandra, bola de fogo, Mascate da Mata, fogueira acesa e apagada e as minibosses "xablau".
-- **Passo 2, cenário da ilha e queimada: aprovado, e os dois ajustes pedidos foram feitos em 23/12/2026.** A árvore é desenho novo e está em "Em validação" no ateliê:
+- **Passo 2, cenário da ilha e queimada: aprovado, e os dois ajustes pedidos foram feitos em 23/12/2026.** Árvore e chamas aprovadas em 23/12/2026:
   1. **Árvore no lugar do toco.** Quatro estados: sã (até um terço), começando a queimar (até dois terços), em chamas (até 90%) e carbonizada (de 90% em diante), os três últimos com dois quadros de chama. O toco saiu de `sprites.js`.
   2. **Chamas da borda:** em 50% iguais às aprovadas; em 75%, labaredas maiores; em 100%, maiores ainda. São desenhadas antes do piso e nunca cobrem uma casa.
-- **Passo 3, cena de transição: prévia pronta** (`node tools/cenas/cenas.mjs ilha`, em `tools/cenas/previa/transicao-ilha.gif`), em quatro quadros: o portal, a ilha, o desembarque e o fogo na mata. Nenhum arquivo do jogo foi gerado; os textos ainda precisam de revisão.
-- **Sem commit:** o cenário da ilha (`theme.js`, `render.js`, `state.js`), os desenhos novos em `sprites.js`, o teste do tema, a seção "Queimada da ilha" do ateliê e o roteiro da transição em `tools/cenas/`. Os testes passam e o jogo publicado não muda de aparência, porque a ilha só aparece na prévia do ateliê.
+- **Passo 3, cena de transição: aprovada em 23/12/2026, com os textos.** Os arquivos do jogo foram gerados (`public/cenas/ilha-1.png` a `ilha-4.png`) e a sequência `ilha` está em `cutscenes.js`. Ainda não toca no jogo: falta o botão "Seguir para a ilha" (passo 4). No ateliê, ela está em "Telas e menus", grupo "Cenas".
+- **Sem uso no jogo ainda:** o cenário, os desenhos e a cena da ilha só aparecem no ateliê.
 
 **Ao retomar, nesta ordem:**
-1. Aprovação da árvore e das chamas da borda; aprovadas, esvaziar `tools/atelie/validacao.js`.
-2. Aprovação da cena de transição e dos textos dela; aprovados, gerar os arquivos do jogo (`npm run cenas:jogo`) e ligar ao botão "Seguir para a ilha", junto com o passo 4.
+1. Fechar a rodada de perguntas do passo 4: habilidades novas das minibosses, números, nomes e o que acontece na porta do santuário.
+2. Escrever o código do Arco 2 e ligar a cena ao botão "Seguir para a ilha".
 3. Passo 4 da 5A: o código do Arco 2 jogável até a porta do santuário, com os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma. Só então testar no simulador de iPhone.
 4. Depois: a 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
 
@@ -917,9 +917,9 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
    - O tema passou a ter **lugar**: 1 = o navio, 2 = a ilha (`PLACES` em `theme.js`; `placeOf()` em `state.js`, que no História devolve o arco). Cada lugar tem as suas duas pontas de cor, o jeito de desenhar o fundo e o piso, os seus efeitos e os desenhos do obstáculo, da loja e do descanso.
    - A ilha: fundo de mata (tufos de folhagem), chão de grama com tufos que viram brasas, borda de pedra com musgo. Queimando: terra chamuscada, mata carbonizada, fumaça dentro da sala, brasas subindo e cinzas caindo sobre a mata, chamas pequenas na borda da sala e a aura dos inimigos em amarelo de brasa.
    - Como o Arco 2 ainda não é jogável, o jogo nunca usa o lugar 2: só a prévia do ateliê.
-   - **Aprovado pelo autor em 22/12/2026, com dois ajustes, feitos em 23/12/2026 e à espera de aprovação:** (1) o obstáculo deixa de ser o toco e passa a ser uma árvore, que queima junto com a ilha e mostra chamas (a Casca-Viva fica como está); (2) as chamas da borda da sala ficam maiores: iguais em 50%, maiores em 75% e maiores ainda em 100%.
+   - **Aprovado pelo autor em 22/12/2026, com dois ajustes, feitos e aprovados em 23/12/2026:** (1) o obstáculo deixa de ser o toco e passa a ser uma árvore, que queima junto com a ilha e mostra chamas (a Casca-Viva fica como está); (2) as chamas da borda da sala ficam maiores: iguais em 50%, maiores em 75% e maiores ainda em 100%.
 3. Cena de transição (codixel): prévia para aprovação.
-   - **Prévia feita em 23/12/2026.** Quadros e textos propostos (rascunho):
+   - **Aprovada em 23/12/2026.** Quadros e textos:
      1. O portal: o Vesbend é puxado e a cabine fica vazia. "Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final."
      2. A ilha: o navio encalha na praia, ao amanhecer. "Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum."
      3. O desembarque: o herói na areia, com a mata à frente. "Você desce à praia. A mata está verde, e quieta demais."

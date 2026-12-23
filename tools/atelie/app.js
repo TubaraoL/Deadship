@@ -298,6 +298,7 @@ const TELAS = [
   ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-vesbend', 'Entrada do Vesbend', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-ilha', 'Transição para a ilha', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
   ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
   ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
   ['Fim de sala e de viagem', 'ciclo', 'Andar concluído · miniboss', 'combat.js e loot.js', 'cycleDone e grantBossReward'],

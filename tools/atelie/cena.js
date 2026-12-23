@@ -99,6 +99,7 @@ const CENAS = {
   'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
   'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
   'cena-vesbend': () => { noAndar(4); Mp.enter(sala('boss'), 'w'); },
+  'cena-ilha': () => { St.startArc(classe); Cut.playCutscene('ilha'); },
   // Salas do História para ver o tema da maldição na seção "Maldição do navio" (o nível vem do Ateliê, por setTema).
   'tema-combate': () => { St.startArc(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'tema-chefe': () => { St.startArc(classe); exemplo(); derrotaMinis(); Mp.enter(sala('boss'), 'w'); },

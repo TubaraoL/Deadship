@@ -60,6 +60,10 @@ const SCENE_FILES = [
   '/cenas/entrada-luna.png',
   '/cenas/entrada-midna.png',
   '/cenas/entrada-nayru.png',
+  '/cenas/ilha-1.png',
+  '/cenas/ilha-2.png',
+  '/cenas/ilha-3.png',
+  '/cenas/ilha-4.png',
   '/cenas/vesbend-1.png',
   '/cenas/vesbend-2.png',
 ];

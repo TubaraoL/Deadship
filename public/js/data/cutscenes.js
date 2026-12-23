@@ -16,6 +16,13 @@ export const SEQUENCES={
  chefe:[
   {scene:'vesbend-1',who:'???',text:['«Cem anos... e enfim alguém atende ao meu chamado.»']},
   {scene:'vesbend-2',who:'CAPITÃO!! Vesbend',text:['«Bem-vindo a bordo, {nick}. Do meu navio, ninguém sai.»']}
+ ],
+ // Do Arco 1 para o Arco 2: vai tocar no botão "Seguir para a ilha" (Fase 5A).
+ ilha:[
+  {scene:'ilha-1',text:['Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final.']},
+  {scene:'ilha-2',text:['Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum.']},
+  {scene:'ilha-3',text:['Você desce à praia. A mata está verde, e quieta demais.']},
+  {scene:'ilha-4',text:['Então, lá no fundo, alguma coisa acende.']}
  ]
 };
 export const SCENE_HOLD=900;   // quanto uma cena sem fala fica no último quadro antes de seguir sozinha, em milissegundos
