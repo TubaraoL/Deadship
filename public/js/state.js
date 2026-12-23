@@ -19,6 +19,8 @@ try{M={...M,...JSON.parse(localStorage.getItem('cp5')||'null')}}catch(e){}
 export const save=()=>{try{localStorage.setItem('cp5',JSON.stringify(M))}catch(e){}};
 // Colunas do mapa: 6 no Arcade, o navio comprido no História. Proa, meio e popa são os terços dessas colunas.
 export const mapCols=()=>G&&G.mode=='historia'?CONFIG_STORY.COLS:6;
+// Lugar em que a viagem está, para o cenário: 1 = o navio, 2 = a ilha. No História é o arco; o Arcade, por enquanto, é só no navio.
+export const placeOf=()=>G&&G.mode=='historia'?(G.arc||1):1;
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
 export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
 export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r&&r.o&&r.o.x==x&&r.o.y==y?r.o:null};

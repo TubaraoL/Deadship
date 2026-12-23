@@ -130,6 +130,9 @@ function montaCenario() {
     ['barril', 'Barril', 'Obstáculo das salas.'], ['mercador', 'Lojista Espectral', 'Vende itens e poções na loja.'],
     ['rede', 'Redes', 'Descanso: recupera 60% da vida, uma vez.'], ['redeU', 'Redes usadas', 'Como as redes ficam depois do descanso.'],
     ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
+    ['diabrete', 'Diabrete de Brasa', 'Inimigo da ilha (Arco 2), no lugar do Marujo. Ainda sem regras no jogo.'], ['casca', 'Casca-Viva', 'Inimigo da ilha, no lugar da Craca Viva.'], ['salamandra', 'Salamandra', 'Inimigo da ilha, no lugar do Canhoneiro: cospe a bola de fogo.'], ['bolaFogo', 'Bola de fogo', 'Projétil da Salamandra.'],
+    ['mascate', 'Mascate da Mata', 'Loja da ilha.'], ['fogueira', 'Fogueira', 'Descanso da ilha.'], ['fogueiraU', 'Fogueira apagada', 'Depois do descanso.'], ['arvore', 'Árvore', 'Obstáculo da ilha, no lugar do barril.'], ['arvoreF1', 'Árvore começando a queimar', 'A partir de um terço da queimada.'], ['arvoreF2', 'Árvore em chamas', 'A partir de dois terços.'], ['arvoreF3', 'Árvore carbonizada', 'No fim da ilha, a partir de 90%.'],
+    ['midnaX', 'Midna "xablau"', 'A Midna do Arco 2, tomada pelo fogo.'], ['nayruX', 'Nayru "xablau"', 'A Nayru do Arco 2.'], ['lunaX', 'Luna "xablau"', 'A Luna do Arco 2.'],
     ['pocaoVida', 'Poção de Vida', 'Ícone do painel e da loja.'], ['pocaoMana', 'Poção de Mana', 'O mesmo frasco, com o líquido azul.'],
     ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
   ];
@@ -185,43 +188,51 @@ function montaValidacao() {
     el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
-  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.SANE.floor;
+  // Palco: o Guerreiro, um Marujo e os desenhos em validação, sobre o piso, em fileiras de 7.
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = J.SANE.floor;
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  const fileiras = Math.ceil(fila.length / POR_FILEIRA);
+  cv.width = (POR_FILEIRA + 1) * C; cv.height = fileiras * 2 * C;
   cx.imageSmoothingEnabled = false;
-  for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) for (let r = 0; r < 2; r++) {
+  for (let y = 0; y < fileiras * 2; y++) for (let x = 0; x < POR_FILEIRA + 1; x++) for (let r = 0; r < 2; r++) {
     cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2);
   }
-  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
-  fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
+  fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, 28, 5); cx.drawImage(img, x, y, 48, 48); });
 }
 
-// ---------- Maldição do navio (Fase 4): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
-// O tema fica em public/js/theme.js; a moldura expõe setTema(nível) e capturaTema(nível) (ver tools/atelie/cena.js).
-const PONTOS_TEMA = [[0, '0% · navio são'], [0.25, '25%'], [0.5, '50% · névoa leve'], [0.75, '75% · névoa forte e aura'], [1, '100% · sala do chefe']];
-function montaMaldicao() {
-  $('#temaClasse').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
-  $('#temaClasse').value = 'warrior';
-  const endereco = () => `cena?cena=${encodeURIComponent($('#temaCena').value)}&classe=${encodeURIComponent($('#temaClasse').value)}&t=${Date.now()}`;
-  const nivel = () => Number($('#temaNivel').value) / 100;
+// ---------- Maldição do navio (Fase 4) e queimada da ilha (Fase 5A): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
+// O tema fica em public/js/theme.js; a moldura expõe setTema(nível, lugar) e capturaTema(nível, lugar) (ver tools/atelie/cena.js).
+const TEMAS = [
+  { id: 'tema', lugar: 1, pontos: [[0, '0% · navio são'], [0.25, '25%'], [0.5, '50% · névoa leve'], [0.75, '75% · névoa forte e aura'], [1, '100% · sala do chefe']] },
+  { id: 'ilha', lugar: 2, pontos: [[0, '0% · ilha sã'], [0.25, '25%'], [0.5, '50% · fumaça e brasas'], [0.75, '75% · fogo forte e cinzas'], [1, '100% · santuário']] },
+];
+function montaTemas() { TEMAS.forEach(montaTema); }
+function montaTema({ id, lugar, pontos }) {
+  const q = (nome) => $('#' + id + nome);
+  q('Classe').replaceChildren(...J.CLASS_IDS.map((c) => el('option', { value: c, text: J.CLASSES[c].n })));
+  q('Classe').value = 'warrior';
+  const endereco = () => `cena?cena=${encodeURIComponent(q('Cena').value)}&classe=${encodeURIComponent(q('Classe').value)}&t=${Date.now()}`;
+  const nivel = () => Number(q('Nivel').value) / 100;
   // Comparação: uma moldura escondida monta a sala uma vez e é fotografada nos cinco níveis (assim a sala é a mesma).
   function comparacao() {
-    const faixa = $('#temaFaixa'), f = el('iframe', { title: 'Sala usada na comparação', style: 'position:fixed;left:-3000px;top:0;width:375px;height:700px;border:0' });
+    const faixa = q('Faixa'), f = el('iframe', { title: 'Sala usada na comparação', style: 'position:fixed;left:-3000px;top:0;width:375px;height:700px;border:0' });
     faixa.replaceChildren(el('p', { class: 'mu', text: 'Montando a comparação…' }));
     const pronto = (e) => {
       if (e.source !== f.contentWindow || !e.data || e.data.tipo !== 'atelie-cena') return;
       removeEventListener('message', pronto);
-      faixa.replaceChildren(...PONTOS_TEMA.map(([n, nome]) => el('figure', {}, el('figcaption', { text: nome }), el('img', { src: f.contentWindow.capturaTema(n), alt: 'Tabuleiro com a maldição em ' + nome }))));
+      faixa.replaceChildren(...pontos.map(([n, nome]) => el('figure', {}, el('figcaption', { text: nome }), el('img', { src: f.contentWindow.capturaTema(n, lugar), alt: 'Tabuleiro em ' + nome }))));
       f.remove();
     };
     addEventListener('message', pronto);
     f.src = endereco();
     document.body.appendChild(f);
   }
-  const quadro = $('#temaQuadro');
-  const aplica = () => { $('#temaValor').textContent = Math.round(nivel() * 100) + '%'; if (quadro.contentWindow && quadro.contentWindow.setTema) quadro.contentWindow.setTema(nivel()); };
-  const abre = () => { quadro.src = endereco() + '&tema=' + nivel(); comparacao(); };
-  $('#temaNivel').addEventListener('input', aplica);
-  for (const s of ['#temaClasse', '#temaCena']) $(s).addEventListener('change', abre);
+  const quadro = q('Quadro');
+  const aplica = () => { q('Valor').textContent = Math.round(nivel() * 100) + '%'; if (quadro.contentWindow && quadro.contentWindow.setTema) quadro.contentWindow.setTema(nivel(), lugar); };
+  const abre = () => { quadro.src = endereco() + '&tema=' + nivel() + '&lugar=' + lugar; comparacao(); };
+  q('Nivel').addEventListener('input', aplica);
+  for (const nome of ['Classe', 'Cena']) q(nome).addEventListener('change', abre);
   abre();
 }
 
@@ -678,7 +689,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaMaldicao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

@@ -58,5 +58,29 @@
     "nome": "Abertura do História, quadro 5",
     "nota": "O porto: o herói e os amigos no cais, diante do navio fantasma atracado.",
     "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "ilha-1",
+    "nome": "Transição para a ilha, quadro 1: o portal",
+    "nota": "O Vesbend, derrotado, é puxado para dentro de um portal, e a cabine fica vazia.",
+    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "ilha-2",
+    "nome": "Transição para a ilha, quadro 2: a ilha",
+    "nota": "O navio, sem capitão, encalha na praia de uma ilha coberta de mata, ao amanhecer.",
+    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "ilha-3",
+    "nome": "Transição para a ilha, quadro 3: o desembarque",
+    "nota": "O herói na areia, com o navio encalhado atrás e a mata verde à frente.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+  },
+  {
+    "id": "ilha-4",
+    "nome": "Transição para a ilha, quadro 4: o fogo na mata",
+    "nota": "A mata escura. Um clarão acende ao fundo, cresce e se abre como duas asas de fogo atrás das árvores.",
+    "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. A linha branca marca onde começa a caixa de texto."
   }
 ]

@@ -6,13 +6,13 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 
 ## Ponto de retomada
 
-**Atualizado em 22/12/2026.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 23/12/2026.** Quem retomar o trabalho começa por aqui.
 
 ### Onde estamos
 - **A versão Beta 0.1 está no ar** em https://deadship.vercel.app desde 22/12/2026, para os testers. Ela entrou pelo PR #3 (`feat/beta0.1` para a `main`), e o deploy de produção funcionou.
 - O que essa versão tem: novo nome, progresso salvo, jogo em módulos, arte em 16×16, Modo História (Arco 1), 41 itens, os três minibosses com mecânica própria, combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
 - As regras do combate estão em `docs/regras-de-combate.md` e a lore, na seção "História do jogo (lore)" deste arquivo.
-- A **Fase 4** (maldição do navio) foi revisada e implementada em 22/12/2026. As fases **5 a 7** são rascunho e ainda não foram revisadas.
+- A **Fase 4** (maldição do navio) foi revisada e implementada em 22/12/2026. A **Fase 5** (a ilha) foi revisada e está em andamento, na 5A. A **Fase 6** foi absorvida pela 5B; a **6.5** (cartas por classe) e a **7** ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 41 telas.
 
 ### O que foi feito em 22/12/2026, em ordem
@@ -30,14 +30,26 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 ### Próximo passo
 **Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase.
 
-**Feito nesta branch depois do PR #3:** os Ajustes da Beta 0.1 (retorno dos testers), nas três levas: usabilidade, balanceamento com Arcade por andares, e console novo com o orbe do turno. Estão na seção "Ajustes da Beta 0.1".
+**Já feito nesta branch depois do PR #3:**
+- Ajustes da Beta 0.1 (retorno dos testers), nas três levas: usabilidade, balanceamento com Arcade por andares, e console novo com o orbe do turno.
+- Fase 4, a maldição do navio: implementada e commitada.
+- Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
 
-**Fase 4 (estética progressiva): implementada em 22/12/2026**, com a paleta aprovada pelo autor no ateliê.
+**Onde paramos (23/12/2026): Fase 5A, passos 2 e 3, esperando a aprovação do autor.**
+- **Passo 1, desenhos: concluído.** Todos aprovados e já em `public/js/art/sprites.js`, ainda sem uso no jogo: Diabrete de Brasa, Casca-Viva, Salamandra, bola de fogo, Mascate da Mata, fogueira acesa e apagada e as minibosses "xablau".
+- **Passo 2, cenário da ilha e queimada: aprovado, e os dois ajustes pedidos foram feitos em 23/12/2026.** A árvore é desenho novo e está em "Em validação" no ateliê:
+  1. **Árvore no lugar do toco.** Quatro estados: sã (até um terço), começando a queimar (até dois terços), em chamas (até 90%) e carbonizada (de 90% em diante), os três últimos com dois quadros de chama. O toco saiu de `sprites.js`.
+  2. **Chamas da borda:** em 50% iguais às aprovadas; em 75%, labaredas maiores; em 100%, maiores ainda. São desenhadas antes do piso e nunca cobrem uma casa.
+- **Passo 3, cena de transição: prévia pronta** (`node tools/cenas/cenas.mjs ilha`, em `tools/cenas/previa/transicao-ilha.gif`), em quatro quadros: o portal, a ilha, o desembarque e o fogo na mata. Nenhum arquivo do jogo foi gerado; os textos ainda precisam de revisão.
+- **Sem commit:** o cenário da ilha (`theme.js`, `render.js`, `state.js`), os desenhos novos em `sprites.js`, o teste do tema, a seção "Queimada da ilha" do ateliê e o roteiro da transição em `tools/cenas/`. Os testes passam e o jogo publicado não muda de aparência, porque a ilha só aparece na prévia do ateliê.
 
-Próximos passos:
+**Ao retomar, nesta ordem:**
+1. Aprovação da árvore e das chamas da borda; aprovadas, esvaziar `tools/atelie/validacao.js`.
+2. Aprovação da cena de transição e dos textos dela; aprovados, gerar os arquivos do jogo (`npm run cenas:jogo`) e ligar ao botão "Seguir para a ilha", junto com o passo 4.
+3. Passo 4 da 5A: o código do Arco 2 jogável até a porta do santuário, com os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma. Só então testar no simulador de iPhone.
+4. Depois: a 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
 
-1. **Revisar as fases 5 a 7**, uma a uma, por rodada de perguntas. Antes, acertar as diferenças entre a lore e o rascunho das fases 5 e 6 (ilha ou floresta; Feiticeira Minsay ou Minsay a Fênix) e decidir onde entra o prólogo jogável.
-2. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
+**Pendências do autor:** confirmar o nome "Minsay, a Fênix" (ele chegou a dizer que trocaria o nome da Fênix) e a leitura de "primeira vez" do Selo (entendida como o primeiro enigma da luta, com as três tentativas dele). Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
 
 **Ainda não conferido por ninguém do desenvolvimento:** o jogo num celular de verdade, a instalação como aplicativo e a preferência "reduzir movimento".
 
@@ -132,9 +144,11 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 3C | Regras de combate com dados: turno com recursos independentes, rolagens, contra-ataque e Bloqueio/Esquiva | G | 3A |
 | 3B | Mecânica própria de cada miniboss | M | 3C |
 | 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
-| 5 | Arco 2 — Floresta, estética de fogo, cobras de fogo e Minsay a Fênix | G | 3, 4 |
-| 6 | Final da Minsay: caixa de texto estilo Game Boy, evento dos 25% e retrato | M | 5 |
-| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6 |
+| 5A | Arco 2, a ilha: transição, cenário, estética de fogo, inimigos e minibosses "xablau" | G | 3, 4 |
+| 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
+| 6.5 | Cartas de habilidade por classe (10 por classe) e 30 cartas de equipamento por faixa | G | 5B |
+| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
+| 8 | Prólogo jogável: vila, lojas, tutorial e Floresta de Xarompson (futura) | G | 7 |
 
 Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
 
@@ -840,31 +854,85 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 
 ---
 
-## Fase 5 — Arco 2: Floresta
+## Fase 5 — Arco 2: a ilha
 
-**Objetivo:** depois do Vesbend, a história continua numa floresta, com a mesma estrutura, dificuldade maior, estética de fogo e a chefe Minsay a Fênix.
+**Objetivo:** depois do Vesbend, o navio atraca numa ilha coberta de floresta. A história continua ali, com a mesma estrutura, dificuldade maior, estética de fogo e a chefe final.
 
-**O que entra**
-- **Transição entre arcos** depois do portal do Vesbend.
-- **Cenário de floresta:** piso, bordas, obstáculos (árvores e troncos no lugar de barris), fundo, nomes de salas.
-- **Mesma estrutura do Arco 1:** mapa 2×, os mesmos três minibosses mais fortes, porta → Loja → Boss.
-- **Estética de fogo:** volta ao tier 0 e cresce por sala com chamas, brasas, fumaça e cinzas, terminando mais intensa que o Arco 1.
-- **Cobras de fogo:** inimigo novo, invocado pela chefe.
-- **Minsay a Fênix:** chefe final, com invocação de cobras de fogo (equivalente aos Marujos do Vesbend). Nesta fase o combate vai até os 25% de vida; o que acontece ali é a fase 6.
+**Revisada em 22/12/2026, em duas rodadas de perguntas.**
 
-**Decisões em aberto**
-1. **O que o herói leva para o Arco 2.** Hoje, entre ciclos, as cartas de equipamento do andar se desfazem. ➡️ Levar nível, relíquias, itens e cartas de habilidade; desfazer só os equipamentos temporários, como no Arcade.
-2. **Inimigos comuns da floresta.** (a) a mesma tripulação; (b) versões novas com outro visual; (c) inimigos novos. ➡️ (b): o comportamento já testado, com sprites e nomes de floresta.
-3. **Onde a dificuldade recomeça.** ➡️ O tier visual zera; a dificuldade continua de onde o Arco 1 parou, com um degrau a mais.
-4. **Lojista e descanso na floresta.** ➡️ Mesmas funções, visual adaptado.
+### Regras decididas
 
-**Como validar:** jogar do Arco 1 ao Arco 2 sem recarregar; salvar e continuar em cada arco; curva de fogo distinta da cursed; chefe invocando cobras.
+**O lugar e a história**
+- **A ilha.** O navio atraca numa ilha coberta por floresta. Três trechos, como proa, meio e popa: a praia, a mata e o santuário da chefe.
+- **A chefe.** A Feiticeira Minsay e a Fênix são a mesma personagem: a Feiticeira se transforma em Fênix para tentar impedir que o herói mate o Capitão. O nome na tela é "Minsay, a Fênix", a não ser que o autor dê outro (ele chegou a dizer que trocaria o nome da Fênix; a confirmar).
+- **Estética de fogo.** A ilha começa verde e sã e vai queimando conforme o jogador avança (brasas, fumaça, cinzas), até o máximo no santuário. Usa o sistema de tema da Fase 4, com outro par de cores e outros efeitos.
+- **Transição entre arcos.** A janela "Arco 1 concluído" ganha o botão "Seguir para a ilha", que toca uma cena e começa o Arco 2; a tela inicial também oferece continuar dali. A cena é mais longa que as anteriores: o Vesbend some no portal, o navio atraca, o herói desembarca e, nos últimos quadros, a luz das chamas da Fênix aparece ao fundo, entre as árvores.
+- **Prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson): fica fora desta fase, como fase nova depois da 7.
 
-**Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigo, chefe). Pode ser dividida em duas entregas: cenário e transição primeiro, chefe e cobras depois.
+**O arco**
+- **O que o herói leva.** A regra que já existe: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado; as cartas de equipamento se desfazem. Morrer no Arco 2 devolve ao começo do Arco 2, com o que ele tinha ao terminar o Arco 1.
+- **Inimigos comuns.** Três inimigos da ilha, com o comportamento do Marujo, da Craca e do Canhoneiro, e desenho e nome novos. O que atira à distância lança uma pequena bola de fogo no lugar da bala de canhão.
+- **Dificuldade.** O Arco 2 começa onde o Arco 1 terminou e sobe a mesma quantidade de novo. Os números saem da simulação de duelos.
+- **Loja e descanso na ilha.** Mesmas funções, com cara nova.
+- **Minibosses "xablau".** Midna, Nayru e Luna voltam mais resistentes (mais vida e 1 ponto de redução de dano), com uma marca visual de fogo e um ataque em área a mais cada uma, avisado um turno antes com as casas marcadas no chão, para o jogador sair delas. Ponto de partida, a refinar uma a uma na montagem:
+  - **Midna, Maré:** alaga uma faixa de três fileiras; quem ficar toma dano e é arrastado.
+  - **Nayru, Rajada:** marca uma linha inteira e a atravessa num rasante, acertando tudo no caminho.
+  - **Luna, Tremor:** ao emergir, racha as nove casas em volta do ponto de saída.
+
+**A luta da Fênix**
+- **Entrada.** A cena de entrada é maior que as outras e mostra a Feiticeira se transformando em Fênix.
+- **Sem invocações:** ela luta sozinha.
+- **O Selo da Fênix (enigma), na metade da vida.** Ela vai para o centro do tabuleiro e o console dá lugar a um painel com seis dados já rolados, do dado do herói, e um número no selo. O jogador toca nos dados para escolher os que somam exatamente o número e confirma. Sempre existe solução; são três tentativas, sem relógio.
+  - **Acertou:** a Fênix perde mais 5% da vida e a luta continua.
+  - **Errou:** ela recupera 25% do dano que já tomou. O enigma volta, com outros dados, cada vez que a vida dela cair de novo à metade, no máximo três vezes por luta.
+- **Pena da Fênix (item épico).** Amuleto que revive o herói uma vez, com 30% da vida, e depois precisa de um descanso ou de um andar novo para recarregar. Só é entregue a quem rompe o selo na primeira vez em que a Fênix chega à metade da vida; a pena vai direto para a mochila. Quem falha nessa primeira vez perde o item.
+  - **Cenas do selo.** Com acerto de primeira: o selo se rompe e uma pena cai no chão, perto do herói (com o desenho da classe escolhida). Com falha: a pena queima e some.
+  - *Leitura adotada, a confirmar com o autor:* "primeira vez" é o primeiro enigma da luta, com as suas três tentativas. Numa nova luta (depois de morrer e recomeçar o arco, ou em outro andar do Arcade) a chance volta, se o herói ainda não tem a pena.
+- **No História, a Fênix não cai e não vai embora por portal.** Aos 25% de vida a tela fica preta e começa o evento final (abaixo). **No Arcade ela precisa ser derrotada de verdade, até 0% de vida**; lá não há evento final.
+
+**O final (antiga Fase 6), com os textos exatamente como o autor escreveu**
+- Tela preta e caixa de texto estilo Game Boy:
+  > "Porque você quis derrotar o CAPITAO!! Vesbend e Minsay a Fênix?" — de Dorma
+- Opções: **RIQUEZAS!!** · **Para ser um HERÓ!!** · **Eu nem sei o que tô fazendo aqui**
+- Depois da escolha: o texto "Você esta mui" aparece devagar, letra por letra, e é cortado → tela preta → surge, aos poucos, **"Continua marujo...."** → o jogador toca → volta ao menu.
+- **Retrato na sala da chefe (easter egg).** Há um retrato na parede. Se o jogador atacar o retrato, aparece uma caixa de texto no mesmo estilo: "Uma imagem do CAPITÃO!! Preso em um objeto mágico".
+
+**Arcade**
+- O Arcade alterna os lugares em ciclos de 20 andares. Andares 1 a 20: o navio, como hoje. Andares 21 a 40: a ilha, com a mesma rotação de chefes de andar: minibosses "xablau" nos andares comuns; Fênix sozinha no 24, com uma miniboss no 28, o trio no 32, com duas no 36 e as quatro no 40.
+- Do 41 em diante, por enquanto, volta ao navio, mais forte, e segue alternando. A ideia do autor é que, no futuro, os andares 41 a 60 sejam o Arco 3, os seguintes o Arco 4, e assim por diante.
+
+**Arte**
+- O fluxo de sempre: desenhos novos em "Em validação" no ateliê, comparação do cenário e do fogo no ateliê, protótipo do enigma no ateliê e cenas com prévia, tudo aprovado antes de entrar no jogo.
+
+### Divisão
+- **5A:** transição, cenário da ilha, fogo, inimigos comuns, loja e descanso, e minibosses "xablau". O arco fica jogável até a porta do santuário, que mostra "em breve".
+- **5B:** a Fênix, o Selo, a Pena, o final da história, o retrato e a ilha no Arcade. Absorve a Fase 6.
+
+### Ordem de trabalho da 5A
+1. Desenhos no ateliê, para aprovação: os três inimigos da ilha, a bola de fogo, a loja e o descanso da ilha, os obstáculos e a marca de fogo das minibosses.
+   - **Aprovados em 22/12/2026 e já em `public/js/art/sprites.js`** (ainda sem uso no jogo): Diabrete de Brasa (no lugar do Marujo), Casca-Viva (Craca Viva), Salamandra (Canhoneiro), a bola de fogo, o Mascate da Mata (loja), a fogueira acesa e apagada (descanso) e o toco (obstáculo, trocado pela árvore em 23/12/2026). Os nomes são provisórios.
+   - **Minibosses "xablau": aprovadas na segunda proposta e já em `sprites.js`** (`midnaX`, `nayruX`, `lunaX`). A primeira, com a marca de fogo discreta, foi recusada ("tem que ter mais xablau"). Na aprovada, as garras da Midna são de brasa, o florete e a asa da Nayru estão em chamas e os braços e pés da Luna viraram lava, as três com orelhas de chama e olhos vermelhos.
+2. Cenário e fogo: comparação no ateliê, como na maldição do navio, para aprovação.
+   - **Proposta feita em 22/12/2026**, na seção "Queimada da ilha" do ateliê (a mesma sala em cinco níveis e uma prévia ao vivo, com as situações combate, loja, descanso e sala limpa).
+   - O tema passou a ter **lugar**: 1 = o navio, 2 = a ilha (`PLACES` em `theme.js`; `placeOf()` em `state.js`, que no História devolve o arco). Cada lugar tem as suas duas pontas de cor, o jeito de desenhar o fundo e o piso, os seus efeitos e os desenhos do obstáculo, da loja e do descanso.
+   - A ilha: fundo de mata (tufos de folhagem), chão de grama com tufos que viram brasas, borda de pedra com musgo. Queimando: terra chamuscada, mata carbonizada, fumaça dentro da sala, brasas subindo e cinzas caindo sobre a mata, chamas pequenas na borda da sala e a aura dos inimigos em amarelo de brasa.
+   - Como o Arco 2 ainda não é jogável, o jogo nunca usa o lugar 2: só a prévia do ateliê.
+   - **Aprovado pelo autor em 22/12/2026, com dois ajustes, feitos em 23/12/2026 e à espera de aprovação:** (1) o obstáculo deixa de ser o toco e passa a ser uma árvore, que queima junto com a ilha e mostra chamas (a Casca-Viva fica como está); (2) as chamas da borda da sala ficam maiores: iguais em 50%, maiores em 75% e maiores ainda em 100%.
+3. Cena de transição (codixel): prévia para aprovação.
+   - **Prévia feita em 23/12/2026.** Quadros e textos propostos (rascunho):
+     1. O portal: o Vesbend é puxado e a cabine fica vazia. "Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final."
+     2. A ilha: o navio encalha na praia, ao amanhecer. "Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum."
+     3. O desembarque: o herói na areia, com a mata à frente. "Você desce à praia. A mata está verde, e quieta demais."
+     4. O fogo na mata: um clarão acende e se abre como duas asas atrás das árvores. "Então, lá no fundo, alguma coisa acende."
+4. Código: o Arco 2 jogável até a porta do santuário, os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma.
+
+**Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigos, chefe, enigma e cenas).
 
 ---
 
-## Fase 6 — Final da Minsay
+## Fase 6 — Final da história
+
+**Absorvida pela Fase 5B em 22/12/2026.** O que vale está na seção da Fase 5, em "O final". O texto abaixo é o rascunho original e fica só como histórico; as decisões em aberto dele foram resolvidas: os textos entram exatamente como o autor escreveu.
 
 **Objetivo:** o evento que encerra a história.
 
@@ -884,6 +952,20 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 4. **O retrato pode ser atacado quantas vezes?** ➡️ Sempre mostra o mesmo texto, sem gastar o turno.
 
 **Como validar:** o evento dispara exatamente ao cruzar 25% (inclusive com um golpe que tiraria mais que isso); toque rápido não pula a escolha; fechar o app no meio do evento e reabrir.
+
+---
+
+## Fase 6.5 — Cartas por classe e equipamentos por faixa
+
+**Pedida pelo autor em 22/12/2026. Ainda não revisada:** passa por rodada de perguntas quando chegar a vez dela, depois da 5B.
+
+**Objetivo:** um sistema novo de cartas de habilidade e de equipamento.
+
+**O que o autor definiu**
+- **Cartas de habilidade por classe.** Cada classe ganha 10 cartas de habilidade diferentes e próprias, compatíveis com o seu estilo de jogo. Não faz sentido, por exemplo, um Assassino que cura. São seis classes, logo 60 cartas.
+- **Cartas de equipamento para todas as classes.** Seguem as faixas dos itens: inicial, intermediário, forte e épico. Pelo menos 30 opções, diversificando os bônus e as penitências. Quanto maior a faixa, maior o bônus e menor a penitência.
+
+**Ponto de partida no código:** hoje são 6 cartas de habilidade genéricas, a carta de classe de cada herói e 8 cartas de equipamento com pró e contra, em três raridades.
 
 ---
 

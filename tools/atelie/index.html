@@ -149,7 +149,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#queimada">Queimada da ilha</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
   <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
@@ -271,6 +271,20 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <p class="mu">O jogo de verdade, com o nível que você escolher. Dá para andar e lutar; a névoa e as luzes se mexem a uns 8 quadros por segundo.</p>
   <div class="campos maldicaoCampos"><label>Nível da maldição: <b id="temaValor">50%</b><input id="temaNivel" type="range" min="0" max="100" step="5" value="50"></label></div>
   <div class="moldura"><iframe id="temaQuadro" title="Prévia ao vivo do tema da maldição" style="width:375px;height:560px"></iframe></div>
+</section>
+
+<section id="queimada">
+  <h2>Queimada da ilha (Fase 5A, em aprovação)</h2>
+  <p>O cenário do Arco 2. A ilha começa verde e sã e vai queimando: a grama vira terra chamuscada, os tufos do chão viram brasas e a mata em volta carboniza. A fumaça e as brasas entram no segundo terço e ficam fortes no último, quando também caem cinzas. A árvore fica no lugar do barril e queima junto com a ilha; as chamas da borda da sala crescem em 75% e de novo em 100%. O Mascate da Mata fica no lugar do lojista e a fogueira no das redes. Como o Arco 2 ainda não é jogável, a prévia usa um mapa do navio com o cenário da ilha e os inimigos da ilha só no desenho.</p>
+  <div class="campos maldicaoCampos">
+    <label>Classe<select id="ilhaClasse"></select></label>
+    <label>Situação<select id="ilhaCena"><option value="ilha-combate">Sala de combate</option><option value="ilha-loja">Loja</option><option value="ilha-descanso">Descanso</option><option value="ilha-livre">Sala já limpa</option></select></label>
+  </div>
+  <div class="maldicaoFaixa" id="ilhaFaixa"></div>
+  <h3>Ao vivo</h3>
+  <p class="mu">O jogo de verdade, com o nível que você escolher.</p>
+  <div class="campos maldicaoCampos"><label>Nível da queimada: <b id="ilhaValor">50%</b><input id="ilhaNivel" type="range" min="0" max="100" step="5" value="50"></label></div>
+  <div class="moldura"><iframe id="ilhaQuadro" title="Prévia ao vivo do cenário da ilha" style="width:375px;height:560px"></iframe></div>
 </section>
 
 <section id="cenas">

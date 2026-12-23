@@ -4,7 +4,7 @@
 //   node tools/cenas/cenas.mjs            gera as PRÉVIAS (GIF e folha de quadros) em tools/cenas/previa/, que não vai para o git
 //   node tools/cenas/cenas.mjs --jogo     gera também os arquivos do jogo: as folhas de quadros em public/cenas/
 //                                         e a lista em public/js/data/scene-list.js
-//   node tools/cenas/cenas.mjs entrada-midna   só uma cena (vale com ou sem --jogo)
+//   node tools/cenas/cenas.mjs entrada-midna   só uma cena, ou todas as que começam com o texto, como "ilha" (vale com ou sem --jogo)
 //
 // Nas prévias aparecem atores de exemplo (o Guerreiro e amigos). Nas folhas do jogo eles não entram: quem desenha
 // o herói da classe do jogador por cima da cena é o próprio jogo (public/js/screens/cutscene.js).
@@ -188,7 +188,7 @@ function entradaMini(id) {
 
 // ---- Entrada do Vesbend: a cabine do capitão, com a janela de popa aberta para a noite ----
 const FOGO_FANTASMA = [[40, 20, 92], [86, 40, 168], [136, 84, 222], [150, 172, 255], [204, 232, 255], [242, 250, 255]];
-function cabine(buf, quadro, G, CHAO, BX, BY, tons) {
+function cabine(buf, quadro, G, CHAO, BX, BY, tons, noLugarDoChefe) {
   const f = quadro % LOOP; // o ruído em ciclo só fecha se o tempo ficar dentro do ciclo
   const cx = BX + 32, cy = BY + 30, J = { x0: 70, x1: 154, y0: 8, y1: 58 };
   P.surface(buf, { height: alturaParede, cols: madeira, y0: 0, y1: CHAO, relief: 3, dither: 0.2, shade: (x, y) => 0.26 + 0.14 * brilho(112, 34, 80, 50)(x, y) + 0.95 * G * brilho(cx, cy, 66, 50)(x, y) });
@@ -207,7 +207,8 @@ function cabine(buf, quadro, G, CHAO, BX, BY, tons) {
   buf.rect(J.x0 - 3, J.y1 + 1, J.x1 + 3, J.y1 + 4, viga);                                                 // peitoril
   P.surface(buf, { height: alturaAssoalho(CHAO), cols: madeira, y0: CHAO, y1: H, relief: 3, dither: 0.2, shade: (x, y) => 0.22 + 0.9 * G * brilho(cx, CHAO + 6, 72, 30)(x, y) });
   const boss = sprite('capitao'), sombra = [7, 9, 16];
-  ampliado(buf, boss, BX, BY, 4, (c, x, y) => (SP.capitao[y][x] === 'c' && y === 7 ? c : P.mix(sombra, c, tons)));
+  if (noLugarDoChefe) noLugarDoChefe();
+  else ampliado(buf, boss, BX, BY, 4, (c, x, y) => (SP.capitao[y][x] === 'c' && y === 7 ? c : P.mix(sombra, c, tons)));
   P.mist(buf, { x: cx, y: CHAO + 2, w: 60, h: 14, below: 8, t: f, T: LOOP, col: [120, 90, 190], strength: 0.45 + 0.3 * G, rise: 0.06 });
 }
 function vesbend(parte) {
@@ -329,7 +330,122 @@ const ABERTURA = [
 ];
 const abertura = (i) => ({ id: `abertura-${i + 1}`, nome: `Abertura do História, quadro ${i + 1}`, quadros: LOOP, voltaEm: 0, fala: true, atores: [], ...ABERTURA[i] });
 
-const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i))];
+// ---- Transição do Arco 1 para o Arco 2: o Vesbend some no portal, o navio atraca, o herói desembarca e o fogo aparece na mata ----
+// Portal no chão, com as cores do portal dos minibosses no jogo (render.js). `a` = quanto está aberto, de 0 a 1.
+function portal(buf, cx, cy, a, f) {
+  if (a <= 0) return;
+  const rx = 38 * a, ry = 8 * a;
+  for (let y = 20; y < H; y++) for (let x = Math.floor(cx - 60); x < W; x++) P.blend(buf, x, y, [120, 72, 210], Math.round(5 * 0.6 * a * brilho(cx, cy - 4, 34, 24)(x, y)) / 5);   // clarão em faixas, junto do chão
+  for (let y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) for (let x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) {
+    const d = Math.hypot((x - cx) / rx, (y - cy) / ry), giro = Math.atan2((y - cy) / ry, (x - cx) / rx) + (f / LOOP) * TAU;
+    if (d < 0.86) buf.pset(x, y, Math.sin(giro * 2 + d * 9) > 0.55 ? [70, 40, 130] : [18, 6, 31]);
+    else if (d < 1.06) buf.pset(x, y, Math.sin(giro * 3) > 0.3 ? [90, 210, 234] : [178, 122, 255]);
+  }
+}
+// Sprite encolhido para `w` pixels de largura, com os pés em `base` (o que é puxado pelo portal).
+function encolhido(buf, spr, cx, base, w, h, tom) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = spr.px[Math.floor((y / h) * spr.h) * spr.w + Math.floor((x / w) * spr.w)];
+    if (c >>> 24) buf.pset(Math.round(cx - w / 2) + x, Math.round(base - h) + y, tom(P.unpack(c)));
+  }
+}
+const FOGO = [[60, 14, 8], [132, 34, 14], [214, 84, 22], [242, 150, 40], [252, 214, 96], [255, 246, 206]];
+const folhaVerde = P.hueRamp(6, { hue: 108, shift: 50, sat: 0.38, light: [0.07, 0.42] }).map(P.unpack);
+const cascaArvore = [[36, 26, 22], [74, 52, 38], [116, 84, 58]];
+const areia = P.hueRamp(6, { hue: 40, shift: 30, sat: 0.34, light: [0.24, 0.74] });
+const AMANHECER = [[250, 214, 150], [232, 168, 126], [150, 128, 150], [84, 100, 148], [52, 66, 116]];
+const MAR_CLARO = [[96, 128, 146], [52, 88, 118], [24, 50, 82]];
+const ceuDaManha = (buf, f, HZ, seed) => {
+  P.sky(buf, { cols: AMANHECER, y0: 0, y1: HZ });
+  P.clouds(buf, { base: 30, h: 15, cols: [[120, 96, 124], [186, 132, 132], [238, 184, 146], [255, 228, 184]], t: f, T: LOOP, amount: 0.75, seed, sun: [-0.3, 0.9] });
+};
+const marAberto = (buf, y0, y1) => P.sky(buf, { cols: [MAR_CLARO[1], MAR_CLARO[0], [176, 158, 146]], y0, y1 });   // do horizonte até onde o reflexo começa
+const umaVez = (o, nome, faz) => (o[nome] ??= (() => { const b = new P.Buf(W, H); faz(b); return b; })());   // camada parada, desenhada só no primeiro quadro
+const TRANSICAO = [
+  {
+    nome: 'o portal', quadros: 36, voltaEm: 24, nota: 'O Vesbend, derrotado, é puxado para dentro de um portal, e a cabine fica vazia.',
+    atores: [{ quem: 'heroi', x: 4, y: 28, s: 4, luz: (f) => 0.62 + 0.2 * Math.sin(Math.PI * P.clamp(f / 23)) }],
+    desenha(buf, f) {
+      const CHAO = 88, BX = 80, BY = CHAO - 62, cx = BX + 32, abre = P.ease.sine(P.clamp((f - 2) / 5)) * (1 - P.ease.sine(P.clamp((f - 18) / 4)));
+      const puxa = P.clamp((f - 7) / 11) ** 2, boss = sprite('capitao'), treme = f < 8 ? (f % 2 ? 1 : -1) : 0;
+      cabine(buf, f, 0.35 + 0.4 * abre, CHAO, BX, BY, 1, () => {
+        portal(buf, cx, CHAO, abre, f);
+        const w = Math.round(64 * (1 - puxa));
+        if (w > 3) encolhido(buf, boss, cx + treme + Math.sin(f * 1.3) * 5 * puxa, CHAO + 2, w, Math.round(64 * (1 - puxa) ** 0.7), (c) => P.mix(c, [150, 96, 230], 0.55 * puxa));
+        for (let i = 0; i < 22 && abre > 0; i++) {                                                  // faíscas que giram para dentro
+          const k = (f / LOOP + P.hash(i, 1, 9)) % 1, g = P.hash(i, 2, 9) * TAU + k * 5, r = (1 - k) * 46 * abre;
+          buf.pset(Math.round(cx + Math.cos(g) * r), Math.round(CHAO - 4 - (1 - k) * 34 * P.hash(i, 3, 9) + Math.sin(g) * r * 0.2), i % 3 ? [200, 160, 255] : [150, 236, 246]);
+        }
+      });
+    },
+  },
+  {
+    nome: 'a ilha', quadros: 36, voltaEm: 24, nota: 'O navio, sem capitão, encalha na praia de uma ilha coberta de mata, ao amanhecer.',
+    desenha(buf, f) {
+      const HZ = 62, chega = P.ease.sine(P.clamp(f / 23) * 0.5 + 0.5) * 2 - 1, sobe = Math.round(Math.sin((f / LOOP) * TAU));
+      ceuDaManha(buf, f, HZ, 21);
+      buf.blob(26, HZ - 5, 7, [255, 244, 206], 1);
+      marAberto(buf, HZ, HZ + 14);
+      buf.sprite(umaVez(this, 'ilha', (b) => {
+        b.poly([[74, HZ + 8], [86, 46], [104, 32], [124, 24], [146, 28], [160, 22], [160, HZ + 8]], [44, 74, 66]);                        // morro ao fundo
+        for (let i = 0; i < 26; i++) P.branchTree(b, { x: 88 + (i * 37) % 76, base: 46 + Math.floor(i / 5) * 5, trunk: 7, width: 1.4, depth: 3, spread: 0.6, up: 0.2, clumpR: [3, 5], cols: folhaVerde, bark: cascaArvore, seed: i + 2, haze: 0.42 - Math.floor(i / 5) * 0.08, hazeCol: [120, 124, 140], light: [-0.55, -0.65, 0.52] });
+        P.surface(b, { height: (x, y) => P.fbm(x * 0.05, y * 0.2, 2, 4), cols: areia, x0: 66, x1: W, y0: HZ + 6, y1: HZ + 16, relief: 2, dither: 0.2, shade: () => 0.95 });
+        for (let y = HZ + 6; y < HZ + 16; y++) for (let x = 60; x < 96; x++) if (x < 96 - (y - HZ - 6) * 2.2 - P.fbm(x * 0.1, y, 2, 3) * 8) b.px[y * W + x] = 0;   // ponta da praia
+      }), 0, 0);
+      navio(buf, -30 + 82 * chega, HZ + 10 + sobe, { s: 0.95, vela: [58, 76, 88], borda: [92, 74, 130] });
+      P.reflect(buf, { y0: HZ + 14, y1: H, t: f % LOOP, T: LOOP, cols: MAR_CLARO, keep: 0.5, falloff: 0.014, squash: 1.1, sp: -0.2 });
+    },
+  },
+  {
+    nome: 'o desembarque', quadros: LOOP, voltaEm: 0, nota: 'O herói na areia, com o navio encalhado atrás e a mata verde à frente.',
+    atores: [{ quem: 'heroi', x: 52, y: 27, s: 4, luz: () => 0.95 }],
+    desenha(buf, f) {
+      const HZ = 54;
+      ceuDaManha(buf, f, HZ, 33);
+      marAberto(buf, HZ, HZ + 12);
+      navio(buf, 26, HZ + 12, { s: 1.05, vela: [58, 76, 88], borda: [92, 74, 130] });
+      P.reflect(buf, { y0: HZ + 12, y1: 82, t: f, T: LOOP, cols: MAR_CLARO, keep: 0.5, falloff: 0.014, squash: 1.1, sp: -0.2 });
+      const margem = (x) => 72 + (x < 70 ? (70 - x) * 0.13 : (70 - x) * 0.16), onda = 1.6 * Math.sin((f / LOOP) * TAU);
+      buf.sprite(umaVez(this, 'praia', (b) => {
+        P.surface(b, { height: (x, y) => P.fbm(x * 0.045, y * 0.1, 2, 12), cols: areia, y0: 50, y1: H, relief: 1.6, dither: 0.2, light: [-0.4, -0.7, 0.5], shade: (x, y) => 1.02 + 0.16 * ((y - 60) / 50) });
+        for (let y = 50; y < H; y++) for (let x = 0; x < W; x++) if (y < margem(x)) b.px[y * W + x] = 0;
+        for (let i = 0; i < 9; i++) P.branchTree(b, { x: 116 + (i * 23) % 52, base: 60 + i * 2.4, trunk: 20 + (i % 3) * 5, width: 2.4, depth: 4, spread: 0.55, up: 0.2, clumpR: [5, 7], cols: folhaVerde, bark: cascaArvore, seed: i + 11, haze: 0.28 - i * 0.035, hazeCol: [120, 124, 140], light: [-0.55, -0.65, 0.52] });
+      }), 0, 0);
+      for (let x = 0; x < 112; x++) { const y = Math.round(margem(x) + onda + Math.sin(x * 0.21) * 1.1); if (y > 50) { P.blend(buf, x, y, [250, 250, 244], 0.9); P.blend(buf, x, y - 1, [230, 240, 240], 0.55); P.blend(buf, x, y + 1, [150, 140, 116], 0.4); } }   // espuma
+      P.grass(buf, { x0: 104, x1: W, count: 60, ground: (x) => 78 + ((x * 13) % 34), hmin: 3, hmax: 7, cols: folhaVerde, t: f, T: LOOP, sway: 1, seed: 8 });
+      for (let y = 88; y < 93; y++) for (let x = 60; x < 110; x++) if (((x - 85) / 25) ** 2 + ((y - 90) / 2.6) ** 2 < 1) P.blend(buf, x, y, [70, 54, 50], 0.45);   // sombra do herói
+    },
+  },
+  {
+    nome: 'o fogo na mata', quadros: 40, voltaEm: 28, nota: 'A mata escura. Um clarão acende ao fundo, cresce e se abre como duas asas de fogo atrás das árvores.',
+    atores: [{ quem: 'heroi', x: 4, y: 27, s: 4, luz: (f) => 0.3 + 0.5 * P.ease.sine(P.clamp((f - 5) / 20)) }],
+    desenha(buf, f) {
+      const cx = 106, cy = 54, t = f % LOOP, a = P.ease.sine(P.clamp((f - 4) / 12)), asa = P.ease.sine(P.clamp((f - 13) / 12)), pulso = 1 + 0.07 * Math.sin((f / LOOP) * TAU);
+      const fundo = P.palette([[5, 10, 16], [30, 16, 18], [92, 34, 18], [190, 82, 26], [246, 170, 70]], 8);
+      buf.field((x, y) => 0.04 + a * pulso * (0.5 * brilho(cx, cy, 30 + 34 * asa, 30 + 10 * asa)(x, y) + 0.3 * brilho(cx, cy + 10, 80, 50)(x, y)), fundo);
+      // o fogo: um corpo no meio e duas asas que se abrem para os lados
+      for (let y = 4; y < 92; y++) for (let x = 20; x < W; x++) {
+        const dx = Math.abs(x - cx), k = dx / (8 + 36 * asa), corpo = 1 - Math.hypot(dx / 9, (y - cy - 4) / 24);
+        const eixo = cy + 6 - 34 * Math.sin(Math.min(1, k) * 1.9), grossura = (13 * (1 - k) + 3) * asa, pena = y > eixo ? 1.9 - 0.5 * Math.sin(dx * 0.7) : 0.7;
+        const asas = k < 1 && asa > 0.05 ? 1 - Math.abs(y - eixo) / (grossura * pena) : -1;
+        const v = Math.max(corpo * a, asas * 0.95) * 0.95 + (P.loopNoise(x * 0.13, y * 0.1, t, LOOP, 0.3, 3, 7) - 0.5) * 0.75;
+        if (v > 0.12 && a > 0.05) buf.pset(x, y, FOGO[P.band(P.clamp(v * 1.15 * pulso), FOGO.length, x, y, 0.2)]);
+      }
+      const arvores = (b, n, seed, h, w, base, cor) => { for (let i = 0; i < n; i++) if (Math.abs(6 + (i * 160) / n + P.hash(i, 1, seed) * 12 - cx) > 12) P.branchTree(b, { x: 6 + (i * 160) / n + P.hash(i, 1, seed) * 12, base: base + P.hash(i, 2, seed) * 5, trunk: h, width: w, depth: 4, spread: 0.5, up: 0.25, clumpR: [4, 7], cols: cor, bark: cor, seed: seed + i, light: [0, -0.5, 0.6] }); };
+      buf.sprite(umaVez(this, 'longe', (b) => arvores(b, 7, 40, 34, 2.4, 84, [[14, 12, 14], [22, 18, 18], [34, 24, 20]])), 0, 0);
+      buf.sprite(umaVez(this, 'chao', (b) => P.surface(b, { height: (x, y) => P.fbm(x * 0.06, y * 0.14, 3, 22) * 1.2, cols: P.hueRamp(6, { hue: 60, shift: 60, sat: 0.24, light: [0.03, 0.2] }), y0: 82, y1: H, relief: 3, dither: 0.2, shade: () => 0.6 })), 0, 0);
+      for (let y = 82; y < H; y++) for (let x = 0; x < W; x++) P.blend(buf, x, y, [226, 100, 30], Math.round(4 * 0.42 * a * brilho(cx, 82, 54, 14)(x, y) * pulso) / 4);
+      buf.sprite(umaVez(this, 'perto', (b) => { for (const [x, s] of [[70, 3], [152, 8]]) P.branchTree(b, { x, base: 94, trunk: 50, width: 4.5, depth: 4, spread: 0.6, up: 0.2, clumpR: [6, 9], cols: [[6, 8, 10], [10, 13, 14], [16, 18, 16]], bark: [[6, 6, 8], [10, 10, 12], [18, 14, 14]], seed: s, light: [0, -0.5, 0.6] }); }), 0, 0);
+      for (let i = 0; i < 26; i++) {                                                                // brasas levadas pelo ar quente
+        const k = (f / LOOP + P.hash(i, 4, 3)) % 1, x = cx + (P.hash(i, 5, 3) - 0.5) * 120 + Math.sin(k * TAU + i) * 3, y = 88 - k * 60 - P.hash(i, 6, 3) * 20;
+        P.blend(buf, Math.round(x), Math.round(y), k < 0.5 ? FOGO[4] : FOGO[2], 0.95 * a * (1 - k));
+      }
+    },
+  },
+];
+const transicao = (i) => ({ fala: true, atores: [], ...TRANSICAO[i], id: `ilha-${i + 1}`, nome: `Transição para a ilha, quadro ${i + 1}: ${TRANSICAO[i].nome}` });
+
+const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i))];
 
 // ---- Geração ----
 const args = process.argv.slice(2), paraJogo = args.includes('--jogo'), so = args.find((a) => !a.startsWith('--'));
@@ -337,14 +453,14 @@ const previa = join(raiz, 'tools/cenas/previa'), jogo = join(raiz, 'public/cenas
 mkdirSync(previa, { recursive: true });
 if (paraJogo) mkdirSync(jogo, { recursive: true });
 const changed = (a, b, y0, y1) => { let n = 0; for (let i = y0 * W; i < y1 * W; i++) if (a.px[i] !== b.px[i]) n++; return n / ((y1 - y0) * W); };
-const lista = [], resumo = [];
+const lista = [], resumo = [], sequencia = [];   // sequencia = a transição para a ilha inteira, num GIF só
 
 for (const c of CENAS) {
   const base = Array.from({ length: c.quadros }, (_, f) => { const b = new P.Buf(W, H); c.desenha(b, f); return b; });
   const luz = c.atores.map((a) => base.map((_, f) => Math.round(a.luz(f) * 100) / 100));
   lista.push({ id: c.id, n: c.quadros, cols: COLS, loop: c.voltaEm, atores: c.atores.map((a, i) => ({ quem: a.quem, x: a.x, y: a.y, s: a.s, luz: luz[i] })),
     titulo: c.titulo ? { nome: c.titulo.nome, sub: c.titulo.sub, cor: '#' + c.titulo.cor.map((v) => v.toString(16).padStart(2, '0')).join(''), de: c.titulo.aPartirDe } : null });
-  if (so && so !== c.id) continue;
+  if (so && !c.id.startsWith(so)) continue;
   // prévia: os quadros com os atores de exemplo por cima, como o jogo vai desenhar
   const comAtores = base.map((b, f) => { const o = new P.Buf(W, H); o.px.set(b.px); c.atores.forEach((a, i) => ator(o, ATORES_PREVIA[a.quem], a, luz[i][f])); if (c.fala) o.rect(0, TEXTO, W, TEXTO + 1, [240, 240, 240]); return o; });
   resumo.push({ buf: comAtores[c.quadros - 1], label: c.id.toUpperCase(), scale: 2 });
@@ -363,9 +479,11 @@ for (const c of CENAS) {
   P.save(sheet, join(previa, `${c.id}.png`));
   const tempos = Array(c.quadros).fill(DELAY);
   writeFileSync(join(previa, `${c.id}.gif`), P.gif([...comAtores, ...comAtores.slice(c.voltaEm), ...comAtores.slice(c.voltaEm)], { delay: [...tempos, ...tempos.slice(c.voltaEm), ...tempos.slice(c.voltaEm)], scale: 3 }));
+  if (c.id.startsWith('ilha-')) sequencia.push(...comAtores, ...comAtores.slice(c.voltaEm));
   if (paraJogo) P.save(P.pack(base, { cols: COLS }), join(jogo, `${c.id}.png`));
 }
 
+if (sequencia.length) writeFileSync(join(previa, 'transicao-ilha.gif'), P.gif(sequencia, { delay: DELAY, scale: 3 }));
 if (!so) P.save(P.sheet(resumo, { cols: 3, gap: 8 }), join(previa, 'todas.png')); // o último quadro de cada cena, lado a lado
 // lista do ateliê (seção "Cenas")
 writeFileSync(join(raiz, 'tools/cenas/cenas.json'), JSON.stringify(CENAS.map((c) => ({ id: c.id, nome: c.nome, nota: c.nota,

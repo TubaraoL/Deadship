@@ -55,6 +55,8 @@ function comMini(id) {
   g.es.length = 0; g.es.push(e); g.obs.clear(); g.spk.clear();
   return e;
 }
+// Troca o desenho dos inimigos da sala pelos da ilha (só o desenho; as regras são as do navio).
+function daIlha() { for (const e of G().es) e.s = { marujo: 'diabrete', craca: 'casca', canh: 'salamandra' }[e.s] || e.s; Hud.R(); }
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
@@ -101,6 +103,12 @@ const CENAS = {
   'tema-combate': () => { St.startArc(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'tema-chefe': () => { St.startArc(classe); exemplo(); derrotaMinis(); Mp.enter(sala('boss'), 'w'); },
   'tema-livre': () => { St.startArc(classe); exemplo(); avanca(1); },
+  // A ilha (Fase 5A, em aprovação): o Arco 2 ainda não é jogável, então a prévia usa o mapa do navio com o cenário da
+  // ilha (lugar 2) e troca o desenho dos inimigos pelos da ilha.
+  'ilha-combate': () => { St.startArc(classe); exemplo(); Mp.enter(sala('fight'), 'w'); daIlha(); },
+  'ilha-loja': () => { St.startArc(classe); exemplo(); Mp.enter(sala('shop'), 'w'); },
+  'ilha-descanso': () => { St.startArc(classe); exemplo(); Mp.enter(sala('rest'), 'w'); },
+  'ilha-livre': () => { St.startArc(classe); exemplo(); avanca(1); },
   'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
@@ -112,12 +120,13 @@ try {
   if (!cena.startsWith('cena-')) Cut.skipCutscene();
 } catch (e) { erro = e.message; console.error(e); }
 
-// Maldição do navio: o Ateliê pode fixar o nível (0 a 1) da sala mostrada, no lugar do nível que a sala guardou. `capturaTema` redesenha na hora
+// Maldição do navio e queimada da ilha: o Ateliê pode fixar o nível (0 a 1) e o lugar (1 = navio, 2 = ilha) da sala mostrada. `capturaTema` redesenha na hora
 // e devolve a imagem do tabuleiro, para a comparação lado a lado.
 const Rn = await import('/js/render.js');
-window.setTema = (nivel) => Rn.setThemePreview(nivel);
-window.capturaTema = (nivel) => { Rn.setThemePreview(nivel); Rn.draw(); return document.querySelector('#b').toDataURL(); };
-if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')));
+const lugarDe = (lugar) => (lugar == null ? null : Number(lugar));
+window.setTema = (nivel, lugar) => Rn.setThemePreview(nivel, lugarDe(lugar));
+window.capturaTema = (nivel, lugar) => { Rn.setThemePreview(nivel, lugarDe(lugar)); Rn.draw(); return document.querySelector('#b').toDataURL(); };
+if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')), lugarDe(params.get('lugar')));
 
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {

@@ -7,7 +7,7 @@ import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS, SECN } from './data/map.js';
 import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
-import { G, doorLocked, mapCols, reach, secOf } from './state.js';
+import { G, doorLocked, mapCols, placeOf, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
 
@@ -33,22 +33,42 @@ const hs=(x,y,i)=>((x*73856093)^(y*19349663)^(i*83492791))>>>0;
 let lastT=performance.now();
 const GLIDE=8;
 function kick(){if(!anim){anim=1;requestAnimationFrame(()=>{anim=0;draw()})}}
-// ---- Tema do tabuleiro (Fase 4): as cores do cenário vêm de theme.js, conforme o nível de maldição da sala atual
-// (room.look, guardado na primeira visita). O Ateliê pode fixar um nível para ver, com setThemePreview(nível);
-// com null, volta a valer o da sala.
-let TH=themeAt(0),thLevel=0,previewLevel=null;
-function useTheme(level){if(level===thLevel)return;thLevel=level;TH=themeAt(level);cv.style.setProperty('--glow',`rgba(${TH.glowRGB},.4)`)}
-export function setThemePreview(level){previewLevel=level==null?null:level;kick()}
+// ---- Tema do tabuleiro: as cores e os efeitos do cenário vêm de theme.js, conforme o lugar (navio ou ilha) e o nível
+// da sala atual (room.look, guardado na primeira visita). O Ateliê pode fixar um nível e um lugar para ver, com
+// setThemePreview(nível, lugar); com null, volta a valer o da sala.
+let TH=themeAt(0),thKey='0|1',previewLevel=null,previewPlace=null;
+function useTheme(level,place){const key=level+'|'+place;if(key===thKey)return;thKey=key;TH=themeAt(level,place);cv.style.setProperty('--glow',`rgba(${TH.glowRGB},.4)`)}
+export function setThemePreview(level,place){previewLevel=level==null?null:level;previewPlace=place==null?null:place;kick()}
 const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Névoa e luzes andam em passos de 1/8 de segundo; com "reduzir movimento", ficam paradas.
 const ambientTime=n=>calm()?0:Math.floor(n/125)/8;
 setInterval(()=>{if(G&&!G.modal&&TH.stage>0&&!calm()&&!document.hidden)kick()},125);
-// Luzes fantasma: pontos em ciano que sobem devagar e piscam, sobre o mar (são desenhadas antes da sala).
+// Fundo em volta da sala: o mar, com ondas curtas, ou a mata da ilha, com tufos de folhagem.
+function drawBackdrop(){cx.fillStyle=TH.sea;cx.fillRect(0,0,cv.width,cv.height);const forest=TH.bg=='forest';
+ for(let by=0;by<cv.height;by+=24)for(let bx=0;bx<cv.width;bx+=32){const q=hs(bx,by,17);
+  if(forest){cx.fillStyle=TH.waves[q%3];cx.fillRect(bx+(q%13),by+((q>>4)%10),12+(q%10),8+(q%5));cx.fillStyle=TH.waves[(q>>3)%3];cx.fillRect(bx+((q>>5)%19),by+((q>>9)%14),8,6)}
+  else if(q%3){cx.fillStyle=q%2?TH.waves[0]:TH.waves[1];cx.fillRect(bx+(q%13),by+((q>>4)%14),5+(q%10),2);cx.fillStyle=TH.waves[2];cx.fillRect(bx+((q>>5)%19),by+((q>>9)%18),4,2)}}}
+// Luzes: pontos que sobem e piscam sobre o fundo (são desenhadas antes da sala). No navio, luzes fantasma em ciano;
+// na ilha, brasas, que sobem mais depressa.
 function drawLights(n){const L=TH.lights;if(!L.count)return;const t=ambientTime(n);
  for(let i=0;i<L.count;i++){const q=hs(i,11,23);if((Math.floor(t*2)+i)%5==0)continue;
-  const x=q%cv.width+Math.round(Math.sin(t/2+i)*6),y=(((q>>7)%cv.height-t*(4+q%7))%cv.height+cv.height)%cv.height;
+  const x=q%cv.width+Math.round(Math.sin(t/2+i)*6),y=(((q>>7)%cv.height-t*L.speed*(4+q%7))%cv.height+cv.height)%cv.height;
   cx.fillStyle=`rgba(${L.rgb},.16)`;cx.fillRect(x-3,y-3,8,8);cx.fillStyle=`rgba(${L.rgb},.9)`;cx.fillRect(x,y,2,2)}}
-// Névoa rasteira: faixas claras que atravessam a sala devagar, por cima do piso e por baixo de tudo que importa para a luta.
+// Cinzas: pontos claros que caem devagar sobre o fundo, no estágio forte da queimada.
+function drawAsh(n){const A=TH.ash;if(!A.count)return;const t=ambientTime(n);cx.fillStyle=`rgba(${A.rgb},.55)`;
+ for(let i=0;i<A.count;i++){const q=hs(i,29,41),x=((q%cv.width+Math.round(Math.sin(t/3+i)*10))%cv.width+cv.width)%cv.width,y=((q>>6)%cv.height+t*(5+q%6))%cv.height;cx.fillRect(x,y,2,2)}}
+// Chamas na borda da sala (só na queimada da ilha), em cima e embaixo da moldura. São desenhadas antes do piso, então
+// nunca cobrem uma casa de jogo. Tamanho 1: pequenas; 2 e 3: labaredas cada vez maiores, em colunas de 3 px.
+const BLAZE={2:{w:21,h:27},3:{w:30,h:42}};
+function drawBlaze(x,base,b,i,f){const n=b.w/3;for(const[c,k]of[['#d93a32',1],['#ee8a22',.7],['#f2d230',.42]])for(let j=0;j<n;j++){
+ const u=(j+.5)/n*2-1,h=Math.round(b.h*k*(1-u*u*(k<1?1.25:.8))*(.6+.4*(hs(i,j,f)%5)/4)/3)*3;if(h>0){cx.fillStyle=c;cx.fillRect(x+j*3,base-h,3,h)}}
+ cx.fillStyle='#ee8a22';cx.fillRect(x+3+hs(i,f,71)%(b.w-6),base-b.h-3-f*3,3,3)}
+function drawFlames(n){const F=TH.flames,b=BLAZE[F.size];if(!F.count)return;const t=ambientTime(n),w=W*T;
+ if(b){for(let i=0;i<F.count;i++){const top=i%2==0,half=Math.ceil(F.count/2),slot=w/half,x=Math.round((i>>1)*slot+hs(i,53,61)%Math.max(1,slot-b.w));
+  drawBlaze(x,top?-3:H*T+b.h-4,b,i,(Math.floor(t*6)+i)%3)}return}
+ for(let i=0;i<F.count;i++){const q=hs(i,53,61),x=8+q%Math.max(1,w-22),top=i%2==0,y=top?-13:H*T+3,f=(Math.floor(t*4)+i)%3;
+  cx.fillStyle='#d93a32';cx.fillRect(x,y+3,8,7);cx.fillStyle='#ee8a22';cx.fillRect(x+1,y+1+(f==1?1:0),6,7);cx.fillStyle='#f2d230';cx.fillRect(x+2+(f==2?1:0),y+4,3,5);cx.fillStyle='#ee8a22';cx.fillRect(x+3-(f==0?1:0),y-2-(f==1?1:0),2,3)}}
+// Névoa rasteira (ou a fumaça da ilha): faixas que atravessam a sala devagar, por cima do piso e por baixo de tudo que importa para a luta.
 function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W*T,hh=H*T;cx.save();cx.beginPath();cx.rect(0,0,w,hh);cx.clip();cx.fillStyle=`rgba(${F.rgb},${F.alpha})`;
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
@@ -101,20 +121,25 @@ const X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+
 const hero=u===G.h,sprite=hero?heroSprite(u):CV[u.s];if(hero&&G.stealth>0)cx.globalAlpha=.42;cx.drawImage(sprite,X,Y,T,T);cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;cx.drawImage(hero?heroSprite(u,fc=='r'?'r':'w'):(fc=='r'?RD:WH)[u.s],X,Y,T,T);cx.globalAlpha=1}
 return[X,Y]}
 export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
-useTheme(previewLevel!=null?previewLevel:rm.look||0);const fl0=TH.floor;
+useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 for(const u of[h,...G.es]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.fillStyle=TH.sea;cx.fillRect(0,0,cv.width,cv.height);for(let by=0;by<cv.height;by+=24)for(let bx=0;bx<cv.width;bx+=32){const q=hs(bx,by,17);if(q%3){cx.fillStyle=q%2?TH.waves[0]:TH.waves[1];cx.fillRect(bx+(q%13),by+((q>>4)%14),5+(q%10),2);cx.fillStyle=TH.waves[2];cx.fillRect(bx+((q>>5)%19),by+((q>>9)%18),4,2)}}drawLights(n);cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
+if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
+ cx.fillStyle=hs(x,y,0)%2?fl0[0]:fl0[1];cx.fillRect(X,Y,T,T);
+ for(let i=0;i<3;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.16)';cx.fillRect(X+(q%8)*4+2,Y+((q>>4)%9)*4+1,7,3)}
+ cx.fillStyle=TH.floorDetail;for(let i=0;i<3;i++){const q=hs(x,y,i+9);cx.fillRect(X+(q%9)*4+2,Y+((q>>5)%9)*4+2,2,3);cx.fillRect(X+(q%9)*4+5,Y+((q>>5)%9)*4+3,2,2)}}
+else{ // tábuas do navio
 for(let r=0;r<2;r++){cx.fillStyle=hs(x,y,r)%2?fl0[0]:fl0[1];cx.fillRect(X,Y+r*20,T,20);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X,Y+r*20+18,T,2)}
 for(let i=0;i<4;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(X+(q%9)*4,Y+((q>>4)%9)*4,8,2)}
-cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3);
+cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3)}
 cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T);
 if(G.spk&&G.spk.has(x+','+y))drawSpike(X,Y,lk);
-if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV.barril,X,Y,T,T)}}
+if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const ob=TH.sprites.obstacle;cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
 drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
@@ -132,7 +157,7 @@ if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadea
  cx.strokeStyle='#d9b459';cx.lineWidth=3;cx.strokeRect(X+15.5,Y+12.5,9,9);cx.fillStyle='#f2d230';cx.fillRect(X+12,Y+18,16,11);cx.fillStyle='#1a110a';cx.fillRect(X+19,Y+21,2,5)}
 else if(lk){cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
 else{cx.fillStyle=TH.doorOpen;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle=TH.doorArrow;cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
-if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='mer'?'mercador':(rm.used?'redeU':'rede')],X,Y,T,T)}
+if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='mer'?TH.sprites.shop:(rm.used?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
