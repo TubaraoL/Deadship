@@ -185,7 +185,7 @@ function montaValidacao() {
     el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
-  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.FLR[0];
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.SANE.floor;
   cx.imageSmoothingEnabled = false;
   for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) for (let r = 0; r < 2; r++) {
     cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
@@ -193,6 +193,36 @@ function montaValidacao() {
   }
   const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
   fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
+}
+
+// ---------- Maldição do navio (Fase 4): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
+// O tema fica em public/js/theme.js; a moldura expõe setTema(nível) e capturaTema(nível) (ver tools/atelie/cena.js).
+const PONTOS_TEMA = [[0, '0% · navio são'], [0.25, '25%'], [0.5, '50% · névoa leve'], [0.75, '75% · névoa forte e aura'], [1, '100% · sala do chefe']];
+function montaMaldicao() {
+  $('#temaClasse').replaceChildren(...J.CLASS_IDS.map((id) => el('option', { value: id, text: J.CLASSES[id].n })));
+  $('#temaClasse').value = 'warrior';
+  const endereco = () => `cena?cena=${encodeURIComponent($('#temaCena').value)}&classe=${encodeURIComponent($('#temaClasse').value)}&t=${Date.now()}`;
+  const nivel = () => Number($('#temaNivel').value) / 100;
+  // Comparação: uma moldura escondida monta a sala uma vez e é fotografada nos cinco níveis (assim a sala é a mesma).
+  function comparacao() {
+    const faixa = $('#temaFaixa'), f = el('iframe', { title: 'Sala usada na comparação', style: 'position:fixed;left:-3000px;top:0;width:375px;height:700px;border:0' });
+    faixa.replaceChildren(el('p', { class: 'mu', text: 'Montando a comparação…' }));
+    const pronto = (e) => {
+      if (e.source !== f.contentWindow || !e.data || e.data.tipo !== 'atelie-cena') return;
+      removeEventListener('message', pronto);
+      faixa.replaceChildren(...PONTOS_TEMA.map(([n, nome]) => el('figure', {}, el('figcaption', { text: nome }), el('img', { src: f.contentWindow.capturaTema(n), alt: 'Tabuleiro com a maldição em ' + nome }))));
+      f.remove();
+    };
+    addEventListener('message', pronto);
+    f.src = endereco();
+    document.body.appendChild(f);
+  }
+  const quadro = $('#temaQuadro');
+  const aplica = () => { $('#temaValor').textContent = Math.round(nivel() * 100) + '%'; if (quadro.contentWindow && quadro.contentWindow.setTema) quadro.contentWindow.setTema(nivel()); };
+  const abre = () => { quadro.src = endereco() + '&tema=' + nivel(); comparacao(); };
+  $('#temaNivel').addEventListener('input', aplica);
+  for (const s of ['#temaClasse', '#temaCena']) $(s).addEventListener('change', abre);
+  abre();
 }
 
 // ---------- Cenas: as cenas de introdução e de transição, tocadas a partir das folhas de quadros do jogo ----------
@@ -345,9 +375,9 @@ function montaMapas() {
   const sp = (k) => pinta(document.createElement('canvas'), J.SP[k]);
   const h = (id) => copiaDe(10, J.heroSprite({ classId: id, eq: {} }));
   const cenas = [
-    [J.SECN[0], J.FLR[0], [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
-    [J.SECN[1], J.FLR[1], [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
-    [J.SECN[2] + ' e ' + J.RN.boss, J.FLR[2], [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
+    ['Navio são (começo do arco)', J.SANE.floor, [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
+    ['Meio do caminho', J.SANE.floor.map((c, i) => J.mix(c, J.CURSED.floor[i], 0.5)), [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
+    ['Maldição no máximo (' + J.RN.boss + ')', J.CURSED.floor, [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
   ];
   $('#salasLista').replaceChildren(...cenas.map(([nome, piso, atores, barris, espinho]) => {
     const cv = el('canvas', { 'aria-label': 'Amostra de sala: ' + nome });
@@ -648,7 +678,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaMaldicao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

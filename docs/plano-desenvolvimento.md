@@ -12,7 +12,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - **A versão Beta 0.1 está no ar** em https://deadship.vercel.app desde 22/12/2026, para os testers. Ela entrou pelo PR #3 (`feat/beta0.1` para a `main`), e o deploy de produção funcionou.
 - O que essa versão tem: novo nome, progresso salvo, jogo em módulos, arte em 16×16, Modo História (Arco 1), 41 itens, os três minibosses com mecânica própria, combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
 - As regras do combate estão em `docs/regras-de-combate.md` e a lore, na seção "História do jogo (lore)" deste arquivo.
-- As fases **4 a 7** são rascunho e ainda não foram revisadas.
+- A **Fase 4** (maldição do navio) foi revisada e implementada em 22/12/2026. As fases **5 a 7** são rascunho e ainda não foram revisadas.
 - O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 41 telas.
 
 ### O que foi feito em 22/12/2026, em ordem
@@ -28,15 +28,15 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 10. PR #3 mesclado na `main` e deploy de produção conferido pelo dono do repositório.
 
 ### Próximo passo
-**Em andamento: Ajustes da Beta 0.1** (seção própria, antes da Fase 4). Vieram do retorno dos testers, em 22/12/2026, e foram decididos por rodada de perguntas. São três levas, cada uma com o seu PR, todas na `feat/beta0.1` atualizada com a `main`:
+**Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase.
 
-1. **Leva A, usabilidade:** refresh e zoom travados, gaveta de cartas, poções e ouro na linha do MENU, mapa inteiro pelo minimapa.
-2. **Leva B, balanceamento e Arcade:** menos ouro e menos cartas, venda na loja, chefes mais fortes e Arcade por andares.
-3. **Leva C, console novo:** setas no desenho WASD e o artefato de recursos do turno, com protótipo aprovado no ateliê antes.
+**Feito nesta branch depois do PR #3:** os Ajustes da Beta 0.1 (retorno dos testers), nas três levas: usabilidade, balanceamento com Arcade por andares, e console novo com o orbe do turno. Estão na seção "Ajustes da Beta 0.1".
 
-Depois dos ajustes:
+**Fase 4 (estética progressiva): implementada em 22/12/2026**, com a paleta aprovada pelo autor no ateliê.
 
-1. **Revisar a Fase 4**, por rodada de perguntas, e seguir a revisão das fases 5 a 7, uma a uma. Antes, acertar as diferenças entre a lore e o rascunho das fases 5 e 6 (ilha ou floresta; Feiticeira Minsay ou Minsay a Fênix) e decidir onde entra o prólogo jogável.
+Próximos passos:
+
+1. **Revisar as fases 5 a 7**, uma a uma, por rodada de perguntas. Antes, acertar as diferenças entre a lore e o rascunho das fases 5 e 6 (ilha ou floresta; Feiticeira Minsay ou Minsay a Fênix) e decidir onde entra o prólogo jogável.
 2. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
 
 **Ainda não conferido por ninguém do desenvolvimento:** o jogo num celular de verdade, a instalação como aplicativo e a preferência "reduzir movimento".
@@ -147,7 +147,7 @@ Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes;
 - **Dificuldade** (`mk`, `enemyPlan`): depende do ciclo (`G.cy`), da seção do navio (Proa/Meio/Popa, pela coluna da sala) e do "calor" (`G.heat`, que sobe quando a sala é limpa sem dano e desce quando o jogador sofre).
 - **Inimigos**: três comuns (Marujo, Craca Viva, Canhoneiro) e o chefe Capitão Vesbend, que convoca Marujos. Sprites são desenhos de 10×10 feitos em código.
 - **Fim de sala de chefe** (`win`): mostra "Ciclo concluído" e `loop()` recomeça o navio mais forte. **Morte** (`lose`): envia o resultado ao ranking.
-- **Visual**: as cores do piso mudam por seção (`FLR`), mas o mar, as molduras e o resto estão fixos dentro de `draw()`.
+- **Visual**: desde a Fase 4, as cores do cenário vêm de `theme.js`, conforme o nível de maldição de cada sala.
 - **Ranking**: uma tabela só, com andar, salas e nível. Não existe o conceito de "modo".
 
 ---
@@ -795,22 +795,48 @@ As mesmas mecânicas valem no Arcade.
 
 ## Fase 4 — Estética progressiva do Arco 1
 
-**Objetivo:** o navio começa normal e fica mais amaldiçoado a cada sala explorada, até o máximo na sala do chefe.
+**Objetivo:** o navio começa normal e fica mais amaldiçoado conforme o jogador avança, até o máximo na sala do chefe.
 
-**O que entra**
-- **Sistema de tema:** as cores hoje fixas em `draw()` (mar, molduras, piso, paredes) passam a vir de um tema calculado a partir do arco e do tier.
-- **Arco 1:** do visual atual para roxo/azul de pirata fantasma, com névoa e brilhos.
-- A sala do chefe usa sempre o tier máximo; a Loja mantém o visual do ponto em que o jogador chegou.
+**Revisada em 22/12/2026, por rodada de perguntas.**
 
-**Onde mexe:** `draw`, `FLR`, `drawSpike`, e possivelmente as cores da interface em CSS.
+### Regras decididas
+- **A maldição é da sala, não do navio inteiro.** Cada sala guarda o visual do ponto em que foi descoberta: voltar para a proa mostra o navio mais são, avançar para a popa mostra a maldição crescendo. Loja, redes e entrada guardam o visual do momento da primeira visita. A sala do chefe usa sempre o máximo.
+- **Transição.** As cores mudam um pouco a cada sala de combate nova (seguem o tier). Os efeitos entram em três estágios: nada no primeiro terço, leves no segundo e fortes no último.
+- **Paleta.** A madeira esfria do marrom para um roxo azulado; o mar vai do azul escuro para um violeta quase preto; as luzes fantasma são em ciano. São as duas cores de assombração que o jogo já usa (roxo e ciano).
+- **O que muda de cor:** mar, piso, moldura da sala, portas e espinhos. **O que não muda:** herói, inimigos, barris, itens, cartas e minimapa.
+- **Névoa e luzes em movimento.** Mexem-se devagar mesmo com o jogo parado, a uns 8 quadros por segundo, só a partir do segundo terço. Ficam imóveis para quem pediu "reduzir movimento".
+- **Interface.** Só o tabuleiro muda. O console de madeira e o painel ficam como estão. A única exceção é o brilho em volta do tabuleiro, que passa do ciano para o roxo junto com a sala.
+- **Inimigos.** Não mudam de cor. No terço final, onde ficam mais fortes de verdade (mais movimento e um degrau de dado), ganham uma aura roxa fraca nos pés, como aviso.
+- **Arcade.** O visual acompanha o bloco de quatro andares: limpo no primeiro andar do bloco, máximo no andar do chefe grande. Dentro de um andar, todas as salas têm o mesmo visual.
+- **Salas dos minibosses.** Só o visual da maldição, sem cor própria de elemento. A cor de cada um já aparece na cena de entrada.
+- **Aprovação antes do jogo.** Primeiro, uma comparação no ateliê com cinco pontos do arco lado a lado (0%, 25%, 50%, 75% e sala do chefe). Aprovadas a paleta e os efeitos, o visual é ligado ao tier e ao andar.
+- **Branch.** A mesma `feat/beta0.1`. Ela só vai para a `main` no fim de todas as fases do plano (o autor desfez, no mesmo dia, a ideia de abrir uma `feat/beta0.2`).
 
-**Decisões em aberto**
-1. **Degraus visuais.** (a) transição contínua sala a sala; (b) 5 ou 6 estágios bem distintos. ➡️ (a) para as cores, com efeitos (névoa, partículas) entrando em estágios.
-2. **A interface também muda** (console de madeira, HUD) **ou só o tabuleiro?** ➡️ Só o tabuleiro nesta fase; a interface é a identidade do jogo e afeta a legibilidade.
-3. **Inimigos mudam de cor com o tier?** ➡️ Não; a cor dos inimigos comunica o tipo.
-4. **Arcade.** ➡️ Sem mudança visual.
+### Onde mexe
+- `public/js/theme.js` (novo): o tema, calculado a partir de um nível de 0 a 1. Nível 0 é o visual de hoje, com o piso da proa.
+- `public/js/render.js`: as cores fixas de `draw` passam a vir do tema; entram a névoa, as luzes e a aura.
+- `public/js/data/map.js`: as cores de piso por seção (`FLR`) saíram.
+- `public/js/map.js` e `arcade-floors.js`: o nível de cada sala (`roomLook` e `floorLook`).
+- Ateliê: seção de comparação.
 
-**Como validar:** capturas da sala 1, do meio e do chefe lado a lado; contraste de vida, alcance e ameaças legível no tier máximo; desempenho em celular simples; respeito à preferência de "reduzir movimento".
+### Implementada em 22/12/2026
+A paleta e os efeitos foram aprovados pelo autor no ateliê e ligados ao jogo. Decisões fechadas na implementação:
+- **Nível da sala (`room.look`, de 0 a 1), guardado na primeira visita.** No História: o tier da sala dividido pelo tier máximo; em loja, redes e entrada, o tier em que o jogador está naquele momento; a sala do chefe é sempre 1. No Arcade: o andar dentro do bloco de quatro (0, 1/3, 2/3 e 1), igual para todas as salas do andar. Viagens salvas antes disto calculam o nível na próxima entrada em cada sala.
+- **O piso por seção (`FLR`) saiu.** O piso agora vem só do tema; a proa, o meio e a popa deixaram de ter cor própria.
+- **A aura** é um lilás claro (o roxo combinado sumia sobre o piso roxo), com halo atrás do corpo, base acesa e faíscas subindo, e aparece nos inimigos comuns do História quando o nível da sala é de 2/3 para cima, que é quando eles ganham movimento e um degrau de dado.
+- **A névoa** fica por cima do piso e por baixo das marcações de alcance, dos inimigos e do herói. **As luzes** ficam só sobre o mar, fora da sala.
+- **O redesenho contínuo** (8 quadros por segundo) só acontece com efeitos na sala, sem janela aberta e com a aba visível; para quem pediu "reduzir movimento", a névoa e as luzes ficam paradas.
+- O ateliê mantém a seção "Maldição do navio" (comparação e prévia ao vivo) e a seção de mapas passou a mostrar o piso são, o do meio do caminho e o amaldiçoado. A versão do cache do app instalado subiu para `v11`.
+
+**Validado em 22/12/2026**
+- Teste automático do tema (as duas pontas, os estágios dos efeitos e a validade das cores) e do nível por andar do Arcade.
+- Navegador, sem banco: no História, as 17 salas de combate de um arco foram de 0% a 94%, a sala do chefe ficou em 100%, a loja visitada no meio guardou 53%, voltar à primeira sala mostrou o navio são, e o nível sobreviveu a salvar e continuar. No Arcade, os andares 1 a 5 deram 0%, 33%, 67%, 100% e 0%. A cor do mar e o brilho do tabuleiro acompanharam.
+- Ateliê: as 41 telas abrem sem erro e a comparação monta as cinco imagens.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari, com a sala em 80% e 85%: piso e moldura roxos, mar violeta com as luzes em ciano, névoa visível e a aura nos inimigos. A primeira versão da aura quase não aparecia atrás da barra de vida; ela ganhou um halo atrás do corpo, a base acesa e faíscas.
+- Não validado: desempenho em celular simples, aparelho de verdade, Android e a preferência "reduzir movimento" (só conferida no código).
+
+### Como validar
+Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças legível no nível máximo; desempenho em celular simples; respeito à preferência de "reduzir movimento".
 
 ---
 

@@ -97,6 +97,10 @@ const CENAS = {
   'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
   'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
   'cena-vesbend': () => { noAndar(4); Mp.enter(sala('boss'), 'w'); },
+  // Salas do História para ver o tema da maldição na seção "Maldição do navio" (o nível vem do Ateliê, por setTema).
+  'tema-combate': () => { St.startArc(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'tema-chefe': () => { St.startArc(classe); exemplo(); derrotaMinis(); Mp.enter(sala('boss'), 'w'); },
+  'tema-livre': () => { St.startArc(classe); exemplo(); avanca(1); },
   'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
@@ -107,6 +111,13 @@ try {
   // Só as telas "cena-..." mostram a cena de introdução; nas outras ela é pulada, para a tela pedida aparecer.
   if (!cena.startsWith('cena-')) Cut.skipCutscene();
 } catch (e) { erro = e.message; console.error(e); }
+
+// Maldição do navio: o Ateliê pode fixar o nível (0 a 1) da sala mostrada, no lugar do nível que a sala guardou. `capturaTema` redesenha na hora
+// e devolve a imagem do tabuleiro, para a comparação lado a lado.
+const Rn = await import('/js/render.js');
+window.setTema = (nivel) => Rn.setThemePreview(nivel);
+window.capturaTema = (nivel) => { Rn.setThemePreview(nivel); Rn.draw(); return document.querySelector('#b').toDataURL(); };
+if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')));
 
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {

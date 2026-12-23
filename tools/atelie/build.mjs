@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../../', import.meta.url);
 // Módulos de onde as declarações saem. Os "import" e "export" são retirados: aqui tudo vira um arquivo só.
-const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/cards.js', 'arcade-map.js'];
+const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/cards.js', 'arcade-map.js', 'theme.js'];
 const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 
@@ -20,7 +20,7 @@ const TRECHOS = [
   ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'], ['const MINI_IDS=', ';'],
   ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const ITEMS=', ';'], ['const ITEM_ART=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
-  ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['const FLR=', ';'],
+  ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['function mix(', '}'], ['const SANE =', ';'], ['const CURSED =', ';'],
   ['const rnd=', ';'],
   ['const CC=', ';'], ['const CLASSES=', ';'], ['const CLASS_IDS=', ';'],
   ['const CARDS=', ';'], ['for(const id of CLASS_IDS){', '}'],
@@ -79,7 +79,7 @@ const saida = `// GERADO por tools/atelie/build.mjs a partir dos módulos em pub
 ${partes.join('\n')}
 window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,CONFIG_STORY,CONFIG_MINI,CONFIG_ARCADE,CONFIG_LOOT,CONFIG_COMBAT,
  P,SP,HERO_BODY,HERO_BOOTS,HERO_ARMOR,HERO_SHIELD,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,heroSprite,
- FOES,MINI_IDS,RELICS,SLN,MK,ITEMS,ITEM_ART,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,FLR,CLASSES,CLASS_IDS,CARDS,
+ FOES,MINI_IDS,RELICS,SLN,MK,ITEMS,ITEM_ART,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,mix,SANE,CURSED,CLASSES,CLASS_IDS,CARDS,
  mapaDeExemplo(){const m=genArcadeMap(rnd,CONFIG_MAP);return{rooms:m.rooms,inicio:m.start}}};
 })();
 `;

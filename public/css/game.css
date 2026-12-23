@@ -42,7 +42,7 @@ h1{font-size:clamp(8px,2.8vw,11px);line-height:1.4;margin:1px 0 3px;color:var(--
 #mm{width:108px;height:54px;image-rendering:pixelated;display:block;background:#d9c48f;border:3px solid #7a5a38;box-shadow:0 0 0 1px #000}
 #mml{font:7px/1.5 'Press Start 2P',monospace;color:var(--mu);margin-top:3px}
 #play{position:relative;line-height:0}
-#b{width:100%;display:block;image-rendering:pixelated;border:3px solid #000;box-shadow:0 0 0 3px #7a5a38,0 0 22px rgba(90,230,220,.4);background:#0b1218;touch-action:none;cursor:grab}
+#b{width:100%;display:block;image-rendering:pixelated;border:3px solid #000;box-shadow:0 0 0 3px #7a5a38,0 0 22px var(--glow,rgba(90,230,220,.4));background:#0b1218;touch-action:none;cursor:grab}
 #b:active{cursor:grabbing}
 #zoomCtl{display:flex;gap:6px}
 #zoomCtl button{width:34px;height:34px;padding:0;background:linear-gradient(145deg,#d9b459,#8c6a24);border:2px solid #4a3410;border-radius:6px;box-shadow:0 2px 0 #1a110a,inset 0 0 0 2px #b8861f;color:#2a1c08;font:13px 'Press Start 2P',monospace;touch-action:manipulation}

@@ -22,6 +22,10 @@ export function miniStrength(floor, A, M) {
   return { f: Math.min(1, done / M.arcadeFullBlock), extra: Math.max(0, done - M.arcadeFullBlock) };
 }
 
+// Nível de maldição do andar (Fase 4), de 0 a 1: limpo no primeiro andar do bloco, máximo no andar do chefe grande.
+// Vale para todas as salas do andar.
+export const floorLook = (floor, A) => ((floor - 1) % A.blockFloors) / (A.blockFloors - 1);
+
 // Vida e dano a mais do Vesbend no andar: ele cresce a cada bloco, não a cada andar.
 export function bossGrowth(floor, A) {
   const done = blockOf(floor, A) - 1;

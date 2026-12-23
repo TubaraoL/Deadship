@@ -111,7 +111,7 @@ test('o mapa de um andar do Arcade tem entrada, chefe, loja, descanso e sala dup
 });
 
 test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o chefe grande no último de cada bloco', async () => {
-  const { blockOf, bossGrowth, floorBoss, isBigFloor, miniStrength } = await load('arcade-floors.js');
+  const { blockOf, bossGrowth, floorBoss, floorLook, isBigFloor, miniStrength } = await load('arcade-floors.js');
   const { CONFIG_ARCADE: A, CONFIG_MINI: M } = await load('config.js');
   const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? 'V' : ''}${b.minis}`; };
 
@@ -128,6 +128,9 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   assert.deepEqual(miniStrength(12, A, M), { f: 1, extra: 0 });
   assert.deepEqual(miniStrength(13, A, M), { f: 1, extra: 1 });
   assert.deepEqual(miniStrength(20, A, M), { f: 1, extra: 2 });
+
+  // maldição do navio: limpa no primeiro andar do bloco e no máximo no andar do chefe grande
+  assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 12].map((f) => Math.round(floorLook(f, A) * 100)), [0, 33, 67, 100, 0, 100, 0, 100]);
 
   // Vesbend: cresce por bloco, não por andar
   assert.deepEqual(bossGrowth(4, A), { hp: 0, atk: 0 });

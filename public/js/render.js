@@ -1,13 +1,14 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
 import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
 import { attackCells, tgt } from './combat.js';
-import { CONFIG_MINI } from './config.js';
+import { CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
-import { DIRS, FLR, SECN } from './data/map.js';
+import { DIRS, SECN } from './data/map.js';
 import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
 import { G, doorLocked, mapCols, reach, secOf } from './state.js';
+import { themeAt } from './theme.js';
 import { $, now } from './util.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
@@ -32,6 +33,26 @@ const hs=(x,y,i)=>((x*73856093)^(y*19349663)^(i*83492791))>>>0;
 let lastT=performance.now();
 const GLIDE=8;
 function kick(){if(!anim){anim=1;requestAnimationFrame(()=>{anim=0;draw()})}}
+// ---- Tema do tabuleiro (Fase 4): as cores do cenário vêm de theme.js, conforme o nível de maldição da sala atual
+// (room.look, guardado na primeira visita). O Ateliê pode fixar um nível para ver, com setThemePreview(nível);
+// com null, volta a valer o da sala.
+let TH=themeAt(0),thLevel=0,previewLevel=null;
+function useTheme(level){if(level===thLevel)return;thLevel=level;TH=themeAt(level);cv.style.setProperty('--glow',`rgba(${TH.glowRGB},.4)`)}
+export function setThemePreview(level){previewLevel=level==null?null:level;kick()}
+const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Névoa e luzes andam em passos de 1/8 de segundo; com "reduzir movimento", ficam paradas.
+const ambientTime=n=>calm()?0:Math.floor(n/125)/8;
+setInterval(()=>{if(G&&!G.modal&&TH.stage>0&&!calm()&&!document.hidden)kick()},125);
+// Luzes fantasma: pontos em ciano que sobem devagar e piscam, sobre o mar (são desenhadas antes da sala).
+function drawLights(n){const L=TH.lights;if(!L.count)return;const t=ambientTime(n);
+ for(let i=0;i<L.count;i++){const q=hs(i,11,23);if((Math.floor(t*2)+i)%5==0)continue;
+  const x=q%cv.width+Math.round(Math.sin(t/2+i)*6),y=(((q>>7)%cv.height-t*(4+q%7))%cv.height+cv.height)%cv.height;
+  cx.fillStyle=`rgba(${L.rgb},.16)`;cx.fillRect(x-3,y-3,8,8);cx.fillStyle=`rgba(${L.rgb},.9)`;cx.fillRect(x,y,2,2)}}
+// Névoa rasteira: faixas claras que atravessam a sala devagar, por cima do piso e por baixo de tudo que importa para a luta.
+function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W*T,hh=H*T;cx.save();cx.beginPath();cx.rect(0,0,w,hh);cx.clip();cx.fillStyle=`rgba(${F.rgb},${F.alpha})`;
+ for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
+  cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
+ cx.restore()}
 function adjustZoom(d){ZOOM=Math.max(.85,Math.min(2.2,Math.round((ZOOM+d)*100)/100));kick()}
 $('#zoomOut').addEventListener('click',()=>adjustZoom(-.15));
 $('#zoomIn').addEventListener('click',()=>adjustZoom(.15));
@@ -44,8 +65,8 @@ cv.addEventListener('pointerup',endPan);
 cv.addEventListener('pointercancel',endPan);
 cv.addEventListener('lostpointercapture',endPan);
 function drawSpike(X,Y,active){cx.fillStyle=active?'rgba(0,0,0,.5)':'rgba(0,0,0,.25)';cx.fillRect(X+4,Y+4,T-8,T-8);
- if(active){cx.fillStyle='#a9b3be';for(const[px,py]of[[12,27],[28,27],[20,15]]){cx.beginPath();cx.moveTo(X+px-6,Y+py+7);cx.lineTo(X+px,Y+py-8);cx.lineTo(X+px+6,Y+py+7);cx.closePath();cx.fill()}cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6)}
- else{cx.fillStyle='#2a1a14';for(const[px,py]of[[12,27],[28,27],[20,15]])cx.fillRect(X+px-2,Y+py-2,4,4)}}
+ if(active){cx.fillStyle=TH.spike;for(const[px,py]of[[12,27],[28,27],[20,15]]){cx.beginPath();cx.moveTo(X+px-6,Y+py+7);cx.lineTo(X+px,Y+py-8);cx.lineTo(X+px+6,Y+py+7);cx.closePath();cx.fill()}cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6)}
+ else{cx.fillStyle=TH.spikeIdle;for(const[px,py]of[[12,27],[28,27],[20,15]])cx.fillRect(X+px-2,Y+py-2,4,4)}}
 const RARC={0:'#ffd36b',1:'#9fb4c8',2:'#b27aff',3:'#f2d230'};
 function drawCardAt(X,Y,c,pop){cx.save();cx.translate(X+T/2,Y+T/2);cx.scale(pop,pop);const rc=RARC[c.rar||0];
  const gl=cx.createRadialGradient(0,0,2,0,0,26);gl.addColorStop(0,'rgba(255,235,150,.55)');gl.addColorStop(1,'rgba(255,235,150,0)');cx.fillStyle=gl;cx.fillRect(-28,-28,56,56);
@@ -79,13 +100,14 @@ for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='
 const X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+34,24,4);
 const hero=u===G.h,sprite=hero?heroSprite(u):CV[u.s];if(hero&&G.stealth>0)cx.globalAlpha=.42;cx.drawImage(sprite,X,Y,T,T);cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;cx.drawImage(hero?heroSprite(u,fc=='r'?'r':'w'):(fc=='r'?RD:WH)[u.s],X,Y,T,T);cx.globalAlpha=1}
 return[X,Y]}
-export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],fl0=FLR[rm.t=='boss'?2:secOf()],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
+export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
+useTheme(previewLevel!=null?previewLevel:rm.look||0);const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 for(const u of[h,...G.es]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.fillStyle='#07121b';cx.fillRect(0,0,cv.width,cv.height);for(let by=0;by<cv.height;by+=24)for(let bx=0;bx<cv.width;bx+=32){const q=hs(bx,by,17);if(q%3){cx.fillStyle=q%2?'#102631':'#16323c';cx.fillRect(bx+(q%13),by+((q>>4)%14),5+(q%10),2);cx.fillStyle='#24434a';cx.fillRect(bx+((q>>5)%19),by+((q>>9)%18),4,2)}}cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle='#21160f';cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle='#805b35';cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle='#2b1b11';cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle='#0b1218';cx.fillRect(-4,-4,W*T+8,H*T+8);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.fillStyle=TH.sea;cx.fillRect(0,0,cv.width,cv.height);for(let by=0;by<cv.height;by+=24)for(let bx=0;bx<cv.width;bx+=32){const q=hs(bx,by,17);if(q%3){cx.fillStyle=q%2?TH.waves[0]:TH.waves[1];cx.fillRect(bx+(q%13),by+((q>>4)%14),5+(q%10),2);cx.fillStyle=TH.waves[2];cx.fillRect(bx+((q>>5)%19),by+((q>>9)%18),4,2)}}drawLights(n);cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
 for(let r=0;r<2;r++){cx.fillStyle=hs(x,y,r)%2?fl0[0]:fl0[1];cx.fillRect(X,Y+r*20,T,20);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X,Y+r*20+18,T,2)}
 for(let i=0;i<4;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(X+(q%9)*4,Y+((q>>4)%9)*4,8,2)}
@@ -93,6 +115,7 @@ cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3);
 cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T);
 if(G.spk&&G.spk.has(x+','+y))drawSpike(X,Y,lk);
 if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV.barril,X,Y,T,T)}}
+drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
 for(const e of G.es)if(e.rng>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,e.y+e.rng);y++)for(let x=Math.max(0,e.x-e.rng);x<=Math.min(W-1,e.x+e.rng);x++)if((x!=e.x||y!=e.y)&&Math.abs(x-e.x)+Math.abs(y-e.y)<=e.rng){const X=x*T,Y=y*T;cx.fillStyle='rgba(255,65,50,.11)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,85,65,.28)';cx.lineWidth=1;cx.strokeRect(X+1.5,Y+1.5,T-3,T-3)}}
@@ -105,15 +128,20 @@ const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(
 }
 for(const d of G.doors){const X=d.x*T,Y=d.y*T;cx.fillStyle='#000';cx.fillRect(X+2,Y+2,T-4,T-3);
 if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadeado dourado, até os três minibosses caírem
- cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44';cx.fillRect(X+4,Y+8,T-8,4);cx.fillRect(X+4,Y+30,T-8,4);
+ cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+8,T-8,4);cx.fillRect(X+4,Y+30,T-8,4);
  cx.strokeStyle='#d9b459';cx.lineWidth=3;cx.strokeRect(X+15.5,Y+12.5,9,9);cx.fillStyle='#f2d230';cx.fillRect(X+12,Y+18,16,11);cx.fillStyle='#1a110a';cx.fillRect(X+19,Y+21,2,5)}
-else if(lk){cx.fillStyle='#6a4524';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='#3a3a44';cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
-else{cx.fillStyle='#10242e';cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle='#8ff';cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
+else if(lk){cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
+else{cx.fillStyle=TH.doorOpen;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle=TH.doorArrow;cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
 if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='mer'?'mercador':(rm.used?'redeU':'rede')],X,Y,T,T)}
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
 for(const f of FX)if(f.k=='ghost'){const p=(n-f.t)/f.d;cx.globalAlpha=Math.max(0,.8*(1-p));cx.drawImage(WH[f.s],f.x*T,f.y*T-p*16,T,T);cx.globalAlpha=1}
+// Aura: no trecho final do arco do História os inimigos comuns ficam mais fortes (mais movimento e um degrau de dado); a aura roxa nos pés avisa.
+if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);for(const e of G.es)if(!e.boss&&!e.mini&&!e.under){const X=e.vx*T,Y=e.vy*T,p=.5+.5*Math.sin(t*2+e.x),k=(Math.floor(t*4)+e.x*3)%6;
+ cx.fillStyle=`rgba(${TH.auraRGB},${.2+.1*p})`;cx.fillRect(X+3,Y+14,T-6,T-17);cx.fillRect(X+7,Y+8,T-14,6);          // halo atrás do corpo
+ cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
+ cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
 for(const e of G.es){if(e.under){drawBurrow(e.ux,e.uy);continue}const[X,Y]=drawU(e);statusIcons(e);
 if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,T-4,T-4)}
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+36,Math.max(0,30*e.hp/e.max),3)}

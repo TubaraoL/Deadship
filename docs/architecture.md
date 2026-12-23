@@ -59,6 +59,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
 | `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
 | `map.js`, `arcade-map.js`, `arcade-floors.js` | Inimigos de cada sala, entrada nas salas e portas (inclui a porta trancada); o sorteio do mapa de um andar do Arcade fica em `arcade-map.js` e a regra de quem é o chefe de cada andar e com que força ele vem, em `arcade-floors.js`, os dois como funções puras |
+| `theme.js` | Tema do tabuleiro: as cores e os efeitos do cenário para um nível de maldição de 0 a 1 (funções puras). `render.js` aplica o tema da sala atual |
 | `dice.js` | Regras de dados do combate, como funções puras: rolagem de ataque, defesa, dano, contra-ataque, redução de skill e Esquiva |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |

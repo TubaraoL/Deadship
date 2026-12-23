@@ -58,6 +58,14 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Viagens salvas antes dos andares continuam de onde estão: a volta em que estavam conta como o andar de mesmo número, o mapa salvo ainda termina no Vesbend, e as regras novas valem do andar seguinte em diante.
 - O ranking ordena por andar, depois salas limpas e nível. Registros anteriores aos andares não são comparáveis e ficam como estão.
 
+## Maldição do navio
+- O tabuleiro muda conforme o jogador avança. Cada sala guarda um nível de maldição, de 0% a 100%, no momento em que é descoberta, e mantém esse visual quando o jogador volta a ela.
+- No Modo História o nível segue as salas de combate enfrentadas; loja, redes e entrada ficam com o nível do momento da primeira visita, e a sala do chefe é sempre 100%. No Arcade o nível segue o andar dentro do bloco de quatro: 0%, 33%, 67% e 100%.
+- Cores: a madeira do piso e da moldura vai do marrom para um roxo azulado; o mar, do azul escuro para um violeta quase preto; portas e espinhos acompanham. O brilho em volta do tabuleiro passa do ciano para o roxo.
+- Efeitos: a partir de 33%, névoa rasteira dentro da sala e luzes fantasma em ciano sobre o mar; de 67% em diante, mais fortes. Eles se mexem a uns 8 quadros por segundo e ficam parados para quem pediu "reduzir movimento".
+- No História, de 67% em diante, os inimigos comuns têm uma aura lilás nos pés: é onde eles ganham movimento e um degrau de dado.
+- Não mudam: herói, inimigos, barris, itens, cartas, minimapa, as marcações de alcance e de ameaça, o painel e o console.
+
 ## Minibosses
 - São três: Midna (água), Nayru (ar) e Luna (terra). No História cada um luta sozinho, numa sala própria; no Arcade eles são chefes de andar e, nos andares de chefe grande, lutam em grupo. Cada um tem uma mecânica própria: a Midna lança um jato em linha que empurra o herói, a Nayru ataca duas vezes por turno e a Luna entra na terra, fica um turno sem poder ser atingida e emerge atacando. O jogo avisa o jato e o mergulho um turno antes.
 - Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 40 a 64 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 24 a 40 e de 2 a 3, com 4 de movimento; Luna de 32 a 52 e de 3 a 4, com 2 de movimento.

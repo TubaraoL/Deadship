@@ -23,6 +23,7 @@ import './cards.js';
 import './ranking.js';
 import './pwa.js';
 import './input.js';
+import './theme.js';
 import './render.js';
 import './screens/nick.js';
 import './screens/title.js';

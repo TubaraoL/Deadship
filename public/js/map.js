@@ -1,5 +1,5 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
-import { blockOf, bossGrowth, floorBoss, miniStrength } from './arcade-floors.js';
+import { blockOf, bossGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
@@ -64,7 +64,12 @@ function roomDims(r){const C=CONFIG_MAP;
 function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3));
  for(const k of r.plan){let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
 const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
-export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);
+// Nível de maldição da sala (Fase 4), de 0 a 1, guardado na primeira visita: é ele que escolhe as cores e os efeitos do tabuleiro.
+// História: o ponto do arco em que a sala foi descoberta (o tier dela; em loja, redes e entrada, o tier em que o jogador está).
+// Arcade: o andar dentro do bloco, igual para todas as salas do andar.
+function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
+ return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
+export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
 W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
