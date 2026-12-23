@@ -28,7 +28,8 @@ const SKILLS={
   if(!G.es.includes(e)){const back=Math.ceil(c.skillCost*cf.manaBackPct/100);G.h.mp=Math.min(G.h.maxMp,G.h.mp+back);L(`Abate! Devolve ${back} MP.`);fl(G.h,'+'+back+' MP','#7fd8ff')} // arredonda para cima
   hazardHit(G.h);
   return true},
- bard(c,cf){const imune=e=>(e.boss&&cf.bossImmune)||e.under,alvos=G.es.filter(e=>!imune(e));if(!alvos.length){L(`${c.skill}: os inimigos restantes são imunes.`);return false}
+ bard(c,cf){const imune=e=>((e.boss||e.mini)&&cf.bossImmune)||e.under, // chefe e minibosses não dançam
+  alvos=G.es.filter(e=>!imune(e));if(!alvos.length){L(`${c.skill}: os inimigos restantes são imunes.`);return false}
   G.h.mp-=c.skillCost;for(const e of G.es){if(imune(e)){if(!e.under)fl(e,'IMUNE','#bbb');continue}e.stun=Math.max(e.stun||0,cf.stunTurns);fl(e,'♪','#ffd2ff')}
   fx({k:'guard',d:500});L(`${c.skill}: ${alvos.length} monstro${alvos.length>1?'s':''} dançando por ${cf.stunTurns} turno${cf.stunTurns>1?'s':''} · −${c.skillCost} MP.`);return true},
  ladino(c,cf){const e=tgt();if(!e){L(`${c.skill}: inimigo adjacente necessário.`);return false}
@@ -51,7 +52,7 @@ export function previewCells(){const c=selCard();if(c.cls)return skillCells();if
 export function previewTarget(){const c=selCard();if(c.cls)return skillTarget();return c.kind=='adj'?adjTarget():null}
 // A carta pode ser usada agora? Precisa de mana e, se pede alvo, de um alvo válido. Serve para o fim automático do turno.
 export function cardUsable(id){const c=CARDS[id];if(!c||G.h.mp<cardCost(id))return false;
- if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!(e.boss&&CONFIG_CLASSES.bard.bossImmune)&&!e.under)}
+ if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!((e.boss||e.mini)&&CONFIG_CLASSES.bard.bossImmune)&&!e.under)}
  if(c.kind=='adj')return !!adjTarget();if(id=='curativo')return G.h.hp<G.h.max;if(id=='passo_rapido')return !G.blocked;return true}
 function useCard(idx){const id=G.hand.skills[idx];G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id);
  if(G.cardLeft<=0){L('Você já usou uma carta de ação neste turno.');fl(G.h,'1 POR TURNO','#ff9a9a');return R()}

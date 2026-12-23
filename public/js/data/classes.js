@@ -4,7 +4,7 @@ import { CONFIG_CLASSES } from '../config.js';
 export const CC=CONFIG_CLASSES;
 export const CLASSES={
  bard:{n:'Bardo',hp:CC.bard.hp,atk:CC.bard.atk,mov:CC.bard.mov,range:1,mana:CC.bard.mana,skillCost:CC.bard.skillCost,skill:'Dança Coletiva',skillKind:'global',skillRangeText:'todos os inimigos da sala',
-  passive:'Sem passiva (a definir).',desc:`todos os monstros da sala dançam e perdem ${CC.bard.stunTurns} turno${CC.bard.bossImmune?' (o chefe é imune)':''}.`},
+  passive:'Sem passiva (a definir).',desc:`todos os monstros da sala dançam e perdem ${CC.bard.stunTurns} turno${CC.bard.bossImmune?' (o chefe e os guardiões são imunes)':''}.`},
  warrior:{n:'Guerreiro',hp:CC.warrior.hp,atk:CC.warrior.atk,mov:CC.warrior.mov,range:1,mana:CC.warrior.mana,skillCost:CC.warrior.skillCost,skill:'Provocar',skillKind:'global',skillRangeText:'todos os inimigos da sala',
   passive:'Vida alta: o mais resistente da tripulação.',desc:`os monstros atacam com desvantagem (dois dados, vale o menor) e ele ganha +${CC.warrior.provArmor} de armadura por ${CC.warrior.provTurns} turno.`},
  mage:{n:'Mago',hp:CC.mage.hp,atk:CC.mage.atk,mov:CC.mage.mov,range:2,mana:CC.mage.mana,skillCost:CC.mage.skillCost,skill:'Lança de Gelo',skillKind:'target',skillRange:CC.mage.skillRange,skillRangeText:`${CC.mage.skillRange} casas em linha reta`,

@@ -61,7 +61,7 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 - Vale para os dois lados: o herói também contra-ataca.
 - Não há contra-ataque em cadeia.
 - Skills nunca provocam contra-ataque.
-- Inimigo dançando (Dança Coletiva do Bardo) não contra-ataca.
+- Inimigo dançando (Dança Coletiva do Bardo) não contra-ataca. O Vesbend e os minibosses são imunes à dança.
 
 ## Skills e cartas de ação
 

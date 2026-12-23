@@ -81,7 +81,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 - **Fases 4 a 7:** todas as "Decisões em aberto" listadas em cada fase. Ainda não foram revisadas.
 - **Lista de itens:** aguarda a revisão do autor do jogo (nomes, efeitos e preços). Mudou algo no ateliê, é só rodar `npm run atelie:itens`.
 - **Números de balanceamento** (curva do História, força dos minibosses, dobrões do Vesbend no Arcade, pesos dos efeitos de item, valores da 3C): são ponto de partida e só se confirmam jogando.
-- **Dança do Bardo contra miniboss:** funciona, porque só o Vesbend é imune (e a Luna, enquanto está debaixo da terra). Com o miniboss sozinho na sala, a habilidade pode pesar demais; fica para decidir jogando.
+- **Dança do Bardo contra miniboss:** resolvido em 22/12/2026: os minibosses passaram a ser imunes, como o Vesbend.
 - **Pontos de atenção do combate com dados**, para conferir jogando:
   - O Vesbend com D12 bate forte: em média 9 de dano por golpe num herói de D6, contra 4 antes dos dados. É a conta mais arriscada da 3C. Numa simulação de duelo simples (sem cartas, poções, lacaios nem posicionamento), um Guerreiro de nível 7 vence o Vesbend do ciclo 1 do Arcade em 35% das vezes, ou 63% com 2 de armadura; no História, um Guerreiro de nível 11 vence em 50%, ou 92% com 3 de armadura. Um herói de nível baixo praticamente não vence.
   - Os minibosses no começo: o Guerreiro de nível 1 vence a Midna inicial em 89% dos duelos simulados; o Mago de nível 1, em 51%.
@@ -499,7 +499,7 @@ do CAPITÃO!! Vesbend
 - **Recompensa:** só o item forte, sem carta junto, nos dois modos. Com todos os fortes já em mãos, caem 30 dobrões.
 - **Vesbend no Arcade:** depois da primeira vitória, dá 50 dobrões mais 10 por ciclo (60 no ciclo 2, 70 no ciclo 3).
 - **Portal:** dura cerca de 1 segundo. A sala só é dada como limpa, e as janelas de nível ou de fim de arco só abrem, depois que ele fecha.
-- **Dança do Bardo:** funciona contra miniboss (só o Vesbend é imune). Ver "O que ainda está em aberto".
+- **Dança do Bardo:** funcionava contra miniboss na Fase 3B; desde os ajustes da Beta 0.1 os minibosses são imunes.
 
 **Onde ficou:** `data/foes.js`, `CONFIG_FOES`, `CONFIG_MINI` e `CONFIG_LOOT` (dados e números); `art/sprites.js` (desenhos); `story/map.js` (minibosses por terço e popa fixa); `arcade-map.js` (sorteio do mapa do Arcade, agora função pura, com a sala lateral); `map.js` (força, tamanho da sala, porta trancada); `story/difficulty.js` (`miniFoe`); `combat.js` (portal e espera); `loot.js` e `cards.js` (item forte e dobrões do Vesbend); `render.js` (portal, cadeado e símbolos no mapa); `screens/hud.js` e `screens/menu.js` (contador).
 
@@ -763,7 +763,7 @@ As mesmas mecânicas valem no Arcade.
 - Ateliê: as 40 telas abrem sem erro, com as telas novas dos chefes de andar, da venda e do andar concluído.
 - Simulação de duelos (um contra um, sem cartas nem poções): Guerreiro de nível 2 vence a Luna do andar 1 em 76% das vezes, em 5 turnos (antes, 99% em 3); Guerreiro de nível 10 com itens vence o Vesbend do andar 4 em 95%; de nível 8, em 46%.
 - Não validado: partida inteira jogada por uma pessoa e o equilíbrio dos andares 8 em diante, que só o teste de verdade mostra.
-- Em aberto: a Dança Coletiva do Bardo faz os minibosses perderem o turno (só o Vesbend é imune). Pode ser o que permitiu derrotar a Luna tão rápido.
+- **Dança Coletiva do Bardo (decidido depois, em 22/12/2026):** os minibosses ficaram imunes, como o Vesbend. Antes eles perdiam o turno, o que provavelmente permitiu derrotar a Luna tão rápido.
 
 ### Leva C — Console novo
 
