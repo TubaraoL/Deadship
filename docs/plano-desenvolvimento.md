@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada, aguardando a revisão conjunta com o autor e o commit dele. Depois vêm a 7 e o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada e revisada com o autor. A 7 está em andamento, com o escopo decidido em 24/12/2026; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, que só vai para a `main` no fim de todas as fases. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -9,10 +9,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Seguir a revisão conjunta da Fase 6.5 com o autor:** as cartas de equipamento. O Arqueiro e o Mago foram revisados e ajustados em 24/12/2026; o balanceamento do Guerreiro está numa sessão própria. A prévia de área das cartas do Arqueiro e do Mago, que ele tinha pedido, foi aplicada em 24/12/2026 (ver a seção da fase).
+**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) e o próximo passo são os itens por classe. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
-A Fase 6.5 foi commitada pelo autor em `d205c02`. Confira o `git status` ao retomar: os ajustes do Mago e o trabalho da sessão do Guerreiro vieram depois.
+Os ajustes das cartas de equipamento e a correção das partidas salvas antigas (Fase 7). O último commit do autor é `cb9dfcd` (Guerreiro e Mago). Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -50,7 +50,7 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 - Todos esses números saíram de simulação de duelos, não de partidas. As simulações eram roteiros temporários e não ficaram no repositório.
 
 ### Ao retomar, nesta ordem
-1. **Revisão conjunta da Fase 6.5 com o autor.** Ela está implementada inteira (oito etapas; ver a seção da fase). Já revisados com ele em 24/12/2026: o Guerreiro (cinco defeitos corrigidos; os números ficaram para o balanceamento), o lobo do Caçador (ATQ e vida próprios, quatro melhorias divididas, cura por sala limpa) e a carta de equipamento achada, que passou a ir para a coleção. A prévia de área vale para as três classes. O Arqueiro e o Mago também foram revisados. Faltam as cartas de equipamento.
+1. **Fase 6.5: revisada inteira com o autor** (ver a seção da fase). Falta só o retorno de quem jogar.
 2. **Dificuldade e números:** ficam para a fase de balanceamento (Fase 7). Os testers estão jogando e o autor passa o retorno deles no fim do plano. O teste jogado do Caçador mostrou que o começo do Arco 2 é fácil para um herói de nível 10.
 3. **Fase 7 (fechamento)** e, depois, o **prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson).
 
@@ -90,8 +90,8 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 10 | Fase 4 — Maldição do navio (implementada) | `feat/beta0.1` | Fase 2A |
 | 11 | Fase 5A — Arco 2, a ilha (implementada) | `feat/beta0.1` | Fases 3 e 4 |
 | 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
-| 13 | Fase 6.5 — Subclasses e cartas por classe (implementada em 24/12/2026; falta a revisão conjunta) | `feat/beta0.1` | Fase 5B |
-| 14 | Fase 7 — Fechamento (a revisar) | `feat/beta0.1` | Fase 6.5 |
+| 13 | Fase 6.5 — Subclasses e cartas por classe (implementada e revisada em 24/12/2026) | `feat/beta0.1` | Fase 5B |
+| 14 | Fase 7 — Fechamento (em andamento) | `feat/beta0.1` | Fase 6.5 |
 
 ### Estrutura em módulos (feita em 22/12/2026)
 - O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
@@ -1160,6 +1160,11 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 - **Números:** a Fúria do Bárbaro também recupera 2 de vida por abate (`furyHeal`); Ação Dupla de 2 para 1 MP.
 - **Descartado, pela medição:** Arremesso de Machado a 1 MP (66% do uso) e Rompante grátis (acima das raras). Frenesi e Fúria Cega rendem pouco no simulador e não foram mexidas.
 
+**Ajustes das cartas de equipamento (24/12/2026, aprovados pelo autor).**
+- **Falhas corrigidas:** pôr e tirar carta ou item curava vida e mana sem limite (`gearMax`, em `util.js`); itens podiam ser trocados durante a luta; a segunda penitência de movimento saía de graça (`cantPayMov` e `movOwed`, em `cards.js`).
+- **Números:** 22 das 30 cartas mudaram (tabelas abaixo). Antes, 17 deixavam o herói mais fraco e três rendiam demais (Âncora, Couraça e Tapa-Olho). Medido com o ganho em pontos de nota, sozinhas na mão.
+- **Ainda em dúvida:** as de mana e de movimento e a Moeda Amaldiçoada. O simulador aproveita mal movimento e mana e não vê dobrões; dependem do retorno dos testers.
+
 **Guias para sessões filhas e simulador (24/12/2026, a pedido do autor).** Em `docs/guias/`: contexto base, balanceamento de classes, itens, inimigos, cartas e subclasses, arte e cenas. O simulador (`tools/balanceamento/`, `npm run balancear`) roda o jogo de verdade sem navegador e dá notas de 0 a 100, com 45 a 55 como ideal. A nota 50 é a média das classes em 24/12/2026, não um alvo de dificuldade.
 - **Achado e corrigido, com o ok do autor:** cerca de 1 sala em 750 nascia impossível para quem luta corpo a corpo, com um inimigo num canto fechado por obstáculos e portas (que não abrem durante a luta). Agora os inimigos só nascem em casas com caminho até o herói (`openCells`, em `status.js`, usada por `spawn`, em `map.js`). Medido em cerca de 60 mil salas dos dois modos: nenhuma impossível e nenhum inimigo faltando.
 
@@ -1335,39 +1340,39 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 
 | Carta | Bônus | Penitência |
 |---|---|---|
-| Chapéu Furado | +6 de vida máxima | −1 ATQ |
-| Bússola Torta | +1 movimento | −20% da vida máxima |
-| Luneta Partida | +1 alcance | −1 ATQ |
-| Faca Enferrujada | +1 ATQ | −15% da vida máxima |
-| Casco de Tartaruga | +2 de redução de dano | −1 movimento (mínimo 1) |
-| Cantil Furado | +1 MP máximo | −15% da vida máxima |
-| Tapa-Olho | +2 ATQ | Ataca com um dado só, sem a vantagem |
+| Chapéu Furado | +9 de vida máxima | −1 ATQ |
+| Bússola Torta | +1 movimento | −15% da vida máxima |
+| Luneta Partida | +1 alcance | −10% da vida máxima |
+| Faca Enferrujada | +1 ATQ | −10% da vida máxima |
+| Casco de Tartaruga | +1 de redução de dano | −1 movimento (mínimo 1) |
+| Cantil Furado | +2 MP máximo | −10% da vida máxima |
+| Tapa-Olho | +1 ATQ | Ataca com um dado só, sem a vantagem |
 | Moeda Amaldiçoada | +50% de dobrões das salas | Inimigos somam +1 ao dado de ataque |
-| Sanguessuga | Cura 1 de vida ao abater | −1 ATQ |
+| Sanguessuga | Cura 2 de vida ao abater | −1 ATQ |
 | Bota Encharcada | +5 de vida máxima | −1 MP máximo |
 
 **Intermediário (9)**
 
 | Carta | Bônus | Penitência |
 |---|---|---|
-| Âncora de Ferro | +3 de redução de dano | −1 movimento (mínimo 1) |
-| Barril de Rum | +2 ATQ | Inimigos somam +2 ao dado de ataque |
-| Coração de Corsário | Cura 2 de vida ao abater | −1 movimento (mínimo 1) |
-| Gancho de Abordagem | +1 movimento e +1 ATQ | −25% da vida máxima |
-| Luneta de Latão | +1 alcance | −15% da vida máxima |
-| Garrafa de Tempestade | +2 MP máximo | −25% da vida máxima |
-| Casaco de Contramestre | +10 de vida máxima | −1 ATQ |
-| Dado Viciado | O herói soma +1 ao dado de ataque | −20% da vida máxima |
+| Âncora de Ferro | +2 de redução de dano | −1 movimento (mínimo 1) |
+| Barril de Rum | +2 ATQ | Inimigos somam +1 ao dado de ataque |
+| Coração de Corsário | Cura 3 de vida ao abater | −1 movimento (mínimo 1) |
+| Gancho de Abordagem | +1 movimento e +1 ATQ | −15% da vida máxima |
+| Luneta de Latão | +2 alcance | −15% da vida máxima |
+| Garrafa de Tempestade | +2 MP máximo e +1 MP por sala limpa | −15% da vida máxima |
+| Casaco de Contramestre | +14 de vida máxima | −1 ATQ |
+| Dado Viciado | O herói soma +2 ao dado de ataque | −20% da vida máxima |
 | Bandeira Negra | +3 ATQ | Sofre +2 de dano por golpe |
 
 **Forte (7)**
 
 | Carta | Bônus | Penitência |
 |---|---|---|
-| Sabre do Imediato | +3 ATQ | −20% da vida máxima |
-| Couraça de Craca | +4 de redução de dano | −1 movimento e −1 ATQ |
-| Botas de Vento | +2 movimento | −30% da vida máxima |
-| Pérola Negra | +3 MP máximo | −25% da vida máxima |
+| Sabre do Imediato | +4 ATQ | −20% da vida máxima |
+| Couraça de Craca | +3 de redução de dano | −1 movimento e −1 ATQ |
+| Botas de Vento | +2 movimento | −20% da vida máxima |
+| Pérola Negra | +3 MP máximo e +2 MP por sala limpa | −20% da vida máxima |
 | Olho do Vigia | +2 alcance | −1 movimento (mínimo 1) |
 | Cálice de Sangue | Cura 4 de vida ao abater | Poções de vida curam metade |
 | Pólvora Seca | Dano ×1,5 | Perde 2 de vida a cada ataque básico |
@@ -1378,21 +1383,61 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 |---|---|---|
 | Carta do Pirata | Dano ×2 | −50% do movimento (sugestão do autor) |
 | Coração do Leviatã (aprovada como "Coração do Kraken"; renomeada porque um item forte já tem esse nome) | +20 de vida máxima e +2 de redução de dano | −2 ATQ |
-| Bússola do Vesbend | +2 movimento e +1 ataque básico por turno | −35% da vida máxima |
-| Coroa do Afogado | +4 MP máximo e +1 MP por sala limpa | Sofre +3 de dano por golpe |
+| Bússola do Vesbend | +2 movimento e +1 ataque básico por turno | −25% da vida máxima |
+| Coroa do Afogado | +4 MP máximo e +3 MP por sala limpa | Sofre +2 de dano por golpe |
 
 ---
 
 ## Fase 7 — Fechamento
 
-**O que entra**
-- **Balanceamento** do História com partidas reais, ajustando os valores `// BALANCE`.
-- **Ranking do História**, se decidirmos ter: coluna de modo no banco, validação e API, e uma aba no ranking.
-- **Documentação:** `docs/requirements.md` e `docs/architecture.md` com os modos, o save e o História.
-- **Regressão completa:** Arcade, instalação, abertura offline, fila de resultados, save antigo após atualização.
+**Escopo decidido com o autor em 24/12/2026.**
 
-**Decisões em aberto**
-1. **O História entra no ranking?** (a) não; (b) ranking separado por modo (ex.: quem concluiu, com menos turnos ou mais vida). ➡️ (a) no lançamento; (b) quando houver jogadores pedindo.
+**Ordem do trabalho**
+1. **Conferência geral:** os dois arcos e o Arcade (com trechos dos andares 21 a 40), jogo sem internet, fila de resultados, partidas salvas antigas, "reduzir movimento", telas de 320 e 375 px e um bloco no simulador de iPhone. O celular de verdade fica com o autor. Defeito claro é corrigido e relatado; o que envolver escolha vira pergunta.
+2. **Itens por classe:** entram nesta fase, antes do balanceamento, porque mudam a força das classes. Nenhuma das 11 armas de hoje é arco ou cajado. As regras e a lista ainda passam por rodada.
+3. **Balanceamento.**
+4. **Conferência curta** do que mudou nas etapas 2 e 3.
+5. **Documentação:** `docs/requirements.md`, `docs/architecture.md` e as regras de combate.
+
+**Decisões**
+- **Dificuldade:** o autor acha que o jogo talvez ainda esteja fácil demais, a ponto de dispensar a estratégia, e quer diminuir um pouco as chances de vitória. Os alvos em número serão combinados com ele antes de qualquer ajuste.
+- **Testers:** já jogaram, e o retorno deles já entrou nas mudanças feitas. Só voltam a testar quando tudo estiver finalizado; a fase não espera por eles.
+- **Ranking:** por enquanto, só do Arcade. O História fica fora.
+- **Assassino, Bardo e Ladino:** continuam com cadeado e "Em breve".
+
+### Conferência geral (24/12/2026)
+
+Feita com roteiros temporários, que não ficaram no repositório: um jogador automático que joga viagens inteiras com as regras do jogo e outro que aperta os botões no navegador.
+
+**Corrigido**
+- **Partida salva antiga travava** ao pegar do chão uma carta que deixou de existir na Fase 6.5 (7 de 168 partidas de teste, geradas com quatro versões anteriores). Agora essas cartas saem do chão ao continuar, sem compensação, como já saíam da mão. Tem teste.
+
+**Conferido, sem erro**
+- 120 histórias inteiras, do começo ao final da Fênix, com as seis subclasses; e o Arcade, com viagens que passaram do andar 50.
+- Salvar e continuar no meio das viagens devolve o mesmo herói, a mesma mão e os mesmos itens.
+- No navegador, pelos botões e com o herói reforçado: a história inteira em 375 px, com o Selo e o final; o Arcade em 320 px.
+- Sem internet: abrir, continuar, tocar as cenas e guardar o resultado na fila. A fila espera com o ranking fora do ar e envia uma vez só. A versão publicada se atualiza para a nova com a viagem salva.
+- "Reduzir movimento": cenas, falas e tabuleiro parados.
+- Safari do iPhone 17 Pro, no simulador: uma luta e a gaveta de cartas.
+
+**Encontrado, a decidir**
+- Em tela baixa (375×553, o espaço do Safari num iPhone SE), a gaveta CARTAS cobre EQUIP e ESPERAR; é preciso rolar a página a cada turno. Instalado como aplicativo, cabe.
+- História antiga com Assassino, Bardo ou Ladino: o quarto espaço diz que abre no nível 9, mas essas classes não têm subclasse.
+
+**Dificuldade da viagem inteira.** O jogador automático limpa o mapa, compra e equipa o que acha. Vitórias de primeira, sem morrer no arco (15 histórias por subclasse):
+
+| Força dos inimigos (vida e dano) | Arco 1 | Arco 2 |
+|---|---|---|
+| ×1 (hoje) | 82% | 97% |
+| ×1,15 | 49% | 72% |
+| ×1,3 | 32% | 43% |
+| ×1,45 | 18% | 18% |
+
+- Hoje uma sala comum do Arco 2 custa 7% da vida. O perigo está só nas minibosses do Arco 1 e na Fênix.
+- As medidas antigas da Fênix (7% a 20% de vitórias) usavam um herói com itens fracos e uma poção. Na viagem de verdade ele chega com itens fortes, várias poções e a Pena, e quase sempre vence.
+- No Arcade, a viagem ou acaba até o andar 4 ou passa do 50: depois do primeiro bloco, o herói cresce mais rápido que os inimigos.
+
+**Não conferido:** celular de verdade, Android, instalação como aplicativo e uma partida jogada por uma pessoa.
 
 ---
 

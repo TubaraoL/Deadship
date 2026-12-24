@@ -152,7 +152,7 @@ const CENAS = {
   'previa-area-arqueiro': () => previa('archer', 1, 'chuva_flechas'),
   'previa-area-mago': () => previa('mage', 0, 'parede_fogo'),
   // Cartas de equipamento das faixas mais altas na mão.
-  'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'couraca', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('couraca', 1); Dk.toggleDeck(); },
+  'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('polvora', 1); Dk.toggleDeck(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },

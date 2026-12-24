@@ -111,3 +111,28 @@ test('nenhuma carta tem o nome de um item', async () => {
   const names = new Set(list.map((it) => it.n));
   for (const [id, c] of Object.entries<any>(CARDS)) assert.ok(!names.has(c.n), `${id}: "${c.n}" tambem e nome de item`);
 });
+
+test('pôr e tirar equipamento não cura, não gasta e não recupera mana', async () => {
+  const { gearMax } = await load('util.js');
+  const hero: any = { hp: 10, max: 49, mp: 0, maxMp: 3 };
+  for (let i = 0; i < 5; i++) {
+    gearMax(hero, 'hp', 'max', 6); gearMax(hero, 'hp', 'max', -6); // carta ou item que dá vida
+    gearMax(hero, 'hp', 'max', -12); gearMax(hero, 'hp', 'max', 12); // penitência que tira mais vida do que ele tem
+    gearMax(hero, 'mp', 'maxMp', 2); gearMax(hero, 'mp', 'maxMp', -2);
+  }
+  assert.deepEqual([hero.hp, hero.max, hero.mp, hero.maxMp], [10, 49, 0, 3]);
+  // com a vida cheia, o máximo e o atual andam juntos
+  const full: any = { hp: 30, max: 30, mp: 3, maxMp: 3 };
+  gearMax(full, 'hp', 'max', 6); assert.deepEqual([full.hp, full.max], [36, 36]);
+  full.hp = 3; // apanhou, tirou a carta e a vida ficou em 1; pôr de volta não pode devolver mais do que ele tinha
+  gearMax(full, 'hp', 'max', -6); assert.deepEqual([full.hp, full.max], [1, 30]);
+  gearMax(full, 'hp', 'max', 6); assert.deepEqual([full.hp, full.max], [3, 36]);
+});
+
+test('partida salva antiga: do chão saem as cartas que não existem mais ou não são do herói; o resto fica', async () => {
+  const { CARDS, cleanDrops } = await load('data/cards.js');
+  assert.equal(CARDS.curativo, undefined); // carta genérica da Beta 0.1, retirada na Fase 6.5
+  const drops = [{ id: 'curativo' }, { id: 'golpe_pesado' }, { id: 'perola' }, { item: 'Faca de Cozinha' }, { gold: 5 }];
+  assert.deepEqual(cleanDrops(drops, { classId: 'warrior', sub: null }), drops.slice(1));
+  assert.deepEqual(cleanDrops(drops, { classId: 'mage', sub: null }), drops.slice(2)); // Golpe Pesado agora é só do Guerreiro
+});

@@ -38,7 +38,9 @@ A tabela mostra quantos pontos de nota cada carta dá sozinha, ao lado da princi
 
 ## Carta de equipamento
 
-Fica na mão, vale por um andar ou arco e tem **bônus e penitência**. Regra do autor: a penitência tem de doer. A primeira lista dele foi recusada por penitência leve, como vida fixa que o nível cobre logo e "−1 alcance, mínimo 1", que é de graça para quem luta corpo a corpo. Use perda em porcentagem, movimento, dano a mais por golpe.
+Fica na mão, vale por um andar ou arco e tem **bônus e penitência**. Regra do autor: a penitência tem de doer. A primeira lista dele foi recusada por penitência leve, como vida fixa que o nível cobre logo e "−1 alcance, mínimo 1", que é de graça para quem luta corpo a corpo. Use perda em porcentagem, movimento, dano a mais por golpe. O oposto também é erro: em 24/12/2026, 17 das 30 cartas deixavam o herói mais fraco, e ninguém teria motivo para equipá-las.
+
+Força de partida, em pontos de nota: inicial de 0 a +3, intermediária de +2 a +7, forte de +4 a +8, épica de +6 a +18. O simulador aproveita mal movimento e mana e não vê dobrões.
 
 Campos: `t:'equip'`, `tier`, `rar` de 1 a 4 conforme a faixa, `mods`, `pro` e `con`. As chaves de `mods` estão em `recalcCm` (`cards.js`). Medir:
 

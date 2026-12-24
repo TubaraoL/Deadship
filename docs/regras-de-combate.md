@@ -224,6 +224,8 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 - Cada uma tem um bônus e uma penitência. **A penitência cresce junto com o bônus**, pesando um pouco menos que ele a cada faixa: no inicial os dois lados se equivalem; no épico o bônus é enorme e a penitência é cara.
 - A penitência de vida é sempre em porcentagem da vida máxima, e nenhuma carta usa "−1 alcance" como penitência, porque isso não tira nada de quem já tem alcance 1.
 - "−50% do movimento" arredonda para baixo, com mínimo 1.
+- **A penitência de movimento tem de ser paga:** com o movimento já em 1, outra carta que tira movimento não pode ser equipada, e a bota ou a carta que dá o movimento não sai enquanto a outra estiver na mão.
+- **Pôr e tirar não cura nem gasta:** a vida e a mana atuais sobem e descem junto com o máximo. Vale para cartas e itens, que só podem ser trocados fora de combate.
 - A mão tem 2 espaços de equipamento. A carta dura até o fim do andar (Arcade) ou do arco (História).
 - **Faixa sorteada pelo trecho do andar ou do arco:**
 

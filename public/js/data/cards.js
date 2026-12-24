@@ -98,43 +98,45 @@ export const CARDS={
  cristalizar:{t:'skill',sub:'gelo',n:'Cristalizar',ic:'◇',cost:2,rar:3,kind:'line',range:4,desc:'O alvo lento fica vulnerável: leva +50% de dano de tudo por 2 turnos.'},
  zero_absoluto:{t:'skill',sub:'gelo',n:'Zero Absoluto',ic:'✳',cost:4,rar:3,kind:'line',range:5,desc:'3× ATQ num alvo a até 5 casas em linha reta. 4,5× se ele estiver lento.'},
  // ---- Equipamentos: inicial ----
- chapeu:{t:'equip',tier:'inicial',n:'Chapéu Furado',ic:'♛',rar:1,mods:{hp:6,atk:-1},pro:'+6 de vida máxima',con:'−1 ATQ'},
- bussola:{t:'equip',tier:'inicial',n:'Bússola Torta',ic:'✧',rar:1,mods:{mov:1,hpPct:-20},pro:'+1 movimento',con:'−20% da vida máxima'},
- luneta:{t:'equip',tier:'inicial',n:'Luneta Partida',ic:'◎',rar:1,mods:{range:1,atk:-1},pro:'+1 alcance',con:'−1 ATQ'},
- faca:{t:'equip',tier:'inicial',n:'Faca Enferrujada',ic:'†',rar:1,mods:{atk:1,hpPct:-15},pro:'+1 ATQ',con:'−15% da vida máxima'},
- casco:{t:'equip',tier:'inicial',n:'Casco de Tartaruga',ic:'◓',rar:1,mods:{red:2,mov:-1},pro:'+2 de redução de dano',con:'−1 movimento (mín. 1)'},
- cantil:{t:'equip',tier:'inicial',n:'Cantil Furado',ic:'◒',rar:1,mods:{maxMp:1,hpPct:-15},pro:'+1 MP máx.',con:'−15% da vida máxima'},
- tapa_olho:{t:'equip',tier:'inicial',n:'Tapa-Olho',ic:'◐',rar:1,mods:{atk:2,oneDie:1},pro:'+2 ATQ',con:'Ataca com um dado só, sem a vantagem'},
+ chapeu:{t:'equip',tier:'inicial',n:'Chapéu Furado',ic:'♛',rar:1,mods:{hp:9,atk:-1},pro:'+9 de vida máxima',con:'−1 ATQ'},
+ bussola:{t:'equip',tier:'inicial',n:'Bússola Torta',ic:'✧',rar:1,mods:{mov:1,hpPct:-15},pro:'+1 movimento',con:'−15% da vida máxima'},
+ luneta:{t:'equip',tier:'inicial',n:'Luneta Partida',ic:'◎',rar:1,mods:{range:1,hpPct:-10},pro:'+1 alcance',con:'−10% da vida máxima'},
+ faca:{t:'equip',tier:'inicial',n:'Faca Enferrujada',ic:'†',rar:1,mods:{atk:1,hpPct:-10},pro:'+1 ATQ',con:'−10% da vida máxima'},
+ casco:{t:'equip',tier:'inicial',n:'Casco de Tartaruga',ic:'◓',rar:1,mods:{red:1,mov:-1},pro:'+1 de redução de dano',con:'−1 movimento (mín. 1)'},
+ cantil:{t:'equip',tier:'inicial',n:'Cantil Furado',ic:'◒',rar:1,mods:{maxMp:2,hpPct:-10},pro:'+2 MP máx.',con:'−10% da vida máxima'},
+ tapa_olho:{t:'equip',tier:'inicial',n:'Tapa-Olho',ic:'◐',rar:1,mods:{atk:1,oneDie:1},pro:'+1 ATQ',con:'Ataca com um dado só, sem a vantagem'},
  moeda:{t:'equip',tier:'inicial',n:'Moeda Amaldiçoada',ic:'¤',rar:1,mods:{goldPct:50,enemyDie:1},pro:'+50% de dobrões das salas',con:'Inimigos somam +1 ao dado de ataque'},
- sanguessuga:{t:'equip',tier:'inicial',n:'Sanguessuga',ic:'∽',rar:1,mods:{healKill:1,atk:-1},pro:'Cura 1 de vida ao abater',con:'−1 ATQ'},
+ sanguessuga:{t:'equip',tier:'inicial',n:'Sanguessuga',ic:'∽',rar:1,mods:{healKill:2,atk:-1},pro:'Cura 2 de vida ao abater',con:'−1 ATQ'},
  bota:{t:'equip',tier:'inicial',n:'Bota Encharcada',ic:'⌐',rar:1,mods:{hp:5,maxMp:-1},pro:'+5 de vida máxima',con:'−1 MP máx.'},
  // ---- Equipamentos: intermediário ----
- ancora:{t:'equip',tier:'intermediario',n:'Âncora de Ferro',ic:'⚓',rar:2,mods:{red:3,mov:-1},pro:'+3 de redução de dano',con:'−1 movimento (mín. 1)'},
- rum:{t:'equip',tier:'intermediario',n:'Barril de Rum',ic:'◍',rar:2,mods:{atk:2,enemyDie:2},pro:'+2 ATQ',con:'Inimigos somam +2 ao dado de ataque'},
- coracao:{t:'equip',tier:'intermediario',n:'Coração de Corsário',ic:'♥',rar:2,mods:{healKill:2,mov:-1},pro:'Cura 2 de vida ao abater',con:'−1 movimento (mín. 1)'},
- gancho:{t:'equip',tier:'intermediario',n:'Gancho de Abordagem',ic:'⚳',rar:2,mods:{mov:1,atk:1,hpPct:-25},pro:'+1 movimento e +1 ATQ',con:'−25% da vida máxima'},
- luneta_latao:{t:'equip',tier:'intermediario',n:'Luneta de Latão',ic:'◉',rar:2,mods:{range:1,hpPct:-15},pro:'+1 alcance',con:'−15% da vida máxima'},
- garrafa:{t:'equip',tier:'intermediario',n:'Garrafa de Tempestade',ic:'⚗',rar:2,mods:{maxMp:2,hpPct:-25},pro:'+2 MP máx.',con:'−25% da vida máxima'},
- casaco:{t:'equip',tier:'intermediario',n:'Casaco de Contramestre',ic:'▤',rar:2,mods:{hp:10,atk:-1},pro:'+10 de vida máxima',con:'−1 ATQ'},
- dado_viciado:{t:'equip',tier:'intermediario',n:'Dado Viciado',ic:'⚄',rar:2,mods:{heroDie:1,hpPct:-20},pro:'O herói soma +1 ao dado de ataque',con:'−20% da vida máxima'},
+ ancora:{t:'equip',tier:'intermediario',n:'Âncora de Ferro',ic:'⚓',rar:2,mods:{red:2,mov:-1},pro:'+2 de redução de dano',con:'−1 movimento (mín. 1)'},
+ rum:{t:'equip',tier:'intermediario',n:'Barril de Rum',ic:'◍',rar:2,mods:{atk:2,enemyDie:1},pro:'+2 ATQ',con:'Inimigos somam +1 ao dado de ataque'},
+ coracao:{t:'equip',tier:'intermediario',n:'Coração de Corsário',ic:'♥',rar:2,mods:{healKill:3,mov:-1},pro:'Cura 3 de vida ao abater',con:'−1 movimento (mín. 1)'},
+ gancho:{t:'equip',tier:'intermediario',n:'Gancho de Abordagem',ic:'⚳',rar:2,mods:{mov:1,atk:1,hpPct:-15},pro:'+1 movimento e +1 ATQ',con:'−15% da vida máxima'},
+ luneta_latao:{t:'equip',tier:'intermediario',n:'Luneta de Latão',ic:'◉',rar:2,mods:{range:2,hpPct:-15},pro:'+2 alcance',con:'−15% da vida máxima'},
+ garrafa:{t:'equip',tier:'intermediario',n:'Garrafa de Tempestade',ic:'⚗',rar:2,mods:{maxMp:2,manaRoom:1,hpPct:-15},pro:'+2 MP máx. e +1 MP por sala limpa',con:'−15% da vida máxima'},
+ casaco:{t:'equip',tier:'intermediario',n:'Casaco de Contramestre',ic:'▤',rar:2,mods:{hp:14,atk:-1},pro:'+14 de vida máxima',con:'−1 ATQ'},
+ dado_viciado:{t:'equip',tier:'intermediario',n:'Dado Viciado',ic:'⚄',rar:2,mods:{heroDie:2,hpPct:-20},pro:'O herói soma +2 ao dado de ataque',con:'−20% da vida máxima'},
  bandeira:{t:'equip',tier:'intermediario',n:'Bandeira Negra',ic:'⚑',rar:2,mods:{atk:3,takeMore:2},pro:'+3 ATQ',con:'Sofre +2 de dano por golpe'},
  // ---- Equipamentos: forte ----
- sabre:{t:'equip',tier:'forte',n:'Sabre do Imediato',ic:'⚔',rar:3,mods:{atk:3,hpPct:-20},pro:'+3 ATQ',con:'−20% da vida máxima'},
- couraca:{t:'equip',tier:'forte',n:'Couraça de Craca',ic:'▩',rar:3,mods:{red:4,mov:-1,atk:-1},pro:'+4 de redução de dano',con:'−1 movimento (mín. 1) e −1 ATQ'},
- botas_vento:{t:'equip',tier:'forte',n:'Botas de Vento',ic:'»',rar:3,mods:{mov:2,hpPct:-30},pro:'+2 movimento',con:'−30% da vida máxima'},
- perola:{t:'equip',tier:'forte',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:3,hpPct:-25},pro:'+3 MP máx.',con:'−25% da vida máxima'},
+ sabre:{t:'equip',tier:'forte',n:'Sabre do Imediato',ic:'⚔',rar:3,mods:{atk:4,hpPct:-20},pro:'+4 ATQ',con:'−20% da vida máxima'},
+ couraca:{t:'equip',tier:'forte',n:'Couraça de Craca',ic:'▩',rar:3,mods:{red:3,mov:-1,atk:-1},pro:'+3 de redução de dano',con:'−1 movimento (mín. 1) e −1 ATQ'},
+ botas_vento:{t:'equip',tier:'forte',n:'Botas de Vento',ic:'»',rar:3,mods:{mov:2,hpPct:-20},pro:'+2 movimento',con:'−20% da vida máxima'},
+ perola:{t:'equip',tier:'forte',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:3,manaRoom:2,hpPct:-20},pro:'+3 MP máx. e +2 MP por sala limpa',con:'−20% da vida máxima'},
  olho_vigia:{t:'equip',tier:'forte',n:'Olho do Vigia',ic:'◈',rar:3,mods:{range:2,mov:-1},pro:'+2 alcance',con:'−1 movimento (mín. 1)'},
  calice:{t:'equip',tier:'forte',n:'Cálice de Sangue',ic:'♆',rar:3,mods:{healKill:4,potHalf:1},pro:'Cura 4 de vida ao abater',con:'Poções de vida curam metade'},
  polvora:{t:'equip',tier:'forte',n:'Pólvora Seca',ic:'✸',rar:3,mods:{dmgMult:1.5,selfDmg:2},pro:'Dano ×1,5',con:'Perde 2 de vida a cada ataque básico'},
  // ---- Equipamentos: épico ----
  pirata:{t:'equip',tier:'epico',n:'Carta do Pirata',ic:'☠',rar:4,mods:{dmgMult:2,movPct:-50},pro:'Dano ×2',con:'−50% do movimento (mín. 1)'},
  kraken:{t:'equip',tier:'epico',n:'Coração do Leviatã',ic:'❂',rar:4,mods:{hp:20,red:2,atk:-2},pro:'+20 de vida máxima e +2 de redução de dano',con:'−2 ATQ'},
- bussola_vesbend:{t:'equip',tier:'epico',n:'Bússola do Vesbend',ic:'✪',rar:4,mods:{mov:2,attacks:1,hpPct:-35},pro:'+2 movimento e +1 ataque básico por turno',con:'−35% da vida máxima'},
- coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{maxMp:4,manaRoom:1,takeMore:3},pro:'+4 MP máx. e +1 MP por sala limpa',con:'Sofre +3 de dano por golpe'}
+ bussola_vesbend:{t:'equip',tier:'epico',n:'Bússola do Vesbend',ic:'✪',rar:4,mods:{mov:2,attacks:1,hpPct:-25},pro:'+2 movimento e +1 ataque básico por turno',con:'−25% da vida máxima'},
+ coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{maxMp:4,manaRoom:3,takeMore:2},pro:'+4 MP máx. e +3 MP por sala limpa',con:'Sofre +2 de dano por golpe'}
 };
 for(const id of CLASS_IDS){const c=CLASSES[id];CARDS['skill_'+id]={t:'skill',cls:id,n:c.skill,ic:'★',cost:c.skillCost,rar:0,desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)}} // carta de classe: sempre na mão
 // A carta serve para este herói? Equipamento serve para todos; carta de ação, só para a classe ou a subclasse dona.
 export const cardFits=(id,h)=>{const c=CARDS[id];return !!c&&(c.t=='equip'||(c.cls?c.cls==h.classId:c.of?c.of==h.classId:!!h.sub&&c.sub==h.sub))};
+// O que está no chão de uma sala numa partida salva antiga: sai a carta que deixou de existir ou que não é deste herói.
+export const cleanDrops=(drops,h)=>drops.filter(d=>!d.id||cardFits(d.id,h));
 // Cartas de ação que este herói pode achar no chão: as base da classe e, com a subclasse, as dela (menos a principal).
 export const skillPool=h=>Object.keys(CARDS).filter(id=>{const c=CARDS[id];return c.t=='skill'&&!c.cls&&!c.main&&(c.of==h.classId||(!!h.sub&&c.sub==h.sub))});
 // Cartas de equipamento de uma faixa.

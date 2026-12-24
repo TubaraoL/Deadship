@@ -1,6 +1,6 @@
 // Baralho (gaveta de baixo) e avisos rápidos.
 import { spriteURL } from '../art/canvas.js';
-import { equipCard, freeSkillSlot, unequipCard } from '../cards.js';
+import { cantPayMov, equipCard, freeSkillSlot, movOwed, unequipCard } from '../cards.js';
 import { CONFIG_CARDS, CONFIG_LEVEL } from '../config.js';
 import { CARDS } from '../data/cards.js';
 import { SUBS } from '../data/subclasses.js';
@@ -21,8 +21,10 @@ export function setDeck(open){deckEl.classList.toggle('open',open);handle.setAtt
 export function toggleDeck(){setDeck(!isOpen())}
 function deckEquip(id){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');const c=CARDS[id];
  if(c.t=='skill'){const i=freeSkillSlot();if(i<1)return toast('Baralho','Sem espaço na mão: devolva uma carta de ação antes.');G.hand.skills[i]=id}
- else{const i=G.hand.equips.indexOf(null);if(i<0)return toast('Baralho','Sem espaço: devolva um equipamento antes.');equipCard(id,i)}saveRun();R()}
-function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');if(kind=='s'){if(i<1)return toast('Baralho','A carta principal não pode ser removida.');G.hand.skills[i]=null}else unequipCard(i);saveRun();R()}
+ else{const i=G.hand.equips.indexOf(null);if(i<0)return toast('Baralho','Sem espaço: devolva um equipamento antes.');
+  if(cantPayMov(id))return toast(c.n,`Esta carta tira movimento, e você não tem mais nenhum para pagar. ${c.con}.`);equipCard(id,i)}saveRun();R()}
+function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');if(kind=='s'){if(i<1)return toast('Baralho','A carta principal não pode ser removida.');G.hand.skills[i]=null}
+ else{const owes=movOwed(0,i);if(owes)return toast(CARDS[G.hand.equips[i]].n,`É o movimento dela que paga a carta ${owes}. Devolva ${owes} antes.`);unequipCard(i)}saveRun();R()}
 let deckCache='';
 const TIER_NAME={inicial:'INICIAL',intermediario:'INTERMEDIÁRIO',forte:'FORTE',epico:'ÉPICO'};
 function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>`+(c.t=='skill'?`<small class="cx">${c.desc}</small>`:`<small class="tier">${TIER_NAME[c.tier]||''}</small><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}

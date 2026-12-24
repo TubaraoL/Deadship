@@ -16,3 +16,9 @@ export const toward=(a,b)=>{const d=(p,sp,q,sq)=>p+sp-1<q?1:p>q+sq-1?-1:0;return
 // Meio da unidade num eixo ('x' ou 'y'), em casas: é para onde vão os projéteis e os efeitos.
 export const mid=(u,k)=>u[k]+(sizeOf(u)-1)/2;
 export const now=()=>performance.now();
+// Vida (`hp`, `max`) ou mana (`mp`, `maxMp`) que um item ou carta de equipamento dá ou tira. O valor atual acompanha o máximo nos dois
+// sentidos, para pôr e tirar não curar nem gastar nada. A vida nunca cai abaixo de 1: o que não deu para tirar fica anotado em
+// h.owe e é descontado na próxima vez que o máximo subir (com a vida ou a mana cheia, a dívida some).
+export function gearMax(h,cur,max,v){const low=cur=='hp'?1:0,owe=h.owe||(h.owe={hp:0,mp:0});if(h[cur]>=h[max])owe[cur]=0;h[max]=Math.max(1,h[max]+v);
+ if(v>0){const pay=Math.min(owe[cur],v);owe[cur]-=pay;h[cur]+=v-pay}else{const can=Math.max(0,Math.min(-v,h[cur]-low));h[cur]-=can;owe[cur]+=-v-can}
+ h[cur]=Math.max(low,Math.min(h[cur],h[max]))}

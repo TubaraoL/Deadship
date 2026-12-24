@@ -1,7 +1,7 @@
 // Cartas na viagem: efeitos das cartas de equipamento, sorteio, cartas e dobrões deixados na sala.
 import { CONFIG_CARDS, CONFIG_LOOT } from './config.js';
 import { itemIconHTML } from './art/canvas.js';
-import { CARDS, cardFits, equipsOf, skillPool } from './data/cards.js';
+import { CARDS, cardFits, cleanDrops, equipsOf, skillPool } from './data/cards.js';
 import { SUBS } from './data/subclasses.js';
 import { ITEM_BY_NAME, SLN, mdesc } from './data/items.js';
 import { rollRoomItem, rollStrongItem } from './loot.js';
@@ -11,7 +11,7 @@ import { saveRun } from './save.js';
 import { toast } from './screens/deck.js';
 import { G, L, addMax, free, secOf, skillSlots } from './state.js';
 import { arcadeLoot, equipTier, storyLoot } from './story/loot.js';
-import { now } from './util.js';
+import { gearMax, now } from './util.js';
 
 // Primeiro espaço de habilidade vazio entre os abertos (o primeiro é o da carta principal); -1 se não houver.
 export function freeSkillSlot(){for(let i=1;i<skillSlots();i++)if(!G.hand.skills[i])return i;return -1}
@@ -28,9 +28,17 @@ export function recalcCm(){const h=G.h,cm={mov:0,movPct:0,range:0,atk:0,red:0,en
 // `G.hand.life[slot]` guarda quanta vida máxima a carta daquele espaço deu ou tirou, para devolver exatamente isso ao sair
 // (a penitência em % é calculada sobre a vida máxima do momento em que a carta entra).
 export function equipCard(id,slot){const h=G.h,m=CARDS[id].mods,life=(m.hp||0)+(m.hpPct?-Math.ceil(h.max*-m.hpPct/100):0);G.hand.equips[slot]=id;
- (G.hand.life||(G.hand.life=[0,0]))[slot]=life;if(life)addMax(h,life);if(m.maxMp){h.maxMp=Math.max(1,h.maxMp+m.maxMp);h.mp=Math.max(0,Math.min(h.maxMp,h.mp+Math.max(0,m.maxMp)))}recalcCm()}
+ (G.hand.life||(G.hand.life=[0,0]))[slot]=life;if(life)gearMax(h,'hp','max',life);if(m.maxMp)gearMax(h,'mp','maxMp',m.maxMp);recalcCm()}
 export function unequipCard(slot){const h=G.h,id=G.hand.equips[slot];if(!id)return;const m=CARDS[id].mods,life=(G.hand.life||[])[slot]||0;G.hand.equips[slot]=null;
- if(G.hand.life)G.hand.life[slot]=0;if(life)addMax(h,-life);if(m.maxMp){h.maxMp=Math.max(1,h.maxMp-m.maxMp);h.mp=Math.min(h.mp,h.maxMp)}recalcCm()}
+ if(G.hand.life)G.hand.life[slot]=0;if(life)gearMax(h,'hp','max',-life);if(m.maxMp)gearMax(h,'mp','maxMp',-m.maxMp);recalcCm()}
+// O movimento do herói nunca fica abaixo de 1, então uma carta que tira movimento só entra se ele ainda tiver o que pagar: senão a
+// penitência sairia de graça. Pelo mesmo motivo, não dá para tirar depois a bota ou a carta que estava pagando a conta.
+const rawMov=(mov,ids)=>{let add=0,pct=0;for(const id of ids)if(id){add+=CARDS[id].mods.mov||0;pct+=CARDS[id].mods.movPct||0}return Math.floor((mov+add)*(1+pct/100))};
+const costsMov=id=>!!id&&(CARDS[id].mods.mov<0||CARDS[id].mods.movPct<0);
+export function cantPayMov(id){if(!costsMov(id))return false;const on=G.hand.equips,next=rawMov(G.h.mov,[...on,id]);return next<1||next>=rawMov(G.h.mov,on)}
+// `lost` = movimento que sai com o item; `slot` = espaço da carta que sai. Devolve o nome da carta que ficaria sem pagar, ou null.
+export function movOwed(lost,slot=-1){const on=G.hand.equips.filter((id,i)=>id&&i!=slot),gives=slot<0?lost>0:CARDS[G.hand.equips[slot]].mods.mov>0,owes=on.find(costsMov);
+ return gives&&owes&&rawMov(G.h.mov-lost,on)<1?CARDS[owes].n:null}
 export function expireEquips(){for(let i=0;i<G.hand.equips.length;i++)unequipCard(i);G.own=G.own.filter(id=>CARDS[id].t!='equip');recalcCm()} // equipamentos especiais duram só o andar
 // Sorteio por raridade entre as cartas que o herói ainda não tem. Habilidade e equipamento têm sorteios separados.
 function rollFrom(pool){const w=CONFIG_CARDS.rarity;pool=pool.filter(id=>!G.own.includes(id)&&!G.hand.skills.includes(id));if(!pool.length)return null;
@@ -56,7 +64,8 @@ export function cleanCards(g){dropLegacy(g);const h=g.h,fits=id=>cardFits(id,h),
  if(!SUBS[h.sub]||SUBS[h.sub].cls!=h.classId)h.sub=null;
  g.own=(g.own||[]).filter(fits);while(g.hand.skills.length<4)g.hand.skills.push(null);
  g.hand.skills=g.hand.skills.slice(0,4).map((id,i)=>i==0?main:i<(h.sub?4:3)&&id&&fits(id)&&CARDS[id].t=='skill'&&!CARDS[id].cls&&!CARDS[id].main&&g.own.includes(id)?id:null);
- g.hand.equips=g.hand.equips.map(id=>id&&CARDS[id]&&CARDS[id].t=='equip'?id:null)}
+ g.hand.equips=g.hand.equips.map(id=>id&&CARDS[id]&&CARDS[id].t=='equip'?id:null);
+ for(const r of Object.values(g.rooms))if(r.drops)r.drops=cleanDrops(r.drops,h)} // carta antiga no chão de uma sala travava o jogo ao ser pega
 // Carta pega do chão. A de habilidade vai para um espaço livre da mão, se houver. A de equipamento vai sempre para a coleção:
 // ela tem penitência (pode tirar vida máxima ou movimento), então é o jogador que decide se equipa, pelo baralho.
 function gainCard(id){if(!G.own.includes(id))G.own.push(id);const c=CARDS[id];let placed=false;

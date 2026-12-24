@@ -7,6 +7,9 @@ import { saveRun } from '../save.js';
 import { R } from './hud.js';
 import { petRest } from '../pet.js';
 import { G, L, placeText } from '../state.js';
+import { movOwed } from '../cards.js';
+import { gearMax } from '../util.js';
+import { toast } from './deck.js';
 
 // A loja sorteia 4 itens iniciais ou intermediários que o jogador ainda não tem, mais as poções e o rum.
 export function interact(o){const r=G.rooms[G.cur];
@@ -21,12 +24,15 @@ export function buy(i){const it=G.stock[i];if(!it||G.gold<it.p)return;G.gold-=it
 const sellPrice=it=>Math.max(1,Math.floor((it.p||0)*CONFIG_LOOT.sellPct/100));
 export function sellList(){G.modal=`<h2>Vender itens<br>Dobrões: ${G.gold}</h2><p><small>${placeText().seller} paga ${CONFIG_LOOT.sellPct}% do preço. O item vendido fica na prateleira desta loja, pelo preço cheio. Itens equipados não aparecem aqui.</small></p>`+(G.inv.length?G.inv.map((it,j)=>`<button onclick="sell(${j})">${itemIconHTML(it)}${it.n} · +${sellPrice(it)} dobrões<br><small>${SLN[it.sl]} · ${mdesc(it)}</small></button>`).join(''):'<p><small>A mochila está vazia.</small></p>')+`<button onclick="shop()">Voltar à loja</button>`;R()}
 export function sell(j){const it=G.inv[j];if(!it)return;G.inv.splice(j,1);G.gold+=sellPrice(it);G.stock.push(it);L(`Vendido: ${it.n} por ${sellPrice(it)} dobrões.`);saveRun();sellList()}
-// Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. Vida e mana máximas levam junto a vida e a mana atuais.
-export function app(u,m,s){for(const k in m){u[k]=(u[k]||0)+m[k]*s;if(k=='max')u.hp=s>0?u.hp+m[k]:Math.max(1,Math.min(u.hp,u.max));if(k=='maxMp')u.mp=s>0?u.mp+m[k]:Math.max(0,Math.min(u.mp,u.maxMp))}}
+// Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. Vida e mana máximas levam junto a vida e a mana atuais (gearMax).
+export function app(u,m,s){for(const k in m){if(k=='max')gearMax(u,'hp','max',m[k]*s);else if(k=='maxMp')gearMax(u,'mp','maxMp',m[k]*s);else u[k]=(u[k]||0)+m[k]*s}}
 // Equipamentos: quatro espaços (arma, armadura, amuleto e bota) e a mochila agrupada por tipo. Tocar num espaço ocupado desequipa.
-export function eq(){const h=G.h;
- const slot=sl=>{const it=h.eq[sl];return it?`<button class="slot" onclick="unq('${sl}')"><small>${SLN[sl]}</small>${itemIconHTML(it)}<b>${it.n}</b><small>${mdesc(it)}</small><small>toque para tirar</small></button>`:`<div class="slot empty"><small>${SLN[sl]}</small><span>vazio</span></div>`};
- const bag=SLOTS.map(sl=>{const list=G.inv.map((it,j)=>[it,j]).filter(([it])=>it.sl==sl);return list.length?`<h3>${SLN_PLURAL[sl]}</h3>`+list.map(([it,j])=>`<div class="eqh">${itemIconHTML(it)}<b>${it.n}</b> <small>${mdesc(it)}</small><br><button onclick="eqp(${j})">Equipar</button></div>`).join(''):''}).join('');
- G.modal=`<h2>Equipamentos</h2><div class="eqh"><b>${h.n}</b> · ATQ ${Math.floor(h.atk)} · Vida ${h.max} · RED ${h.red} · MOV ${h.mov}</div><div class="slots">${SLOTS.map(slot).join('')}</div><h2>Mochila</h2>${bag||'<small>Vazia.</small>'}<button onclick="G.back()">Voltar</button>`;R()}
-export function eqp(j){const h=G.h,it=G.inv.splice(j,1)[0],old=h.eq[it.sl];if(old){app(h,old.m,-1);G.inv.push(old)}app(h,it.m,1);h.eq[it.sl]=it;saveRun();eq()}
-export function unq(sl){const h=G.h,it=h.eq[sl];app(h,it.m,-1);delete h.eq[sl];G.inv.push(it);saveRun();eq()}
+export function eq(){const h=G.h,fight=G.es.length>0,off=fight?' disabled':'';
+ const slot=sl=>{const it=h.eq[sl];return it?`<button class="slot"${off} onclick="unq('${sl}')"><small>${SLN[sl]}</small>${itemIconHTML(it)}<b>${it.n}</b><small>${mdesc(it)}</small>${fight?'':'<small>toque para tirar</small>'}</button>`:`<div class="slot empty"><small>${SLN[sl]}</small><span>vazio</span></div>`};
+ const bag=SLOTS.map(sl=>{const list=G.inv.map((it,j)=>[it,j]).filter(([it])=>it.sl==sl);return list.length?`<h3>${SLN_PLURAL[sl]}</h3>`+list.map(([it,j])=>`<div class="eqh">${itemIconHTML(it)}<b>${it.n}</b> <small>${mdesc(it)}</small><br><button${off} onclick="eqp(${j})">Equipar</button></div>`).join(''):''}).join('');
+ G.modal=`<h2>Equipamentos</h2>${fight?'<p><small>Em combate você só pode olhar. Troque depois de limpar a sala.</small></p>':''}<div class="eqh"><b>${h.n}</b> · ATQ ${Math.floor(h.atk)} · Vida ${h.max} · RED ${h.red} · MOV ${h.mov}</div><div class="slots">${SLOTS.map(slot).join('')}</div><h2>Mochila</h2>${bag||'<small>Vazia.</small>'}<button onclick="G.back()">Voltar</button>`;R()}
+// Trocar item só fora de combate, como as cartas. Também não sai a bota cujo movimento paga a penitência de uma carta.
+function stuck(lost){if(G.es.length){toast('Equipamentos','Só dá para trocar itens fora de combate.');return true}
+ const owes=movOwed(lost);if(owes)toast('Equipamentos',`É o movimento deste item que paga a carta ${owes}. Devolva ${owes} antes.`);return !!owes}
+export function eqp(j){const h=G.h,now=G.inv[j];if(!now||stuck(((h.eq[now.sl]||{m:{}}).m.mov||0)-(now.m.mov||0)))return;const it=G.inv.splice(j,1)[0],old=h.eq[it.sl];if(old){app(h,old.m,-1);G.inv.push(old)}app(h,it.m,1);h.eq[it.sl]=it;saveRun();eq()}
+export function unq(sl){const h=G.h,it=h.eq[sl];if(!it||stuck(it.m.mov||0))return;app(h,it.m,-1);delete h.eq[sl];G.inv.push(it);saveRun();eq()}
