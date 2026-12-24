@@ -5,8 +5,9 @@
 //   Y = poção: o primeiro toque mostra qual, o segundo bebe
 import { ATLAS, FIRE_FRAMES, LAYOUT } from '../art/hud-atlas.js';
 import { usePotion } from '../combat.js';
+import { CONFIG_MANA } from '../config.js';
 import { toast } from './deck.js';
-import { tapCard } from '../skills.js';
+import { cardsLeft, tapCard } from '../skills.js';
 import { G, attacksPerTurn, heroMov, skillSlots } from '../state.js';
 import { $ } from '../util.js';
 import { R } from './hud.js';
@@ -34,7 +35,7 @@ function label(cxm, y, text, color, scale = 1) { const x = Math.round(cxm - text
 // ---- o que o console mostra agora ----
 function view() {
   const combat = !!G && G.es.length > 0, max = combat ? heroMov() : 0, mov = !combat || G.blocked ? 0 : Math.max(0, Math.min(max, G.mvLeft)), atk = combat ? Math.max(0, G.attacksLeft) : 0, atkMax = combat ? Math.max(attacksPerTurn(), atk) : 0;
-  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cardGone: combat && G.cardLeft <= 0, atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
+  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some((id) => id && !G.used[id]), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
 }
 // Humor do fantasminha. Os sustos e as festas duram um instante; o resto segue o jogo.
 function setMood(m, ms) { mood = m; moodUntil = performance.now() + ms; }
@@ -67,7 +68,7 @@ function draw() {
   const m = face(n), bob = still ? 0 : m === 'medo' ? 0 : m === 'festa' ? -Math.abs(Math.round(Math.sin(n / 110) * 3)) : m === 'dorme' ? Math.round(Math.sin(n / 700)) : Math.round(Math.sin(n / 420)), shake = m === 'medo' && !still ? Math.floor(n / 70) % 2 : 0;
   put('g_' + m, lay.ghost[0] - 1 + shake, lay.ghost[1] + T - 3 + bob);
   if (m === 'dorme') { const z = still ? 1 : Math.floor(n / 500) % 3; cx.fillStyle = '#b4f1ff'; for (let k = 0; k <= z; k++) { const X = lay.ghost[0] + 15 + k * 3, Y = lay.ghost[1] + T - k * 3; cx.fillRect(X, Y, 2, 1); cx.fillRect(X, Y + 1, 1, 1); cx.fillRect(X, Y + 2, 2, 1); } }
-  const names = pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.cardGone ? 'USADA' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
+  const names = pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
   for (const k of ['X', 'Y', 'B', 'A']) {
     const [bx, by] = lay.bt[k], gone = (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
     put(k + (down === k ? 1 : gone ? 2 : lit && (still || Math.floor(n / 260) % 3) ? 3 : 0), bx - 15, by + T - 14);
@@ -76,16 +77,16 @@ function draw() {
 }
 
 // ---- X e Y ----
-// X: passa para a próxima carta da mão, já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
+// X: passa para a próxima carta da mão ainda não usada neste turno, já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
 export function swapCard() {
   if (!G || G.modal || G.turn !== 'p') return;
   if (pick) { const other = pick === 'hp' ? 'mp' : 'hp'; if (!G.pots[other]) return toast('Poções', other === 'hp' ? 'Você não tem poção de vida.' : 'Você não tem poção de mana.'); pick = other; return showPick(); }
   if (!G.es.length) return toast('Cartas de ação', 'Só podem ser usadas em combate.');
   const n = skillSlots(), from = G.skillPreview ? (G.cardSel == null ? 0 : G.cardSel) : -1;
-  for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (G.hand.skills[i]) { if (i === from) return; return tapCard(i); } }
+  for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (G.hand.skills[i] && !G.used[G.hand.skills[i]]) { if (i === from) return; return tapCard(i); } }
 }
-const POTION = { hp: ['Poção de Vida', 'cura 40% da vida'], mp: ['Poção de Mana', 'recupera 3 de mana'] };
-function showPick() { const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }
+const POTION = { hp: ['Poção de Vida', 'cura 40% da vida'], mp: ['Poção de Mana', `dá ${CONFIG_MANA.potion} de mana neste turno`] };
+function showPick() { const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length && pick === 'hp' ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }
 export function potion() {
   if (!G || G.modal || G.turn !== 'p') return;
   if (pick) { const k = pick; pick = null; usePotion(k); return sync(); }
@@ -99,7 +100,7 @@ export function dropPick(k) { if (pick && k !== 'X' && k !== 'Y') { pick = null;
 // ---- ligação com o jogo ----
 function sync() { for (const [k, id] of [['hp', 'itemHP'], ['mp', 'itemMP']]) { const el = $(`#quickItems [data-k="${id}"]`); if (el) el.classList.toggle('pick', pick === k); } draw(); }
 // O orbe é desenho: quem usa leitor de tela recebe o mesmo em palavras.
-function describe() { const v = view(), text = !v.combat ? 'Fora de combate' : `Neste turno: ${v.blocked ? 'bloqueado, sem movimento' : v.mov + ' de movimento'}, ${v.atk} ataque${v.atk === 1 ? '' : 's'} e ${v.cardGone ? 0 : 1} carta de ação`; if (cv.getAttribute('aria-label') !== text) cv.setAttribute('aria-label', text); }
+function describe() { const v = view(), text = !v.combat ? 'Fora de combate' : `Neste turno: ${v.blocked ? 'bloqueado, sem movimento' : v.mov + ' de movimento'}, ${v.atk} ataque${v.atk === 1 ? '' : 's'} e ${v.cards} carta${v.cards === 1 ? '' : 's'} de ação, com ${G.h.mp} de mana`; if (cv.getAttribute('aria-label') !== text) cv.setAttribute('aria-label', text); }
 // Chamado por R(), a cada mudança do jogo.
 export function paintConsole() { if (!cv) return; if (pick && (!G || G.modal || G.turn !== 'p' || !G.pots[pick])) pick = null; readMood(); describe(); sync(); }
 function fit() { // 180 pixels de arte nas telas comuns; 160 nas estreitas. Cada pixel vale 2 na tela

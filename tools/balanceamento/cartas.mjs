@@ -2,8 +2,9 @@
 // Carta nova no jogo pede uma linha aqui; sem ela, o jogador automático nunca usa a carta e o simulador avisa.
 // quando: 'antes' (antes dos ataques básicos: reforços e golpes), 'fim' (depois deles: defesas e armadilhas).
 // `x` traz: atq, alvo (o que a prévia destaca), casas (inimigos nas casas da prévia), perto (inimigos encostados no herói),
-// ameaca (dano esperado na próxima fase inimiga), golpes (quantos inimigos devem atacar), ataques (ataques básicos que restam
+// imune(e) (não pode ser atordoado agora), rende(id, v) (o que Oração e Escudo da Fé ainda rendem), ameaca (dano esperado na próxima fase inimiga), golpes (quantos inimigos devem atacar), ataques (ataques básicos que restam
 // com alvo), bate(e, mult) = dano provável de um golpe, h, g, pet.
+// `mana`: quanto a carta dá de mana; o `v` dela é só o preço (o ganho é o que a mana a mais paga, ver combo() em jogador.mjs).
 const soma = (l, f) => l.reduce((a, b) => a + f(b), 0);
 const umAlvo = (mult, extra = 0) => ({ quando: 'antes', v: (x) => (x.alvo ? x.bate(x.alvo, typeof mult === 'function' ? mult(x) : mult) + (typeof extra === 'function' ? extra(x) : extra) : 0) });
 const area = (mult, extra = 0) => ({ quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, typeof mult === 'function' ? mult(e, x) : mult) + extra) });
@@ -24,16 +25,16 @@ export const VALOR = {
   golpe_pesado: umAlvo(2), escudo_madeira: defesa(armadura(2)), investida: umAlvo(1, 2),
   acao_dupla: reforco((x) => (x.alvoBasico ? x.basico : 0)),
   arremesso_machado: umAlvo(1.5), sede_sangue: reforco((x) => (x.ataques ? Math.min(x.h.max - x.h.hp, x.basico / 2) : 0)),
-  furia_cega: reforco((x) => x.ataques * 3 - x.golpes * 2), sacrificio: reforco((x) => (x.h.hp > x.h.max * 0.6 && x.h.mp < 2 ? x.atq * 0.5 : 0)),
+  furia_cega: reforco((x) => x.ataques * 3 - x.golpes * 2), sacrificio: { ...reforco((x) => (x.h.hp > x.h.max * 0.5 ? -5 : -50)), mana: 2 },
   rompante: reforco((x) => (x.ataques ? 3 + x.ameaca * 0.1 : 0)), cravar_machado: umAlvo(1.5, durar(2, 3)),
   pele_grossa: defesa((x) => Math.min(x.ameaca, x.golpes * x.faltas)), salto_selvagem: umAlvo(1.5, 1),
   decapitar: umAlvo((x) => (x.alvo.hp <= x.alvo.max / 2 ? 3 : 2)), frenesi: reforco((x) => (x.fracos >= 2 ? x.basico : 0)),
   tudo_ou_nada: umAlvo((x) => (x.h.hp <= x.h.max * 0.3 ? 4 : 3)),
-  golpe_escudo: umAlvo(1, (x) => (x.alvo.boss || x.alvo.mini ? 0 : x.golpe(x.alvo))), oracao: defesa((x) => (x.h.hp < x.h.max * 0.6 ? Math.min(x.h.max - x.h.hp, x.h.max * 0.4) : 0)),
+  golpe_escudo: umAlvo(1, (x) => (x.imune(x.alvo) ? 0 : x.golpe(x.alvo))), oracao: defesa((x) => (x.h.hp < x.h.max * 0.6 ? Math.min(x.h.max - x.h.hp, x.rende('oracao', x.h.max * 0.4)) : 0)),
   golpe_circular: area(1), muralha: defesa(armadura(4)), represalia: depois((x) => (x.perto.length >= 2 ? 0 : x.golpes * x.basico * 0.4)),
-  punicao_divina: umAlvo(1.5, (x) => Math.min(x.h.max - x.h.hp, x.atq * 0.7)), escudo_fe: defesa((x) => Math.min(10, x.ameaca * 1.5)),
+  punicao_divina: umAlvo(1.5, (x) => Math.min(x.h.max - x.h.hp, x.atq * 0.7)), escudo_fe: defesa((x) => Math.min(x.rende('escudo_fe', 10), x.ameaca * 1.5)),
   onda_sagrada: empurra(area(1.5)), fe_inabalavel: defesa((x) => x.ameaca * 0.35), consagrar_chao: depois((x) => x.perto.length * 6 + Math.min(6, x.h.max - x.h.hp) * VIDA),
-  martelo_justica: { quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, 1) + (e.boss || e.mini ? 0 : x.golpe(e))) },
+  martelo_justica: { quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, 1) + (x.imune(e) ? 0 : x.golpe(e))) },
   // Arqueiro
   passo_rapido: defesa(() => 0), tiro_certeiro: umAlvo(2), olho_aguia: reforco((x) => (x.alvoBasico || x.g.eagle ? 0 : x.basico)), flecha_perfurante: area(1),
   marcar_presa: umAlvo(0, (x) => (x.alvo.mark ? -x.atq : 2 * Math.min(6, x.alvo.hp / Math.max(1, x.basico)) - 1)),
@@ -49,8 +50,8 @@ export const VALOR = {
   flecha_explosiva: { quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, e === x.alvo ? 1.5 : 1)) }, bomba_fumaca: defesa((x) => soma(x.casas, (e) => (e.boss || e.mini ? 0 : x.golpe(e) * 0.45))),
   campo_minado: depois((x) => (x.g.traps.length ? 0 : x.atq * 1.4)), tempestade_flechas: area((e, x) => (x.preso(e) ? 2 : 1)),
   // Mago
-  escudo_arcano: defesa((x) => Math.min(6, x.ameaca)), piscar: defesa((x) => (x.perto.length ? x.ameaca * 0.35 : 0)),
-  meditar: reforco((x) => Math.min(2, x.h.maxMp - x.h.mp) * x.atq * 0.5 - (x.ataques ? x.basico : 0)), explosao_arcana: empurra(area(1.5, 1)),
+  escudo_arcano: defesa((x) => Math.min(6, x.ameaca)), piscar: { ...defesa((x) => (x.perto.length ? x.ameaca * 0.35 : 0)), move: true },
+  meditar: { ...reforco((x) => -(x.ataques * x.basico)), mana: 2 }, explosao_arcana: empurra(area(1.5, 1)),
   bola_fogo: umAlvo(1.5, durar(2, 3)), faisca: umAlvo(1, durar(2, 2)), rastro_chamas: reforco((x) => (x.perto.length ? 3 : 0)),
   aticar: { quando: 'antes', v: (x) => soma(x.casas, (e) => Math.min(e.hp, e.burn ? e.burn.dmg * e.burn.turns : 0)) }, explosao_chamas: area(1, 3),
   propagar: { quando: 'antes', v: (x) => Math.max(0, x.casas.length - 1) * 4 }, parede_fogo: depois((x) => Math.min(3, x.golpes) * 4),

@@ -53,7 +53,7 @@ Cada comando de classe leva de 5 a 40 segundos. Rode um de cada vez: ele já usa
 ## O que é medido
 
 Cada classe joga em duas etapas (a base no Arco 1, a subclasse no Arco 2) e em duas provas:
-- **salas:** quatro salas comuns seguidas, com a cura e a mana normais entre elas;
+- **salas:** quatro salas comuns seguidas, com a cura normal entre elas;
 - **chefe:** uma miniboss.
 
 A mão é sorteada a cada viagem com os pesos de raridade do jogo, para a nota valer para a classe e não para a melhor mão. Todos têm o mesmo nível, os mesmos itens e uma poção de cada.
@@ -150,7 +150,9 @@ Sem `--gravar` ele só mede. As partes são `classes`, `itens` (com `--faixa`, u
 
 ## Considerações sobre o jogo de hoje
 
-- **A mana é o gargalo do Guerreiro e do Arqueiro.** Com 3 de mana e 2 por sala, eles usam poucas cartas por luta; uma carta a mais na mão muda pouco. Carta de 1 MP vale mais do que parece. O Mago recupera 1 por turno e quase sempre tem carta: por isso ficou na frente no Arco 1 e teve a vida reduzida.
+- **A mana volta cheia a cada turno** (regra de 24/12/2026), e cada carta da mão sai uma vez por turno. O que limita é o que cabe na mana: 3 no começo, 5 no nível 9, 7 no 16. Carta barata vale mais do que parece, porque completa o combo.
+- **Defesa e cura que se repetem todo turno são muito mais fortes do que o número mostra.** Foi o que pôs Guerreiro e Templário acima de todos. Ao criar uma, meça primeiro a vida perdida por sala.
+- **Valor fixo de vida em inimigo cresceu 50%:** queimadura, sangramento e o lobo precisam acompanhar.
 - **Área e controle valem em salas; dano num alvo, no chefe.** Atordoar, cegar, prender e congelar não pegam em chefe e miniboss.
 - **Vida recuperada é forte**, porque as salas são seguidas e a cura entre elas é fixa (8). O valor fixo pesa menos conforme o nível sobe.
 - **Bônus fixo some com o nível.** +2 de dano é metade do ATQ no nível 1 e pouco no nível 13. Se a nota cai da primeira para a segunda etapa, procure valor fixo.
@@ -166,3 +168,4 @@ Uma linha por rodada. É a memória entre sessões.
 | 24/12/2026 | Mago, Fogo e Gelo | 57, 53, 52 | 54, 52, 51 | vida inicial 26 → 24; Meditar só antes de atacar; Estilhaço, Estilhaçar, Lança Glacial, Chama Viva, Atiçar e Frio Profundo; chão em chamas queima quem atravessa |
 | 24/12/2026 | Guerreiro, Bárbaro e Templário | 48, 43, 49 | 51, 48, 51 | contra-ataque inteiro quando cercado por 2 ou mais (as três fichas); Fúria recupera 2 de vida por abate; Ação Dupla 2 → 1 MP. Salas: 43/40 → 48/45, 38/37 → 51/48, 52/50 → 56/54; chefe igual |
 | 24/12/2026 | todas (régua nova, Fase 7) | — | Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49 | nenhuma classe mudou: inimigos novos nos dois modos e cada classe com os itens dela. Notas de antes não são comparáveis |
+| 24/12/2026 | todas (mana nova, régua nova) | — | Guerreiro 50, Arqueiro 50, Mago 50, Bárbaro 48, Templário 56, Caçador 49, Patrulheiro 47, Fogo 47, Gelo 53 | mana cheia a cada turno e várias cartas; Encadear; Provocar 3 → 1 de armadura; Mago 24 → 30 de vida; queimadura 2 → 3; Fúria recupera 1; Aparar 15%; Emboscada +3; lobo 8 de ATQ, 40 de vida e volta com 75%; Muralha 2 MP; Oração e Punição Divina 3 MP, e a Punição cura um quarto. Notas de antes não são comparáveis |

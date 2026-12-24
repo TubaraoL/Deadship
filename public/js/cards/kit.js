@@ -1,15 +1,24 @@
 // Ferramentas comuns aos efeitos das cartas de ação (cards/warrior.js, cards/archer.js e cards/mage.js).
 // Uma carta é uma função `(c) => boolean`: recebe os dados da carta, faz o efeito e devolve true se foi usada.
 // Quem paga a mana é a própria carta, com `pay(c)`, depois de conferir que há alvo; assim, carta sem alvo não gasta nada.
+import { CONFIG_MANA } from '../config.js';
 import { areaHit, foesAdj, rangedTarget, skillHit, slideUnit } from '../combat.js';
 import { hazardHit, H, W } from '../map.js';
 import { fl } from '../render.js';
+import { faded } from '../mana.js';
 import { G, L, atkNow } from '../state.js';
 import { covers, man, sizeOf, toward } from '../util.js';
 
 export const pay = (c) => { G.h.mp -= c.cost; };
+// Encadear, a passiva do Mago: da segunda carta do turno em diante, o multiplicador das cartas de dano sobe. A carta em uso só entra em
+// G.used depois de resolvida, então a primeira do turno não conta com ela mesma.
+export const chaining = () => G.h.classId === 'mage' && Object.keys(G.used).length > 0;
 // Dano de uma carta: o multiplicador sobre o ATQ atual do herói, arredondado para cima.
-export const dmg = (mult) => Math.max(1, Math.ceil(atkNow() * mult));
+export const dmg = (mult) => Math.max(1, Math.ceil(atkNow() * (mult + (chaining() ? CONFIG_MANA.chain : 0))));
+// Carta que perde força a cada uso na mesma sala (G.uses, zerado ao entrar): devolve o valor deste uso e conta mais um.
+export function fade(id, value) { const n = G.uses[id] || 0; G.uses[id] = n + 1; return faded(value, n); }
+// Há outra carta da mão por usar neste turno? É o que torna útil uma carta que só dá mana.
+export const moreCards = (id) => G.hand.skills.some((o) => o && o !== id && !G.used[o]);
 // A carta não pôde ser usada: avisa no registro e não gasta nada.
 export const none = (c, why) => { L(`${c.n}: ${why}`); return false; };
 // Inimigos que podem ser atingidos (quem está debaixo da terra ou no ar fica fora).

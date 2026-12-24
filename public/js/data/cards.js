@@ -2,7 +2,7 @@
 import { CLASSES, CLASS_IDS } from './classes.js';
 
 // ===================== CARTAS =====================
-// 'skill' = carta de ação: gasta mana, não encerra o turno e só pode ser usada uma por turno. 'equip' = passiva com pró/contra; dura só até o fim do andar.
+// 'skill' = carta de ação: gasta mana, não encerra o turno, e cada uma pode ser usada uma vez por turno. 'equip' = passiva com pró/contra; dura só até o fim do andar.
 // Toda carta de ação tem dono: `cls` é a carta de classe (criada no fim do arquivo, sempre na mão); `of` é carta base da classe,
 // achada no chão; `sub` é carta da subclasse, e com `main:1` é a principal, que entra fixa na mão no lugar da carta de classe.
 // `kind` diz como a carta acha o alvo: 'adj' (inimigo encostado), 'line' (inimigo em linha reta, a até `range` casas) ou 'self'.
@@ -19,7 +19,7 @@ export const CARDS={
  arremesso_machado:{t:'skill',sub:'barbaro',main:1,n:'Arremesso de Machado',ic:'★',cost:2,rar:0,kind:'line',range:3,desc:'1,5× ATQ num alvo a até 3 casas em linha reta.'},
  sede_sangue:{t:'skill',sub:'barbaro',n:'Sede de Sangue',ic:'♥',cost:1,rar:1,kind:'self',desc:'O próximo ataque básico do turno cura metade do dano causado.'},
  furia_cega:{t:'skill',sub:'barbaro',n:'Fúria Cega',ic:'☄',cost:1,rar:1,kind:'self',desc:'+3 de ATQ neste turno. Até o próximo turno, ele sofre +2 de dano por golpe.'},
- sacrificio:{t:'skill',sub:'barbaro',n:'Sacrifício',ic:'✝',cost:0,rar:1,kind:'self',desc:'Perde 5 de vida e recupera 2 MP. Não pode ser usada com 5 de vida ou menos.'},
+ sacrificio:{t:'skill',sub:'barbaro',n:'Sacrifício',ic:'✝',cost:0,rar:1,kind:'self',desc:'Perde 5 de vida e ganha 2 MP neste turno, mesmo acima do máximo. Não pode ser usada com 5 de vida ou menos.'},
  rompante:{t:'skill',sub:'barbaro',n:'Rompante',ic:'↯',cost:1,rar:1,kind:'self',desc:'O próximo ataque básico ignora o dado de defesa do alvo e não sofre contra-ataque.'},
  cravar_machado:{t:'skill',sub:'barbaro',n:'Cravar o Machado',ic:'⚒',cost:2,rar:1,kind:'adj',desc:'1,5× ATQ num adjacente. O alvo sangra 2 de vida por rodada, por 3 rodadas.'},
  pele_grossa:{t:'skill',sub:'barbaro',n:'Pele Grossa',ic:'◘',cost:1,rar:2,kind:'self',desc:'Até o fim da fase inimiga, cada golpe causa −1 de dano para cada 25% de vida que falta, até −3.'},
@@ -29,12 +29,12 @@ export const CARDS={
  tudo_ou_nada:{t:'skill',sub:'barbaro',n:'Tudo ou Nada',ic:'✹',cost:3,rar:3,kind:'adj',desc:'3× ATQ num adjacente. 4× se o Bárbaro estiver com 30% da vida ou menos.'},
  // ---- Templário ----
  golpe_escudo:{t:'skill',sub:'templario',main:1,n:'Golpe de Escudo',ic:'★',cost:2,rar:0,kind:'adj',desc:'1× ATQ num inimigo adjacente e atordoa por 1 turno. Chefes e guardiões levam só o dano.'},
- oracao:{t:'skill',sub:'templario',n:'Oração',ic:'✚',cost:2,rar:1,kind:'self',desc:'Recupera 40% da vida máxima.'},
+ oracao:{t:'skill',sub:'templario',n:'Oração',ic:'✚',cost:3,rar:1,kind:'self',desc:'Recupera 40% da vida máxima. Rende menos a cada uso na mesma sala: 66%, 33% e 10% da cura.'},
  golpe_circular:{t:'skill',sub:'templario',n:'Golpe Circular',ic:'◯',cost:2,rar:1,kind:'self',desc:'1× ATQ em todos os inimigos nas 8 casas em volta.'},
- muralha:{t:'skill',sub:'templario',n:'Muralha',ic:'▩',cost:1,rar:1,kind:'self',desc:'+4 de armadura até o fim da fase inimiga, mas perde o movimento que resta no turno.'},
+ muralha:{t:'skill',sub:'templario',n:'Muralha',ic:'▩',cost:2,rar:1,kind:'self',desc:'+4 de armadura até o fim da fase inimiga, mas perde o movimento que resta no turno.'},
  represalia:{t:'skill',sub:'templario',n:'Represália',ic:'⇄',cost:1,rar:1,kind:'self',desc:'Até o próximo turno, os contra-ataques dele causam dano inteiro, não metade.'},
- punicao_divina:{t:'skill',sub:'templario',n:'Punição Divina',ic:'☩',cost:2,rar:1,kind:'adj',desc:'1,5× ATQ num adjacente e cura metade do dano causado.'},
- escudo_fe:{t:'skill',sub:'templario',n:'Escudo da Fé',ic:'⛊',cost:2,rar:2,kind:'self',desc:'Ganha 10 pontos de escudo, que absorvem dano até acabar ou até o fim da sala.'},
+ punicao_divina:{t:'skill',sub:'templario',n:'Punição Divina',ic:'☩',cost:3,rar:1,kind:'adj',desc:'1,5× ATQ num adjacente e cura um quarto do dano causado.'},
+ escudo_fe:{t:'skill',sub:'templario',n:'Escudo da Fé',ic:'⛊',cost:2,rar:2,kind:'self',desc:'Ganha 10 pontos de escudo, que absorvem dano até acabar ou até o fim da sala. Rende menos a cada uso na mesma sala: 66%, 33% e 10%.'},
  onda_sagrada:{t:'skill',sub:'templario',n:'Onda Sagrada',ic:'≋',cost:2,rar:2,kind:'self',desc:'1,5× ATQ nas 3 casas em linha à frente e empurra cada alvo 1 casa.'},
  fe_inabalavel:{t:'skill',sub:'templario',n:'Fé Inabalável',ic:'✠',cost:2,rar:2,kind:'self',desc:'A chance de aparar sobe para 60% até o fim da fase inimiga.'},
  consagrar_chao:{t:'skill',sub:'templario',n:'Consagrar o Chão',ic:'✜',cost:2,rar:3,kind:'self',desc:'Por 3 rodadas, a casa dele e as 8 em volta ficam consagradas: inimigo que termina o turno nelas perde 3 de vida, e ele recupera 2 por rodada enquanto estiver ali.'},
@@ -71,7 +71,7 @@ export const CARDS={
  // ---- Mago, base ----
  escudo_arcano:{t:'skill',of:'mage',n:'Escudo Arcano',ic:'◈',cost:1,rar:1,kind:'self',desc:'Ganha 6 pontos de escudo até o fim da fase inimiga.'},
  piscar:{t:'skill',of:'mage',n:'Piscar',ic:'✧',cost:1,rar:1,kind:'self',desc:'Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva.'},
- meditar:{t:'skill',of:'mage',n:'Meditar',ic:'☯',cost:0,rar:1,kind:'self',desc:'Só antes de atacar: recupera 2 MP e perde os ataques básicos deste turno.'},
+ meditar:{t:'skill',of:'mage',n:'Meditar',ic:'☯',cost:0,rar:1,kind:'self',desc:'Só antes de atacar: ganha 2 MP neste turno, mesmo acima do máximo, e perde os ataques básicos dele.'},
  explosao_arcana:{t:'skill',of:'mage',n:'Explosão Arcana',ic:'✺',cost:3,rar:3,kind:'self',desc:'1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa.'},
  // ---- Mago de Fogo ----
  bola_fogo:{t:'skill',sub:'fogo',main:1,n:'Bola de Fogo',ic:'★',cost:2,rar:0,kind:'line',range:4,desc:'1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.'},
@@ -114,7 +114,7 @@ export const CARDS={
  coracao:{t:'equip',tier:'intermediario',n:'Coração de Corsário',ic:'♥',rar:2,mods:{healKill:3,mov:-1},pro:'Cura 3 de vida ao abater',con:'−1 movimento (mín. 1)'},
  gancho:{t:'equip',tier:'intermediario',n:'Gancho de Abordagem',ic:'⚳',rar:2,mods:{mov:1,atk:1,hpPct:-15},pro:'+1 movimento e +1 ATQ',con:'−15% da vida máxima'},
  luneta_latao:{t:'equip',tier:'intermediario',n:'Luneta de Latão',ic:'◉',rar:2,mods:{range:2,hpPct:-15},pro:'+2 alcance',con:'−15% da vida máxima'},
- garrafa:{t:'equip',tier:'intermediario',n:'Garrafa de Tempestade',ic:'⚗',rar:2,mods:{maxMp:2,manaRoom:1,hpPct:-15},pro:'+2 MP máx. e +1 MP por sala limpa',con:'−15% da vida máxima'},
+ garrafa:{t:'equip',tier:'intermediario',n:'Garrafa de Tempestade',ic:'⚗',rar:2,mods:{maxMp:2,manaRoom:1,hpPct:-15},pro:'+2 MP máx. e +1 MP no 1º turno de cada sala',con:'−15% da vida máxima'},
  casaco:{t:'equip',tier:'intermediario',n:'Casaco de Contramestre',ic:'▤',rar:2,mods:{hp:14,atk:-1},pro:'+14 de vida máxima',con:'−1 ATQ'},
  dado_viciado:{t:'equip',tier:'intermediario',n:'Dado Viciado',ic:'⚄',rar:2,mods:{heroDie:2,hpPct:-20},pro:'O herói soma +2 ao dado de ataque',con:'−20% da vida máxima'},
  bandeira:{t:'equip',tier:'intermediario',n:'Bandeira Negra',ic:'⚑',rar:2,mods:{atk:3,takeMore:2},pro:'+3 ATQ',con:'Sofre +2 de dano por golpe'},
@@ -122,7 +122,7 @@ export const CARDS={
  sabre:{t:'equip',tier:'forte',n:'Sabre do Imediato',ic:'⚔',rar:3,mods:{atk:4,hpPct:-20},pro:'+4 ATQ',con:'−20% da vida máxima'},
  couraca:{t:'equip',tier:'forte',n:'Couraça de Craca',ic:'▩',rar:3,mods:{red:3,mov:-1,atk:-1},pro:'+3 de redução de dano',con:'−1 movimento (mín. 1) e −1 ATQ'},
  botas_vento:{t:'equip',tier:'forte',n:'Botas de Vento',ic:'»',rar:3,mods:{mov:2,hpPct:-20},pro:'+2 movimento',con:'−20% da vida máxima'},
- perola:{t:'equip',tier:'forte',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:3,manaRoom:2,hpPct:-20},pro:'+3 MP máx. e +2 MP por sala limpa',con:'−20% da vida máxima'},
+ perola:{t:'equip',tier:'forte',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:3,manaRoom:2,hpPct:-20},pro:'+3 MP máx. e +2 MP no 1º turno de cada sala',con:'−20% da vida máxima'},
  olho_vigia:{t:'equip',tier:'forte',n:'Olho do Vigia',ic:'◈',rar:3,mods:{range:2,mov:-1},pro:'+2 alcance',con:'−1 movimento (mín. 1)'},
  calice:{t:'equip',tier:'forte',n:'Cálice de Sangue',ic:'♆',rar:3,mods:{healKill:4,potHalf:1},pro:'Cura 4 de vida ao abater',con:'Poções de vida curam metade'},
  polvora:{t:'equip',tier:'forte',n:'Pólvora Seca',ic:'✸',rar:3,mods:{dmgMult:1.5,selfDmg:2},pro:'Dano ×1,5',con:'Perde 2 de vida a cada ataque básico'},
@@ -130,7 +130,7 @@ export const CARDS={
  pirata:{t:'equip',tier:'epico',n:'Carta do Pirata',ic:'☠',rar:4,mods:{dmgMult:2,movPct:-50},pro:'Dano ×2',con:'−50% do movimento (mín. 1)'},
  kraken:{t:'equip',tier:'epico',n:'Coração do Leviatã',ic:'❂',rar:4,mods:{hp:20,red:2,atk:-2},pro:'+20 de vida máxima e +2 de redução de dano',con:'−2 ATQ'},
  bussola_vesbend:{t:'equip',tier:'epico',n:'Bússola do Vesbend',ic:'✪',rar:4,mods:{mov:2,attacks:1,hpPct:-25},pro:'+2 movimento e +1 ataque básico por turno',con:'−25% da vida máxima'},
- coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{maxMp:4,manaRoom:3,takeMore:2},pro:'+4 MP máx. e +3 MP por sala limpa',con:'Sofre +2 de dano por golpe'}
+ coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{maxMp:4,manaRoom:3,takeMore:2},pro:'+4 MP máx. e +3 MP no 1º turno de cada sala',con:'Sofre +2 de dano por golpe'}
 };
 for(const id of CLASS_IDS){const c=CLASSES[id];CARDS['skill_'+id]={t:'skill',cls:id,n:c.skill,ic:'★',cost:c.skillCost,rar:0,desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)}} // carta de classe: sempre na mão
 // A carta serve para este herói? Equipamento serve para todos; carta de ação, só para a classe ou a subclasse dona.

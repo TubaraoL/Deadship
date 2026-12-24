@@ -1,5 +1,5 @@
 // Jogador automático: joga uma sala inteira usando as funções que os botões do jogo chamam (step, atkA, tapCard, wait, usePotion).
-// É razoável, não ótimo: anda para ter alvo e apanhar pouco, usa a carta que mais rende pelo custo e bebe a poção quando aperta.
+// É razoável, não ótimo: anda para ter alvo e apanhar pouco, monta o combo que mais rende com a mana do turno e bebe a poção quando aperta.
 // Todas as classes são jogadas pela mesma cabeça; por isso a nota compara classes entre si melhor do que mede a dificuldade para gente.
 import { espera } from './jogo.mjs';
 import { VALOR } from './cartas.mjs';
@@ -11,7 +11,7 @@ export function criaJogador(M, opcoes = {}) {
   const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos } = M, usos = {};
   const G = () => S.G, vivos = () => G().es.filter((e) => !e.under);
   const livre = () => { const g = G(); return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
-  let parado = 0; // turnos seguidos em que ninguém se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
+  let parado = 0; // turnos seguidos em que nenhum inimigo se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
   const media = (d) => (d + 1) / 2;
   // dano esperado de um inimigo no herói, num turno em que ele ataca
   const golpe = (e) => { const h = G().h, v = e.atk + media(e.die || 4) * 1.3 - media(h.die || 6) - C.heroArmor(); return Math.max(0.6, v) * 0.85 * (e.attacks || 1); };
@@ -25,29 +25,45 @@ export function criaJogador(M, opcoes = {}) {
       perto: es.filter((e) => U.man(e, h) === 1), golpes: amea.length, ameaca: amea.reduce((a, e) => a + golpe(e), 0),
       ataques: alvoBasico ? g.attacksLeft : 0, fracos: es.filter((e) => e.hp <= basico && U.man(e, h) <= S.heroRange()).length, vida: es.reduce((a, e) => a + e.hp, 0),
       preso: (e) => !!(e.slow || e.blind || e.root || e.bleed || e.burn),
-      bate: (e, mult) => { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * mult) + Efeitos.bonusVs(e, true) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
+      bate(e, mult) { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * (mult + (this.soma || 0))) + Efeitos.bonusVs(e, true) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
     };
   }
-  // melhor carta da mão neste momento, com o valor dela; `quando` filtra as de antes ou as de depois dos ataques básicos
-  function melhorCarta(quando) {
-    const g = G(); if (g.cardLeft <= 0) return null;
-    const x = contexto(), aperto = g.h.mp >= g.h.maxMp ? 0.55 : 1; let best = null;
+  // O combo do turno: entre as cartas ainda não usadas, o conjunto que mais rende com a mana que há. Carta que só dá mana vale o que ela
+  // deixa pagar a mais. Devolve as cartas do conjunto na ordem de uso; é refeito a cada carta, porque a luta muda.
+  function combo() {
+    const g = G(), x = contexto(), MANA = M.config.CONFIG_MANA, lista = [], dao = [];
+    x.imune = (e) => !!(e.boss || e.mini || e.noStun > 0); x.rende = (id, v) => (v * MANA.fade[Math.min(g.uses[id] || 0, MANA.fade.length - 1)]) / 100;
+    const encadeia = g.h.classId === 'mage', jaUsou = Object.keys(g.used).length > 0; if (encadeia && jaUsou) x.soma = MANA.chain;
     g.hand.skills.forEach((id, i) => {
-      if (!id) return; const V = VALOR[id]; if (!V) { semValor.add(id); return; }
-      if (V.quando !== quando || !Sk.cardUsable(id)) return;
+      if (!id || g.used[id]) return; const V = VALOR[id]; if (!V) { semValor.add(id); return; }
+      const custo = Sk.cardCost(id), mp = g.h.mp; g.h.mp = 99; const pode = Sk.cardUsable(id); g.h.mp = mp; if (!pode) return;
+      if (V.mana) { dao.push({ i, id, custo, quando: V.quando, v: V.v(x), mana: V.mana }); return; }
       g.cardSel = i; g.skillPreview = true;
       const casas = Sk.previewCells(), alvo = Sk.previewTarget();
       g.cardSel = null; g.skillPreview = false;
       const atingidos = vivos().filter((e) => [...casas].some((k) => { const [a, b] = k.split(',').map(Number); return U.covers(e, a, b); }));
-      let v = 0; try { v = V.v({ ...x, alvo, casas: atingidos }); } catch { v = 0; }
-      const custo = Sk.cardCost(id), minimo = custo * x.atq * (g.h.classId === 'mage' ? 0.35 : 0.55) * aperto;
-      if (v > 0.5 && v >= minimo && (!best || v - custo > best.v - best.custo)) best = { i, id, v, custo };
+      const conta = () => { try { return V.v({ ...x, alvo, casas: atingidos }); } catch { return 0; } };
+      const v = conta(); let ligada = v; if (encadeia && !jaUsou) { x.soma = MANA.chain; ligada = conta(); x.soma = 0; }
+      if (v > 0.5) lista.push({ i, id, custo, quando: V.quando, v, ligada });
     });
-    return best;
+    const melhor = (mp) => { let top = { v: 0, l: [] };
+      for (let m = 1; m < 1 << lista.length; m++) { const l = lista.filter((_, k) => m & (1 << k)), custo = l.reduce((a, c) => a + c.custo, 0); if (custo > mp) continue;
+        const v = l.reduce((a, c) => a + c.v, 0) + (l.length > 1 ? Math.max(...l.map((p) => l.reduce((a, c) => a + (c === p ? 0 : c.ligada - c.v), 0))) : 0) - custo * 0.01; if (v > top.v) top = { v, l }; }
+      return top; };
+    let top = melhor(g.h.mp);
+    for (const d of dao) { const com = melhor(g.h.mp - d.custo + d.mana), bonus = encadeia && !jaUsou ? com.l.reduce((a, c) => a + c.ligada - c.v, 0) * 0.5 : 0; if (com.v + bonus + d.v > top.v + 0.5) return [d]; }
+    // Encadear: abre o turno com a carta que menos ganha com isso
+    return top.l.sort((a, b) => (encadeia && !jaUsou && top.l.length > 1 ? a.ligada - a.v - (b.ligada - b.v) : 0) || b.v - a.v);
   }
-  async function usaCarta(quando) {
-    const c = melhorCarta(quando); if (!c) return false;
-    usos[c.id] = (usos[c.id] || 0) + 1; Sk.tapCard(c.i); Sk.tapCard(c.i); await espera(livre); return true;
+  // Joga as cartas do combo que cabem agora: 'antes' dos ataques básicos ou 'fim', depois deles.
+  async function usaCartas(quando) {
+    const g = G(), t = g.t, mago = g.h.classId === 'mage';
+    for (let n = 0; n < 6 && !g.over && g.es.length && g.turn === 'p' && g.t === t; n++) {
+      const l = combo(), golpe1 = l.find((o) => o.quando === 'antes'), abre = mago && golpe1 && !Object.keys(g.used).length && !VALOR[l[0].id].move; // o Mago abre com uma defesa, para o golpe já sair encadeado
+      const c = quando === 'fim' || abre ? l[0] : golpe1; if (!c) return;
+      usos[c.id] = (usos[c.id] || 0) + 1; const antes = Object.keys(g.used).length; Sk.tapCard(c.i); Sk.tapCard(c.i); await espera(livre);
+      if (g.t === t && Object.keys(g.used).length === antes) return; // não saiu: não insiste
+    }
   }
 
   // ---------- movimento ----------
@@ -96,16 +112,16 @@ export function criaJogador(M, opcoes = {}) {
   async function turno() {
     const g = G(), acabou = () => g.over || !g.es.length, t = g.t, meu = () => !acabou() && g.turn === 'p' && g.t === t;
     if (g.h.hp < g.h.max * 0.35 && g.pots.hp > 0) { C.usePotion('hp'); await espera(livre); return; }
-    if (g.h.mp < 1 && g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && g.h.hp > g.h.max * 0.6) { C.usePotion('mp'); await espera(livre); return; }
+    if (g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && g.hand.skills.reduce((a, id) => a + (id ? Sk.cardCost(id) : 0), 0) >= g.h.mp + 2) C.usePotion('mp'); // mana extra, sem gastar o turno
     await vaiPara(casaBoa(true)); if (!meu()) return;
-    await usaCarta('antes'); if (!meu()) return;
+    await usaCartas('antes'); if (!meu()) return;
     for (let i = 0; i < 8 && meu() && g.attacksLeft > 0; i++) {
       if (!C.tgt()) { if (g.mvLeft <= 0 || g.blocked) break; const n = g.mvLeft; await vaiPara(casaBoa(true)); if (!meu() || !C.tgt() || g.mvLeft === n) { if (!meu() || !C.tgt()) break; } }
       C.atkA(); await espera(livre);
     }
     if (!meu()) return;
-    await usaCarta('antes'); if (!meu()) return;
-    await usaCarta('fim'); if (!meu()) return;
+    await usaCartas('antes'); if (!meu()) return;
+    await usaCartas('fim'); if (!meu()) return;
     if (S.heroRange() > 1 && g.mvLeft > 0 && !g.blocked && parado < 2) await vaiPara(casaBoa(false)); // quem atira recua com o que sobrou
     if (!meu()) return;
     C.wait(); await espera(livre);
@@ -116,7 +132,7 @@ export function criaJogador(M, opcoes = {}) {
     // no História a Fênix não cai: a luta acaba aos 25% da vida dela
     const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.mode === 'historia' && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
     while (!g.over && g.es.length && !caiu() && turnos < maxTurnos) {
-      const total = () => g.h.hp + g.es.reduce((a, e) => a + e.hp, 0) + g.es.length, antesDoTurno = total();
+      const total = () => g.es.reduce((a, e) => a + e.hp, 0) + g.es.length, antesDoTurno = total();
       turnos++; await turno(); if (!livre()) await espera(livre); sofrido += Math.max(0, (g.roomDmg || 0) - antes); antes = g.roomDmg || 0;
       parado = total() === antesDoTurno ? parado + 1 : 0;
       if (opcoes.ver) console.log(`  turno ${turnos}: PV ${g.h.hp}/${g.h.max} · MP ${g.h.mp} · ${g.es.map((e) => `${e.n} ${e.hp}`).join(', ')}`);

@@ -5,7 +5,7 @@ import { addZone, bonusVs, fullCounter, furyHeal, inflict, parryChance } from '.
 import { petFollow, petRoomHeal, petSwap, petTurn } from './pet.js';
 import { checkPickup, expireEquips, spawnDrops } from './cards.js';
 import { blockOf } from './arcade-floors.js';
-import { CONFIG_ARCADE, CONFIG_CARDS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_STATES } from './config.js';
+import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_MANA, CONFIG_STATES } from './config.js';
 import { CLASSES } from './data/classes.js';
 import { FOES } from './data/foes.js';
 import { basicDamage, counterDamage, dodgeMode, nextDie, rollAttack, rollDefense, rollDodge, skillDamage } from './dice.js';
@@ -22,7 +22,7 @@ import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
-import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save } from './state.js';
+import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
 import { covers, man, mid, now, rnd, sizeOf, sleep, toward } from './util.js';
 
 export const foesAdj=()=>G.es.filter(e=>man(G.h,e)==1);
@@ -112,7 +112,7 @@ export function burnTick(){const r=hurtHero(CONFIG_FENIX.burn,false);G.burn--;
 function revive(){const h=G.h;if(!(h.revive>0)||G.penaSpent||G.over)return false;G.penaSpent=true;h.hp=Math.max(1,Math.ceil(h.max*h.revive/100));G.burn=0;
  fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');toast('🪶 Pena da Fênix',`Você renasce com ${h.hp} de vida. A pena só volta a arder depois de um descanso ou de um andar novo.`);
  L(`A Pena da Fênix arde: você renasce com ${h.hp} de vida.`);
- G.turn='p';G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.mvLeft=heroMov();R();return true}
+ G.turn='p';G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();R();return true}
 // Trava curta de comandos enquanto uma skill se resolve na tela.
 function settle(ms){const g=G;G.turn='r';R();setTimeout(()=>{if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}},ms)}
 async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)return win();const g=G;G.tb={};
@@ -175,28 +175,30 @@ G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();
 G.modal=`<h2>Fim da viagem</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="showTitle()">Nova viagem</button>`;R();submitRunScore()}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
- const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
  const story=G.mode=='historia';
  if(!story)updateHeat();
- if(r.t=='boss'){G.h.mp=G.h.maxMp;if(!story){M.best=Math.max(M.best,G.cy+1);save()}
+ if(r.t=='boss'){if(!story){M.best=Math.max(M.best,G.cy+1);save()}
   G.dieUp=0;if(hasVesbend(r)){const up=nextDie(dieOf(G.h));G.dieUp=up!=dieOf(G.h)?up:0;G.h.die=up} // cada vitória sobre o Vesbend sobe um degrau no dado do herói
   G.bossLoot=grantBossReward(r.plan);G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
- const g=Math.round((CONFIG_LOOT.roomGold+(story?0:CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1))+(G.roomGold||0))*(1+cmv('goldPct')/100)),mpg=Math.min(G.h.maxMp-G.h.mp,CONFIG_CARDS.manaPerRoom+cmv('manaRoom'));G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);G.h.mp+=mpg;const wolf=petRoomHeal();L(`Sala livre! +${g} dobrões, +8 vida, +${mpg} MP.${wolf?` O lobo recupera ${wolf} de vida.`:''}`);
+ const g=Math.round((CONFIG_LOOT.roomGold+(story?0:CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1))+(G.roomGold||0))*(1+cmv('goldPct')/100));G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);const wolf=petRoomHeal();L(`Sala livre! +${g} dobrões, +8 vida.${wolf?` O lobo recupera ${wolf} de vida.`:''}`);
  if(r.t=='mini'){const all=minisDown()>=minisTotal();
   if(story){L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' '+placeText().gate:''}`);if(all)toast('🔓 Porta destrancada',`Os três guardiões caíram: ${placeText().goal}.`)}}
  spawnDrops(r);saveRun();R();levelThen(null)}
 // Fim de um andar do Arcade: o chefe do andar caiu (um miniboss, um grupo deles ou o Vesbend com ou sem guardiões).
 export function cycleDone(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;
  const who=plan.includes('fenix')?(group?'Minsay, a Fênix se desfaz em chamas e as guardiãs somem com ela.':'Minsay, a Fênix se desfaz em chamas.'):hasVesbend(r)?(group?'O CAPITÃO!! Vesbend se desfaz em névoa e os guardiões somem com ele.':'O CAPITÃO!! Vesbend se desfaz em névoa.'):group?'Os três guardiões são arrastados pelos portais.':`${FOES[plan[0]].n} é arrastada pelo portal.`;
- G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} Sua mana foi restaurada, mas as cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`;R()}
-export function loop(){const was=placeOf();G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));G.h.mp=G.h.maxMp;const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}; mana restaurada.`);genMap();enter(G.cur,'w');
+ G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`;R()}
+export function loop(){const was=placeOf();G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
  if(arrived&&placeOf()==2)playCutscene('ilha')} // chegada à ilha: a mesma cena de transição do História
-export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));h.hp+=heal;G.pots.hp--;L(`Poção de Vida: +${heal} PV.`)}else{if(h.mp>=h.maxMp){L('Mana já está cheia; poção preservada.');return R()}const restore=Math.min(h.maxMp-h.mp,3);h.mp+=restore;G.pots.mp--;L(`Poção de Mana: +${restore} MP.`)}if(G.es.length)endP();else{saveRun();R()}}
+// A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.
+export function gainMana(n,label){G.h.mp+=n;fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
+export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));h.hp+=heal;G.pots.hp--;L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(G.es.length)endP();else{saveRun();R()}}
 // Fim automático do turno: só quando não sobra nada utilizável. Movimento, um ataque com alvo ou uma carta de ação
 // que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o ESPERAR.
 function canMove(){return !G.blocked&&G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>free(G.h.x+d[0],G.h.y+d[1]))}
 function canAttack(){return G.attacksLeft>0&&!!tgt()}
-function canCard(){return G.cardLeft>0&&G.hand.skills.some(id=>id&&cardUsable(id))}
+function canCard(){return G.hand.skills.some(id=>id&&cardUsable(id))}
 const turnOpen=()=>canMove()||canAttack()||canCard();
 export function autoEnd(){if(G.turn!='p'||G.modal||!G.es.length||G.pend||turnOpen())return;G.pend=1;
 setTimeout(()=>{if(!G)return;G.pend=0;if(G.turn=='p'&&!G.modal&&G.es.length&&!turnOpen()){L('Sem movimento nem ação disponível: fim do turno.');fl(G.h,'FIM','#c8d0d8');G.skillPreview=false;endP()}},450)}

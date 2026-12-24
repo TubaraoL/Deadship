@@ -200,7 +200,7 @@ const CENAS = {
   'xablau-mare': () => comXablau('midnaX'),
   'xablau-rajada': () => comXablau('nayruX'),
   'xablau-tremor': () => comXablau('lunaX'),
-  'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
+  'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; for (const id of g.hand.skills) if (id) g.used[id] = 1; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
 

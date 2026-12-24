@@ -10,18 +10,21 @@ test('cada classe aberta tem 4 cartas base para achar e cada subclasse tem a pri
   const { CARDS } = await load('data/cards.js');
   const { CLASSES, OPEN_CLASSES } = await load('data/classes.js');
   const { SUBS } = await load('data/subclasses.js');
+  const { CONFIG_LEVEL } = await load('config.js');
+  const { levelMana } = await load('mana.js');
   const skills = Object.entries<any>(CARDS).filter(([, c]) => c.t === 'skill' && !c.cls);
   for (const cls of OPEN_CLASSES) {
     // a quinta habilidade base é a carta de classe, que nasce na mão
     assert.equal(skills.filter(([, c]) => c.of === cls).length, 4, `${cls}: cartas base`);
     assert.ok(CARDS[`skill_${cls}`]);
+    for (const [cid, c] of skills) if (c.of === cls) assert.ok(c.cost <= CLASSES[cls].mana, `${cid} custa ${c.cost}`);
   }
   for (const [id, sub] of Object.entries<any>(SUBS)) {
     const own = skills.filter(([, c]) => c.sub === id);
     assert.equal(own.filter(([, c]) => c.main).length, 1, `${id}: uma principal`);
     assert.equal(own.filter(([, c]) => !c.main).length, 10, `${id}: dez cartas`);
-    // nenhuma carta custa mais que a mana da classe: senão ela nunca poderia ser usada
-    for (const [cid, c] of own) assert.ok(c.cost <= CLASSES[sub.cls].mana, `${cid} custa ${c.cost} e a classe tem ${CLASSES[sub.cls].mana} de mana`);
+    // nenhuma carta custa mais que a mana do nível em que a subclasse chega: senão ela não poderia ser usada
+    for (const [cid, c] of own) assert.ok(c.cost <= levelMana(CONFIG_LEVEL.subLevel), `${cid} custa ${c.cost}`);
   }
   assert.equal(skills.length, 3 * 4 + 6 * 11);
   for (const [id, c] of skills) {
@@ -33,9 +36,8 @@ test('cada classe aberta tem 4 cartas base para achar e cada subclasse tem a pri
   // nomes sem repetição, para o jogador não confundir duas cartas
   const names = Object.values<any>(CARDS).map((c) => c.n);
   assert.equal(new Set(names).size, names.length);
-  // o Zero Absoluto gasta a mana inteira do Mago (ajuste do autor)
+  // o Zero Absoluto é a carta mais cara do jogo (ajuste do autor)
   assert.equal(CARDS.zero_absoluto.cost, 4);
-  assert.equal(CLASSES.mage.mana, 4);
 });
 
 test('toda carta de ação tem o seu efeito escrito no arquivo da classe', async () => {
@@ -91,7 +93,7 @@ test('a faixa do equipamento sai do trecho do andar ou do arco: as fortes e as �
 test('o lobo tem numeros proprios e as melhorias do Cacador sao divididas entre os dois', async () => {
   const { CONFIG_PET, CONFIG_LEVEL } = await load('config.js');
   // ponto de partida do lobo: nao segue mais a vida nem o ATQ do heroi
-  assert.deepEqual([CONFIG_PET.atk, CONFIG_PET.hp], [5, 20]);
+  assert.deepEqual([CONFIG_PET.atk, CONFIG_PET.hp], [8, 40]);
   // tabela do autor, em cada par [para o heroi, para o lobo]
   assert.deepEqual(CONFIG_PET.ups, { atk: [1, 0.5], hp: [8, 2], petAtk: [0.5, 1], petHp: [3, 6] });
   // a opcao do heroi vale o mesmo que a das outras classes: o Cacador nunca fica atras por ter o lobo
@@ -112,21 +114,20 @@ test('nenhuma carta tem o nome de um item', async () => {
   for (const [id, c] of Object.entries<any>(CARDS)) assert.ok(!names.has(c.n), `${id}: "${c.n}" tambem e nome de item`);
 });
 
-test('pôr e tirar equipamento não cura, não gasta e não recupera mana', async () => {
+test('pôr e tirar equipamento não cura nem gasta vida', async () => {
   const { gearMax } = await load('util.js');
-  const hero: any = { hp: 10, max: 49, mp: 0, maxMp: 3 };
+  const hero: any = { hp: 10, max: 49 };
   for (let i = 0; i < 5; i++) {
-    gearMax(hero, 'hp', 'max', 6); gearMax(hero, 'hp', 'max', -6); // carta ou item que dá vida
-    gearMax(hero, 'hp', 'max', -12); gearMax(hero, 'hp', 'max', 12); // penitência que tira mais vida do que ele tem
-    gearMax(hero, 'mp', 'maxMp', 2); gearMax(hero, 'mp', 'maxMp', -2);
+    gearMax(hero, 6); gearMax(hero, -6); // carta ou item que dá vida
+    gearMax(hero, -12); gearMax(hero, 12); // penitência que tira mais vida do que ele tem
   }
-  assert.deepEqual([hero.hp, hero.max, hero.mp, hero.maxMp], [10, 49, 0, 3]);
+  assert.deepEqual([hero.hp, hero.max], [10, 49]);
   // com a vida cheia, o máximo e o atual andam juntos
-  const full: any = { hp: 30, max: 30, mp: 3, maxMp: 3 };
-  gearMax(full, 'hp', 'max', 6); assert.deepEqual([full.hp, full.max], [36, 36]);
+  const full: any = { hp: 30, max: 30 };
+  gearMax(full, 6); assert.deepEqual([full.hp, full.max], [36, 36]);
   full.hp = 3; // apanhou, tirou a carta e a vida ficou em 1; pôr de volta não pode devolver mais do que ele tinha
-  gearMax(full, 'hp', 'max', -6); assert.deepEqual([full.hp, full.max], [1, 30]);
-  gearMax(full, 'hp', 'max', 6); assert.deepEqual([full.hp, full.max], [3, 36]);
+  gearMax(full, -6); assert.deepEqual([full.hp, full.max], [1, 30]);
+  gearMax(full, 6); assert.deepEqual([full.hp, full.max], [3, 36]);
 });
 
 test('partida salva antiga: do chão saem as cartas que não existem mais ou não são do herói; o resto fica', async () => {

@@ -169,12 +169,12 @@ test('a dificuldade do História sobe em linha reta do primeiro ao último tier 
   assert.equal(tierFraction(14, 14), 1);
   assert.equal(tierFraction(3, 0), 1);
 
-  // primeira sala: 3 inimigos (5 na dupla), sem dano, movimento nem dado a mais
+  // primeira sala: 3 inimigos (5 na dupla), sem movimento nem dado a mais
   assert.equal(storyEnemyCount('fight', 0, S, C), 3);
   assert.equal(storyEnemyCount('double', 0, S, C), 5);
   const first = storyFoe(marujo, 0, S, CONFIG_DIFF.baseHpPct);
   assert.equal(first.hp, Math.round((marujo.hp + S.hpAdd[0]) * (1 + CONFIG_DIFF.baseHpPct / 100)));
-  assert.equal(first.atk, marujo.atk);
+  assert.equal(first.atk, marujo.atk + S.atkAdd[0]);
   assert.equal(first.die, marujo.die);
   assert.equal(first.mov, marujo.mov);
 
@@ -209,7 +209,7 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
   const { CONFIG_MINI: M } = await load('config.js');
   const { FOES, MINI_IDS } = await load('data/foes.js');
   const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, extra);
-  const expected: Record<string, number[]> = { midna: [40, 64, 3, 4, 2], nayru: [24, 40, 2, 3, 4], luna: [32, 52, 3, 4, 2] };
+  const expected: Record<string, number[]> = { midna: [60, 96, 3, 4, 2], nayru: [36, 60, 2, 3, 4], luna: [48, 78, 3, 4, 2] };
   for (const id of MINI_IDS) {
     const [hp0, hp1, atk0, atk1, mov] = expected[id];
     const first = at(id, 0), last = at(id, 1);
