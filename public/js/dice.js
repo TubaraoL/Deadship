@@ -28,13 +28,13 @@ export function rollDefense(die, rnd) {
 
 // Dano de um ataque básico: ATQ + dado de ataque − dado de defesa − armadura, com mínimo 0.
 // Defensor que tirou 1 não desconta nada e ainda concede um bônus. Crítico dobra o dano;
-// contra chefe, o golpe crítico é limitado a uma parte da vida máxima dele.
+// contra chefe ou miniboss, o golpe crítico é limitado a uma parte da vida máxima dele.
 export function basicDamage(atk, attack, defense, armor, R, target = {}) {
   if (attack.miss) return 0;
   let dmg = Math.max(0, atk + attack.used - (defense.none ? -R.noDefBonus : defense.v) - armor);
   if (attack.crit) {
     dmg *= 2;
-    if (target.boss) dmg = Math.min(dmg, Math.floor(target.max * R.critBossCapPct / 100));
+    if (target.boss || target.mini) dmg = Math.min(dmg, Math.floor(target.max * R.critBossCapPct / 100));
   }
   return dmg;
 }

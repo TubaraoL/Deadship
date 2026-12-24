@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "atelie": "node tools/atelie/servidor.mjs",
     "atelie:itens": "node tools/atelie/exporta-itens.mjs",
+    "balancear": "node tools/balanceamento/simular.mjs",
     "cenas": "node tools/cenas/cenas.mjs",
     "cenas:jogo": "node tools/cenas/cenas.mjs --jogo"
   },

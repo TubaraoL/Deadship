@@ -6,6 +6,8 @@ import { nextDie } from '../dice.js';
 export function tierFraction(tier, maxTier) {
   return maxTier > 0 ? Math.min(1, Math.max(0, tier / maxTier)) : 1;
 }
+// Números do arco: os do Arco 1 (S) com o que o arco muda (A = CONFIG_ARCS).
+export const arcConf = (S, A, arc) => ({ ...S, ...(A[arc] || {}) });
 const between = ([from, to], f) => from + (to - from) * f;
 
 // Quantos inimigos a sala tem. Sala dupla multiplica, como no Arcade.
@@ -26,10 +28,10 @@ export function storyFoe(base, f, S, baseHpPct) {
 }
 
 // Miniboss: vida e dano vêm da tabela própria (M[id]), do começo (f = 0) ao fim (f = 1); movimento e dado não mudam.
-// `extraCycles` são os ciclos do Arcade além do fim da tabela. Vale para os dois modos.
-export function miniFoe(id, base, f, M, extraCycles = 0) {
+// `extraBlocks` são os blocos de andares do Arcade além do fim da tabela. Vale para os dois modos.
+export function miniFoe(id, base, f, M, extraBlocks = 0) {
   const table = M[id];
-  const hp = Math.round(between(table.hp, f)) + extraCycles * M.hpPerCycle;
-  const atk = Math.round(between(table.atk, f)) + Math.floor(extraCycles / M.atkEveryCycles);
+  const hp = Math.round(between(table.hp, f)) + extraBlocks * M.hpPerBlock;
+  const atk = Math.round(between(table.atk, f)) + Math.floor(extraBlocks / M.atkEveryBlocks);
   return { ...base, hp, max: hp, atk, bounty: base.bounty || 0 };
 }

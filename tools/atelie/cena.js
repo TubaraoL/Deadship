@@ -10,10 +10,10 @@ for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage
 if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
 
 await import('/js/main.js');
-const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut] = await Promise.all([
+const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.all([
   import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
   import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
-  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'), import('/js/screens/cutscene.js'),
+  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'), import('/js/screens/cutscene.js'), import('/js/data/cards.js'),
 ]);
 
 const G = () => S.G;
@@ -21,19 +21,34 @@ const botao = (texto) => [...document.querySelectorAll('#m button')].find((b) =>
 const aba = (modo) => document.querySelector(`.modeTabs [data-mode="${modo}"]`).click();
 const sala = (tipo) => Object.keys(G().rooms).find((k) => G().rooms[k].t === tipo);
 const item = (nome) => I.ITEM_BY_NAME[nome];
+// Toda tela do História começa de uma história zerada: várias molduras do Ateliê abrem ao mesmo tempo e dividem o mesmo armazenamento.
+const comeca = () => { St.resetStory(); St.startArc(classe); };
 const fechaJanela = () => { G().modal = null; Hud.R(); };
 
 // Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
 function exemplo() {
   const g = G();
-  g.inv.push(item('Sabre Enferrujado'), item('Casaco de Oficial'), item('Pérola Turva'), item('Botas de Convés'), item('Anzol da Sorte'), item('Colete Remendado'));
+  const [arma, armadura, reserva] = { archer: ['Arco Longo de Convés', 'Casaco de Oficial', 'Gibão de Lona'], mage: ['Cajado de Lampião', 'Manto de Vela', 'Camisa Listrada'] }[g.h.classId] || ['Sabre Enferrujado', 'Cota de Escamas', 'Colete de Cordame'];
+  g.inv.push(item(arma), item(armadura), item('Pérola Turva'), item('Botas de Convés'), item('Anzol da Sorte'), item(reserva));
   g.back = fechaJanela;
   for (let i = 0; i < 4; i++) Sh.eqp(0);
   fechaJanela();
-  g.own.push('golpe_pesado', 'curativo', 'ancora');
-  g.hand.skills[1] = 'golpe_pesado';
+  const base = Cs.skillPool(g.h); // cartas base da classe do herói (as genéricas deixaram de existir na Fase 6.5)
+  g.own.push(...base.slice(0, 2), 'ancora');
+  g.hand.skills[1] = base[0] || null;
   Cd.equipCard('ancora', 0);
   g.gold = 64;
+}
+// Herói já com a primeira subclasse da classe escolhida (Fase 6.5).
+function comSub(qual = 0) { G().h.level = 9; Lv.levelThen(null); document.querySelectorAll('#m .subOpt')[qual].click(); botao('Seguir como').click(); }
+// Enche a coleção com as cartas da subclasse do herói e põe três na mão (Fase 6.5).
+function cartasDaSub() { const g = G(), pool = Cs.skillPool(g.h).filter((id) => Cs.CARDS[id].sub); g.own = [...new Set([...g.own, ...pool])]; g.hand.skills[1] = pool[0]; g.hand.skills[2] = pool[4]; g.hand.skills[3] = pool[8]; g.h.mp = g.h.maxMp; }
+// Luta com uma carta da subclasse selecionada e a prévia dela acesa; três inimigos juntos à direita do herói.
+function previa(cls, qual, carta) {
+  S.newGame(cls); exemplo(); comSub(qual); const g = G(), h = g.h; g.own.push(carta); g.hand.skills[2] = carta; h.mp = h.maxMp;
+  Mp.enter(sala('fight'), 'w'); g.es.length = 0; g.obs.clear(); g.spk.clear(); h.x = h.vx = 1; h.y = h.vy = 2; g.face = [1, 0];
+  for (const [id, x, y] of [['marujo', 4, 2], ['craca', 5, 1], ['marujo', 4, 3]]) { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; g.es.push(e); }
+  g.cardSel = 2; g.skillPreview = true; Hud.R();
 }
 // Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
 function avanca(quantas) {
@@ -46,13 +61,30 @@ function derrotaMinis(quantos = 3) {
   Object.values(G().rooms).filter((r) => r.t === 'mini').slice(0, quantos).forEach((r) => { r.cleared = true; r.visited = 1; });
 }
 // Sala vizinha da porta trancada do História: a que fica logo antes da Loja final.
-// Sala de miniboss do Arcade com um miniboss escolhido, parado a duas casas do herói.
+// Viagem do Arcade já no andar pedido (o mapa e o chefe do andar são sorteados de novo).
+function noAndar(andar) { S.newGame(classe); exemplo(); G().cy = andar - 1; Mp.genMap(); }
+// Sala do chefe do andar, no Arcade, com um miniboss escolhido, parado a duas casas do herói.
 function comMini(id) {
-  S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w');
+  S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w');
   const g = G(), h = g.h, e = Mp.mk(id, h.x + 2, h.y); e.vx = e.x; e.vy = e.y;
   g.es.length = 0; g.es.push(e); g.obs.clear(); g.spk.clear();
   return e;
 }
+// Arco 2 de verdade: conclui o Arco 1 e segue para a ilha (a cena de chegada é pulada, a não ser nas telas "cena-...").
+function naIlha() { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Seguir para a ilha').click(); if (!cena.startsWith('cena-')) Cut.skipCutscene(); }
+// Sala de uma miniboss XABLAU!!, com ela a duas casas do herói e o golpe em área já marcado no chão.
+async function comXablau(id) {
+  naIlha();
+  const k = Object.keys(G().rooms).find((x) => G().rooms[x].mini === id); Mp.enter(k, 'w');
+  const g = G(), h = g.h, e = g.es[0], Ar = await import('/js/areas.js'); g.obs.clear(); g.spk.clear();
+  h.x = h.vx = 2; h.y = h.vy = 2; e.x = e.vx = 5; e.y = e.vy = 3;
+  if (id === 'midnaX') e.area = { k: 'tide', cells: Ar.tideCells(h, Mp.W, Mp.H) };
+  if (id === 'nayruX') e.area = { k: 'gust', cells: Ar.gustCells(e, h, Mp.W, Mp.H) };
+  if (id === 'lunaX') { e.area = { k: 'tremor', cells: Ar.tremorCells(h, Mp.W, Mp.H) }; e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; }
+  Hud.R();
+}
+// Sala da Fênix: o Arco 2 com as minibosses derrotadas. A cena de entrada só toca nas telas "cena-...". Devolve a Fênix.
+function naFenix() { naIlha(); avanca(4); derrotaMinis(); Mp.enter(sala('boss'), 'w'); if (!cena.startsWith('cena-')) Cut.skipCutscene(); return G().es[0]; }
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
@@ -60,43 +92,132 @@ const CENAS = {
   'titulo-arcade': () => aba('arcade'),
   'titulo-arcade-viagem': () => { S.newGame(classe); exemplo(); avanca(3); Mn.exitToTitle(); },
   'titulo-historia': () => aba('historia'),
-  'titulo-historia-andamento': () => { St.startArc(classe); exemplo(); avanca(4); Mn.exitToTitle(); },
-  'titulo-historia-caiu': () => { St.startArc(classe); avanca(2); C.lose(); botao('Tela inicial').click(); },
-  'titulo-historia-concluido': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
+  'titulo-historia-andamento': () => { comeca(); exemplo(); avanca(4); Mn.exitToTitle(); },
+  'titulo-historia-caiu': () => { comeca(); avanca(2); C.lose(); botao('Tela inicial').click(); },
+  'titulo-historia-concluido': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
-  'miniboss': () => { St.startArc(classe); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
-  'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); },
+  'miniboss': () => { comeca(); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
+  'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-8': () => { noAndar(8); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-12': () => { noAndar(12); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-20': () => { noAndar(20); Mp.enter(sala('boss'), 'w'); },
+  // A ilha no Arcade: andares 21 a 40.
+  'andar-21': () => { noAndar(21); Mp.enter(sala('fight'), 'w'); },
+  'chefe-andar-21': () => { noAndar(21); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-24': () => { noAndar(24); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-28': () => { noAndar(28); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-40': () => { noAndar(40); Mp.enter(sala('boss'), 'w'); },
+  'ciclo-fenix': () => { noAndar(24); venceChefe(); },
   'midna-jato': () => { comMini('midna').warn = 'jet'; Hud.R(); },
   'luna-terra': () => { const e = comMini('luna'); e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; Hud.R(); },
   'bloqueado': () => { const e = comMini('nayru'); e.x = e.vx = G().h.x + 1; G().blocked = true; G().mvLeft = 0; Hud.R(); },
-  'porta-trancada': () => { St.startArc(classe); exemplo(); avanca(4); derrotaMinis(1); Mp.enter(antessala(), 'w'); const g = G(), h = g.h, d = g.doors.find((x) => x.dx === 1); g.es.length = 0; h.x = h.vx = d.x - 1; h.y = h.vy = d.y; C.step(1, 0); },
+  'porta-trancada': () => { comeca(); exemplo(); avanca(4); derrotaMinis(1); Mp.enter(antessala(), 'w'); const g = G(), h = g.h, d = g.doors.find((x) => x.dx === 1); g.es.length = 0; h.x = h.vx = d.x - 1; h.y = h.vy = d.y; C.step(1, 0); },
   'menu-status': () => { S.newGame(classe); exemplo(); Mn.openMenu(); },
   'menu-mensagens': () => { S.newGame(classe); exemplo(); avanca(2); Mn.openMenu(); botao('Mensagens').click(); },
-  'menu-mapa': () => { St.startArc(classe); avanca(5); Mn.openMenu(); botao('Mapa').click(); },
+  'menu-mapa': () => { comeca(); avanca(5); Mn.openMenu(); botao('Mapa').click(); },
+  'mapa': () => { comeca(); avanca(5); Mn.openMap(); },
+  'mapa-arcade': () => { S.newGame(classe); exemplo(); avanca(3); Mn.openMap(); },
   'equipamentos': () => { S.newGame(classe); exemplo(); Mn.openEq(); },
   'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
+  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); Sh.sellList(); },
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
+  // Fase 6.5: subclasses. A escolha abre no nível 9; depois dela, a mão ganha o quarto espaço.
+  // Marcas no tabuleiro e estados (Fase 6.5). Dados de exemplo: as regras ainda não estão no jogo.
+  'estados': () => {
+    S.newGame('archer'); exemplo(); comSub(); Mp.enter(sala('fight'), 'w');
+    const g = G(), h = g.h, poe = (id, x, y, extra) => { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; Object.assign(e, extra); g.es.push(e); };
+    g.es.length = 0; g.obs.clear(); g.spk.clear(); h.x = h.vx = 1; h.y = h.vy = 2;
+    poe('marujo', 3, 0, { burn: { dmg: 2, turns: 3 } }); poe('craca', 4, 0, { bleed: { dmg: 2, turns: 3 } }); poe('canh', 5, 0, { blind: 2 });
+    poe('marujo', 3, 2, { root: 2 }); poe('craca', 4, 2, { stun: 1, stunK: 'stun' }); poe('marujo', 5, 2, { stun: 1, stunK: 'ice' });
+    poe('craca', 3, 4, { mark: 3, slow: { pct: 50, turns: 2 } }); poe('marujo', 5, 4, { burn: { dmg: 2, turns: 2 }, bleed: { dmg: 2, turns: 1 }, blind: 1 });
+    g.pet = { n: 'Lobo', s: 'lobo', x: 2, y: 3, vx: 2, vy: 3, hp: 11, max: 15 };
+    g.traps = [{ k: 'caca', x: 0, y: 0 }, { k: 'fumaca', x: 1, y: 0 }, { k: 'espinhos', x: 0, y: 1 }, { k: 'rede', x: 1, y: 1 }];
+    g.zones = [{ k: 'fire', x: 0, y: 3, t: 2 }, { k: 'fire', x: 0, y: 4, t: 2 }, { k: 'fire', x: 1, y: 4, t: 2 }, { k: 'holy', x: 4, y: 3, t: 3 }, { k: 'holy', x: 4, y: 4, t: 3 }, { k: 'holy', x: 3, y: 3, t: 3 }];
+    Hud.R();
+  },
+  'carrossel': () => aba('arcade'),
+  'carrossel-bloqueada': () => { aba('arcade'); window.shiftClass(3); },
+  'subclasse': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); },
+  'subclasse-escolhida': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); document.querySelector('#m .subOpt').click(); },
+  'mao-sub': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'mao-sub-aberta': () => { S.newGame(classe); exemplo(); comSub(); Mp.enter(sala('fight'), 'w'); },
+  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); Dk.toggleDeck(); },
+  'menu-status-sub': () => { S.newGame(classe); exemplo(); comSub(); Mn.openMenu(); },
+  // Herói com a subclasse e a mão cheia de cartas dela, numa luta (o Caçador entra com o lobo).
+  'luta-sub': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); },
+  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Dk.toggleDeck(); },
+  // Efeitos de carta valendo agora, em etiquetas sobre o tabuleiro (aqui, um Bárbaro ferido com várias cartas usadas).
+  'efeitos-ativos': () => { S.newGame('warrior'); exemplo(); comSub(0); Mp.enter(sala('fight'), 'w'); const g = G(); g.h.hp = Math.ceil(g.h.max * 0.4); g.tb.leech = 0.5; g.tb.atk = 3; g.tb.pierce = true; g.pb.takeMore = 2; g.pb.thick = 1; g.cardArmor = 2; Hud.R(); },
+  // Prévia de uma carta em área: o Golpe Circular do Templário acende as 8 casas em volta antes de confirmar.
+  'previa-area': () => { S.newGame('warrior'); exemplo(); comSub(1); const g = G(); g.own.push('golpe_circular'); g.hand.skills[2] = 'golpe_circular'; Mp.enter(sala('fight'), 'w'); g.cardSel = 2; g.skillPreview = true; Hud.R(); },
+  'previa-area-arqueiro': () => previa('archer', 1, 'chuva_flechas'),
+  'previa-area-mago': () => previa('mage', 0, 'parede_fogo'),
+  // Cartas de equipamento das faixas mais altas na mão.
+  'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('polvora', 1); Dk.toggleDeck(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },
-  'ciclo-dobroes': () => { S.newGame(classe); exemplo(); G().cy = 1; venceChefe(); },
-  'caiu': () => { St.startArc(classe); avanca(2); C.lose(); },
-  'arco': () => { St.startArc(classe); exemplo(); derrotaMinis(); venceChefe(); },
+  'ciclo-vesbend': () => { noAndar(4); venceChefe(); },
+  'ciclo-dobroes': () => { noAndar(8); G().inv.push(I.ITEMS.find((i) => i.tier === 'epico')); venceChefe(); },
+  'caiu': () => { comeca(); avanca(2); C.lose(); },
+  'arco': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); },
   'ranking': () => { aba('arcade'); Rk.openRanking(); },
-  'cena-abertura': () => { St.resetStory(); St.startArc(classe); },
-  'cena-midna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-midna'); },
-  'cena-nayru': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-nayru'); },
-  'cena-luna': () => { S.newGame(classe); exemplo(); Mp.enter(sala('mini'), 'w'); Cut.playCutscene('mini-luna'); },
-  'cena-vesbend': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
+  'cena-abertura': () => { comeca(); },
+  'cena-midna': () => { comMini('midna'); Cut.playCutscene('mini-midna'); },
+  'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
+  'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
+  'cena-vesbend': () => { noAndar(4); Mp.enter(sala('boss'), 'w'); },
+  'cena-ilha': () => naIlha(),
+  'cena-midna-xablau': () => { naIlha(); Mp.enter(Object.keys(G().rooms).find((x) => G().rooms[x].mini === 'midnaX'), 'w'); },
+  'cena-nayru-xablau': () => { naIlha(); Mp.enter(Object.keys(G().rooms).find((x) => G().rooms[x].mini === 'nayruX'), 'w'); },
+  'cena-luna-xablau': () => { naIlha(); Mp.enter(Object.keys(G().rooms).find((x) => G().rooms[x].mini === 'lunaX'), 'w'); },
+  // Salas do História para ver o tema da maldição na seção "Maldição do navio" (o nível vem do Ateliê, por setTema).
+  'tema-combate': () => { comeca(); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'tema-chefe': () => { comeca(); exemplo(); derrotaMinis(); Mp.enter(sala('boss'), 'w'); },
+  'tema-livre': () => { comeca(); exemplo(); avanca(1); },
+  // A ilha (Fase 5A): o Arco 2 de verdade.
+  'ilha-combate': () => { naIlha(); Mp.enter(sala('fight'), 'w'); },
+  'ilha-loja': () => { naIlha(); const k = Object.keys(G().rooms).find((x) => G().rooms[x].t === 'shop' && !G().rooms[x].lock); Mp.enter(k, 'w'); },
+  'ilha-loja-aberta': () => { naIlha(); const k = Object.keys(G().rooms).find((x) => G().rooms[x].t === 'shop' && !G().rooms[x].lock); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
+  'ilha-descanso': () => { naIlha(); Mp.enter(sala('rest'), 'w'); },
+  'ilha-livre': () => { naIlha(); avanca(1); },
+  'ilha-mapa': () => { naIlha(); avanca(5); derrotaMinis(1); Mn.openMap(); },
+  'ilha-titulo': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
+  'ilha-caiu': () => { naIlha(); avanca(2); C.lose(); },
+  // A Fênix (Fase 5B): a sala da chefe de verdade, com as três minibosses derrotadas.
+  'cena-fenix': () => { naFenix(); },
+  'cena-sub-barbaro': () => { S.newGame('warrior'); exemplo(); comSub(0); },
+  'cena-sub-templario': () => { S.newGame('warrior'); exemplo(); comSub(1); },
+  'cena-sub-cacador': () => { S.newGame('archer'); exemplo(); comSub(0); },
+  'cena-sub-patrulheiro': () => { S.newGame('archer'); exemplo(); comSub(1); },
+  'cena-sub-fogo': () => { S.newGame('mage'); exemplo(); comSub(0); },
+  'cena-sub-gelo': () => { S.newGame('mage'); exemplo(); comSub(1); },
+  'fenix-luta': () => { naFenix(); },
+  'fenix-voo': async () => { naFenix(); C.wait(); await new Promise((r) => setTimeout(r, 1600)); },
+  'fenix-selo': async () => { const e = naFenix(); e.hp = Math.floor(e.max / 2); (await import('/js/fenix.js')).fenixGate(); },
+  'fenix-final': async () => { const e = naFenix(); e.hp = Math.floor(e.max / 4); e.sealArmed = false; (await import('/js/fenix.js')).fenixGate(); },
+  'retrato': () => { naFenix(); const o = G().rooms[G().cur].o, h = G().h; h.x = h.vx = o.x - 1; h.y = h.vy = o.y; G().face = [1, 0]; C.atkA(); },
+  'xablau-mare': () => comXablau('midnaX'),
+  'xablau-rajada': () => comXablau('nayruX'),
+  'xablau-tremor': () => comXablau('lunaX'),
+  'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };
 
 let erro = null;
 try {
-  (CENAS[cena] || CENAS['titulo-arcade'])();
+  await (CENAS[cena] || CENAS['titulo-arcade'])();
   // Só as telas "cena-..." mostram a cena de introdução; nas outras ela é pulada, para a tela pedida aparecer.
   if (!cena.startsWith('cena-')) Cut.skipCutscene();
 } catch (e) { erro = e.message; console.error(e); }
+
+// Maldição do navio e queimada da ilha: o Ateliê pode fixar o nível (0 a 1) e o lugar (1 = navio, 2 = ilha) da sala mostrada. `capturaTema` redesenha na hora
+// e devolve a imagem do tabuleiro, para a comparação lado a lado.
+const Rn = await import('/js/render.js');
+const lugarDe = (lugar) => (lugar == null ? null : Number(lugar));
+window.setTema = (nivel, lugar) => Rn.setThemePreview(nivel, lugarDe(lugar));
+window.capturaTema = (nivel, lugar) => { Rn.setThemePreview(nivel, lugarDe(lugar)); Rn.draw(); return document.querySelector('#b').toDataURL(); };
+if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')), lugarDe(params.get('lugar')));
 
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {
@@ -104,7 +225,7 @@ function resumo() {
   if (!g) return { 'Nick': localStorage.getItem('shipdeadNick') || '(nenhum)', 'Viagem': 'nenhuma em andamento na tela' };
   const h = g.h, nomes = (lista) => lista.map((x) => x.n).join(', ') || 'nada';
   return {
-    'Modo': g.mode === 'historia' ? `História, arco ${g.arc}` : `Arcade, ciclo ${g.cy + 1}`,
+    'Modo': g.mode === 'historia' ? `História, arco ${g.arc}` : `Arcade, andar ${g.cy + 1}`,
     'Classe': h.n,
     'Nível': `${h.level} (${h.xp}/${h.xpNext} de experiência)`,
     'Vida e mana': `${h.hp}/${h.max} · ${h.mp}/${h.maxMp}`,

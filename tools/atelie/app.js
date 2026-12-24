@@ -108,7 +108,7 @@ function desenhaProvador() {
   destino.width = destino.height = J.HERO_BODY.length;
   destino.getContext('2d').drawImage(J.heroSprite({ classId: $('#provClasse').value, eq }), 0, 0);
   const camadas = [['Corpo', J.HERO_BODY], ['Bota', J.HERO_BOOTS], ['Armadura', J.HERO_ARMOR], ['Amuleto', J.HERO_AMULET], ['Escudo (só Guerreiro)', J.HERO_SHIELD], ['Capacete', J.HERO_HELMET],
-    ...Object.entries(J.HERO_WEAPONS).map(([k, v]) => ['Arma: ' + k, v])];
+    ...Object.entries(J.HERO_WEAPONS).map(([k, v]) => ['Arma: ' + k, v]), ...Object.entries(J.HERO_GEAR).map(([k, v]) => ['Item por classe: ' + k, v])];
   $('#provCamadas').replaceChildren(...camadas.map(([nome, linhas]) => {
     const c = tela(40, linhas); c.title = nome; c.setAttribute('aria-label', 'Camada ' + nome);
     return palco(c);
@@ -130,6 +130,12 @@ function montaCenario() {
     ['barril', 'Barril', 'Obstáculo das salas.'], ['mercador', 'Lojista Espectral', 'Vende itens e poções na loja.'],
     ['rede', 'Redes', 'Descanso: recupera 60% da vida, uma vez.'], ['redeU', 'Redes usadas', 'Como as redes ficam depois do descanso.'],
     ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
+    ['bolaFogo', 'Bola de fogo', 'Projétil da Salamandra.'],
+    ['mascate', 'Mascate da Mata', 'Loja da ilha.'], ['fogueira', 'Fogueira', 'Descanso da ilha.'], ['fogueiraU', 'Fogueira apagada', 'Depois do descanso.'], ['arvore', 'Árvore', 'Obstáculo da ilha, no lugar do barril.'], ['arvoreF1', 'Árvore começando a queimar', 'A partir de um terço da queimada.'], ['arvoreF2', 'Árvore em chamas', 'A partir de dois terços.'], ['arvoreF3', 'Árvore carbonizada', 'No fim da ilha, a partir de 90%.'],
+    ['minsay', 'Feiticeira Minsay', 'A chefe da ilha antes de se transformar na Fênix. Ainda sem uso no jogo.'], ['pena', 'Pena da Fênix', 'O amuleto épico da Fênix e a pena que cai no chão. Ainda sem uso no jogo.'],
+    ['fenix', 'Fênix', 'A chefe final, em 32×32: ocupa 4 casas. Ainda sem uso no jogo.'],
+    ['retrato', 'Retrato do Capitão', 'O objeto mágico da sala da Fênix, sobre um cavalete. Ainda sem uso no jogo.'],
+    ['pocaoVida', 'Poção de Vida', 'Ícone do painel e da loja.'], ['pocaoMana', 'Poção de Mana', 'O mesmo frasco, com o líquido azul.'],
     ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
   ];
   $('#cenarioLista').replaceChildren(...itens.map(([id, nome, desc]) => el('article', { class: 'ficha' },
@@ -157,14 +163,35 @@ function montaItens() {
 }
 
 function montaCartas() {
+  const FAIXA = { inicial: 'inicial', intermediario: 'intermediário', forte: 'forte', epico: 'épico' };
   const ficha = ([id, c]) => el('article', { class: 'ficha' },
     el('div', { class: 'topo' }, el('span', { class: 'mono', text: c.ic, style: 'font-size:26px;color:var(--ac)' }),
       el('div', {}, el('div', { class: 'nome', text: c.n }), el('small', { class: 'mono', text: id }))),
-    el('span', { class: 'selo f' + (c.rar || 1), text: RARIDADE[c.rar] + (c.cost != null ? ` · ${c.cost} MP` : '') + (c.cls ? ` · ${J.CLASSES[c.cls].n}` : '') }),
-    c.t === 'equip' ? el('p', {}, el('b', { text: 'Pró: ' }), c.pro, el('br'), el('b', { text: 'Contra: ' }), c.con) : el('p', { text: c.desc }));
-  const todas = Object.entries(J.CARDS);
-  $('#cartasHabilidade').replaceChildren(...todas.filter(([, c]) => c.t === 'skill' && !c.cls).map(ficha));
-  $('#cartasEquip').replaceChildren(...todas.filter(([, c]) => c.t === 'equip').map(ficha));
+    c.t === 'equip' ? el('span', { class: 'selo faixa-' + c.tier, text: FAIXA[c.tier] })
+      : el('span', { class: 'selo f' + (c.rar || 1), text: (c.main ? 'principal' : RARIDADE[c.rar]) + (c.cost != null ? ` · ${c.cost} MP` : '') + (c.cls ? ` · ${J.CLASSES[c.cls].n}` : '') }),
+    c.t === 'equip' ? el('p', {}, el('b', { text: 'Bônus: ' }), c.pro, el('br'), el('b', { text: 'Penitência: ' }), c.con) : el('p', { text: c.desc }));
+  // Um título que ocupa a largura toda da grade, com uma linha de explicação opcional.
+  const titulo = (texto, nota) => el('div', { style: 'grid-column:1/-1;margin-top:10px' }, el('h4', { text: texto, style: 'margin:0 0 2px;color:var(--ac)' }), nota ? el('small', { class: 'mu', text: nota }) : '');
+  const todas = Object.entries(J.CARDS), blocos = [];
+  // Habilidades: por classe aberta, as cartas base (a principal é a carta de classe) e depois cada subclasse.
+  for (const cls of J.OPEN_CLASSES) {
+    const C = J.CLASSES[cls];
+    blocos.push(titulo(`${C.n} · base`, `Principal: ${C.skill} (${C.skillCost} MP), sempre na mão. As outras são achadas no chão.`));
+    blocos.push(...todas.filter(([, c]) => c.of === cls).map(ficha));
+    for (const [sid, sub] of Object.entries(J.SUBS).filter(([, x]) => x.cls === cls)) {
+      blocos.push(titulo(`${C.n} · ${sub.n}`, `${sub.style} Passiva, ${sub.passive.n}: ${sub.passive.desc}`));
+      const dela = todas.filter(([, c]) => c.sub === sid);
+      blocos.push(...dela.filter(([, c]) => c.main).map(ficha), ...dela.filter(([, c]) => !c.main).sort((a, b) => a[1].rar - b[1].rar).map(ficha));
+    }
+  }
+  $('#cartasHabilidade').replaceChildren(...blocos);
+  // Equipamentos: por faixa.
+  const eq = [];
+  for (const [faixa, nome] of Object.entries(FAIXA)) {
+    const dela = todas.filter(([, c]) => c.t === 'equip' && c.tier === faixa);
+    eq.push(titulo(`Faixa ${nome} (${dela.length})`), ...dela.map(ficha));
+  }
+  $('#cartasEquip').replaceChildren(...eq);
   $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
 }
 
@@ -184,14 +211,53 @@ function montaValidacao() {
     el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
-  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, [m1, m2] = J.FLR[0];
+  // Palco: o Guerreiro, um Marujo e os desenhos em validação, sobre o piso, em fileiras de 7.
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = J.SANE.floor;
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  const fileiras = Math.ceil(fila.length / POR_FILEIRA);
+  cv.width = (POR_FILEIRA + 1) * C; cv.height = fileiras * 2 * C;
   cx.imageSmoothingEnabled = false;
-  for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) for (let r = 0; r < 2; r++) {
+  for (let y = 0; y < fileiras * 2; y++) for (let x = 0; x < POR_FILEIRA + 1; x++) for (let r = 0; r < 2; r++) {
     cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2);
   }
-  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
-  fila.forEach((img, i) => { const x = (i + 1) * C + (i > 1 ? C / 2 : 0); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, 24 + 41, 28, 5); cx.drawImage(img, x, 24, 48, 48); });
+  fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; const s = 48 * img.width / 16; // desenho maior que 16×16 (a Fênix de 32×32) ocupa mais de uma casa
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, s - 20, 5); cx.drawImage(img, x, s > 48 ? y - 24 : y, s, s); });
+}
+
+// ---------- Maldição do navio (Fase 4) e queimada da ilha (Fase 5A): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
+// O tema fica em public/js/theme.js; a moldura expõe setTema(nível, lugar) e capturaTema(nível, lugar) (ver tools/atelie/cena.js).
+const TEMAS = [
+  { id: 'tema', lugar: 1, pontos: [[0, '0% · navio são'], [0.25, '25%'], [0.5, '50% · névoa leve'], [0.75, '75% · névoa forte e aura'], [1, '100% · sala do chefe']] },
+  { id: 'ilha', lugar: 2, pontos: [[0, '0% · ilha sã'], [0.25, '25%'], [0.5, '50% · fumaça e brasas'], [0.75, '75% · fogo forte e cinzas'], [1, '100% · santuário']] },
+];
+function montaTemas() { TEMAS.forEach(montaTema); }
+function montaTema({ id, lugar, pontos }) {
+  const q = (nome) => $('#' + id + nome);
+  q('Classe').replaceChildren(...J.CLASS_IDS.map((c) => el('option', { value: c, text: J.CLASSES[c].n })));
+  q('Classe').value = 'warrior';
+  const endereco = () => `cena?cena=${encodeURIComponent(q('Cena').value)}&classe=${encodeURIComponent(q('Classe').value)}&t=${Date.now()}`;
+  const nivel = () => Number(q('Nivel').value) / 100;
+  // Comparação: uma moldura escondida monta a sala uma vez e é fotografada nos cinco níveis (assim a sala é a mesma).
+  function comparacao() {
+    const faixa = q('Faixa'), f = el('iframe', { title: 'Sala usada na comparação', style: 'position:fixed;left:-3000px;top:0;width:375px;height:700px;border:0' });
+    faixa.replaceChildren(el('p', { class: 'mu', text: 'Montando a comparação…' }));
+    const pronto = (e) => {
+      if (e.source !== f.contentWindow || !e.data || e.data.tipo !== 'atelie-cena') return;
+      removeEventListener('message', pronto);
+      faixa.replaceChildren(...pontos.map(([n, nome]) => el('figure', {}, el('figcaption', { text: nome }), el('img', { src: f.contentWindow.capturaTema(n, lugar), alt: 'Tabuleiro em ' + nome }))));
+      f.remove();
+    };
+    addEventListener('message', pronto);
+    f.src = endereco();
+    document.body.appendChild(f);
+  }
+  const quadro = q('Quadro');
+  const aplica = () => { q('Valor').textContent = Math.round(nivel() * 100) + '%'; if (quadro.contentWindow && quadro.contentWindow.setTema) quadro.contentWindow.setTema(nivel(), lugar); };
+  const abre = () => { quadro.src = endereco() + '&tema=' + nivel() + '&lugar=' + lugar; comparacao(); };
+  q('Nivel').addEventListener('input', aplica);
+  for (const nome of ['Classe', 'Cena']) q(nome).addEventListener('change', abre);
+  abre();
 }
 
 // ---------- Cenas: as cenas de introdução e de transição, tocadas a partir das folhas de quadros do jogo ----------
@@ -232,16 +298,45 @@ const TELAS = [
   ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
   ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
   ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
-  ['Em jogo', 'miniboss-arcade', 'Miniboss no Arcade', 'arcade-map.js e render.js', 'genArcadeMap e mmap'],
+  ['Em jogo', 'miniboss-arcade', 'Arcade · chefe do andar (miniboss)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
+  ['Em jogo', 'chefe-andar-8', 'Arcade · andar 8 (Vesbend + 1)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
+  ['Em jogo', 'chefe-andar-12', 'Arcade · andar 12 (os três guardiões)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
+  ['Em jogo', 'chefe-andar-20', 'Arcade · andar 20 (os quatro)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
+  ['Arcade · a ilha', 'andar-21', 'Andar 21 · sala de combate', 'arcade-floors.js e state.js', 'placeOfFloor e placeOf'],
+  ['Arcade · a ilha', 'chefe-andar-21', 'Andar 21 · chefe do andar (XABLAU!!)', 'arcade-floors.js e map.js', 'floorBoss e nextMini'],
+  ['Arcade · a ilha', 'chefe-andar-24', 'Andar 24 · a Fênix', 'arcade-floors.js e map.js', 'fenixGrowth e mk'],
+  ['Arcade · a ilha', 'chefe-andar-28', 'Andar 28 · a Fênix + 1', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
+  ['Arcade · a ilha', 'chefe-andar-40', 'Andar 40 · as quatro', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
+  ['Arcade · a ilha', 'ciclo-fenix', 'Andar concluído · a Fênix', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'mao-sub', 'Mão · quarto espaço com cadeado', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'subclasse', 'Escolha da subclasse', 'screens/subclass.js', 'openSubChoice'],
+  ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
+  ['Subclasses (Fase 6.5)', 'mao-sub-aberta', 'Mão · com a subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'baralho-sub', 'Baralho · com a subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'estados', 'Tabuleiro · lobo, armadilhas, chão marcado e estados', 'render.js', 'drawGroundMarks, stateRow e stateOverlay'],
+  ['Subclasses (Fase 6.5)', 'luta-sub', 'Luta · com a subclasse e as cartas dela', 'cards/*.js e pet.js', 'FX e petEnter'],
+  ['Subclasses (Fase 6.5)', 'baralho-cheio', 'Baralho · todas as cartas da subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'efeitos-ativos', 'Luta · etiquetas dos efeitos ativos', 'effects.js e screens/hud.js', 'heroEffects e R'],
+  ['Subclasses (Fase 6.5)', 'previa-area', 'Luta · prévia de carta em área (Guerreiro)', 'cards/warrior.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'previa-area-arqueiro', 'Luta · prévia de carta em área (Arqueiro)', 'cards/archer.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'previa-area-mago', 'Luta · prévia de carta em área (Mago)', 'cards/mage.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'baralho-epico', 'Baralho · equipamentos épico e forte', 'screens/deck.js e cards.js', 'renderDeck e equipCard'],
+  ['Subclasses (Fase 6.5)', 'menu-status-sub', 'Menu · status com a subclasse', 'screens/menu.js', 'menu'],
   ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
   ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
+  ['Em jogo', 'console-atacou', 'Console · já atacou e já usou a carta', 'screens/console.js', 'draw'],
   ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
+  ['Em jogo', 'mapa', 'Mapa pelo minimapa · História', 'screens/menu.js e render.js', 'openMap e fullMapHTML'],
+  ['Em jogo', 'mapa-arcade', 'Mapa pelo minimapa · Arcade', 'screens/menu.js e render.js', 'openMap e fullMapHTML'],
   ['Em jogo', 'equipamentos', 'Equipamentos', 'screens/shop.js', 'eq'],
   ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
+  ['Em jogo', 'loja-venda', 'Loja · vender itens', 'screens/shop.js', 'sellList e sell'],
   ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
   ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
   ['Cenas', 'cena-abertura', 'Abertura do História', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
@@ -249,10 +344,36 @@ const TELAS = [
   ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-vesbend', 'Entrada do Vesbend', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-fenix', 'Entrada da Fênix', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-sub-barbaro', 'Subclasse · Bárbaro', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-sub-templario', 'Subclasse · Templário', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-sub-cacador', 'Subclasse · Caçador', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-sub-patrulheiro', 'Subclasse · Patrulheiro', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-sub-fogo', 'Subclasse · Mago de Fogo', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-sub-gelo', 'Subclasse · Mago de Gelo', 'screens/subclass.js', 'confirmSub'],
+  ['Cenas', 'cena-ilha', 'Transição para a ilha', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-midna-xablau', 'Entrada da Midna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-nayru-xablau', 'Entrada da Nayru XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
+  ['Cenas', 'cena-luna-xablau', 'Entrada da Luna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
+  ['Arco 2 · a ilha', 'ilha-titulo', 'Inicial · seguir para a ilha', 'screens/title.js e story/run.js', 'renderStoryBlock e needsArrival'],
+  ['Arco 2 · a ilha', 'ilha-combate', 'Sala de combate', 'map.js e story/difficulty.js', 'mk e arcConf'],
+  ['Arco 2 · a ilha', 'xablau-mare', 'Midna XABLAU!! · Maré', 'ai.js e areas.js', 'setArea e tideCells'],
+  ['Arco 2 · a ilha', 'xablau-rajada', 'Nayru XABLAU!! · Rajada', 'ai.js e areas.js', 'setArea e gustCells'],
+  ['Arco 2 · a ilha', 'xablau-tremor', 'Luna XABLAU!! · Tremor', 'ai.js e areas.js', 'burrow e tremorCells'],
+  ['Arco 2 · a ilha', 'ilha-loja-aberta', 'Loja do Mascate', 'screens/shop.js', 'shop'],
+  ['Arco 2 · a ilha', 'ilha-descanso', 'Fogueira', 'screens/shop.js', 'interact'],
+  ['Arco 2 · a ilha', 'ilha-mapa', 'Mapa da ilha', 'render.js', 'fullMapHTML'],
+  ['Arco 2 · a ilha', 'fenix-luta', 'Sala da Fênix', 'map.js e ai.js', 'spawn e fenixTurn'],
+  ['Arco 2 · a ilha', 'fenix-voo', 'Fênix · voo e sombra do pouso', 'ai.js', 'takeoff e touchdown'],
+  ['Arco 2 · a ilha', 'fenix-selo', 'Fênix · Selo', 'fenix.js e screens/seal.js', 'fenixGate e openSealPanel'],
+  ['Arco 2 · a ilha', 'fenix-final', 'Fênix · final da história', 'screens/finale.js', 'openFinale'],
+  ['Arco 2 · a ilha', 'retrato', 'Retrato do Capitão', 'screens/shop.js', 'interact'],
+  ['Arco 2 · a ilha', 'ilha-caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
   ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
-  ['Fim de sala e de viagem', 'ciclo', 'Ciclo concluído', 'combat.js', 'cycleDone'],
-  ['Fim de sala e de viagem', 'ciclo-dobroes', 'Ciclo concluído · dobrões', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Fim de sala e de viagem', 'ciclo', 'Andar concluído · miniboss', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Fim de sala e de viagem', 'ciclo-vesbend', 'Andar concluído · Vesbend', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Fim de sala e de viagem', 'ciclo-dobroes', 'Andar concluído · dobrões', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
   ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
 ].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
@@ -336,9 +457,9 @@ function montaMapas() {
   const sp = (k) => pinta(document.createElement('canvas'), J.SP[k]);
   const h = (id) => copiaDe(10, J.heroSprite({ classId: id, eq: {} }));
   const cenas = [
-    [J.SECN[0], J.FLR[0], [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
-    [J.SECN[1], J.FLR[1], [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
-    [J.SECN[2] + ' e ' + J.RN.boss, J.FLR[2], [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
+    ['Navio são (começo do arco)', J.SANE.floor, [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
+    ['Meio do caminho', J.SANE.floor.map((c, i) => J.mix(c, J.CURSED.floor[i], 0.5)), [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
+    ['Maldição no máximo (' + J.RN.boss + ')', J.CURSED.floor, [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
   ];
   $('#salasLista').replaceChildren(...cenas.map(([nome, piso, atores, barris, espinho]) => {
     const cv = el('canvas', { 'aria-label': 'Amostra de sala: ' + nome });
@@ -361,7 +482,7 @@ function montaMapas() {
 // ---------- Estado da bancada (o trabalho em andamento fica no localStorage do navegador) ----------
 const VAZIO = (n = 16) => Array(n).fill('.'.repeat(n));
 const lado = () => estado.sprite.length; // 16 (tamanho do jogo) ou 10 (rascunhos antigos)
-const ITEM_VAZIO = () => ({ nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
+const ITEM_VAZIO = () => ({ classe: '', visual: null, nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
 let estado = { sprite: VAZIO(), cor: 'k', ferr: 'lapis', nome: '', categoria: 'inimigo', sobre: 'warrior', idSprite: null, item: ITEM_VAZIO(), idItem: null };
 let historico = [];
 const spriteValido = (v) => Array.isArray(v) && (v.length === 10 || v.length === 16) && v.every((l) => typeof l === 'string' && l.length === v.length && /^[.a-zA-Z]+$/.test(l));
@@ -490,7 +611,7 @@ function atualizaItem() {
 function montaBancadaItem() {
   $('#itEfeitos').replaceChildren(...EFEITOS.map((e) => el('label', {}, e.nome, el('input', { id: 'itEf_' + e.id, type: 'number', min: '0', max: '20', step: '1', placeholder: '0' }))));
   const liga = (sel, campo) => $(sel).addEventListener('input', (e) => { estado.item[campo] = e.target.value; atualizaItem(); });
-  liga('#itNome', 'nome'); liga('#itIcone', 'icone'); liga('#itSlot', 'slot'); liga('#itFaixa', 'faixa'); liga('#itPreco', 'preco'); liga('#itNota', 'nota');
+  liga('#itNome', 'nome'); liga('#itIcone', 'icone'); liga('#itSlot', 'slot'); liga('#itFaixa', 'faixa'); liga('#itClasse', 'classe'); liga('#itPreco', 'preco'); liga('#itNota', 'nota');
   for (const e of EFEITOS) $('#itEf_' + e.id).addEventListener('input', (ev) => { const v = Math.max(0, Math.min(20, Math.floor(Number(ev.target.value) || 0))); if (v) estado.item.efeitos[e.id] = v; else delete estado.item.efeitos[e.id]; atualizaItem(); });
   $('#itCopiar').addEventListener('click', () => copia($('#itCodigo'), $('#itEstado')));
   $('#itNovo').addEventListener('click', () => { estado.item = ITEM_VAZIO(); estado.idItem = null; preencheItem(); $('#itEstado').textContent = 'Item novo em branco.'; });
@@ -503,7 +624,7 @@ function montaBancadaItem() {
 }
 function preencheItem() {
   const it = estado.item;
-  $('#itNome').value = it.nome; $('#itIcone').value = it.icone; $('#itSlot').value = it.slot; $('#itFaixa').value = it.faixa; $('#itPreco').value = it.preco; $('#itNota').value = it.nota;
+  $('#itNome').value = it.nome; $('#itIcone').value = it.icone; $('#itSlot').value = it.slot; $('#itFaixa').value = it.faixa; $('#itClasse').value = it.classe || ''; $('#itPreco').value = it.preco; $('#itNota').value = it.nota;
   for (const e of EFEITOS) $('#itEf_' + e.id).value = it.efeitos[e.id] || '';
   atualizaItem();
 }
@@ -542,7 +663,7 @@ async function salvaItem() {
   const it = estado.item;
   if (!it.nome.trim()) { $('#itEstado').textContent = 'Dê um nome ao item antes de salvar.'; $('#itNome').focus(); return; }
   const c = calculaItem();
-  const id = await grava(estado.idItem, { tipo: 'item', nome: it.nome.trim(), icone: it.icone, slot: it.slot, faixa: it.faixa, efeitos: { ...it.efeitos }, preco: c.preco, nota: it.nota, linhas: spriteValido(it.linhas) ? it.linhas.slice() : null }, $('#itEstado'), 'na lista de itens');
+  const id = await grava(estado.idItem, { tipo: 'item', nome: it.nome.trim(), icone: it.icone, slot: it.slot, faixa: it.faixa, ...(it.classe ? { classe: it.classe } : {}), ...(it.visual ? { visual: it.visual } : {}), efeitos: { ...it.efeitos }, preco: c.preco, nota: it.nota, linhas: spriteValido(it.linhas) ? it.linhas.slice() : null }, $('#itEstado'), 'na lista de itens');
   if (id) { estado.idItem = id; guardaEstado(); }
 }
 const efeitosDoRascunho = (d) => EFEITOS.filter((e) => d.efeitos && Number(d.efeitos[e.id]) > 0).map((e) => `+${Number(d.efeitos[e.id])} ${e.nome.toLowerCase()}`).join(', ') || 'sem efeitos';
@@ -561,7 +682,7 @@ function botoesRascunho(id, d, aviso) {
       preencheSprite(); $('#bancada-sprite').scrollIntoView();
     } else if (d.tipo === 'item') {
       const ef = {}; for (const e of EFEITOS) { const v = Math.floor(Number(d.efeitos && d.efeitos[e.id])); if (v > 0) ef[e.id] = Math.min(20, v); }
-      estado.item = { nome: String(d.nome || ''), icone: String(d.icone || '').slice(0, 4), slot: SLOTS[d.slot] ? d.slot : 'w', faixa: FAIXAS[d.faixa] ? d.faixa : 'inicial', efeitos: ef,
+      estado.item = { classe: J.OPEN_CLASSES.includes(d.classe) ? d.classe : '', visual: d.visual || null, nome: String(d.nome || ''), icone: String(d.icone || '').slice(0, 4), slot: SLOTS[d.slot] ? d.slot : 'w', faixa: FAIXAS[d.faixa] ? d.faixa : 'inicial', efeitos: ef,
         preco: Number.isFinite(Number(d.preco)) ? String(Number(d.preco)) : '', nota: String(d.nota || ''), linhas: spriteValido(d.linhas) ? d.linhas.slice() : null };
       estado.idItem = id; preencheItem(); $('#bancada-item').scrollIntoView();
     }
@@ -586,7 +707,7 @@ function fichaItem(id, d) {
     el('div', { class: 'topo' }, iconeItem(d, 60),
       el('div', {}, el('div', { class: 'nome', text: String(d.nome || 'sem nome').slice(0, 40) }),
         el('span', { class: 'selo faixa-' + (FAIXAS[d.faixa] ? d.faixa : 'inicial'), text: FAIXAS[d.faixa] || 'Inicial' }), noJogo ? el('span', { class: 'selo', text: 'já no jogo' }) : null)),
-    el('p', {}, el('b', { text: efeitosDoRascunho(d) }), ` · ${Number(d.preco) || 0} dobrões`),
+    el('p', {}, el('b', { text: efeitosDoRascunho(d) }), ` · ${Number(d.preco) || 0} dobrões · ${d.classe ? J.CLASSES[d.classe].n : 'todas as classes'}`),
     d.nota ? el('p', { class: 'mu', text: String(d.nota).slice(0, 200) }) : null,
     botoesRascunho(id, d, $('#itensEstado')));
 }
@@ -639,7 +760,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

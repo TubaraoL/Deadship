@@ -69,6 +69,8 @@ test('crítico só com 20 num D20, dobra o dano e tem teto contra chefe', async 
   // contra chefe, o golpe crítico não passa de 40% da vida máxima dele
   const boss = { boss: 1, max: 64 };
   assert.equal(basicDamage(5, crit, rollDefense(12, faces(3)), 0, R, boss), Math.floor(64 * R.critBossCapPct / 100));
+  // o mesmo teto protege os minibosses
+  assert.equal(basicDamage(5, crit, rollDefense(12, faces(3)), 0, R, { mini: 1, max: 40 }), Math.floor(40 * R.critBossCapPct / 100));
   assert.equal(basicDamage(5, crit, rollDefense(12, faces(3)), 0, R, { max: 64 }), 44);
 });
 

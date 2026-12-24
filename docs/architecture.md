@@ -5,11 +5,11 @@
 
 ## Direção visual aplicada
 
-- **Movimento de design:** pixel art de aventura pirata com interface de console retrô.
+- **Movimento de design:** pixel art de aventura pirata com a interface de um portátil fantasma, amaldiçoado e retrô.
 - **Princípios:** preservar a identidade da HUD original; manter pixels nítidos; priorizar legibilidade em telas móveis; comunicar alcance, risco e recursos por cor e forma.
-- **Cores:** azul-marinho e carvão para o mar e fundos; madeira e dourado para controles e molduras; ciano para mana/alcance; verde para movimento e vida; vermelho para ameaças.
+- **Cores:** casco e janelas em roxo escuro, magia em azul claro forte e branco; mana em azul, vida em lilás (rosa quando está baixa), movimento em verde-água, ataque em roxo vivo e vermelho para ameaças. Dourado só em dobrões e raridade.
 - **Composição:** Canvas central para o tabuleiro, HUD compacta no topo e console de controles/cartas ancorado embaixo, adaptados a toque e teclado. O placar abre pelo menu e pela tela inicial. O layout é pensado para celular em pé (retrato).
-- **Elementos de assinatura:** molduras de madeira e metal, brilho ciano de interface assombrada e sprites modulares em pixel art; cada entrada no ranking reutiliza o sprite da classe escolhida.
+- **Elementos de assinatura:** console em pixel art com chamas fantasmas, rachaduras de energia e o fantasminha pirata; molduras de 9 partes nas janelas e cartas; fantasma escorrendo na borda da gaveta; sprites modulares. Cada entrada no ranking reutiliza o sprite da classe escolhida.
 - **Interação e animação:** entradas diretas por toque/teclado, gestos para câmera/carrossel e animações curtas em passos discretos para manter a leitura pixelada.
 - **Tipografia:** Press Start 2P para títulos/controles e fonte monoespaçada de sistema para texto funcional, com fallback local.
 - **Essência da marca:** uma incursão tática, compacta e assombrada por um navio pirata; personalidade aventureira, áspera e lúdica.
@@ -34,6 +34,7 @@ Navegador / app instalado (PWA)
 |---|---|
 | `public/index.html` | Só a marcação da página: painel, tabuleiro, console de controles e a gaveta do baralho |
 | `public/css/game.css` | Estilo do jogo |
+| `public/css/hud.css`, `public/css/hud/` | A aparência da HUD, que entra depois de `game.css`, e as peças dela em PNG, geradas por `tools/hud/hud.mjs` |
 | `public/js/` | O jogo, em módulos ES carregados direto pelo navegador (ver "Módulos do jogo") |
 | `public/manifest.webmanifest`, `public/icons/` | Manifesto do PWA (tela cheia, retrato, cores e ícones 192/512/maskable) |
 | `public/sw.js` | Service worker: guarda o jogo e a fonte para abrir offline; `/api` sempre vai à rede |
@@ -58,12 +59,23 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`). A lista de itens e seus ícones ficam em `item-list.js`, **gerado** a partir do Ateliê. As sequências de cenas e os textos ficam em `cutscenes.js`; os quadros de cada cena, em `scene-list.js`, **gerado** por `npm run cenas:jogo` junto com as folhas de quadros de `public/cenas/` |
 | `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
 | `state.js`, `save.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho |
-| `map.js`, `arcade-map.js` | Inimigos de cada sala, entrada nas salas e portas (inclui a porta trancada); o sorteio do mapa do Arcade fica em `arcade-map.js`, como função pura, e escolhe a sala lateral do miniboss |
+| `map.js`, `arcade-map.js`, `arcade-floors.js` | Inimigos de cada sala, entrada nas salas e portas (inclui a porta trancada); o sorteio do mapa de um andar do Arcade fica em `arcade-map.js` e a regra de quem é o chefe de cada andar e com que força ele vem, em `arcade-floors.js`, os dois como funções puras |
+| `theme.js` | Tema do tabuleiro: as cores e os efeitos do cenário para um nível de maldição de 0 a 1 (funções puras). `render.js` aplica o tema da sala atual |
+| `areas.js` | Ataques em área das minibosses XABLAU!!: que casas cada um marca no chão (funções puras). |
+| `seal.js` | Regra do Selo da Fênix: sorteio do enigma dos dados e conferência da resposta (funções puras). |
+| `fenix.js` | A luta da Fênix fora dos turnos: abre o Selo na metade da vida dela e o final da história aos 25%. Os turnos dela ficam em `ai.js`. |
+| `screens/seal.js` | Painel do Selo, que ocupa o lugar do console: os seis dados D12, a rolagem da entrada e as tentativas. |
+| `screens/finale.js` | Final da história: a tela preta, a pergunta de Dorma e o "Continua marujo....". |
 | `dice.js` | Regras de dados do combate, como funções puras: rolagem de ataque, defesa, dano, contra-ataque, redução de skill e Esquiva |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
+| `status.js`, `effects.js` | Estados das cartas nos inimigos, armadilhas e chão marcado (Fase 6.5). `status.js` tem as regras puras, com testes; `effects.js` as aplica ao estado, à tela e ao registro. |
+| `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
+| `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
+| `screens/subclass.js`, `data/subclasses.js` | A janela de escolha da subclasse e os dados das seis subclasses. |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
 | `story/` | Modo História: sorteio do mapa do arco, com os minibosses e a popa fixa (`map.js`), dificuldade por tier e força dos minibosses (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
+| `screens/console.js`, `art/hud-atlas.js` | O console: monta o desenho num canvas a partir da folha `css/hud/console.png`, com os botões transparentes por cima, e cuida do X, do Y e do fantasminha. O atlas é gerado e diz onde está cada peça |
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
 | `util.js` | Utilidades sem estado |
 
@@ -118,6 +130,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 | `npm run dev` | Jogo e API em http://localhost:3000 (sem `DATABASE_URL`, o ranking responde 503). Os arquivos saem sem cache, para toda edição aparecer ao recarregar |
 | `npm test` | Testes; o de integração só roda com `DATABASE_URL` e grava Nicks de teste nesse banco |
 | `npm run typecheck` | Verificação de tipos |
+| `npm run balancear -- classe todas` | Notas de balanceamento, jogando o jogo de verdade sem navegador (`tools/balanceamento/`, guias em `docs/guias/`) |
 | `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |
 | `npm run atelie:itens` | Leva a lista de itens do Ateliê para o jogo: gera `public/js/data/item-list.js` |
 

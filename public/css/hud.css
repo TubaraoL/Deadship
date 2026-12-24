@@ -1,0 +1,81 @@
+/* HUD amaldiçoada: um portátil fantasma em pixel art. Entra depois de game.css e só muda a aparência; as medidas do tabuleiro ficam.
+   As molduras são imagens de 24×24 pixels de arte (tools/hud/hud.mjs), com bordas de 8, e cada pixel vale 2 na tela. */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
+ --roxo:#6a3fc4;--lilas:#bb97ff;--azul:#1fa3f5;--gelo:#b4f1ff;--agua:#62efcb;--noite:#080412}
+body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%) no-repeat}
+.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,#modeBlock,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
+.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,#modeBlock,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
+
+/* ---- topo ---- */
+#hud{margin-bottom:6px}
+.hp{height:26px;box-sizing:border-box;border-width:6px;border-image:url(hud/campo.png) 4 fill/8px}
+.hp i{inset:-1px auto -1px -1px;background:repeating-linear-gradient(90deg,transparent 0 6px,#2a0a4a22 6px 8px),linear-gradient(#f2e9ff 0 2px,#b48cf5 2px 6px,#8a55e0 6px 11px,#5b2fa8 11px)}
+.hp.low i{background:repeating-linear-gradient(90deg,transparent 0 6px,#4a0f2a33 6px 8px),linear-gradient(#ffd6e0 0 2px,#ff5d8f 2px 6px,#d22a5c 6px 11px,#8f1c44 11px);animation:hudLow .8s steps(2,end) infinite}
+@keyframes hudLow{50%{filter:brightness(1.5)}}
+.hp span{text-shadow:1px 1px 0 var(--noite),-1px 1px 0 var(--noite),1px -1px 0 var(--noite),-1px -1px 0 var(--noite),0 2px 0 var(--noite);inset:-4px 0;font-size:9px;letter-spacing:1px}
+.mp{height:22px;box-sizing:border-box;gap:3px;padding:0;border-width:6px;border-image:url(hud/campo.png) 4 fill/8px;margin-top:2px}
+.mp i{margin:-1px 0;background:#15102b;box-shadow:none}
+.mp i.on{background:linear-gradient(#d2f7ff 0 2px,#5fd4ff 2px 4px,#1fa3f5 4px 7px,#1466b8 7px);box-shadow:none}
+@keyframes mpUse{0%{background:#fff}50%{background:#15102b}}@keyframes mpBad{0%{background:#ff4f78}50%{background:#3a1030}}
+#levelRow{color:var(--gelo);font:8px 'Press Start 2P',monospace}#levelRow b{font-weight:400}
+#xpbar{height:6px;background:#0a0516;border:0;box-shadow:0 0 0 2px var(--bd),0 0 0 3px var(--noite)}#xpbar i{background:linear-gradient(#b4f1ff 0 2px,#1fa3f5 2px)}
+#cyc{color:var(--mu)}#cyc b{color:var(--lilas)}
+#mm{box-sizing:border-box;width:112px;height:60px;border-width:6px;border-image:url(hud/campo.png) 4 fill/8px;background:#1d1238;background-clip:padding-box}#mml{color:var(--mu)}
+@media(max-width:390px){#mm{width:98px;height:53px}}
+#b{border-color:var(--noite);box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd),0 0 0 6px var(--noite),0 0 22px var(--glow,rgba(95,212,255,.45));background:#0a0616}
+#fxs span{border-radius:0!important}
+
+/* ---- barra de ferramentas ---- */
+#tools{position:relative;z-index:2;margin-top:9px;pointer-events:none}#tools>*{pointer-events:auto}
+#menuBtn,#zoomCtl button,#deckClose{border-width:6px;border-image:url(hud/tecla.png) 8 fill/12px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
+#menuBtn:active,#zoomCtl button:active,#deckClose:active{border-image-source:url(hud/teclaBaixa.png);transform:none;box-shadow:none;color:var(--gelo)}
+#menuBtn{padding:0 9px 0 7px}#zoomCtl button{width:34px;padding:0;line-height:1}#zoomCtl button[aria-pressed="true"]{border-image-source:url(hud/magia.png)}
+.quick-slot{border-width:6px;border-image:url(hud/escuro.png) 6 fill/10px;height:34px;min-width:48px;padding:0 2px}.quick-slot strong{color:#fff}
+.quick-slot.pick{border-image-source:url(hud/magia.png);animation:hudPick .6s steps(2,end) infinite}@keyframes hudPick{50%{filter:brightness(1.45)}}
+.coin{width:22px;height:22px;border:0;border-radius:0;box-shadow:none;background:url(hud/moeda.png) 0 0/22px 22px no-repeat;image-rendering:pixelated}#coin{color:#ffe98a;text-shadow:1px 1px 0 var(--noite)}
+/* a barra leva sete coisas: em telas de celular tudo encolhe um pouco, com folga para quatro dígitos de dobrões */
+@media(max-width:440px){#tools{gap:3px}#quickItems{gap:4px}#menuBtn{padding:0 5px;font-size:8px}.quick-slot{min-width:42px;padding:0}#zoomCtl{gap:3px}#zoomCtl button{width:32px;font-size:11px}#coin{gap:2px;font-size:7px;margin-left:0}.coin{width:16.5px;height:16.5px;background-size:16.5px}}
+@media(max-width:370px){#menuBtn{width:32px;padding:0 0 0 4px;overflow:hidden;text-align:left}#zoomCtl button{width:30px}.coin{width:11px;height:11px;background-size:11px}}
+
+/* ---- console ---- */
+#gb{--w:360px;--h:220px;position:relative;box-sizing:border-box;touch-action:none;width:var(--w);height:var(--h);left:50%;margin:-18px 0 0 calc(var(--w)/-2);padding:0}
+#ctl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#gb button[data-k]{position:absolute;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:transparent;font-size:0;filter:none!important;animation:none!important;transform:none!important;touch-action:none}
+#gb button[data-k]:focus-visible{outline:2px solid var(--gelo);outline-offset:-2px}
+#gb.sealOn{height:auto;margin-top:6px;padding:8px;border:8px solid;border-image:url(hud/painel.png) 8 fill/16px;image-rendering:pixelated}#gb.sealOn #ctl{display:none}
+
+/* ---- cartas ---- */
+#deck{background:linear-gradient(#1d1040,#0f0822);border:0;border-radius:0;box-shadow:0 -10px 26px #000a}
+#deck::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(hud/borda.png) 0 0/120px 24px repeat-x;image-rendering:pixelated;pointer-events:none}
+#deckHandle{position:relative;padding-top:8px}.dkl{color:var(--gelo);text-shadow:1px 1px 0 var(--noite)}
+.mc{box-sizing:border-box;width:36px;height:46px;margin-top:-12px;border-width:6px;border-image:url(hud/carta0.png) 8 fill/12px}
+.mc em{color:#fff}.mc b{color:var(--gelo);margin-top:2px}
+.mc.sel{border-image-source:url(hud/magia.png);box-shadow:none;filter:drop-shadow(0 0 5px #5fd4ff)}.mc.empty,.mc.lock{border-image-source:url(hud/vaga.png);border-style:solid;background:none;opacity:.9}
+.mc.eqm,.mc.eq{height:34px;margin-top:0}.mc.eqm{border-image-source:url(hud/carta2.png)}.mc.lock b{color:var(--lilas)}
+@media(max-width:350px){.mc{width:30px}.dkl{font-size:7px}}
+.dkh,.dks,.dkn{color:var(--mu)}.dkh b,.dksub b{color:var(--ac)}.dkh small{color:var(--gelo)}.dksub{border:0;border-left:4px solid var(--azul);background:#0006;color:var(--tx)}
+.cd{border-width:8px;padding:2px 0 0;border-image:url(hud/carta1.png) 8 fill/16px}.cd.r0{border-image-source:url(hud/carta0.png)}.cd.r2{border-image-source:url(hud/carta2.png)}.cd.r3{border-image-source:url(hud/carta3.png);box-shadow:none}.cd.r4{border-image-source:url(hud/carta4.png);box-shadow:none}
+.cd.sel{outline:0;box-shadow:none;filter:drop-shadow(0 0 6px #5fd4ff)}.cd.empty{border-image-source:url(hud/vaga.png);color:#6d5a9e}
+.cd .cn{color:#fff;padding-right:10px}.cd .ci{color:var(--gelo)}.cd small{color:#cfc4ec}.cd .cc{top:-13px;right:-13px;border-radius:0;clip-path:polygon(25% 0,75% 0,75% 9%,91% 9%,91% 25%,100% 25%,100% 75%,91% 75%,91% 91%,75% 91%,75% 100%,25% 100%,25% 91%,9% 91%,9% 75%,0 75%,0 25%,9% 25%,9% 9%,25% 9%);background:linear-gradient(#5fd4ff 0 40%,#1466b8 40%);border:0;width:24px;height:24px;text-shadow:1px 1px 0 var(--noite)}
+.cd.empty.lock b{color:var(--lilas)}.cd.empty.lock small{color:var(--mu)}
+
+/* ---- janelas e avisos (o aviso fica sobre o tabuleiro: embaixo, cobria os botões) ---- */
+#m{background:#05020ccc}
+.card{border-width:16px;padding:4px;border-image:url(hud/painel.png) 8 fill/16px;box-sizing:border-box}
+.card h2{color:#fff;text-shadow:2px 2px 0 var(--roxo),0 0 12px #5fd4ff88}.card h3{color:var(--lilas)}
+.card button,.tabs button,.slots .slot,.card .subOpt{border-width:8px;padding:7px 6px;border-image:url(hud/tecla.png) 8 fill/16px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
+.card button{line-height:1.6}.card button small{color:#d9ccff}.card button:active:not(:disabled){border-image-source:url(hud/teclaBaixa.png)}
+.card button:hover:not(:disabled),.card button:focus-visible,.tabs button.on,.card .subOpt.on{border-image-source:url(hud/magia.png);outline:none;color:#fff}
+.card button:disabled{opacity:.55}.card button.mini{border-width:5px;border-image-width:8px;border-image-slice:6 fill;padding:2px 4px}
+.slots .slot,.slots .slot.empty,.card .subOpt{border-image-source:url(hud/escuro.png);padding:4px 2px}.slots .slot b,.subOpt b{color:#fff}.card .subOpt{background:none;opacity:.85}.card .subOpt.on{opacity:1;box-shadow:none;background:none}
+.eqh,.logv,#classInfo,#modeBlock{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
+.nickForm input{border-width:8px;padding:8px 6px;border-image:url(hud/campo.png) 8 fill/16px;color:#fff}
+.stl b,#classInfo b,.soon{color:var(--ac)}.mapLegend{color:var(--tx)}.fullmap i.unk{color:#4a3520}.fullmap i.cur{outline-color:#f2d230}
+.classCard{border-width:8px;padding:2px 0;border-image:url(hud/escuro.png) 8 fill/16px;color:var(--mu)}.classCard.selected{border-width:8px;border-image:url(hud/magia.png) 8 fill/16px;background:none;color:#fff}.classCard canvas{background:#0a0516;border:0}
+.rank-preview{border-top-color:var(--bd)}.rankClassStats h3{color:var(--ac)}.class-chart-row{border-color:var(--bd);background:#0c0719}
+#toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 92px);width:max-content;box-sizing:border-box;border-width:10px;padding:2px 6px;border-image:url(hud/painel.png) 8 fill/16px}#toast b{color:var(--ac)}#toast small{color:var(--tx)}
+#cut{box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd)}#cutWho,#cutNext,#finSign{color:var(--ac)}
+#seal{color:var(--tx)}#sealInfo b{color:var(--ac)}#sealGo{background:var(--ac);color:var(--noite)}
+@media(prefers-reduced-motion:reduce){.hp.low i,.quick-slot.pick{animation:none}}
+/* telas baixas (celulares pequenos): tudo se aperta para o console caber inteiro acima das cartas */
+@media(max-height:600px){.hp{height:18px}.hp i{inset:-4px auto -4px -1px}.mp{height:14px}.mp i{margin:-5px 0}#levelRow{margin-top:2px;line-height:1.2}#mm{height:46px}#mml{display:none}#tools{margin-top:4px}#menuBtn,#zoomCtl button,.quick-slot{height:30px}#gb{margin-top:-20px}#deckHandle{height:46px}#deck{transform:translateY(calc(100% - 46px - env(safe-area-inset-bottom,0px)))}.mc{height:40px;margin-top:-10px}.mc.eqm,.mc.eq{height:30px}main{padding-bottom:56px}#toast{top:calc(env(safe-area-inset-top,0px) + 56px)}}

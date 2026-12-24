@@ -1,32 +1,88 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3C e 3B, todas com as regras fechadas, e desenhos dos minibosses aprovados; a próxima é implementar a 3A; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada e revisada com o autor. Da 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
-Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
+Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, que só vai para a `main` no fim de todas as fases. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 22/12/2026.** Quem retomar o trabalho começa por aqui.
-
-### Onde estamos
-- O jogo está no ar em https://deadship.vercel.app, como PWA, com o ranking na Neon (ver "Registro do que já foi feito").
-- As fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D** estão implementadas na `feat/beta0.1`. **A Fase 3 está completa.**
-- O jogo foi **reorganizado em módulos** (`public/js/`), sem mudar regras, e ganhou "Sair para a tela inicial" no menu. Ver "Estrutura em módulos", abaixo.
-- A **arte passou de 10×10 para 16×16** e já está no jogo. Ver "Arte em 16×16", abaixo.
-- **Fase 3A (22/12/2026):** Midna, Nayru e Luna no jogo, nos dois modos, com a porta trancada, o contador, o portal e o item forte.
-- **Fase 3C (22/12/2026):** combate com dados nos dois modos, nas quatro etapas: turno com recursos independentes, dados e apresentação das rolagens, contra-ataque e Bloqueio/Esquiva. As regras estão em `docs/regras-de-combate.md`.
-- **Fase 3B (22/12/2026):** mecânica própria de cada miniboss, já no combate com dados.
-- **Fase 3D (22/12/2026):** cenas de introdução e de transição feitas com a skill codixel: a abertura do História e as entradas dos minibosses e do Vesbend.
-- As fases **4 a 7** são rascunho e ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) tem a lista dos 41 itens com ícones, a seção "Em validação" (vazia no momento) e a seção "Telas e menus", com o jogo de verdade em 33 telas.
+**Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-0. **Fase 3D, cenas:** estão no jogo. Falta o autor revisar os textos, que são rascunho (seção "Fase 3D").
-1. **O dono do repositório joga a Fase 3** (um arco do História e algumas viagens do Arcade) e diz o que ajustar. O combate mudou de sensação e os números são ponto de partida; os pontos de atenção estão em "O que ainda está em aberto".
-2. **Revisar a Fase 4**, por rodada de perguntas, e seguir a revisão das fases 5 a 7, uma a uma.
-3. Antes do PR da `feat/beta0.1` para a `main`: conferir o preview da Vercel no celular.
+A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a conferência geral, os itens por classe, as cenas de subclasse e o balanceamento. A HUD amaldiçoada, feita em outra sessão, também está no jogo. **Falta, nesta ordem:**
 
-A arte em 16×16 já está no jogo desde 22/12/2026 (herói em camadas, inimigos, minibosses e cenário), em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Retoques na arte são feitos na bancada do ateliê.
+1. **Conferência curta:** jogar pelos botões, no navegador, o que entrou depois da conferência geral: itens por classe, cenas de subclasse, dificuldade nova e a HUD com os botões X, Y, L e R. Mais um bloco rápido no simulador de iPhone. **Começar pela tela baixa (375×553, iPhone SE com as barras do Safari), que ainda não cabe:** medido com a HUD nova em 24/12/2026, EQUIP e ESPERAR agora aparecem, mas a gaveta CARTAS (que começa em 507 px) cobre parte do A (vai até 532), do B (538) e do ▼ (546), e é preciso rolar 65 px. Em 320×568 cabe tudo. Caminhos a perguntar ao autor: encurtar o tabuleiro só nessas telas ou recolher a gaveta.
+2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
+3. **Lista de passos para o autor testar no celular de verdade**, prometida para o fim da fase.
+
+Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada de perguntas: nada foi decidido.
+
+**A conferência curta só começa com o sim do autor.** O trabalho parou por hoje, a pedido dele.
+
+### O que está sem commit
+Só este registro do ponto de parada. Confira o `git status` ao retomar.
+
+### Onde estamos
+- **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
+- **Na branch `feat/beta0.1`, tudo commitado e enviado** (último commit: `424b488`, a HUD): os Ajustes da Beta 0.1, as fases 4, 5 e 6.5, a Fase 7 até o balanceamento e a HUD. **Nada disso está em produção.**
+- **Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase nem PR intermediário.
+- **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
+- Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
+
+### O que foi feito depois da Beta 0.1
+**Em 22/12/2026**
+1. Ajustes da Beta 0.1 (retorno dos testers), em três levas: usabilidade no iPhone, balanceamento com o Arcade por andares, e o console novo com o orbe do turno.
+2. Fase 4, a maldição do navio: o tabuleiro muda de cor e ganha efeitos conforme o jogador avança (`theme.js`).
+3. Fase 5 revisada em duas rodadas e dividida em 5A e 5B; desenhos da ilha e o cenário com a queimada aprovados.
+
+**Em 23/12/2026**
+1. Ajustes do cenário da ilha: a árvore que queima no lugar do toco e as chamas da borda maiores.
+2. Cena de transição para a ilha (quatro quadros), aprovada com os textos.
+3. **Fase 5A, o Arco 2 jogável:** "Seguir para a ilha", os três inimigos da ilha, o Mascate da Mata, a fogueira e as minibosses XABLAU!! com o golpe em área avisado (Maré, Rajada e Tremor). Cenas de entrada das três na mata.
+4. **Fase 5B, a chefe:**
+   - Desenhos: a Feiticeira Minsay, a Pena e o retrato aprovados; a Fênix em 16×16 foi recusada duas vezes e passou a ser em **32×32, ocupando 4 casas**.
+   - A luta: ela voa em vez de andar, pousa com dano em área avisado, ataca com Bicada e com a Labareda (que deixa o herói queimando).
+   - O Selo: enigma de seis dados D12 que rolam na entrada, sem nenhuma dica direta de como resolver. Protótipo aprovado no ateliê e depois levado ao jogo.
+   - A Pena da Fênix (épico que revive), o final da história com os textos do autor e o retrato do Capitão.
+   - Quatro cenas novas: a Feiticeira, a transformação, o selo rompido e o selo que resiste.
+5. **A ilha no Arcade:** andares 21 a 40, alternando com o navio a cada 20 andares.
+
+Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", inclusive as duas ordens de trabalho (5A e 5B).
+
+**Em 24/12/2026**
+1. Fase 6.5, com a revisão conjunta de Guerreiro, Arqueiro, Mago e cartas de equipamento.
+2. Fase 7: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
+3. HUD amaldiçoada (ver a seção dela).
+
+### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
+- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +17 a +27 de vida e de +2 a +4 de ATQ; sempre 5 por sala (números da Fase 7).
+- **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
+- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 390 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
+- **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
+- **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 60 de vida por bloco e +1 de ATQ a cada dois.
+- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Balanceamento", na Fase 7.
+- Os números dos inimigos comuns e da Fênix saíram da viagem inteira no simulador (`npm run balancear -- viagem historia`). Os das XABLAU!! e do Selo ainda são os das simulações de duelo da Fase 5. Nenhum foi confirmado por uma pessoa jogando.
+
+### Pendências do autor
+- Jogar os dois arcos com os números novos e dizer se a dificuldade está certa.
+- Testar num celular de verdade, com a lista de passos que será entregue no fim da Fase 7.
+- **Pergunta sem resposta:** o nome do jogo saiu do topo e não aparece mais em nenhuma tela; ele quer o nome na tela inicial, acima das abas? (A HUD nova não resolveu: conferido em 24/12/2026, a tela inicial continua sem o nome.)
+- Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
+
+### O que não foi conferido
+- Nenhuma partida inteira jogada por uma pessoa desde a Fase 5: subclasses, itens por classe e dificuldade nova só foram jogados pelo jogador automático.
+- Os botões da HUD nova junto com os itens e as cenas (é a conferência curta).
+- O jogo num celular de verdade, no Android e instalado como aplicativo.
+- Os testes com banco (`npm test`): só rodam os testes sem banco. Hoje 60 passam e 1 é pulado.
+
+### Como rodar
+- Testes sem banco: `node --import tsx --test "test/**/*.test.ts"`. O `npm test` grava na branch de desenvolvimento da Neon e só roda com autorização do autor.
+- Balanceamento: `npm run balancear -- classe todas` para comparar classes e `npm run balancear -- viagem historia` para a dificuldade (guia em `docs/guias/1-balanceamento-de-classes.md`).
+- Ateliê: `npm run atelie` (porta 3131). "Em validação" está vazio. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
+- Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 72, contando a Pena da Fênix.
+- Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
+- HUD: os desenhos saem de `tools/hud/hud.mjs` (`node tools/hud/hud.mjs --previa` gera também a folha para conferir), que precisa da skill codixel instalada.
+- Arquivo novo em `public/js`, `public/css` ou `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v23`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -41,6 +97,13 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 6 | Fase 3C — Regras de combate com dados (implementada) | `feat/beta0.1` | Fase 3A |
 | 7 | Fase 3B — Mecânica de cada miniboss (implementada) | `feat/beta0.1` | Fase 3C |
 | 8 | Fase 3D — Cenas de introdução e de transição (implementada) | `feat/beta0.1` | Fase 3A |
+| 9 | Ajustes da Beta 0.1 (implementados) | `feat/beta0.1` | Beta 0.1 no ar |
+| 10 | Fase 4 — Maldição do navio (implementada) | `feat/beta0.1` | Fase 2A |
+| 11 | Fase 5A — Arco 2, a ilha (implementada) | `feat/beta0.1` | Fases 3 e 4 |
+| 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
+| 13 | Fase 6.5 — Subclasses e cartas por classe (implementada e revisada em 24/12/2026) | `feat/beta0.1` | Fase 5B |
+| 14 | Fase 7 — Fechamento (em andamento) | `feat/beta0.1` | Fase 6.5 |
+| — | Controle do jogo: veio com a HUD amaldiçoada, em 24/12/2026. Falta medir o encaixe em telas baixas e confirmar com o autor se ainda quer mudar algo no controle | `feat/beta0.1` | — |
 
 ### Estrutura em módulos (feita em 22/12/2026)
 - O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
@@ -66,7 +129,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 - **Fases 4 a 7:** todas as "Decisões em aberto" listadas em cada fase. Ainda não foram revisadas.
 - **Lista de itens:** aguarda a revisão do autor do jogo (nomes, efeitos e preços). Mudou algo no ateliê, é só rodar `npm run atelie:itens`.
 - **Números de balanceamento** (curva do História, força dos minibosses, dobrões do Vesbend no Arcade, pesos dos efeitos de item, valores da 3C): são ponto de partida e só se confirmam jogando.
-- **Dança do Bardo contra miniboss:** funciona, porque só o Vesbend é imune (e a Luna, enquanto está debaixo da terra). Com o miniboss sozinho na sala, a habilidade pode pesar demais; fica para decidir jogando.
+- **Dança do Bardo contra miniboss:** resolvido em 22/12/2026: os minibosses passaram a ser imunes, como o Vesbend.
 - **Pontos de atenção do combate com dados**, para conferir jogando:
   - O Vesbend com D12 bate forte: em média 9 de dano por golpe num herói de D6, contra 4 antes dos dados. É a conta mais arriscada da 3C. Numa simulação de duelo simples (sem cartas, poções, lacaios nem posicionamento), um Guerreiro de nível 7 vence o Vesbend do ciclo 1 do Arcade em 35% das vezes, ou 63% com 2 de armadura; no História, um Guerreiro de nível 11 vence em 50%, ou 92% com 3 de armadura. Um herói de nível baixo praticamente não vence.
   - Os minibosses no começo: o Guerreiro de nível 1 vence a Midna inicial em 89% dos duelos simulados; o Mago de nível 1, em 51%.
@@ -78,7 +141,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 - **Não jogado de ponta a ponta por uma pessoa:** a Fase 3 foi conferida por cenários montados no navegador e por partidas automáticas com as seis classes, não por um arco ou ciclo jogado de verdade.
 
 ### Como o trabalho é feito
-- **Uma branch só até o lançamento: `feat/beta0.1`.** Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
+- **Uma branch só até o lançamento: `feat/beta0.1`** (mesclada na `main` pelo PR #3 em 22/12/2026; a próxima leva pede uma branch nova). Ela reúne todo o conteúdo da primeira versão para os jogadores (decisão de 22/12/2026) e substitui as branches anteriores (`chore/plano-e-atelie`, `feat/novo-nome`, `refactor/modulos`), cujo trabalho está contido nela. Cada commit diz no título do que se trata. O PR para a `main` sai dela, e o preview da Vercel é conferido antes do merge.
 - **Commits e pushs são feitos pelo dono do repositório local.** Quem implementa entrega o comando e a mensagem de commit e para.
 - **Decisões novas** são alinhadas em rodadas de perguntas antes de mexer no código.
 - **Validação local:** `npm run typecheck`, `npm test` e `npm run dev`. O `.env.local` aponta para a branch de desenvolvimento da Neon, nunca para a `production`. O `npm test` grava nessa branch pelo teste de integração; para rodar só os testes sem banco: `node --import tsx --test "test/**/*.test.ts"`.
@@ -117,9 +180,11 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 3C | Regras de combate com dados: turno com recursos independentes, rolagens, contra-ataque e Bloqueio/Esquiva | G | 3A |
 | 3B | Mecânica própria de cada miniboss | M | 3C |
 | 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
-| 5 | Arco 2 — Floresta, estética de fogo, cobras de fogo e Minsay a Fênix | G | 3, 4 |
-| 6 | Final da Minsay: caixa de texto estilo Game Boy, evento dos 25% e retrato | M | 5 |
-| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6 |
+| 5A | Arco 2, a ilha: transição, cenário, estética de fogo, inimigos e minibosses "xablau" | G | 3, 4 |
+| 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
+| 6.5 | Subclasses (3 classes, 2 subclasses cada), cartas de habilidade por classe e 30 cartas de equipamento por faixa | G | 5B |
+| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
+| 8 | Prólogo jogável: vila, lojas, tutorial e Floresta de Xarompson (futura) | G | 7 |
 
 Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
 
@@ -132,7 +197,7 @@ Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes;
 - **Dificuldade** (`mk`, `enemyPlan`): depende do ciclo (`G.cy`), da seção do navio (Proa/Meio/Popa, pela coluna da sala) e do "calor" (`G.heat`, que sobe quando a sala é limpa sem dano e desce quando o jogador sofre).
 - **Inimigos**: três comuns (Marujo, Craca Viva, Canhoneiro) e o chefe Capitão Vesbend, que convoca Marujos. Sprites são desenhos de 10×10 feitos em código.
 - **Fim de sala de chefe** (`win`): mostra "Ciclo concluído" e `loop()` recomeça o navio mais forte. **Morte** (`lose`): envia o resultado ao ranking.
-- **Visual**: as cores do piso mudam por seção (`FLR`), mas o mar, as molduras e o resto estão fixos dentro de `draw()`.
+- **Visual**: desde a Fase 4, as cores do cenário vêm de `theme.js`, conforme o nível de maldição de cada sala.
 - **Ranking**: uma tabela só, com andar, salas e nível. Não existe o conceito de "modo".
 
 ---
@@ -484,7 +549,7 @@ do CAPITÃO!! Vesbend
 - **Recompensa:** só o item forte, sem carta junto, nos dois modos. Com todos os fortes já em mãos, caem 30 dobrões.
 - **Vesbend no Arcade:** depois da primeira vitória, dá 50 dobrões mais 10 por ciclo (60 no ciclo 2, 70 no ciclo 3).
 - **Portal:** dura cerca de 1 segundo. A sala só é dada como limpa, e as janelas de nível ou de fim de arco só abrem, depois que ele fecha.
-- **Dança do Bardo:** funciona contra miniboss (só o Vesbend é imune). Ver "O que ainda está em aberto".
+- **Dança do Bardo:** funcionava contra miniboss na Fase 3B; desde os ajustes da Beta 0.1 os minibosses são imunes.
 
 **Onde ficou:** `data/foes.js`, `CONFIG_FOES`, `CONFIG_MINI` e `CONFIG_LOOT` (dados e números); `art/sprites.js` (desenhos); `story/map.js` (minibosses por terço e popa fixa); `arcade-map.js` (sorteio do mapa do Arcade, agora função pura, com a sala lateral); `map.js` (força, tamanho da sala, porta trancada); `story/difficulty.js` (`miniFoe`); `combat.js` (portal e espera); `loot.js` e `cards.js` (item forte e dobrões do Vesbend); `render.js` (portal, cadeado e símbolos no mapa); `screens/hud.js` e `screens/menu.js` (contador).
 
@@ -686,52 +751,269 @@ As mesmas mecânicas valem no Arcade.
 
 ---
 
+## Ajustes da Beta 0.1 — retorno dos testers
+
+**Objetivo:** corrigir o que os testers apontaram na Beta 0.1 antes de seguir para a Fase 4. Decidido em 22/12/2026, por rodada de perguntas.
+
+### Leva A — Usabilidade
+
+- **Tela cortada no iPhone.** Causa encontrada no simulador (iPhone 17 Pro, iOS 26): o campo do Nick tinha letra de 14px, e o Safari do iPhone dá zoom automático em campo com letra menor que 16px. O zoom ficava depois do teclado fechar. O campo passa a ter 16px.
+- **Refresh e zoom.** O puxar-para-atualizar fica travado, e também o zoom de pinça e o de dois toques na página inteira. O tabuleiro tem os próprios botões de zoom. A rolagem vertical continua, porque em celular pequeno o console não cabe inteiro.
+- **Gaveta de cartas.** Tocar em qualquer parte da barra abre (as cartas pequenas continuam selecionando a carta). Arrastar a barra para cima abre e para baixo fecha. Aberta, tem um X no canto superior esquerdo, com área de toque de 44px, no lugar da setinha; o resto da tela escurece e um toque fora só fecha a gaveta. Em combate, tocar numa carta de ação com a gaveta aberta fecha a gaveta, para o alcance aparecer no tabuleiro.
+- **Poções e ouro.** Saem do topo e vão para a linha de baixo: `MENU · ♥ · ◆ · dobrões · ◎ − +`. O contador (`C1` no Arcade, `A1 ☠0/3` no História) sobe para a linha do nível.
+- **Mapa pelo minimapa.** Tocar no minimapa abre o mapa inteiro, nos dois modos, com legenda. O mapa tem casas maiores e pode ser arrastado para os lados, para ver todas as salas.
+
+**Implementada em 22/12/2026.** Decisões fechadas na implementação:
+- O bloqueio de zoom usa `touch-action:pan-y` e `overscroll-behavior:none` na página, `maximum-scale=1` no viewport e, no Safari, o cancelamento de `gesturestart`.
+- A barra da gaveta ficou acima da faixa do indicador de início do iPhone (antes ficava em cima dela no app instalado).
+- O mapa completo também aparece na aba "Mapa" do menu no Arcade.
+- A dica de instalação do iPhone passou a citar o caminho do iOS 26 (⋯ → Compartilhar → Mais).
+- A versão do cache do app instalado subiu para `v7`.
+
+**Validado em 22/12/2026**
+- Navegador, sem banco, em 375 e 320 px: linha do MENU com poções e dobrões (com 12 poções e 888 dobrões), contador na linha do nível, gaveta por toque na barra, X, arrasto para cima e para baixo e toque fora, gaveta fechando ao escolher carta em combate, mapa pelo minimapa nos dois modos e rolagem do mapa do História.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari: o campo do Nick não dá mais zoom; puxar para baixo não atualiza; pinça e dois toques não dão zoom; gaveta abre por arrasto e fecha com toque fora; o mapa do História arrasta para os lados.
+- Simulador, app instalado pela Tela de Início: abre sem as barras do Safari, com o jogo inteiro na tela e a barra da gaveta acima do indicador de início.
+- Não validado: aparelho de verdade e Android.
+- Fica para a Leva C: em telas de 320 px o console ainda passa um pouco da largura (o botão A é cortado).
+
+### Leva B — Balanceamento e Arcade
+
+- **Ouro, cerca de um terço, nos dois modos, sem mexer nos preços.** Fixo por sala: 8 → 2. Por inimigo: Marujo 3 → 1, Craca 4 → 1, Canhoneiro 5 → 2, minibosses 12 → 5, Vesbend 15 → 8. Pilhas: sala sem carta nova 15 → 5, miniboss 30 → 12, Vesbend no Arcade 50 → 20, com +5 por volta em vez de +10.
+- **Cartas, pela metade.** Arcade: 1 carta a cada 2 salas limpas, e a sala dupla dá 1 em vez de 2. História: 1 carta a cada 4 salas (nada, carta, item, nada).
+- **Venda na loja.** A loja compra itens da mochila (não os equipados) por 40% do preço. O item vendido vai para a prateleira daquela loja pelo preço cheio: dá para recomprar, e ele não volta a cair no chão. Itens fortes e épicos também podem ser vendidos. Cartas não entram.
+- **Chefes mais fortes (ponto de partida, a conferir com a simulação de duelos).** Vida dos minibosses em dobro: Midna 40 a 64, Nayru 24 a 40, Luna 32 a 52. Vesbend de 40 para 60 (80 no História). O teto do golpe crítico passa a valer também para os minibosses. Um tester derrotou a Luna em um turno.
+- **Arcade por andares, em blocos de 4.** Nos andares 1, 2 e 3 de cada bloco, um miniboss é o chefe do andar, em rodízio. O quarto andar de cada bloco é o do chefe grande:
+
+  | Andar | Chefe |
+  |---|---|
+  | 4 | Vesbend sozinho |
+  | 8 | Vesbend + 1 miniboss |
+  | 12 | Os 3 minibosses juntos, sem o Vesbend |
+  | 16 | Vesbend + 2 minibosses |
+  | 20 em diante | Os quatro juntos, cada vez mais fortes |
+
+- **Consequências no Arcade.** A sala opcional de miniboss deixa de existir (isto desfaz a decisão da Fase 3A de miniboss opcional no Arcade): o miniboss vira o chefe obrigatório do andar e deixa o item forte ao cair. O item épico continua vindo da primeira vitória sobre o Vesbend, agora no andar 4. O dado do herói só sobe ao vencer o Vesbend.
+- **Ranking.** Passa a mostrar "Andar" no lugar de "Ciclo". Os registros antigos ficam como estão, mesmo não sendo comparáveis.
+- **Segunda rodada (22/12/2026):** cada andar usa o mapa do Arcade de hoje, sem a sala opcional. Os inimigos comuns crescem a cada andar, como cresciam a cada volta (o autor recusou suavizar: os primeiros andares estavam fáceis). Os minibosses seguem o bloco: começo da tabela no bloco 1, meio no 2, fim no 3 e depois crescem. Recompensas: miniboss dá item forte; o trio do andar 12, item forte e dobrões; o Vesbend, o épico e depois dobrões. O dado sobe a cada vitória sobre o Vesbend (D8 no 4, D12 no 8, D20 no 16). Entre andares vale o que valia entre voltas. Viagens salvas continuam sem conversão.
+
+**Implementada em 22/12/2026.** Decisões fechadas na implementação:
+- A regra dos andares está em `public/js/arcade-floors.js` (funções puras) e os números, em `CONFIG_ARCADE`.
+- O Vesbend cresce por bloco (+18 de vida por bloco e +1 de dano a cada dois), não por andar. No andar 4 ele vem sem marujos de escolta; a convocação de marujos durante a luta continua.
+- O fixo por sala e o valor de cada inimigo sobem 1 por bloco no Arcade (antes subiam por volta).
+- No andar 8, quem acompanha o Vesbend é sorteado; nos grupos, os minibosses não se repetem.
+- A recompensa do chefe do andar vai direto para a mochila e aparece na janela "Andar concluído".
+- Vender o épico ou um item forte o deixa na loja daquele andar; no andar seguinte ele pode voltar a ser entregue por um chefe.
+- O painel mostra `AND 3` no lugar de `C3`. O ranking já falava em "andar".
+- A versão do cache do app instalado subiu para `v8`.
+
+**Validado em 22/12/2026**
+- Testes automáticos: composição do chefe em cada andar, força por bloco, mapa do andar sem sala de miniboss, cadência de cartas dos dois modos e teto do crítico nos minibosses.
+- Navegador, sem banco: chefes dos andares 1, 4, 8, 12, 16 e 20 com vida, recompensa, dado e janela de andar concluído; ouro por sala (5 a 8 dobrões com 3 a 5 inimigos; antes, 20 ou mais); 3 cartas num andar inteiro; venda, prateleira e recompra na loja; História com minibosses de 32, 25 e 43 de vida, Vesbend de 88 e dado subindo no fim do arco.
+- Ateliê: as 40 telas abrem sem erro, com as telas novas dos chefes de andar, da venda e do andar concluído.
+- Simulação de duelos (um contra um, sem cartas nem poções): Guerreiro de nível 2 vence a Luna do andar 1 em 76% das vezes, em 5 turnos (antes, 99% em 3); Guerreiro de nível 10 com itens vence o Vesbend do andar 4 em 95%; de nível 8, em 46%.
+- Não validado: partida inteira jogada por uma pessoa e o equilíbrio dos andares 8 em diante, que só o teste de verdade mostra.
+- **Dança Coletiva do Bardo (decidido depois, em 22/12/2026):** os minibosses ficaram imunes, como o Vesbend. Antes eles perdiam o turno, o que provavelmente permitiu derrotar a Luna tão rápido.
+
+### Leva C — Console novo
+
+- **Setas no desenho WASD:** ▲ em cima e ◀ ▼ ▶ numa fileira embaixo, sem a caveira do centro.
+- **Artefato no meio do console:** mostra dois recursos em gomos, movimento em verde e ataque em azul, e apaga fora de combate. A carta de ação não entra nele.
+- **Botões:** o A fica cinza com o aviso "já atacou" quando o ataque do turno foi usado; o B fica cinza quando a carta do turno foi usada. O texto `»2 ⚔1 ★1` do topo sai.
+- **Protótipo no ateliê, antes do jogo:** três variantes para escolher (orbe dividido ao meio, losango dividido e duas telinhas), cada uma já com o encaixe resolvido, porque sobram só uns 40px entre as setas e os botões.
+
+**Protótipo pronto no ateliê em 22/12/2026, aguardando a escolha do autor.** Seção "Console novo (protótipo)": três molduras com o jogo de verdade, cada uma com uma variante, e seletores de classe, largura (375, 430 e 320 px) e situação (turno cheio, já atacou e já usou a carta, bloqueado, fora de combate).
+- O protótipo fica em `tools/atelie/console-proto.js` e `console-proto.css`, carregados por cima do jogo quando o endereço da moldura tem `console=orbe`, `losango` ou `telas`. Nada em `public/` mudou.
+- Encaixe: as setas no desenho WASD ocupam duas fileiras em vez de três, o que deixa o console uns 50 px mais baixo. Teclas, botões A e B e o artefato encolhem com a largura da tela; em 320 px o console inteiro cabe sem passar da largura (o corte do botão A some).
+- Avisos nos botões: "JÁ ATACOU" no A e "JÁ USOU" no B. Bloqueado, o lado do movimento fica vermelho com um ×.
+- **Primeira rodada de ajustes do autor (22/12/2026), já no protótipo:** botões A e B e setas um pouco menores; console um pouco mais alto; a faixa "CAPITÃO!! VESBEND" sai do console em todas as variantes; o orbe virou dois meios círculos separados por alguns pixels, cheios de verdade (o líquido sobe conforme o que resta, com riscos finos marcando os pontos); o ataque deixou de ser azul, que é a cor da mana, e o ateliê deixa escolher entre laranja, roxo e vermelho; as poções ganharam desenho próprio em pixel art, vermelha para a vida e azul para a mana, no lugar do coração e do losango.
+- Aprovada uma variante: a marcação vai para `public/index.html`, o estilo para `game.css`, a atualização para `screens/hud.js`, e os dois arquivos do protótipo saem.
+- **Segunda rodada:** MOV e ATQ escritos em arco, contornando o topo de cada metade do orbe.
+
+**Aprovado e levado ao jogo em 22/12/2026: o orbe, com o ataque em laranja.** As outras duas variantes e os arquivos do protótipo foram apagados do ateliê.
+- No jogo: marcação em `public/index.html`, estilo em `game.css`, atualização em `screens/hud.js` (`turnOrb`) e os frascos das poções em `art/sprites.js` (`pocaoVida` e `pocaoMana`), usados no painel e na loja.
+- O texto `»2 ⚔1 ★1` do topo, a caveira no meio das setas e a faixa do título do console saíram.
+- O ateliê ganhou a tela "Console · já atacou e já usou a carta" e os frascos na seção de cenário. A versão do cache do app instalado subiu para `v9`.
+
+**Validado em 22/12/2026**
+- Navegador, sem banco, em 375 px: turno cheio, ataque e carta gastos, bloqueado e fora de combate; poções no painel e na loja. Em 320 px o console cabe na largura.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari: console novo fora de combate (orbe apagado, rótulos em arco, poções), entrada numa sala de luta pelas setas (orbe cheio, MOV 2 e ATQ 1) e uso da carta pelo botão B (B cinza com "JÁ USOU").
+- Ateliê: as 41 telas abrem sem erro.
+- Não validado: aparelho de verdade e Android.
+
+---
+
 ## Fase 4 — Estética progressiva do Arco 1
 
-**Objetivo:** o navio começa normal e fica mais amaldiçoado a cada sala explorada, até o máximo na sala do chefe.
+**Objetivo:** o navio começa normal e fica mais amaldiçoado conforme o jogador avança, até o máximo na sala do chefe.
 
-**O que entra**
-- **Sistema de tema:** as cores hoje fixas em `draw()` (mar, molduras, piso, paredes) passam a vir de um tema calculado a partir do arco e do tier.
-- **Arco 1:** do visual atual para roxo/azul de pirata fantasma, com névoa e brilhos.
-- A sala do chefe usa sempre o tier máximo; a Loja mantém o visual do ponto em que o jogador chegou.
+**Revisada em 22/12/2026, por rodada de perguntas.**
 
-**Onde mexe:** `draw`, `FLR`, `drawSpike`, e possivelmente as cores da interface em CSS.
+### Regras decididas
+- **A maldição é da sala, não do navio inteiro.** Cada sala guarda o visual do ponto em que foi descoberta: voltar para a proa mostra o navio mais são, avançar para a popa mostra a maldição crescendo. Loja, redes e entrada guardam o visual do momento da primeira visita. A sala do chefe usa sempre o máximo.
+- **Transição.** As cores mudam um pouco a cada sala de combate nova (seguem o tier). Os efeitos entram em três estágios: nada no primeiro terço, leves no segundo e fortes no último.
+- **Paleta.** A madeira esfria do marrom para um roxo azulado; o mar vai do azul escuro para um violeta quase preto; as luzes fantasma são em ciano. São as duas cores de assombração que o jogo já usa (roxo e ciano).
+- **O que muda de cor:** mar, piso, moldura da sala, portas e espinhos. **O que não muda:** herói, inimigos, barris, itens, cartas e minimapa.
+- **Névoa e luzes em movimento.** Mexem-se devagar mesmo com o jogo parado, a uns 8 quadros por segundo, só a partir do segundo terço. Ficam imóveis para quem pediu "reduzir movimento".
+- **Interface.** Só o tabuleiro muda. O console de madeira e o painel ficam como estão. A única exceção é o brilho em volta do tabuleiro, que passa do ciano para o roxo junto com a sala.
+- **Inimigos.** Não mudam de cor. No terço final, onde ficam mais fortes de verdade (mais movimento e um degrau de dado), ganham uma aura roxa fraca nos pés, como aviso.
+- **Arcade.** O visual acompanha o bloco de quatro andares: limpo no primeiro andar do bloco, máximo no andar do chefe grande. Dentro de um andar, todas as salas têm o mesmo visual.
+- **Salas dos minibosses.** Só o visual da maldição, sem cor própria de elemento. A cor de cada um já aparece na cena de entrada.
+- **Aprovação antes do jogo.** Primeiro, uma comparação no ateliê com cinco pontos do arco lado a lado (0%, 25%, 50%, 75% e sala do chefe). Aprovadas a paleta e os efeitos, o visual é ligado ao tier e ao andar.
+- **Branch.** A mesma `feat/beta0.1`. Ela só vai para a `main` no fim de todas as fases do plano (o autor desfez, no mesmo dia, a ideia de abrir uma `feat/beta0.2`).
 
-**Decisões em aberto**
-1. **Degraus visuais.** (a) transição contínua sala a sala; (b) 5 ou 6 estágios bem distintos. ➡️ (a) para as cores, com efeitos (névoa, partículas) entrando em estágios.
-2. **A interface também muda** (console de madeira, HUD) **ou só o tabuleiro?** ➡️ Só o tabuleiro nesta fase; a interface é a identidade do jogo e afeta a legibilidade.
-3. **Inimigos mudam de cor com o tier?** ➡️ Não; a cor dos inimigos comunica o tipo.
-4. **Arcade.** ➡️ Sem mudança visual.
+### Onde mexe
+- `public/js/theme.js` (novo): o tema, calculado a partir de um nível de 0 a 1. Nível 0 é o visual de hoje, com o piso da proa.
+- `public/js/render.js`: as cores fixas de `draw` passam a vir do tema; entram a névoa, as luzes e a aura.
+- `public/js/data/map.js`: as cores de piso por seção (`FLR`) saíram.
+- `public/js/map.js` e `arcade-floors.js`: o nível de cada sala (`roomLook` e `floorLook`).
+- Ateliê: seção de comparação.
 
-**Como validar:** capturas da sala 1, do meio e do chefe lado a lado; contraste de vida, alcance e ameaças legível no tier máximo; desempenho em celular simples; respeito à preferência de "reduzir movimento".
+### Implementada em 22/12/2026
+A paleta e os efeitos foram aprovados pelo autor no ateliê e ligados ao jogo. Decisões fechadas na implementação:
+- **Nível da sala (`room.look`, de 0 a 1), guardado na primeira visita.** No História: o tier da sala dividido pelo tier máximo; em loja, redes e entrada, o tier em que o jogador está naquele momento; a sala do chefe é sempre 1. No Arcade: o andar dentro do bloco de quatro (0, 1/3, 2/3 e 1), igual para todas as salas do andar. Viagens salvas antes disto calculam o nível na próxima entrada em cada sala.
+- **O piso por seção (`FLR`) saiu.** O piso agora vem só do tema; a proa, o meio e a popa deixaram de ter cor própria.
+- **A aura** é um lilás claro (o roxo combinado sumia sobre o piso roxo), com halo atrás do corpo, base acesa e faíscas subindo, e aparece nos inimigos comuns do História quando o nível da sala é de 2/3 para cima, que é quando eles ganham movimento e um degrau de dado.
+- **A névoa** fica por cima do piso e por baixo das marcações de alcance, dos inimigos e do herói. **As luzes** ficam só sobre o mar, fora da sala.
+- **O redesenho contínuo** (8 quadros por segundo) só acontece com efeitos na sala, sem janela aberta e com a aba visível; para quem pediu "reduzir movimento", a névoa e as luzes ficam paradas.
+- O ateliê mantém a seção "Maldição do navio" (comparação e prévia ao vivo) e a seção de mapas passou a mostrar o piso são, o do meio do caminho e o amaldiçoado. A versão do cache do app instalado subiu para `v11`.
+
+**Validado em 22/12/2026**
+- Teste automático do tema (as duas pontas, os estágios dos efeitos e a validade das cores) e do nível por andar do Arcade.
+- Navegador, sem banco: no História, as 17 salas de combate de um arco foram de 0% a 94%, a sala do chefe ficou em 100%, a loja visitada no meio guardou 53%, voltar à primeira sala mostrou o navio são, e o nível sobreviveu a salvar e continuar. No Arcade, os andares 1 a 5 deram 0%, 33%, 67%, 100% e 0%. A cor do mar e o brilho do tabuleiro acompanharam.
+- Ateliê: as 41 telas abrem sem erro e a comparação monta as cinco imagens.
+- Simulador (iPhone 17 Pro, iOS 26), no Safari, com a sala em 80% e 85%: piso e moldura roxos, mar violeta com as luzes em ciano, névoa visível e a aura nos inimigos. A primeira versão da aura quase não aparecia atrás da barra de vida; ela ganhou um halo atrás do corpo, a base acesa e faíscas.
+- Não validado: desempenho em celular simples, aparelho de verdade, Android e a preferência "reduzir movimento" (só conferida no código).
+
+### Como validar
+Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças legível no nível máximo; desempenho em celular simples; respeito à preferência de "reduzir movimento".
 
 ---
 
-## Fase 5 — Arco 2: Floresta
+## Fase 5 — Arco 2: a ilha
 
-**Objetivo:** depois do Vesbend, a história continua numa floresta, com a mesma estrutura, dificuldade maior, estética de fogo e a chefe Minsay a Fênix.
+**Objetivo:** depois do Vesbend, o navio atraca numa ilha coberta de floresta. A história continua ali, com a mesma estrutura, dificuldade maior, estética de fogo e a chefe final.
 
-**O que entra**
-- **Transição entre arcos** depois do portal do Vesbend.
-- **Cenário de floresta:** piso, bordas, obstáculos (árvores e troncos no lugar de barris), fundo, nomes de salas.
-- **Mesma estrutura do Arco 1:** mapa 2×, os mesmos três minibosses mais fortes, porta → Loja → Boss.
-- **Estética de fogo:** volta ao tier 0 e cresce por sala com chamas, brasas, fumaça e cinzas, terminando mais intensa que o Arco 1.
-- **Cobras de fogo:** inimigo novo, invocado pela chefe.
-- **Minsay a Fênix:** chefe final, com invocação de cobras de fogo (equivalente aos Marujos do Vesbend). Nesta fase o combate vai até os 25% de vida; o que acontece ali é a fase 6.
+**Revisada em 22/12/2026, em duas rodadas de perguntas.**
 
-**Decisões em aberto**
-1. **O que o herói leva para o Arco 2.** Hoje, entre ciclos, as cartas de equipamento do andar se desfazem. ➡️ Levar nível, relíquias, itens e cartas de habilidade; desfazer só os equipamentos temporários, como no Arcade.
-2. **Inimigos comuns da floresta.** (a) a mesma tripulação; (b) versões novas com outro visual; (c) inimigos novos. ➡️ (b): o comportamento já testado, com sprites e nomes de floresta.
-3. **Onde a dificuldade recomeça.** ➡️ O tier visual zera; a dificuldade continua de onde o Arco 1 parou, com um degrau a mais.
-4. **Lojista e descanso na floresta.** ➡️ Mesmas funções, visual adaptado.
+### Regras decididas
 
-**Como validar:** jogar do Arco 1 ao Arco 2 sem recarregar; salvar e continuar em cada arco; curva de fogo distinta da cursed; chefe invocando cobras.
+**O lugar e a história**
+- **A ilha.** O navio atraca numa ilha coberta por floresta. Três trechos, como proa, meio e popa: a praia, a mata e o santuário da chefe.
+- **A chefe.** A Feiticeira Minsay e a Fênix são a mesma personagem: a Feiticeira se transforma em Fênix para tentar impedir que o herói mate o Capitão. O nome na tela é "Minsay, a Fênix", a não ser que o autor dê outro (ele chegou a dizer que trocaria o nome da Fênix; a confirmar).
+- **Estética de fogo.** A ilha começa verde e sã e vai queimando conforme o jogador avança (brasas, fumaça, cinzas), até o máximo no santuário. Usa o sistema de tema da Fase 4, com outro par de cores e outros efeitos.
+- **Transição entre arcos.** A janela "Arco 1 concluído" ganha o botão "Seguir para a ilha", que toca uma cena e começa o Arco 2; a tela inicial também oferece continuar dali. A cena é mais longa que as anteriores: o Vesbend some no portal, o navio atraca, o herói desembarca e, nos últimos quadros, a luz das chamas da Fênix aparece ao fundo, entre as árvores.
+- **Prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson): fica fora desta fase, como fase nova depois da 7.
 
-**Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigo, chefe). Pode ser dividida em duas entregas: cenário e transição primeiro, chefe e cobras depois.
+**O arco**
+- **O que o herói leva.** A regra que já existe: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado; as cartas de equipamento se desfazem. Morrer no Arco 2 devolve ao começo do Arco 2, com o que ele tinha ao terminar o Arco 1.
+- **Inimigos comuns.** Três inimigos da ilha, com o comportamento do Marujo, da Craca e do Canhoneiro, e desenho e nome novos. O que atira à distância lança uma pequena bola de fogo no lugar da bala de canhão.
+- **Dificuldade.** O Arco 2 começa onde o Arco 1 terminou e sobe a mesma quantidade de novo. Os números saem da simulação de duelos.
+- **Loja e descanso na ilha.** Mesmas funções, com cara nova.
+- **Minibosses "xablau".** Midna, Nayru e Luna voltam mais resistentes (mais vida e 1 ponto de redução de dano), com uma marca visual de fogo e um ataque em área a mais cada uma, avisado um turno antes com as casas marcadas no chão, para o jogador sair delas. Ponto de partida, a refinar uma a uma na montagem:
+  - **Midna, Maré:** alaga uma faixa de três fileiras; quem ficar toma dano e é arrastado.
+  - **Nayru, Rajada:** marca uma linha inteira e a atravessa num rasante, acertando tudo no caminho.
+  - **Luna, Tremor:** ao emergir, racha as nove casas em volta do ponto de saída.
+
+**A luta da Fênix**
+- **Entrada.** A cena de entrada é maior que as outras e mostra a Feiticeira se transformando em Fênix.
+- **Sem invocações:** ela luta sozinha.
+- **Tamanho e movimento (decididos em 23/12/2026).** A Fênix é desenhada em 32×32 e ocupa 4 casas (2×2); só ela. A sala dela é fixa, de 12×10, sem árvores no meio. Ela não anda casa a casa: voa, levantando e pousando num espaço livre de 2×2, com o pouso avisado no chão um turno antes. Qualquer uma das 4 casas vale como alvo, e ela alcança quem estiver encostado em qualquer uma. Não pode ser empurrada (o tiro do Arqueiro causa o dano, sem o empurrão), e o Assassino se teleporta para uma casa ao lado dela. Motivo: em 16×16 ela foi recusada duas vezes, e o jogo supõe uma casa por unidade em cerca de 40 pontos do código; voar evita o cálculo de caminho para um corpo de 2×2.
+- **Voo e pouso (decididos em 23/12/2026).** Ela voa sempre que o herói está fora do alcance dela no turno dela e, de qualquer forma, a cada 4 turnos. Ao levantar, sai do tabuleiro por um turno e ninguém a atinge. A sombra de 2×2 fica marcada cobrindo a casa em que o herói estava; no turno seguinte ela pousa ali, e quem ainda estiver numa das 4 casas toma ATQ × 3 e é jogado para a casa livre mais próxima.
+- **Ataques (decididos em 23/12/2026).** **Bicada:** ataque básico em quem estiver encostado em qualquer uma das 4 casas, com contra-ataque normal. **Labareda** (pedido do autor): ataque corpo a corpo que causa pouco dano no contato, mas deixa o herói queimando por 3 rodadas. Ela usa 1 Labareda a cada 2 Bicadas. Sem ataque à distância: o voo cobre isso. Os detalhes da queimadura (quanto tira por rodada, se a armadura reduz, se acumula) ainda precisam ser fechados.
+- **Números:** só pela simulação, mirando 8 a 10 turnos até o Selo e cerca de 75% de vitória para um herói bem equipado; ponto de partida D12 e 1 de redução.
+  - **Aprovado pelo autor em 23/12/2026:** 420 de vida, ATQ 5, D12, 1 de redução; ciclo Bicada, Bicada, Labareda, voo. Labareda: metade do ATQ no contato, como skill (acerta sempre, sem contra-ataque), e queimadura de 3 por rodada, por 3 rodadas, sem redução de armadura e sem acumular. Na simulação, com duas poções: o Selo chega no turno 10 a 12 e a luta acaba no 15 a 18; o herói bem equipado vence quase sempre, o médio 87%, e o mal equipado e o Mago médio perdem na maioria das vezes (voltam mais fortes, porque o nível fica). Com ATQ 6 o médio cai para 69%.
+  - **Minibosses XABLAU!!, lutas mais longas (aprovado e aplicado em 23/12/2026):** o autor achou curta a luta contra miniboss. Elas duravam 4 a 5 turnos (a Nayru, 3 a 4). Ficou: +45% de vida e 1 a menos de ATQ (Midna 150 a 200 e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7), o que dá 6 a 7 turnos (Nayru, 5), com o herói médio vencendo cerca de 90% e o mal equipado, 10% a 20%.
+- **Nome na tela (confirmado em 23/12/2026):** "Feiticeira Minsay" na cena de entrada e "Minsay, a Fênix" depois da transformação.
+- **O Selo da Fênix (enigma), na metade da vida.** Ela vai para o centro do tabuleiro (com o desenho normal e o anel dourado do selo girando em volta, desenhado por código) e o console dá lugar a um painel com seis dados de doze faces, os da Fênix (pedido do autor em 23/12/2026: dados em formato de D12, que rolam na entrada; antes eram do dado do herói), e um número no selo. O painel não explica a regra: mostra só uma frase enigmática. O jogador toca nos dados para escolher os que somam exatamente o número e confirma. Sempre existe solução; são três tentativas, sem relógio.
+  - **Acertou:** a Fênix perde mais 5% da vida e a luta continua.
+  - **Errou:** ela recupera 25% do dano que já tomou. O enigma volta, com outros dados, cada vez que a vida dela cair de novo à metade, no máximo três vezes por luta.
+- **Pena da Fênix (item épico).** Amuleto que revive o herói uma vez, com 30% da vida, e depois precisa de um descanso ou de um andar novo para recarregar. Só é entregue a quem rompe o selo na primeira vez em que a Fênix chega à metade da vida; a pena vai direto para a mochila. Quem falha nessa primeira vez perde o item.
+  - **Cenas do selo.** Com acerto de primeira: o selo se rompe e uma pena cai no chão, perto do herói (com o desenho da classe escolhida). Com falha: a pena queima e some.
+  - *Leitura confirmada pelo autor em 23/12/2026:* "primeira vez" é o primeiro enigma da luta, com as suas três tentativas. Numa nova luta (depois de morrer e recomeçar o arco, ou em outro andar do Arcade) a chance volta, se o herói ainda não tem a pena.
+- **No História, a Fênix não cai e não vai embora por portal.** Aos 25% de vida a tela fica preta e começa o evento final (abaixo). **No Arcade ela precisa ser derrotada de verdade, até 0% de vida**; lá não há evento final.
+
+**O final (antiga Fase 6), com os textos exatamente como o autor escreveu**
+- Tela preta e caixa de texto estilo Game Boy:
+  > "Porque você quis derrotar o CAPITAO!! Vesbend e Minsay a Fênix?" — de Dorma
+- Opções: **RIQUEZAS!!** · **Para ser um HERÓ!!** · **Eu nem sei o que tô fazendo aqui**
+- Depois da escolha: o texto "Você esta mui" aparece devagar, letra por letra, e é cortado → tela preta → surge, aos poucos, **"Continua marujo...."** → o jogador toca → volta ao menu.
+- **Retrato na sala da chefe (easter egg).** Há um retrato na parede. Se o jogador atacar o retrato, aparece uma caixa de texto no mesmo estilo: "Uma imagem do CAPITÃO!! Preso em um objeto mágico".
+
+**Arcade**
+- O Arcade alterna os lugares em ciclos de 20 andares. Andares 1 a 20: o navio, como hoje. Andares 21 a 40: a ilha, com a mesma rotação de chefes de andar: minibosses "xablau" nos andares comuns; Fênix sozinha no 24, com uma miniboss no 28, o trio no 32, com duas no 36 e as quatro no 40.
+- Do 41 em diante, por enquanto, volta ao navio, mais forte, e segue alternando. A ideia do autor é que, no futuro, os andares 41 a 60 sejam o Arco 3, os seguintes o Arco 4, e assim por diante.
+
+**Arte**
+- O fluxo de sempre: desenhos novos em "Em validação" no ateliê, comparação do cenário e do fogo no ateliê, protótipo do enigma no ateliê e cenas com prévia, tudo aprovado antes de entrar no jogo.
+
+### Divisão
+- **5A:** transição, cenário da ilha, fogo, inimigos comuns, loja e descanso, e minibosses "xablau". O arco fica jogável até a porta do santuário, que mostra "em breve".
+- **5B:** a Fênix, o Selo, a Pena, o final da história, o retrato e a ilha no Arcade. Absorve a Fase 6.
+
+### Ordem de trabalho da 5A
+1. Desenhos no ateliê, para aprovação: os três inimigos da ilha, a bola de fogo, a loja e o descanso da ilha, os obstáculos e a marca de fogo das minibosses.
+   - **Aprovados em 22/12/2026 e já em `public/js/art/sprites.js`** (ainda sem uso no jogo): Diabrete de Brasa (no lugar do Marujo), Casca-Viva (Craca Viva), Salamandra (Canhoneiro), a bola de fogo, o Mascate da Mata (loja), a fogueira acesa e apagada (descanso) e o toco (obstáculo, trocado pela árvore em 23/12/2026). Os nomes são provisórios.
+   - **Minibosses "xablau": aprovadas na segunda proposta e já em `sprites.js`** (`midnaX`, `nayruX`, `lunaX`). A primeira, com a marca de fogo discreta, foi recusada ("tem que ter mais xablau"). Na aprovada, as garras da Midna são de brasa, o florete e a asa da Nayru estão em chamas e os braços e pés da Luna viraram lava, as três com orelhas de chama e olhos vermelhos.
+2. Cenário e fogo: comparação no ateliê, como na maldição do navio, para aprovação.
+   - **Proposta feita em 22/12/2026**, na seção "Queimada da ilha" do ateliê (a mesma sala em cinco níveis e uma prévia ao vivo, com as situações combate, loja, descanso e sala limpa).
+   - O tema passou a ter **lugar**: 1 = o navio, 2 = a ilha (`PLACES` em `theme.js`; `placeOf()` em `state.js`, que no História devolve o arco). Cada lugar tem as suas duas pontas de cor, o jeito de desenhar o fundo e o piso, os seus efeitos e os desenhos do obstáculo, da loja e do descanso.
+   - A ilha: fundo de mata (tufos de folhagem), chão de grama com tufos que viram brasas, borda de pedra com musgo. Queimando: terra chamuscada, mata carbonizada, fumaça dentro da sala, brasas subindo e cinzas caindo sobre a mata, chamas pequenas na borda da sala e a aura dos inimigos em amarelo de brasa.
+   - Como o Arco 2 ainda não é jogável, o jogo nunca usa o lugar 2: só a prévia do ateliê.
+   - **Aprovado pelo autor em 22/12/2026, com dois ajustes, feitos e aprovados em 23/12/2026:** (1) o obstáculo deixa de ser o toco e passa a ser uma árvore, que queima junto com a ilha e mostra chamas (a Casca-Viva fica como está); (2) as chamas da borda da sala ficam maiores: iguais em 50%, maiores em 75% e maiores ainda em 100%.
+3. Cena de transição (codixel): prévia para aprovação.
+   - **Aprovada em 23/12/2026.** Quadros e textos:
+     1. O portal: o Vesbend é puxado e a cabine fica vazia. "Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final."
+     2. A ilha: o navio encalha na praia, ao amanhecer. "Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum."
+     3. O desembarque: o herói na areia, com a mata à frente. "Você desce à praia. A mata está verde, e quieta demais."
+     4. O fogo na mata: um clarão acende e se abre como duas asas atrás das árvores. "Então, lá no fundo, alguma coisa acende."
+4. Código: o Arco 2 jogável até a porta do santuário, os números pela simulação de duelos e as habilidades novas das minibosses, alinhadas uma a uma.
+   - **Feito em 23/12/2026.** Decisões da rodada: golpe em área no lugar do ataque normal, com as casas marcadas um turno antes e sem seguir o herói; Maré centrada na fileira do herói, com arrasto de 2 casas; Rajada na fileira ou coluna mais perto dela; Tremor em volta da casa do herói na hora do mergulho, no lugar do ataque com +1; o golpe já marcado acontece mesmo com o herói invisível; 5 inimigos por sala, com +10 de vida e +2 de ATQ no fim do arco; nomes "Midna XABLAU!!", "Nayru XABLAU!!" e "Luna XABLAU!!" (escolha do autor); cenas de entrada novas na mata; porta do santuário com "em preparo".
+   - Os números das minibosses saíram acima da tabela da rodada, pela simulação (ver "Ponto de retomada").
+
+### Ordem de trabalho da 5B
+1. Desenhos no ateliê, para aprovação: a Feiticeira Minsay, a Fênix no tabuleiro e no Selo, a Pena da Fênix e o retrato do Capitão.
+   - **Propostos em 23/12/2026**, em "Em validação". O retrato fica sobre um cavalete, para caber numa casa da sala.
+   - **Aprovados em 23/12/2026:** a Feiticeira Minsay, a Pena da Fênix e o retrato do Capitão (`SP.minsay`, `SP.pena` e `SP.retrato`).
+   - **A Fênix em 16×16 foi recusada duas vezes:** de frente "ficou com cara de pintinho"; de perfil, "parece mais com uma galinha". Em 16×16 não cabem as asas e a cauda que fazem uma fênix.
+   - **Decidido em 23/12/2026:** a Fênix é em 32×32 e ocupa 4 casas, voando em vez de andar (regras em "A luta da Fênix"). **Desenho aprovado** e em `sprites.js` (`SP.fenix`). O passo 1 está concluído.
+   - *Histórico da avaliação:* a Fênix maior que os outros (32×32), ocupando 4 casas, numa sala um pouco maior. Rascunho em "Em validação". O que foi levantado: a arte não custa nada (o jogo e o ateliê já aceitam desenhos com mais linhas); o custo está nas regras, porque o jogo supõe uma casa por unidade em cerca de 40 pontos de 7 arquivos (mira, casa vizinha, contra-ataque, Bloqueio e Esquiva, empurrão, Recuo, teleporte do Assassino e o caminho dos inimigos). Recomendação levada ao autor: aceitar, com ela voando e pousando em vez de andar casa a casa, sem poder ser empurrada, e com o anel do Selo desenhado por código em volta dela, no lugar de um desenho à parte. Desenho grande ocupando uma casa só foi desaconselhado: o jogador veria uma ave gigante e só acertaria uma casa dela.
+2. Protótipo do Selo da Fênix no ateliê (o painel com os seis dados), para aprovação.
+   - **Aprovado em 23/12/2026, com uma mudança pedida pelo autor:** sem dica direta de como resolver. O painel mostra só a frase «Sou feita de algumas destas brasas. Nem a mais, nem a menos.»; não mostra a soma dos dados escolhidos, o erro diz apenas "O selo não cede" e a resposta não é revelada depois da falha. O jogador precisa descobrir que o número é a soma de algumas brasas.
+   - **Segundo ajuste do autor, feito em 23/12/2026:** os dados têm o formato de um D12 (desenhados em SVG, com valores de 1 a 12, seja qual for o dado do herói) e entram rolando: giram com os números trocando e param um a um; o número do selo só aparece quando o último para. Com "reduzir movimento", entram parados. `CONFIG_SEAL.die` guarda o dado.
+   - Roda dentro do jogo de verdade (tela `selo-proto`, em `tools/atelie/selo-proto.js`): a sala da chefe em 12×10, a Fênix em 4 casas com o anel dourado girando (desenhado por código) e o painel no lugar do console, com o número do selo, três chamas de tentativa, os seis dados e os botões LIMPAR e ROMPER. Estados: jogando, selo rompido (o anel se desfaz em faíscas) e selo resistiu. Conferido em 375 e 320 pixels de largura.
+   - A regra do enigma já está no jogo, sem uso: `public/js/seal.js` e `CONFIG_SEAL`, com teste. O número é sempre a soma de alguns dos dados e nunca igual a um dado sozinho.
+3. Cenas (codixel), com prévia: a entrada da chefe, com a Feiticeira se transformando; o selo rompido, com a pena caindo; e a pena queimando.
+   - **Aprovadas em 23/12/2026, com os textos, e já no jogo** (`public/cenas/` e as sequências `fenix`, `selo-rompido` e `selo-resiste` em `cutscenes.js`). Prévias (`node tools/cenas/cenas.mjs fenix-` e `selo-`). Nenhum arquivo do jogo foi gerado. Quadros e textos propostos (rascunho):
+     1. `fenix-1`, a Feiticeira entre as colunas do santuário. Feiticeira Minsay: «Então foi você quem feriu o meu CAPITÃO!!.» · «Ele ainda respira. E você não vai terminar o que começou.»
+     2. `fenix-2`, a transformação: uma coluna de fogo a engole, abre-se em asas e dela sai a Fênix. Minsay, a Fênix: «Queime comigo, {nick}.»
+     3. `selo-rompido`: o anel racha e se desfaz, e a pena cai aos pés do herói. "O selo se rompe, e uma pena cai aos seus pés." · "Ainda quente. Ainda viva."
+     4. `selo-resiste`: o anel arde mais forte, e a pena queima no ar. "Uma pena se solta... e vira cinza antes de tocar o chão."
+4. Código: a luta da Fênix, o Selo, a Pena, o final da história, o retrato e a ilha no Arcade (andares 21 a 40), com os números pela simulação.
+   - **Feito em 23/12/2026, no História:**
+     - **Unidade de 4 casas:** `size` na ficha do inimigo; distância, ocupação e direção em `util.js` (`man`, `covers`, `toward`, `mid`), com teste. Mira, casa vizinha, contra-ataque, Bloqueio e Esquiva, projéteis e desenho passaram a considerar o tamanho. Ela não é empurrada, e o Assassino se teleporta para uma casa em volta dela.
+     - **A luta** (`ai.js`, `CONFIG_FENIX`): sala fixa de 12×10 com árvores só junto das paredes e sem espinhos; voo quando o herói está fora de alcance e a cada 4 turnos, com a sombra do pouso marcada; pouso com dano e arremesso; Bicada e Labareda; queimadura no fim da fase inimiga. Só o Capitão convoca Marujos.
+     - **Selo** (`fenix.js`, `screens/seal.js`): abre quando ela chega à metade da vida, nos momentos em que o controle volta ao jogador; ela vai para o centro; o primeiro Selo da luta vale a Pena e toca a cena. O protótipo do ateliê foi apagado.
+     - **Pena da Fênix:** item épico (efeito `revive`), no ateliê e em `item-list.js`; revive uma vez com 30% da vida e recarrega no descanso ou num andar novo (`penaSpent` na viagem salva). Nunca é sorteada nem entregue por chefe.
+     - **Final** (`screens/finale.js`): aos 25% da vida dela, com os textos do autor; grava o Arco 2 como concluído e a resposta escolhida. A tela inicial mostra "Arco 2 concluído · Arco 3 em breve".
+     - **Retrato do Capitão:** objeto na sala dela; andar contra ele ou atacá-lo mostra a mensagem.
+   - **Conferido:** 39 testes sem banco; a luta no navegador (voo, pouso, Bicada, Labareda, queimadura, Selo rompido e resistindo, Pena revivendo, final e retrato), as telas do ateliê sem erro e o Selo no simulador de iPhone. **Não conferido:** uma luta inteira jogada do começo ao fim por uma pessoa.
+   - **A ilha no Arcade, feita em 23/12/2026** (decisões da última rodada):
+     - O lugar muda a cada 20 andares (`placeOfFloor` em `arcade-floors.js`): 1 a 20 no navio, 21 a 40 na ilha, 41 a 60 de volta ao navio. A rotação dos chefes grandes recomeça a cada lugar: na ilha, a Fênix sozinha no 24, com uma XABLAU!! no 28, o trio no 32, com duas no 36 e as quatro no 40.
+     - As XABLAU!! usam a tabela delas do começo ao fim entre os andares 21 e 32 e depois crescem a cada bloco. A Fênix tem 420 de vida no 24 e ganha 60 por bloco e +1 de ATQ a cada dois (660 de vida e ATQ 7 no andar 40). Lá ela cai até 0, se desfaz em chamas e deixa o tesouro do andar; a Pena continua vindo só do Selo.
+     - Inimigos comuns da ilha com a força do andar, como já era. O cenário queima do primeiro ao quarto andar de cada bloco.
+     - Durante o Selo as minibosses não agem (o enigma não gasta turno). Quem estiver nas casas da Fênix quando ela pousa ou vai para o centro é afastado; só o herói toma o golpe do pouso.
+     - Ao chegar ao andar 21 toca a cena de transição para a ilha.
+     - Conferido no navegador: andares 21, 24, 28 e 40, a vitória sobre a Fênix e a passagem do 20 para o 21. O equilíbrio desses andares não foi medido: é muito depois do ponto em que os testers chegaram.
+- Antes do código, o autor confirma o nome na tela ("Minsay, a Fênix") e a leitura de "primeira vez" do Selo.
+
+**Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigos, chefe, enigma e cenas).
 
 ---
 
-## Fase 6 — Final da Minsay
+## Fase 6 — Final da história
+
+**Absorvida pela Fase 5B em 22/12/2026.** O que vale está na seção da Fase 5, em "O final". O texto abaixo é o rascunho original e fica só como histórico; as decisões em aberto dele foram resolvidas: os textos entram exatamente como o autor escreveu.
 
 **Objetivo:** o evento que encerra a história.
 
@@ -754,16 +1036,483 @@ As mesmas mecânicas valem no Arcade.
 
 ---
 
+## Fase 6.5 — Subclasses, cartas por classe e equipamentos por faixa
+
+**Revisada em 23/12/2026, em duas rodadas de perguntas.** O pedido original (dez cartas por classe, para as seis classes) foi trocado pelo autor por um sistema de subclasses. Falta aprovar a lista de cartas de cada classe, uma classe por vez, e as regras das mecânicas novas, que vêm junto de cada lista.
+
+**Objetivo:** três classes jogáveis, cada uma com duas subclasses, e um conjunto próprio de cartas de habilidade; depois, as cartas de equipamento por faixa.
+
+### Decisões
+
+- **Classes abertas:** Guerreiro, Arqueiro e Mago. Assassino, Bardo e Ladino aparecem no carrossel com cadeado e "Em breve", sem poder ser escolhidos, e ficam sem subclasse nesta fase. O desbloqueio será definido depois. Viagem ou história já em andamento com uma delas segue até acabar; o ranking continua mostrando os resultados antigos.
+- **Classe base:** 5 habilidades, a principal (fixa na mão, como hoje) e 4 que são achadas no chão. A ideia do autor é forçar o jogador a limpar o máximo de salas para montar a build inicial.
+- **Subclasses:**
+
+| Classe | Subclasse | Estilo definido pelo autor |
+|---|---|---|
+| Guerreiro | Bárbaro | Dano, bônus com menos vida, um alvo só, arremessa o machado |
+| Guerreiro | Templário | Tanque, % de bloqueio, cura, dano em área, atordoamento |
+| Arqueiro | Caçador | Lobo invocado, habilidades de um alvo só |
+| Arqueiro | Patrulheiro | Dano em área, armadilhas no chão com estado negativo em quem pisa (menos movimento, cego) |
+| Mago | Fogo | Queimadura com dano por turno; inimigo que termina o turno ao lado de um queimando também toma dano |
+| Mago | Gelo | Dano alto, um alvo só, deixa lento |
+
+- **Quando se escolhe:** no nível 9, ao fim da sala, entre as duas subclasses da classe. A escolha é definitiva até o fim da viagem (Arcade) ou da história (História). Medido em 4.000 mapas do Arco 1: quem limpa tudo faz 68 abates em média (56 a 80) e chega ao nível 9 (55 abates) nas últimas salas, antes do Vesbend; quem deixa umas quatro salas para trás escolhe no começo do Arco 2; quem só corre pelo caminho obrigatório (32 abates, nível 6) escolhe lá pela 5ª sala do Arco 2. No Arcade, o nível 9 chega no meio do 2º andar para quem limpa tudo.
+- **O que a subclasse entrega:** uma passiva de identidade e uma habilidade principal, que entra fixa na mão no lugar da principal da classe (a antiga sai do jogo naquela viagem). As 10 cartas da subclasse só vêm por achado.
+- **A mão:** antes da subclasse, a principal da classe, dois espaços livres e um quarto espaço com cadeado e o texto "SUB". Com a subclasse, o quarto espaço abre: principal da subclasse e três espaços livres. Continua valendo uma carta de ação por turno.
+- **Cartas genéricas:** deixam de cair. As que combinam com uma classe viram carta dela; as que não combinam com nenhuma (a cura, por exemplo) ficam fora do jogo por enquanto e podem voltar com classes futuras.
+- **Mago:** a Lança de Gelo vira carta da subclasse Gelo e o Mago base ganha uma principal neutra.
+- **Cadência das cartas:** carta de habilidade e carta de equipamento deixam de sair do mesmo sorteio. No História, o ciclo de 4 salas comuns passa a ser nada, habilidade, item, carta de equipamento; a sala dupla dá habilidade e item. Quem limpa o Arco 1 acha as 4 cartas base; quem corre acha 2. No Arcade, as cartas alternam entre habilidade e equipamento.
+- **O que a carta de habilidade sorteia:** antes da subclasse, uma carta base que o herói ainda não tem; depois, as base que faltam e as 10 da subclasse, juntas, com peso por raridade. Sem carta nova, cai uma pilha de dobrões.
+- **Chefes e minibosses:** imunes a atordoamento e a cego; lento e queimadura valem contra eles.
+- **Modos:** o sistema vale igual no Arcade e no História.
+- **Visual:** o herói não ganha desenho novo por subclasse nesta fase, só o nome e um emblema na tela.
+- **Equipamentos por faixa:** continuam nesta fase, depois das habilidades. Seguem as faixas dos itens (inicial, intermediário, forte e épico), com pelo menos 30 opções; quanto maior a faixa, maior o bônus e menor a penitência.
+- **Dificuldade:** fica para a fase de balanceamento (Fase 7), com o retorno dos testers. Os números das cartas são ponto de partida.
+
+### Como a fase anda
+
+- **Revisão passo a passo:** a lista de cartas de cada classe (nome, custo, efeito e raridade), com a passiva e a principal de cada subclasse e as regras das mecânicas novas, é aprovada pelo autor uma classe por vez: Guerreiro, Arqueiro, Mago. Depois, as cartas de equipamento.
+- **Uma entrega só, no fim:** o código da fase inteira é entregue de uma vez, depois de todas as listas aprovadas.
+- **Mecânicas que ainda não existem:** o lobo (primeiro aliado do jogo, o item mais caro), armadilhas e zonas no chão, queimadura e sangramento em inimigos, queimadura que se espalha, cego e a chance de aparar golpes.
+
+**Ponto de partida no código:** 5 cartas de habilidade genéricas, a carta de classe de cada herói e 8 cartas de equipamento com pró e contra, em três raridades. A mão tem 3 espaços de habilidade (o primeiro fixo) e 2 de equipamento.
+
+**Andamento:** todas as listas aprovadas em 24/12/2026: Guerreiro, Arqueiro, Mago e cartas de equipamento. A implementação segue as oito etapas abaixo, com revisão do autor no ateliê e um commit dele ao fim de cada uma.
+
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 1 | O que é visual: lobo, emblemas, cadeado, armadilhas, carrossel com cadeado, quarto espaço da mão, escolha da subclasse, marcas no tabuleiro e ícones de estado | Aprovada em 24/12/2026 (a Armadilha de Espinhos foi refeita duas vezes até ficar oval, com três triângulos e sem vermelho) |
+| 2 | Estrutura: sorteio novo de cartas, cadência e o que é salvo | Aprovada em 24/12/2026 |
+| 3 | Motor dos estados e do chão: sangramento, queimadura em inimigos, cego, preso, congelado, Aparar, armadilhas e zonas | Feita em 24/12/2026 |
+| 4 | Guerreiro: as 25 cartas, com o Bárbaro e o Templário | Feita em 24/12/2026 |
+| 5 | Arqueiro: as 25 cartas e o lobo | Feita em 24/12/2026 |
+| 6 | Mago: as 25 cartas, com o Fogo e o Gelo | Feita em 24/12/2026 |
+| 7 | Cartas de equipamento: as 30, com as faixas e o sorteio por trecho | Feita em 24/12/2026 |
+| 8 | Fechamento: catálogo do ateliê, documentação, testes e conferência no navegador e no simulador | Feita em 24/12/2026 |
+
+**As etapas 3 a 8 foram feitas de uma vez, a pedido do autor ("siga fazendo todas as fases até finalizar, revisaremos tudo em conjunto no final"). Falta a revisão conjunta.**
+
+**O que a etapa 1 já deixou no código** (em `public/js`): `data/subclasses.js` (as seis subclasses, com passiva e principal), as seis cartas principais em `data/cards.js` (só os dados; os efeitos entram com cada classe), `OPEN_CLASSES` em `data/classes.js`, `screens/subclass.js` (a janela de escolha, chamada por `levelThen` no nível `CONFIG_LEVEL.subLevel`), o quarto espaço da mão (`skillSlots` em `state.js`), a subclasse no status e no checkpoint do História, e o desenho no tabuleiro de `G.traps`, `G.zones`, `G.pet` e dos estados dos inimigos (`burn`, `bleed`, `blind`, `root`, `stun` com `stunK`, `mark`). As regras desses estados ainda não existem: por enquanto só o ateliê os coloca na tela. Partida salva com cartas genéricas na mão perde essas cartas, sem compensação (decisão do autor).
+
+**O que a etapa 2 deixou no código:**
+- **Dono das cartas:** toda carta de ação tem um dono só: `cls` (a carta de classe), `of` (carta base da classe) ou `sub` (carta da subclasse, com `main:1` na principal). `cardFits` e `skillPool`, em `data/cards.js`, dizem o que serve e o que pode cair para cada herói.
+- **Fim das cartas genéricas:** Golpe Pesado, Escudo de Madeira e Ação Dupla são base do Guerreiro; Passo Rápido é base do Arqueiro; o Curativo saiu do jogo e volta como a Oração do Templário.
+- **Sorteios separados:** `rollSkill` e `rollEquip`, em `cards.js`. A cadência nova está em `story/loot.js`: no História, nada, habilidade, item e equipamento a cada quatro salas comuns; no Arcade, uma carta a cada duas salas, alternando habilidade e equipamento.
+- **Partida salva:** ao retomar, `cleanCards` tira da coleção e da mão o que não serve mais para o herói.
+- **Carta só com os dados:** as seis principais das subclasses ainda não têm efeito. Usar uma delas não quebra o jogo: o registro avisa que a carta ainda não tem efeito.
+- **Enquanto as etapas 4 a 6 não chegam:** o Guerreiro acha três cartas base (falta a Investida), o Arqueiro acha uma e o Mago não acha nenhuma; no lugar da carta de habilidade cai uma pilha de dobrões.
+- **Catálogo do ateliê:** lê uma cópia dos dados feita quando o servidor liga. Depois de mudar cartas, `node tools/atelie/build.mjs` atualiza sem reiniciar.
+
+**O que a etapa 3 deixou no código:**
+- **`status.js` (regras puras, com testes em `test/status.test.ts`):** `applyState` põe um estado e resolve as imunidades; `tickStates` faz o dano por rodada, a Combustão e a contagem das durações; `pathCells` e `firstTrap` dizem em qual armadilha o inimigo pisa primeiro; `hindered` diz se ele tem estado negativo.
+- **`effects.js` (as regras em jogo):** `inflict` (estado com aviso na tela e no registro), `armTrap` e `springTrap`, `addZone`, `groundHit` e `endOfEnemyPhase`. Os números ficam em `CONFIG_STATES` e `CONFIG_TRAPS`.
+- **Onde encosta no resto:** `hazardHit` (em `map.js`) passou a ser "o que o chão faz a quem pisou" e dispara armadilha e chão em chamas além dos espinhos; o turno dos inimigos (`ai.js`) para o inimigo na primeira armadilha do caminho, não deixa o preso andar e chama `endOfEnemyPhase` no fim; o duelo (`combat.js`) dá desvantagem ao cego e roda o Aparar do Templário; `slideUnit` para o inimigo empurrado em cima da armadilha.
+- **Detalhes que saíram dos testes no navegador:** quem pisa numa armadilha não anda mais naquele turno; estado posto durante a fase inimiga ganha uma rodada a mais na conta, para a contagem do fim da mesma fase não comer uma rodada dele (queimadura, sangramento e atordoamento ficam fora desse ajuste).
+- **Uso no jogo:** as cartas das etapas 4 a 6 põem os estados, armam as armadilhas e marcam o chão.
+
+**O que as etapas 4 a 8 deixaram no código:**
+- **Dados:** as 78 cartas de ação (12 base, 6 principais e 60 de subclasse) e as 30 de equipamento estão em `data/cards.js`, num literal só (o ateliê copia esse trecho).
+- **Efeitos:** um arquivo por classe em `public/js/cards/` (`warrior.js`, `archer.js`, `mage.js`), mais `kit.js` com as ferramentas comuns. Cada carta é uma função que confere o alvo, paga a mana e faz o efeito; `CAN` diz se ela pode ser usada agora. `skills.js` junta os três e cuida do uso, da prévia de alcance e do fim automático do turno.
+- **Efeitos passageiros:** `G.tb` vale até o fim do turno do herói (Fúria Cega, Frenesi, Rastro de Chamas, os "próximo ataque básico") e `G.pb`, até o fim da fase inimiga (Pele Grossa, Represália, Manto de Chamas, Armadura de Gelo, Escudo Arcano).
+- **Lobo:** `pet.js`. O turno dos inimigos (`ai.js`) passou a ter um alvo por inimigo: o lobo, quando está mais perto, ou o herói. O lobo é salvo com a viagem (`pet` em `RUN_KEYS`).
+- **Equipamentos:** `cards.js` aplica os efeitos novos (vida em %, um dado só, dano a mais por golpe, poção pela metade, vida perdida ao atacar, mais dobrões, +1 no dado, ataque extra, MP por sala, movimento em %). `G.hand.life` guarda quanta vida máxima cada carta deu ou tirou, para devolver exatamente isso. O sorteio da faixa é `equipTier`, em `story/loot.js`.
+- **Partida salva antiga:** as cartas de equipamento de antes das faixas saem da mão devolvendo o que tinham dado de vida e de mana (`dropLegacy`).
+- **Ateliê:** o catálogo de cartas agrupa por classe, subclasse e faixa; há três telas novas no grupo "Subclasses (Fase 6.5)" (luta com a subclasse, baralho cheio e equipamentos épicos).
+- **Documentação:** `docs/regras-de-combate.md` ganhou a seção "Classes, subclasses e cartas (Fase 6.5)"; `docs/requirements.md` e `docs/architecture.md` foram atualizados.
+
+**Onde o que foi feito difere, em detalhe, das listas aprovadas** (para a revisão conjunta):
+- **Consagrar o Chão** marca também a casa do herói (9 casas), senão ele não se curaria parado ali.
+- **Represália** ficou como "os contra-ataques causam dano inteiro": o herói já contra-ataca todo golpe que o alcança, então a parte "contra-ataca todo golpe corpo a corpo" não mudava nada.
+- **Tiro em Leque** usa o alcance atual do herói (3, mais cartas e itens).
+- **Mordida Feroz** prende por 1 turno, como diz a carta ("não se move no próximo turno").
+- **O lobo fora de combate** segue o Caçador, para não ficar parado numa loja ou tapar uma porta. Ele não dispara armadilhas nem pisa em espinhos.
+- **O lobo tem números próprios (ajuste do autor em 24/12/2026).** A regra aprovada antes (metade da vida do Caçador, o ATQ dele menos 2) deixava a mordida quase sem dano. Agora ele começa com ATQ 5 e 20 de vida e cresce pelas melhorias de nível do Caçador, que passaram a ser quatro, cada uma dividida entre os dois (tabela do autor): Caçador +1 ATQ e lobo +½; Caçador +8 PV e lobo +2; lobo +1 ATQ e Caçador +½; lobo +6 PV e Caçador +3. Meio ponto de ATQ só conta quando fecha um inteiro. Ao chegar, o lobo recebe a parte dele das melhorias que o herói já tinha (metade do ATQ, um quarto da vida). A cada sala limpa ele recupera 8 de vida. Números em `CONFIG_PET`; as melhoras do lobo ficam em `h.ups.petAtk` e `h.ups.petHp`, junto das do herói.
+
+**Teste jogado do Caçador (24/12/2026).** Um jogador automático jogou pelos botões da tela (direcional, A, cartas e ESPERAR) as cinco primeiras salas de combate do Arco 2, com as esperas três vezes mais rápidas e as regras intactas. Herói: Arqueiro de nível 10 como chegaria ali (quatro melhorias de ATQ, quatro de vida e o ataque extra do nível 10; Arpão de Baleeiro, Capa de Névoa, Medalhão do Imediato e Botas de Convés; D8): 66 de vida, ATQ 10, alcance 4, dois ataques por turno. Lobo: ATQ 7 e 28 de vida. O roteiro era temporário e não ficou no repositório.
+
+| Partida (5 salas) | Dano do herói | Dano do lobo | Dano sofrido pelo herói | Dano sofrido pelo lobo | Quedas do lobo | Poções |
+|---|---|---|---|---|---|---|
+| Caçador, sem cura por sala (3 partidas) | 352 a 458 | 73 a 129 | 17 a 25 | 43 a 83 | 1 a 4 | 0 |
+| Caçador, com a cura por sala (3 partidas) | 349 a 503 | 120 | 3 a 7 | 59 a 79 | 1 a 3 | 0 |
+| Patrulheiro, mesmo herói sem lobo (2 partidas) | 420 a 509 | — | 18 a 34 | — | — | 0 |
+
+- O receio de a classe ficar fraca por dividir os pontos não apareceu: o herói do Caçador bate tanto quanto o mesmo Arqueiro sem lobo e sofre bem menos, porque os inimigos vão atrás do lobo. O risco é o contrário: ficar seguro demais.
+- O lobo responde por cerca de um quinto do dano e acerta a maior parte das mordidas (1 ou 2 sem dano em 7 a 11).
+- Depois de cair uma vez, o lobo volta com metade da vida e tende a cair de novo na sala seguinte.
+- Uma luta contra miniboss de cada lado (pouca amostra): o Caçador venceu a Luna XABLAU!! em 4 turnos sem sofrer dano; o Patrulheiro venceu a Nayru XABLAU!! em 4 turnos, sofreu 53 de dano e usou uma poção.
+- **Limites do teste:** o jogador automático sempre atira de longe, nunca troca as cartas da mão nem usa Cuidar do Lobo, e esse trecho do Arco 2 é fácil para um herói de nível 10 (inimigos de 10 a 17 de vida e ATQ 3; nenhuma partida usou poção nas salas comuns). Não substitui partida de gente.
+- **Achado fora do lobo, já resolvido:** carta de equipamento achada no chão era equipada na hora, se houvesse espaço. Com as penitências novas, isso tirava vida máxima do herói sem ele escolher (uma partida terminou com 49 de vida máxima, em vez de 66). Por decisão do autor, ela agora vai sempre para a coleção, e o jogador equipa pelo baralho.
+
+**Ajustes do Guerreiro (24/12/2026, a pedido do autor).** Cinco defeitos corrigidos:
+- **Prévia das cartas em área:** Golpe Circular, Onda Sagrada, Martelo da Justiça, Consagrar o Chão, Salto Selvagem e Investida acendem as casas que vão atingir (ou a casa em que o herói vai parar) e destacam o alvo. Cada arquivo de classe exporta `AREA` (casas) e `AIM` (alvo).
+- **Efeito ativo na tela:** etiquetas no canto do tabuleiro mostram o que está valendo (`heroEffects`, em `effects.js`): os efeitos de carta do turno, os que duram até o fim da fase inimiga e a Fúria do Bárbaro com o bônus atual. As etiquetas valem para todas as classes.
+- **Investida:** não gasta mais mana quando algo barra o caminho; nesse caso a carta fica indisponível.
+- **Nome repetido:** a carta de equipamento "Coração do Kraken" virou "Coração do Leviatã", porque um item forte já tinha esse nome. Há um teste que impede carta com nome de item.
+- **Não mexido:** os números do Guerreiro (valores fixos que não acompanham o nível, a Fúria que rende menos com ATQ alto, multiplicadores com equipamento de dano). Ficam para o balanceamento.
+
+**Prévia de área no Arqueiro e no Mago (24/12/2026, a pedido do autor).** Usa o mesmo mecanismo do Guerreiro:
+- **Arqueiro:** Flecha Perfurante, Uivo, Trocar de Lugar, Mordida Feroz, Chuva de Flechas, Flecha Explosiva, Flecha de Impacto (com a casa em que o empurrão deixa o alvo), Tiro em Leque, Bomba de Fumaça, Campo Minado e Tempestade de Flechas.
+- **Mago:** Piscar, Explosão Arcana, Atiçar, Explosão de Chamas, Propagar, Parede de Fogo, Detonar, Meteoro, Frio Profundo e Nevasca.
+- **Sem alvo:** a prévia volta para a linha de tiro ou para a casa do herói (`AREA` devolve `null`). As cartas que valem em volta do herói acendem a área mesmo sem ninguém nela.
+- **Conferido no navegador:** cada carta em 150 salas sorteadas, comparando as casas acesas com o que o efeito atingiu, sem diferença; a prévia não mexe em nada do jogo. Só com inimigos de uma casa. Telas novas no ateliê: `previa-area-arqueiro` e `previa-area-mago`.
+
+**Ajustes do Arqueiro (24/12/2026, aprovados pelo autor).**
+- **Defeitos corrigidos:** "Atacar!" só devolve o turno quando o lobo termina (antes, dava para vencer a sala duas vezes e ganhar tudo em dobro); no História, a Fênix levada a 25% pelo lobo não age mais; etiquetas "FERA ALFA" e "PASSO LIVRE" (Bomba de Fumaça); a prévia de Cuidar do Lobo acende a casa do lobo; várias armadilhas sob a Fênix disparam todas.
+- **Armadilhas à frente do herói.** Na casa dele, 21% a 35% disparavam em 6 rodadas; à frente, 38% a 51%.
+- **Números:** Espinhos 2 MP, Rede 1 MP, Mordida Feroz 3× o ATQ do lobo, Olho de Águia por 3 rodadas (`G.eagle`).
+- **Não mexido, por decisão dele:** o desenho da fumaça e o Arqueiro sem arco quando equipa outra arma. No futuro, os itens serão por classe: o Arqueiro só equipa arcos e armadura leve; o Mago, só cajados e robes.
+
+**Ajustes do Mago (24/12/2026, aprovados pelo autor).**
+- **Defeitos corrigidos:** inimigo que atravessa chão em chamas também queima (antes, só quem parava nele); renovar o lento não prende mais quem tem 1 de movimento; Piscar não para em espinhos; o escudo aparece em etiqueta (`ESCUDO n`), também para o Templário.
+- **Números e cartas:** vida inicial de 26 para 24; Meditar só antes de atacar; Estilhaço de Gelo 1,5× em alvo lento, Estilhaçar 3×, Lança Glacial 3×; Chama Viva também causa 1× ATQ; Atiçar causa a queimadura que falta; Frio Profundo vale para todos os inimigos lentos.
+
+**Balanceamento do Guerreiro (24/12/2026, aprovado pelo autor).**
+- **Passiva nova do Guerreiro, que vale também no Bárbaro e no Templário:** com 2 ou mais inimigos encostados, o contra-ataque causa dano inteiro (`surroundMin`, em `CONFIG_CLASSES`). Etiqueta "CERCADO" na tela. As três fichas eram fracas em salas, por apanhar de vários e acertar um só.
+- **Números:** a Fúria do Bárbaro também recupera 2 de vida por abate (`furyHeal`); Ação Dupla de 2 para 1 MP.
+- **Descartado, pela medição:** Arremesso de Machado a 1 MP (66% do uso) e Rompante grátis (acima das raras). Frenesi e Fúria Cega rendem pouco no simulador e não foram mexidas.
+
+**Ajustes das cartas de equipamento (24/12/2026, aprovados pelo autor).**
+- **Falhas corrigidas:** pôr e tirar carta ou item curava vida e mana sem limite (`gearMax`, em `util.js`); itens podiam ser trocados durante a luta; a segunda penitência de movimento saía de graça (`cantPayMov` e `movOwed`, em `cards.js`).
+- **Números:** 22 das 30 cartas mudaram (tabelas abaixo). Antes, 17 deixavam o herói mais fraco e três rendiam demais (Âncora, Couraça e Tapa-Olho). Medido com o ganho em pontos de nota, sozinhas na mão.
+- **Ainda em dúvida:** as de mana e de movimento e a Moeda Amaldiçoada. O simulador aproveita mal movimento e mana e não vê dobrões; dependem do retorno dos testers.
+
+**Guias para sessões filhas e simulador (24/12/2026, a pedido do autor).** Em `docs/guias/`: contexto base, balanceamento de classes, itens, inimigos, cartas e subclasses, arte e cenas. O simulador (`tools/balanceamento/`, `npm run balancear`) roda o jogo de verdade sem navegador e dá notas de 0 a 100, com 45 a 55 como ideal. A nota 50 é a média das classes em 24/12/2026, não um alvo de dificuldade.
+- **Achado e corrigido, com o ok do autor:** cerca de 1 sala em 750 nascia impossível para quem luta corpo a corpo, com um inimigo num canto fechado por obstáculos e portas (que não abrem durante a luta). Agora os inimigos só nascem em casas com caminho até o herói (`openCells`, em `status.js`, usada por `spawn`, em `map.js`). Medido em cerca de 60 mil salas dos dois modos: nenhuma impossível e nenhum inimigo faltando.
+
+**O que foi conferido em 24/12/2026:**
+- Testes sem banco: 49 passam, 1 pulado (o de integração). `npm run typecheck` sem erros. Há testes novos para os estados (`test/status.test.ts`) e para as cartas (`test/cards.test.ts`).
+- No navegador, com o jogo de verdade: as 75 cartas de ação usadas uma a uma, sem erro; as 30 de equipamento entram e saem sem deixar resíduo; a faixa sorteada segue a tabela (300 sorteios por trecho); lutas inteiras jogadas sozinhas com as seis subclasses, contra salas comuns, miniboss, XABLAU!! e a Fênix, sem erro e sem travar.
+- **Não conferido:** nenhuma partida jogada por uma pessoa; o equilíbrio de nenhum número; celular de verdade.
+
+### Listas aprovadas
+
+Custo em MP. Raridade: comum, incomum ou rara (pesos 60, 30 e 10 no sorteio). "× ATQ" é o multiplicador do golpe, que segue a regra das skills (acerta sempre; o defensor reduz metade do dado). Os números são ponto de partida.
+
+**Regras aprovadas com a lista do Guerreiro**
+- **Aparar** (passiva do Templário): 25% de chance, a única rolagem em porcentagem do jogo. O nome evita confusão com "Bloqueado", o estado de quem falha a Esquiva. Aviso "APAROU" na tela.
+- **Sangramento:** dano por rodada, com a mesma regra da queimadura. Vale contra chefes e minibosses.
+- **Atordoamento:** o inimigo perde o turno; chefes e minibosses levam só o dano da carta.
+
+**Guerreiro base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Provocar (principal) | 2 | fixa | Como hoje: os inimigos atacam com desvantagem e ele ganha +3 de armadura por 1 turno. |
+| Golpe Pesado | 2 | comum | 2× ATQ num inimigo adjacente. Já existe. |
+| Escudo de Madeira | 1 | comum | +2 de armadura até o fim da fase inimiga. Já existe. |
+| Investida | 1 | comum | Avança até 3 casas em linha reta até um inimigo e causa 1× ATQ. |
+| Ação Dupla | 1 | rara | +1 ataque básico neste turno. Já existe. |
+
+**Bárbaro.** Passiva, Fúria: +1 de ATQ para cada 25% de vida que falta, até +3; cada abate recupera 2 de vida. Principal, Arremesso de Machado (2 MP): 1,5× ATQ num alvo a até 3 casas em linha reta.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Sede de Sangue | 1 | comum | O próximo ataque básico do turno cura metade do dano causado. |
+| Fúria Cega | 1 | comum | +3 de ATQ neste turno; até o próximo turno, ele sofre +2 de dano por golpe. |
+| Sacrifício | 0 | comum | Perde 5 de vida e recupera 2 MP. Não pode ser usada com 5 de vida ou menos. |
+| Rompante | 1 | comum | O próximo ataque básico ignora o dado de defesa do alvo e não sofre contra-ataque. |
+| Cravar o Machado | 2 | comum | 1,5× ATQ num adjacente; o alvo sangra 2 de vida por rodada, por 3 rodadas. |
+| Pele Grossa | 1 | incomum | Até o fim da fase inimiga, cada golpe causa −1 de dano para cada 25% de vida que falta, até −3. |
+| Salto Selvagem | 2 | incomum | Salta para uma casa livre ao lado de um inimigo a até 3 casas, passando por cima de tudo, e causa 1,5× ATQ. |
+| Decapitar | 2 | incomum | 2× ATQ num adjacente; 3× se o alvo estiver com metade da vida ou menos. |
+| Frenesi | 2 | rara | Neste turno, cada abate devolve 1 ataque básico. |
+| Tudo ou Nada | 3 | rara | 3× ATQ num adjacente; 4× se o Bárbaro estiver com 30% da vida ou menos. |
+
+**Templário.** Passiva, Aparar: 25% de chance de aparar um ataque básico inimigo e não sofrer dano. Principal, Golpe de Escudo (2 MP): 1× ATQ num adjacente e atordoa por 1 turno.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Oração | 2 | comum | Recupera 40% da vida máxima. É o Curativo de hoje. |
+| Golpe Circular | 2 | comum | 1× ATQ em todos os inimigos nas 8 casas em volta. |
+| Muralha | 1 | comum | +4 de armadura até o fim da fase inimiga, mas perde o movimento que resta no turno. |
+| Represália | 1 | comum | Até o próximo turno, contra-ataca todo golpe corpo a corpo com dano inteiro, não metade. |
+| Punição Divina | 2 | comum | 1,5× ATQ num adjacente e cura metade do dano causado. |
+| Escudo da Fé | 2 | incomum | Ganha 10 pontos de escudo, que absorvem dano até acabar ou até o fim da sala. |
+| Onda Sagrada | 2 | incomum | 1,5× ATQ nas 3 casas em linha à frente e empurra cada alvo 1 casa. |
+| Fé Inabalável | 2 | incomum | A chance de aparar sobe para 60% até o fim da fase inimiga. |
+| Consagrar o Chão | 2 | rara | Por 3 rodadas, as 8 casas em volta de onde ele está ficam consagradas: inimigo que termina o turno nelas perde 3 de vida, e ele recupera 2 por rodada enquanto estiver ali. |
+| Martelo da Justiça | 3 | rara | 1× ATQ em todos os adjacentes e atordoa por 1 turno. |
+
+Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
+
+**Regras aprovadas com a lista do Arqueiro**
+- **Controles:** o jogo é comandado só pelos botões do console, sem tocar em casas do tabuleiro; os alvos são escolhidos sozinhos, pelo lado para onde o herói está virado. As cartas foram desenhadas para funcionar assim, sem seletor de casa.
+- **Lobo (passiva do Caçador):** metade da vida máxima do Caçador, o ATQ dele menos 2, 3 de movimento e o mesmo dado. Age sozinho, logo depois do Caçador e antes dos inimigos: vai até o inimigo marcado, ou o mais próximo, e ataca. Não há botão para comandá-lo. Os inimigos atacam quem estiver mais perto, o Caçador ou o lobo (no empate, o Caçador). Inimigo encostado no lobo faz teste de Esquiva para sair. O Caçador troca de lugar com o lobo ao andar para a casa dele. Dano em área (Maré, Tremor, Labareda, pouso da Fênix, espinhos) acerta o lobo. Se cair, volta na sala de combate seguinte com metade da vida; o descanso cura tudo. Abate do lobo dá XP ao Caçador. O lobo como escudo é forte: mantido assim, a ajustar no balanceamento. O desenho do lobo passa pelo ateliê.
+- **Armadilhas (Patrulheiro):** armam na casa à frente do Patrulheiro (mudado em 24/12/2026; antes era na casa dele); com ela ocupada, na casa dele, e aí só pegam alguém quando ele sai. Dispara o primeiro inimigo que entrar na casa, andando ou empurrado; a armadilha some depois. O herói não dispara e os inimigos não desviam. Limite de 3 por vez (a quarta apaga a mais antiga); somem ao sair da sala.
+- **Cego:** o inimigo ataca com desvantagem e, se for de ataque à distância, só alcança a casa ao lado. Dura 2 turnos. Chefes e minibosses são imunes.
+- **Preso:** o inimigo ataca mas não anda. Chefes e minibosses ficam lentos no lugar de presos.
+
+**Arqueiro base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Flecha Empurrão (principal) | 2 | fixa | Como hoje: 1× ATQ a até 5 casas em linha, empurra o alvo 1 casa e ele recua 2. |
+| Passo Rápido | 1 | comum | +2 de movimento neste turno. Já existe. |
+| Tiro Certeiro | 2 | comum | 2× ATQ num alvo a até 4 casas em linha reta. |
+| Olho de Águia | 1 | comum | +2 de alcance nos ataques básicos por 3 rodadas. |
+| Flecha Perfurante | 2 | rara | 1× ATQ em todos os inimigos numa linha reta de 5 casas. |
+
+**Caçador.** Passiva, Companheiro: ganha o lobo. Principal, Marcar a Presa (1 MP): marca um alvo a até 5 casas em linha reta, por 3 rodadas; o lobo vai atrás dele, e os ataques do Caçador e do lobo contra o marcado causam +2 de dano.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Atacar! | 1 | comum | O lobo age agora, além do turno normal dele. |
+| Uivo | 1 | comum | Os inimigos ao lado do lobo atacam com desvantagem por 1 turno. |
+| Trocar de Lugar | 1 | comum | O Caçador e o lobo trocam de lugar, sem teste de Esquiva. |
+| Cuidar do Lobo | 1 | comum | Ajustada pelo autor: com o Caçador encostado no lobo, o lobo recupera 35% da vida. Com o lobo caído, ele volta na rodada seguinte. |
+| Mordida Feroz | 2 | comum | O lobo morde o inimigo ao lado dele com 3× o ATQ do lobo e o prende: o alvo não se move no próximo turno. |
+| Flecha Sangrenta | 2 | incomum | 1,5× ATQ à distância; o alvo sangra 2 por rodada, por 3 rodadas. |
+| Ataque Coordenado | 2 | incomum | O Caçador atira com 1,5× ATQ e, se o lobo estiver ao lado do alvo, o lobo morde em seguida. |
+| Tiro Incapacitante | 2 | incomum | 1× ATQ e deixa o alvo lento, com metade do movimento, por 2 turnos. |
+| Fera Alfa | 3 | rara | Até o fim da sala, o lobo ganha +3 de ATQ e +1 ataque por turno. |
+| Tiro Mortal | 3 | rara | 3× ATQ num alvo em linha reta; 4× se o alvo estiver marcado. |
+
+**Patrulheiro.** Passiva, Emboscada: os ataques dele causam +2 de dano em inimigo com estado negativo (lento, cego, preso ou sangrando). Principal, Armadilha de Caça (1 MP): arma uma armadilha; o inimigo que pisar leva 1× ATQ e fica lento por 2 turnos.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Armadilha de Fumaça | 1 | comum | Armadilha: quem pisar e os inimigos ao lado ficam cegos por 2 turnos. |
+| Armadilha de Espinhos | 2 | comum | Armadilha: quem pisar leva 2× ATQ e sangra 2 por rodada, por 3 rodadas. |
+| Flecha de Impacto | 1 | comum | 1× ATQ e empurra o alvo 2 casas. Empurrado para cima de uma armadilha, ele a dispara. |
+| Chuva de Flechas | 2 | comum | 1× ATQ no alvo e em todos os inimigos nas 8 casas em volta dele. |
+| Tiro em Leque | 2 | comum | 1× ATQ nos 3 inimigos mais próximos dentro do alcance. |
+| Rede | 1 | incomum | Armadilha: quem pisar fica preso e não se move por 2 turnos. |
+| Flecha Explosiva | 2 | incomum | 1,5× ATQ no alvo e 1× ATQ nos inimigos ao lado dele. |
+| Bomba de Fumaça | 2 | incomum | Os inimigos a até 2 casas ficam cegos por 1 turno, e ele anda sem teste de Esquiva neste turno. |
+| Campo Minado | 3 | rara | Arma 3 Armadilhas de Caça de uma vez, nas casas livres entre ele e os inimigos mais próximos. |
+| Tempestade de Flechas | 3 | rara | 1× ATQ em todos os inimigos da sala; 2× nos que tiverem estado negativo. |
+
+**Regras aprovadas com a lista do Mago**
+- **Cuidar do Lobo, confirmado:** com o lobo caído, a carta pode ser usada de qualquer lugar e ele reaparece ao lado do Caçador no começo da rodada seguinte, com 35% da vida. Sem a carta, ele só volta na sala seguinte.
+- **Queimadura em inimigos:** 2 de vida no fim de cada fase inimiga, pela duração que a carta disser. Queimar de novo renova a duração, sem somar o dano. Ninguém é imune, nem a Fênix nem os inimigos da ilha.
+- **Combustão (passiva do Fogo):** inimigo que termina o turno ao lado de um inimigo queimando leva 1 de dano por rodada, uma vez só, e não pega fogo.
+- **Chão em chamas:** inimigo que entra na casa, passa por ela ou termina o turno nela fica queimando.
+- **Congelado:** é o atordoamento com nome de gelo. Chefes e minibosses ficam lentos no lugar de congelados. Contra a Fênix, o lento não muda o movimento, mas conta como estado.
+- **Mana do Mago:** ele recupera 1 MP por turno, então os efeitos de defesa das cartas dele duram só até o fim da fase inimiga.
+
+**Mago base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Míssil Arcano (principal) | 2 | fixa | 1,5× ATQ num alvo a até 4 casas em linha reta. É a Lança de Gelo de hoje, sem o lento. |
+| Escudo Arcano | 1 | comum | Ganha 6 pontos de escudo até o fim da fase inimiga. |
+| Piscar | 1 | comum | Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva e sem parar em espinhos. |
+| Meditar | 0 | comum | Só antes de atacar: recupera 2 MP e perde os ataques básicos deste turno. |
+| Explosão Arcana | 3 | rara | 1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa. |
+
+**Fogo.** Passiva, Combustão. Principal, Bola de Fogo (2 MP): 1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Faísca | 1 | comum | 1× ATQ a até 3 casas e queima por 2 rodadas. |
+| Rastro de Chamas | 1 | comum | As casas por onde ele andar neste turno ficam em chamas por 2 rodadas. |
+| Atiçar | 1 | comum | Todos os inimigos queimando levam agora todo o dano que falta da queimadura, e ela continua. |
+| Explosão de Chamas | 2 | comum | 1× ATQ no alvo e nos inimigos ao lado dele; todos ficam queimando por 2 rodadas. |
+| Propagar | 1 | incomum | A queimadura de um alvo passa para todos os inimigos ao lado dele. |
+| Parede de Fogo | 2 | incomum | As 3 casas atravessadas à frente dele ficam em chamas por 3 rodadas. |
+| Chama Viva | 2 | incomum | 1× ATQ, e a queimadura do alvo passa a 4 por rodada, por 3 rodadas. |
+| Manto de Chamas | 2 | incomum | Até o fim da fase inimiga, quem o atacar corpo a corpo leva 2 de dano e fica queimando. |
+| Detonar | 2 | rara | Cada inimigo queimando leva 2× ATQ, e a queimadura dele acaba. |
+| Meteoro | 3 | rara | 2,5× ATQ no alvo e 1,5× nos inimigos ao lado; as 9 casas ficam em chamas por 2 rodadas. |
+
+**Gelo.** Passiva, Frio Cortante: as cartas dele causam +3 de dano em alvo lento. Principal, Lança de Gelo (2 MP): como hoje, 1,5× ATQ a até 4 casas em linha reta e lento, com metade do movimento, por 2 turnos.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Estilhaço de Gelo | 1 | comum | 1× ATQ a até 4 casas; 1,5× se o alvo estiver lento. |
+| Toque Gélido | 1 | comum | O próximo ataque básico do turno deixa o alvo lento por 2 turnos. |
+| Armadura de Gelo | 1 | comum | +3 de armadura até o fim da fase inimiga; quem o atacar corpo a corpo fica lento. |
+| Frio Profundo | 1 | comum | Dobra a duração do lento de todos os inimigos lentos, e eles perdem 1 de ATQ enquanto isso. |
+| Prisão de Gelo | 2 | comum | Congela o alvo: ele não anda nem ataca por 1 turno. |
+| Lança Glacial | 3 | incomum | 3× ATQ num alvo a até 5 casas em linha reta. |
+| Nevasca | 2 | incomum | Todos os inimigos a até 3 casas ficam lentos por 2 turnos. Não causa dano. |
+| Estilhaçar | 2 | incomum | 3× ATQ num alvo lento; se ele morrer, os inimigos ao lado ficam lentos. |
+| Cristalizar | 2 | rara | O alvo lento fica vulnerável: leva +50% de dano de tudo por 2 turnos. |
+| Zero Absoluto | 4 | rara | 3× ATQ num alvo em linha reta; 4,5× se ele estiver lento. Custo subido de 3 para 4 pelo autor: gasta a mana inteira do Mago. |
+
+### Cartas de equipamento aprovadas (30)
+
+**Regras**
+- **A penitência cresce junto com o bônus,** mas pesa um pouco menos que ele a cada faixa. No inicial os dois lados se equivalem; no épico o bônus é enorme e a penitência é cara, só que menor que o ganho. A primeira versão da lista foi recusada pelo autor porque as penitências eram leves demais (a Carta do Pirata dobrava o dano por 4 de vida).
+- **Penitência tem de doer para toda classe:** vida em porcentagem da máxima (vida fixa some com as melhorias de nível) e nada de "−1 alcance, mínimo 1" em carta de dano, que não tira nada de quem já tem alcance 1.
+- **Movimento é a penitência mais dura:** o herói tem 2 ou 3. "−50% do movimento" arredonda para baixo, com mínimo 1.
+- **Duração e espaços, sem mudança:** dois espaços na mão; a carta dura até o fim do andar no Arcade e até o fim do arco no História. Valem para todas as classes.
+- **Sorteio da faixa pelo trecho do andar ou do arco:**
+
+| Trecho | Inicial | Intermediário | Forte | Épico |
+|---|---|---|---|---|
+| Primeiro terço | 70% | 30% | — | — |
+| Segundo terço | 30% | 50% | 20% | — |
+| Último terço | 10% | 35% | 40% | 15% |
+
+- **Efeitos novos, todos simples:** mais dobrões por sala, +1 no dado de ataque do herói, +1 ataque básico por turno, +1 MP por sala limpa, vida em porcentagem, ataque sem vantagem, dano a mais por golpe, poção pela metade e vida perdida ao atacar.
+
+**Inicial (10)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Chapéu Furado | +9 de vida máxima | −1 ATQ |
+| Bússola Torta | +1 movimento | −15% da vida máxima |
+| Luneta Partida | +1 alcance | −10% da vida máxima |
+| Faca Enferrujada | +1 ATQ | −10% da vida máxima |
+| Casco de Tartaruga | +1 de redução de dano | −1 movimento (mínimo 1) |
+| Cantil Furado | +2 MP máximo | −10% da vida máxima |
+| Tapa-Olho | +1 ATQ | Ataca com um dado só, sem a vantagem |
+| Moeda Amaldiçoada | +50% de dobrões das salas | Inimigos somam +1 ao dado de ataque |
+| Sanguessuga | Cura 2 de vida ao abater | −1 ATQ |
+| Bota Encharcada | +5 de vida máxima | −1 MP máximo |
+
+**Intermediário (9)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Âncora de Ferro | +2 de redução de dano | −1 movimento (mínimo 1) |
+| Barril de Rum | +2 ATQ | Inimigos somam +1 ao dado de ataque |
+| Coração de Corsário | Cura 3 de vida ao abater | −1 movimento (mínimo 1) |
+| Gancho de Abordagem | +1 movimento e +1 ATQ | −15% da vida máxima |
+| Luneta de Latão | +2 alcance | −15% da vida máxima |
+| Garrafa de Tempestade | +2 MP máximo e +1 MP por sala limpa | −15% da vida máxima |
+| Casaco de Contramestre | +14 de vida máxima | −1 ATQ |
+| Dado Viciado | O herói soma +2 ao dado de ataque | −20% da vida máxima |
+| Bandeira Negra | +3 ATQ | Sofre +2 de dano por golpe |
+
+**Forte (7)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Sabre do Imediato | +4 ATQ | −20% da vida máxima |
+| Couraça de Craca | +3 de redução de dano | −1 movimento e −1 ATQ |
+| Botas de Vento | +2 movimento | −20% da vida máxima |
+| Pérola Negra | +3 MP máximo e +2 MP por sala limpa | −20% da vida máxima |
+| Olho do Vigia | +2 alcance | −1 movimento (mínimo 1) |
+| Cálice de Sangue | Cura 4 de vida ao abater | Poções de vida curam metade |
+| Pólvora Seca | Dano ×1,5 | Perde 2 de vida a cada ataque básico |
+
+**Épico (4)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Carta do Pirata | Dano ×2 | −50% do movimento (sugestão do autor) |
+| Coração do Leviatã (aprovada como "Coração do Kraken"; renomeada porque um item forte já tem esse nome) | +20 de vida máxima e +2 de redução de dano | −2 ATQ |
+| Bússola do Vesbend | +2 movimento e +1 ataque básico por turno | −25% da vida máxima |
+| Coroa do Afogado | +4 MP máximo e +3 MP por sala limpa | Sofre +2 de dano por golpe |
+
+---
+
 ## Fase 7 — Fechamento
 
-**O que entra**
-- **Balanceamento** do História com partidas reais, ajustando os valores `// BALANCE`.
-- **Ranking do História**, se decidirmos ter: coluna de modo no banco, validação e API, e uma aba no ranking.
-- **Documentação:** `docs/requirements.md` e `docs/architecture.md` com os modos, o save e o História.
-- **Regressão completa:** Arcade, instalação, abertura offline, fila de resultados, save antigo após atualização.
+**Escopo decidido com o autor em 24/12/2026.**
 
-**Decisões em aberto**
-1. **O História entra no ranking?** (a) não; (b) ranking separado por modo (ex.: quem concluiu, com menos turnos ou mais vida). ➡️ (a) no lançamento; (b) quando houver jogadores pedindo.
+**Ordem do trabalho**
+1. **Conferência geral:** os dois arcos e o Arcade (com trechos dos andares 21 a 40), jogo sem internet, fila de resultados, partidas salvas antigas, "reduzir movimento", telas de 320 e 375 px e um bloco no simulador de iPhone. O celular de verdade fica com o autor. Defeito claro é corrigido e relatado; o que envolver escolha vira pergunta.
+2. **Itens por classe:** entram nesta fase, antes do balanceamento, porque mudam a força das classes. Nenhuma das 11 armas de hoje é arco ou cajado. As regras e a lista ainda passam por rodada.
+3. **Balanceamento.**
+4. **Conferência curta** do que mudou nas etapas 2 e 3.
+5. **Documentação:** `docs/requirements.md`, `docs/architecture.md` e as regras de combate.
+
+**Decisões**
+- **Dificuldade:** o autor acha que o jogo talvez ainda esteja fácil demais, a ponto de dispensar a estratégia, e quer diminuir um pouco as chances de vitória. Os alvos em número serão combinados com ele antes de qualquer ajuste.
+- **Testers:** já jogaram, e o retorno deles já entrou nas mudanças feitas. Só voltam a testar quando tudo estiver finalizado; a fase não espera por eles.
+- **Ranking:** por enquanto, só do Arcade. O História fica fora.
+- **Assassino, Bardo e Ladino:** continuam com cadeado e "Em breve".
+
+### Conferência geral (24/12/2026)
+
+Feita com roteiros temporários, que não ficaram no repositório: um jogador automático que joga viagens inteiras com as regras do jogo e outro que aperta os botões no navegador.
+
+**Corrigido**
+- **Partida salva antiga travava** ao pegar do chão uma carta que deixou de existir na Fase 6.5 (7 de 168 partidas de teste, geradas com quatro versões anteriores). Agora essas cartas saem do chão ao continuar, sem compensação, como já saíam da mão. Tem teste.
+
+**Conferido, sem erro**
+- 120 histórias inteiras, do começo ao final da Fênix, com as seis subclasses; e o Arcade, com viagens que passaram do andar 50.
+- Salvar e continuar no meio das viagens devolve o mesmo herói, a mesma mão e os mesmos itens.
+- No navegador, pelos botões e com o herói reforçado: a história inteira em 375 px, com o Selo e o final; o Arcade em 320 px.
+- Sem internet: abrir, continuar, tocar as cenas e guardar o resultado na fila. A fila espera com o ranking fora do ar e envia uma vez só. A versão publicada se atualiza para a nova com a viagem salva.
+- "Reduzir movimento": cenas, falas e tabuleiro parados.
+- Safari do iPhone 17 Pro, no simulador: uma luta e a gaveta de cartas.
+
+**Encontrado**
+- Em tela baixa (375×553, o espaço do Safari num iPhone SE), a gaveta CARTAS cobre EQUIP e ESPERAR; é preciso rolar a página a cada turno. Instalado como aplicativo, cabe. O autor preferiu só tirar o nome do topo, o que devolve 33 px mas ainda não basta; o resto fica para a fase do controle.
+- História antiga com Assassino, Bardo ou Ladino: o quarto espaço diz que abre no nível 9, mas essas classes não têm subclasse. Fica como está até elas serem abertas ou o autor pedir.
+
+**Dificuldade da viagem inteira, antes do balanceamento.** O jogador automático limpa o mapa, compra e equipa o que acha. Vitórias de primeira, sem morrer no arco (15 histórias por subclasse):
+
+| Força dos inimigos (vida e dano) | Arco 1 | Arco 2 |
+|---|---|---|
+| ×1 (hoje) | 82% | 97% |
+| ×1,15 | 49% | 72% |
+| ×1,3 | 32% | 43% |
+| ×1,45 | 18% | 18% |
+
+- Hoje uma sala comum do Arco 2 custa 7% da vida. O perigo está só nas minibosses do Arco 1 e na Fênix.
+- As medidas antigas da Fênix (7% a 20% de vitórias) usavam um herói com itens fracos e uma poção. Na viagem de verdade ele chega com itens fortes, várias poções e a Pena, e quase sempre vence.
+- No Arcade, a viagem ou acaba até o andar 4 ou passa do 50: depois do primeiro bloco, o herói cresce mais rápido que os inimigos.
+
+**Não conferido:** celular de verdade, Android, instalação como aplicativo e uma partida jogada por uma pessoa.
+
+### Rodada 2: dificuldade e itens por classe (24/12/2026)
+
+**Dificuldade**
+- **História:** o alvo é passar cada arco de primeira em 50% a 65% das vezes, medido na viagem inteira com o jogador automático, e nenhuma subclasse abaixo de 40%. No Arco 2 o aperto vem principalmente das salas comuns (15% a 20% da vida por sala, contra 7% hoje), e não só da chefe.
+- **Arcade:** andar 1 um pouco mais leve, principalmente a sala dupla, e inimigos que crescem mais depois do andar 4. A meta é a maioria das viagens acabar entre os andares 5 e 20.
+- **Tela baixa:** o nome do jogo saiu do topo da tela. A proposta de encurtar o tabuleiro foi deixada de lado: o autor vai mudar o controle do jogo em breve, e o encaixe em telas baixas entra nessa fase. Num iPhone SE com as barras do Safari, a gaveta ainda cobre EQUIP e ESPERAR até lá.
+
+**Itens por classe**
+- **Armas:** as 11 atuais ficam só com o Guerreiro. Entram 11 arcos (Arqueiro) e 11 cajados (Mago), na mesma divisão: 3 iniciais, 4 intermediários, 3 fortes e 1 épico do Vesbend.
+- **Armaduras:** pesada para o Guerreiro (Peitoral de Cortiça, Cota de Escamas, Armadura de Casco), leve para o Arqueiro (Colete Remendado, Gibão de Lona, Casaco de Oficial, Capa de Névoa) e robe para o Mago (Camisa Listrada, Manto de Vela, Sobretudo do Almirante), completadas com peças novas.
+- **Amuletos e botas:** continuam de todos.
+- **Sorteio, loja e recompensas:** só mostram itens que a classe pode usar.
+- **Partidas em andamento:** o item equipado que deixou de servir fica até o jogador trocar; depois de tirado não volta, e só serve para vender. Assassino, Bardo e Ladino, em viagens antigas, continuam usando tudo.
+- **Aprovados pelo autor em 24/12/2026 e já no jogo:** 11 arcos, 11 cajados e 8 armaduras (72 itens no total), com o visual no herói. A lista é a de `tools/atelie/rascunhos.json`. Cada classe tem duas armaduras em cada faixa, até a forte.
+- **Onde está:** `cls` e `ITEM_LOOK` em `data/item-list.js`; `itemFits` em `data/items.js`; as peças do herói em `HERO_GEAR` (`art/sprites.js`).
+- **Diferença entre itens da mesma faixa:** os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater rendem bem mais que a média, e os iniciais que só dão vida, menos. Não foi mexido no balanceamento da Fase 7.
+
+### Balanceamento (24/12/2026)
+
+Aplicado em `config.js` e `data/foes.js`. **Números aceitos pelo autor em 24/12/2026.** Só mudaram números de inimigos: nenhuma classe, carta ou item foi mexido.
+
+| Número | Antes | Agora |
+|---|---|---|
+| Sala dupla, nos dois modos | 2× os inimigos | 1,6× |
+| Arco 1, inimigos comuns, do começo ao fim | +0 a +5 de vida, +0 a +1 de ATQ | +2 a +9 de vida, +0 a +2 de ATQ |
+| Arco 2, inimigos comuns, do começo ao fim | +5 a +10 de vida, +1 a +2 de ATQ | +17 a +27 de vida, +2 a +4 de ATQ |
+| Fênix | 420 de vida | 390 |
+| Arcade, por andar, até o 4 | +3 de vida, +1/3 de ATQ, +1 inimigo | +2 de vida, +1/4 de ATQ, +1 inimigo a cada dois andares |
+| Arcade, por andar, do 5 em diante | o mesmo | +6 de vida, +1,5 de ATQ, +1 inimigo (até 12 por sala) |
+
+**História, passar o arco de primeira** (75 viagens por subclasse, ±11; total ±5):
+
+| | Bárbaro | Templário | Caçador | Patrulheiro | Fogo | Gelo | Total | Alvo |
+|---|---|---|---|---|---|---|---|---|
+| Arco 1 | 48% | 44% | 45% | 41% | 72% | 73% | 54% | 50% a 65%, ninguém abaixo de 40% |
+| Arco 2 | 85% | 88% | 61% | 53% | 48% | 51% | 64% | o mesmo |
+
+Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
+
+**Arcade, onde a viagem acaba** (40 viagens por subclasse): andar 1, 8%; 2 a 4, 23%; **5 a 20, 68%**; do 21 em diante, 3%. Antes, 68% acabavam até o andar 4, e quem passava dele seguia até depois do 50.
+
+**Régua:** regravada com cada classe vestindo os itens dela. Notas: Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49.
+
+**Pontos conhecidos, sem mudança pedida**
+- O Guerreiro sofre no Arco 1 e sobra no Arco 2; o Mago faz o contrário. Aproximar os dois pede mexer em classe.
+- No Arcade, Bárbaro e Templário vão mais longe (mediana 12 e 9) que os outros (6 e 7).
+- A ilha do Arcade, do andar 21 em diante, passou a ser rara: só os Guerreiros chegaram lá na medida.
+- Tudo isso é do jogador automático. Uma pessoa atenta deve ir melhor.
+
+**Cenas da escolha de subclasse** (pedido do autor em 24/12/2026)
+- Uma cena curta para cada uma das seis, sem fala, de cerca de 3 segundos, depois de confirmar a escolha: o herói do jogador à direita e o poder dele à esquerda, com o nome da subclasse.
+- **Aprovadas em 24/12/2026, com os textos dos títulos, e já no jogo:** sequências `sub-*` em `data/cutscenes.js`, chamadas por `confirmSub` (`screens/subclass.js`). A escolha é gravada antes da cena; o aviso da passiva e a janela seguinte (fim de arco ou de andar) esperam ela acabar.
+
+### HUD amaldiçoada (24/12/2026, pedida e aprovada pelo autor)
+
+O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo foi levado à HUD inteira: barras, minimapa, barra de ferramentas, cartas, janelas, avisos, tela inicial e painel do Selo.
+
+- **Decisões do autor:** grade de 180×96, cada pixel com 2 na tela; X e Y acima do B e do A; EQUIP e ESPERAR nas pontas, como L e R; X troca a carta e Y é a poção em dois toques; movimento em verde-água; o fantasminha reage ao jogo; tudo de uma vez.
+- **Ajustes pedidos depois de ver:** a chama não passa por trás da barra; botão novo que enquadra a sala inteira (`camera` e `FIT`, em `render.js`).
+- **Código:** ver `docs/architecture.md` (`hud.css`, `screens/console.js`, `art/hud-atlas.js`, `tools/hud/`) e a seção de HUD do guia 5. O console antigo e o orbe em CSS saíram.
+- **Conferido:** navegador em 320, 375, 390, 402 e 1000 px, com as telas principais, cenas, Selo e ranking; Safari do simulador (iPhone 17 Pro, iOS 26), com toques em X, Y, L e no botão da sala inteira.
+- **Não conferido:** celular de verdade e Android.
 
 ---
 
@@ -788,6 +1537,7 @@ Resumo passado pelo dono do repositório em 22/12/2026. É a base das cenas de i
 - **Conflitos de edição.** Duas pessoas mexendo no mesmo arquivo de linhas longas gera conflito fácil. ➡️ PRs pequenos, uma fase por vez, e combinar quem mexe em quê.
 - **Conteúdo que depende do autor:** mecânica dos minibosses, sprites, textos finais e números de balanceamento.
 - **Service worker:** aumentar o `VERSION` sempre que ícones ou manifesto mudarem.
+- **Ateliê online (só uma ideia, levantada em 22/12/2026; nada foi feito nem decidido).** Dá para publicar o ateliê na Vercel, mas não como rota do site do jogo: no mesmo endereço, as telas do ateliê apagariam o progresso salvo e o Nick de quem abrisse, e a tela "Fim da viagem" enviaria um resultado falso ao ranking de produção. O caminho seria um segundo projeto na Vercel, com endereço próprio, saindo do mesmo repositório. Ficaram em aberto: se é só para ver ou também para desenhar (os rascunhos teriam de ficar no navegador, com exportar e importar, porque na Vercel o disco é só de leitura); quem pode abrir (o plano Hobby não tem proteção por senha); e se ele acompanha a `main` sozinho.
 
 ## Rastreabilidade — checklist da especificação
 

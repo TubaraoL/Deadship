@@ -112,6 +112,9 @@ figcaption{font-size:13px;color:var(--mu)}
 #telaDados{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13px}#telaDados dt{color:var(--mu)}#telaDados dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
 .bancada{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
+.maldicaoCampos{max-width:520px;margin-bottom:14px}
+.maldicaoFaixa{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.maldicaoFaixa figure{margin:0}.maldicaoFaixa figcaption{margin-bottom:4px;font-weight:bold}.maldicaoFaixa img{display:block;width:320px;max-width:100%;image-rendering:pixelated;border:3px solid var(--palco-borda);box-shadow:0 0 0 1px #000;background:#000}
 .painel{background:var(--sf);border:2px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 #grade{width:100%;max-width:320px;aspect-ratio:1;touch-action:none;cursor:crosshair;background:var(--palco);border:3px solid var(--palco-borda)}
 .tintas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px}
@@ -146,7 +149,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#queimada">Queimada da ilha</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
   <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
@@ -165,7 +168,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <div class="grade" id="classesLista"></div>
   <div class="sub">
     <h3>Provador</h3>
-    <p class="mu">O jogo escolhe a aparência pelo nome do item: armas com "Faca" ou "Cutelo" mudam a lâmina, armaduras com "Oficial" ou "Névoa" mudam as cores, e qualquer amuleto desenha o pingente.</p>
+    <p class="mu">Arcos, cajados, robes e armaduras têm peça e cores próprias (<code>visual</code>, em <code>rascunhos.json</code>). As armas do Guerreiro com "Faca" ou "Cutelo" no nome mudam a lâmina, e qualquer amuleto desenha o cordão.</p>
     <div class="painel">
       <div class="campos">
         <label>Classe<select id="provClasse"></select></label>
@@ -183,7 +186,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 
 <section id="inimigos">
   <h2>Inimigos e chefe</h2>
-  <p>Vida, ataque e movimento são os valores base; no jogo eles crescem com o ciclo, a seção do navio e a dificuldade dinâmica.</p>
+  <p>Vida, ataque e movimento são os valores base; no jogo eles crescem com o andar, a seção do navio e a dificuldade dinâmica.</p>
   <div class="grade" id="inimigosLista"></div>
 </section>
 
@@ -218,10 +221,10 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 
 <section id="cartas">
   <h2>Cartas</h2>
-  <p>Cartas de habilidade gastam mana e não encerram o turno. Cartas de equipamento são passivas com um pró e um contra, e duram até o fim do andar.</p>
+  <p>Cartas de habilidade gastam mana e não encerram o turno; cada uma pertence a uma classe ou a uma subclasse, e só cai para o herói certo. Cartas de equipamento são passivas com um bônus e uma penitência, em quatro faixas, e duram até o fim do andar (Arcade) ou do arco (História).</p>
   <div class="sub"><h3>Habilidade</h3><div class="grade" id="cartasHabilidade"></div></div>
   <div class="sub"><h3>Equipamento</h3><div class="grade" id="cartasEquip"></div></div>
-  <div class="sub"><h3>De classe</h3><div class="grade" id="cartasClasse"></div></div>
+  <div class="sub"><h3>De classe (a principal de cada classe)</h3><div class="grade" id="cartasClasse"></div></div>
 </section>
 
 <section id="mapas">
@@ -254,6 +257,34 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <div class="palco"><canvas id="validacaoCena" class="px" width="384" height="96" aria-label="Desenhos em validação sobre o piso do navio, ao lado de um herói e de um inimigo comum"></canvas></div>
   <p class="mu">Da esquerda para a direita: o Guerreiro, um Marujo e os desenhos em validação, para comparar o tamanho e o estilo.</p>
   </div>
+</section>
+
+<section id="maldicao">
+  <h2>Maldição do navio</h2>
+  <p>O navio começa são e fica mais amaldiçoado a cada sala de combate nova, até o máximo na sala do chefe. Abaixo, a mesma sala em cinco pontos do arco. As cores mudam aos poucos; a névoa e as luzes fantasma entram no segundo terço e ficam fortes no último, quando os inimigos comuns do Modo História também ganham a aura lilás. No jogo, cada sala guarda o nível do momento em que foi descoberta: no História ele segue as salas de combate enfrentadas; no Arcade, o andar dentro do bloco de quatro (0%, 33%, 67% e 100%).</p>
+  <div class="campos maldicaoCampos">
+    <label>Classe<select id="temaClasse"></select></label>
+    <label>Situação<select id="temaCena"><option value="tema-combate">Sala de combate</option><option value="tema-chefe">Sala do chefe</option><option value="tema-livre">Sala já limpa</option></select></label>
+  </div>
+  <div class="maldicaoFaixa" id="temaFaixa"></div>
+  <h3>Ao vivo</h3>
+  <p class="mu">O jogo de verdade, com o nível que você escolher. Dá para andar e lutar; a névoa e as luzes se mexem a uns 8 quadros por segundo.</p>
+  <div class="campos maldicaoCampos"><label>Nível da maldição: <b id="temaValor">50%</b><input id="temaNivel" type="range" min="0" max="100" step="5" value="50"></label></div>
+  <div class="moldura"><iframe id="temaQuadro" title="Prévia ao vivo do tema da maldição" style="width:375px;height:560px"></iframe></div>
+</section>
+
+<section id="queimada">
+  <h2>Queimada da ilha</h2>
+  <p>O cenário do Arco 2. A ilha começa verde e sã e vai queimando: a grama vira terra chamuscada, os tufos do chão viram brasas e a mata em volta carboniza. A fumaça e as brasas entram no segundo terço e ficam fortes no último, quando também caem cinzas. A árvore fica no lugar do barril e queima junto com a ilha; as chamas da borda da sala crescem em 75% e de novo em 100%. O Mascate da Mata fica no lugar do lojista e a fogueira no das redes. A prévia usa o Arco 2 de verdade, com os inimigos da ilha.</p>
+  <div class="campos maldicaoCampos">
+    <label>Classe<select id="ilhaClasse"></select></label>
+    <label>Situação<select id="ilhaCena"><option value="ilha-combate">Sala de combate</option><option value="ilha-loja">Loja</option><option value="ilha-descanso">Descanso</option><option value="ilha-livre">Sala já limpa</option></select></label>
+  </div>
+  <div class="maldicaoFaixa" id="ilhaFaixa"></div>
+  <h3>Ao vivo</h3>
+  <p class="mu">O jogo de verdade, com o nível que você escolher.</p>
+  <div class="campos maldicaoCampos"><label>Nível da queimada: <b id="ilhaValor">50%</b><input id="ilhaNivel" type="range" min="0" max="100" step="5" value="50"></label></div>
+  <div class="moldura"><iframe id="ilhaQuadro" title="Prévia ao vivo do cenário da ilha" style="width:375px;height:560px"></iframe></div>
 </section>
 
 <section id="cenas">
@@ -342,6 +373,9 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
         <label>Emoji que o jogo mostra hoje<input id="itIcone" type="text" maxlength="4" placeholder="🥾" autocomplete="off"></label>
         <label>Tipo<select id="itSlot">
           <option value="w">Arma</option><option value="a">Armadura</option><option value="t">Amuleto</option><option value="b">Bota (novo)</option>
+        </select></label>
+        <label>Classe<select id="itClasse">
+          <option value="">Todas</option><option value="warrior">Guerreiro</option><option value="archer">Arqueiro</option><option value="mage">Mago</option>
         </select></label>
         <label>Faixa<select id="itFaixa">
           <option value="inicial">Inicial</option><option value="intermediario">Intermediário</option><option value="forte">Forte</option><option value="epico">Épico</option>
