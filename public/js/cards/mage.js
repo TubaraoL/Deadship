@@ -1,13 +1,13 @@
 // Cartas de ação do Mago: as base e as das subclasses Fogo (queimadura que se espalha) e Gelo (dano alto em alvo lento).
 // `FX[id](c)` faz o efeito e devolve true se a carta foi usada; `CAN[id]()` diz se ela pode ser usada agora.
-import { foeLoses } from '../combat.js';
+import { foeLoses, gainMana } from '../combat.js';
 import { CONFIG_CLASSES } from '../config.js';
 import { addZone, inflict } from '../effects.js';
 import { hazardHit, H, W, spikeAt } from '../map.js';
 import { fl, fx } from '../render.js';
 import { G, L, attacksPerTurn, free } from '../state.js';
 import { covers, man } from '../util.js';
-import { away, beside, body, cellsNear, foes, lineTarget, none, pay, push, strike, sweep, within } from './kit.js';
+import { away, beside, body, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
 
 const M = CONFIG_CLASSES.mage;
 const inRoom = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !G.obs.has(x + ',' + y);
@@ -50,7 +50,7 @@ export const FX = {
     pay(c); fx({ k: 'poof', x: h.x, y: h.y, d: 320 }); h.x = h.vx = cell[0]; h.y = h.vy = cell[1]; fx({ k: 'poof', x: h.x, y: h.y, d: 320 });
     L(`${c.n}: você reaparece adiante.`); hazardHit(h); return true;
   },
-  meditar(c) { const h = G.h; pay(c); const mp = Math.min(h.maxMp - h.mp, 2); h.mp += mp; G.attacksLeft = 0; fl(h, '+' + mp + ' MP', '#7fd8ff'); L(`${c.n}: +${mp} MP; sem ataque básico neste turno.`); return true; },
+  meditar(c) { pay(c); G.attacksLeft = 0; gainMana(2, c.n); L(`${c.n}: sem ataque básico neste turno.`); return true; },
   explosao_arcana(c) {
     const list = within(G.h, 2); if (!list.length) return none(c, 'nenhum inimigo a até 2 casas.');
     pay(c); fx({ k: 'screen', d: 260 }); fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 });
@@ -114,8 +114,9 @@ export const AIM = {
 };
 
 export const CAN = {
+  prisao_gelo: () => { const e = lineTarget(4); return !!e && !(e.noStun > 0); }, // quem acabou de sair do gelo está imune
   piscar: () => !!blinkCell(),
-  meditar: () => G.h.mp < G.h.maxMp && G.attacksLeft >= attacksPerTurn(), // só antes de atacar: a penitência é abrir mão dos ataques
+  meditar: () => moreCards('meditar') && G.attacksLeft >= attacksPerTurn(), // só antes de atacar: a penitência é abrir mão dos ataques
   explosao_arcana: () => within(G.h, 2).length > 0,
   aticar: () => burning().length > 0,
   propagar: () => !!spreadFrom(),

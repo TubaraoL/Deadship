@@ -1,12 +1,14 @@
 // Cartas de ação do Guerreiro: as base e as das subclasses Bárbaro e Templário.
 // `FX[id](c)` faz o efeito e devolve true se a carta foi usada; `CAN[id]()` diz se ela pode ser usada agora, quando o
 // alvo padrão de `kind` (em data/cards.js) não basta para saber.
+import { gainMana } from '../combat.js';
+import { CONFIG_STATES } from '../config.js';
 import { addZone, inflict } from '../effects.js';
 import { hazardHit, H, W } from '../map.js';
 import { fl, fx } from '../render.js';
 import { G, L, foeAt, free } from '../state.js';
 import { man, toward } from '../util.js';
-import { adjTarget, around8, beside, foes, heal, lineTarget, none, pay, push, strike, sweep } from './kit.js';
+import { adjTarget, around8, beside, fade, foes, heal, lineTarget, moreCards, none, pay, push, strike, sweep } from './kit.js';
 
 // Casas de 1 a `n` à frente do herói, na direção em que ele está virado.
 const ahead = (n) => Array.from({ length: n }, (_, i) => [G.h.x + G.face[0] * (i + 1), G.h.y + G.face[1] * (i + 1)]);
@@ -59,7 +61,7 @@ export const FX = {
   arremesso_machado(c) { const e = lineTarget(c.range); if (!e) return none(c, 'nenhum alvo na linha e no alcance.'); pay(c); strike(e, 1.5, c.n, true); return true; },
   sede_sangue(c) { pay(c); G.tb.leech = 0.5; fl(G.h, 'SEDE', '#ff6a6a'); L(`${c.n}: o próximo ataque básico cura metade do dano.`); return true; },
   furia_cega(c) { pay(c); G.tb.atk = (G.tb.atk || 0) + 3; G.pb.takeMore = (G.pb.takeMore || 0) + 2; fl(G.h, '+3 ATQ', '#ffe45a'); L(`${c.n}: +3 de ATQ neste turno; você sofre +2 de dano por golpe até o próximo turno.`); return true; },
-  sacrificio(c) { const h = G.h; pay(c); h.hp -= 5; const mp = Math.min(h.maxMp - h.mp, 2); h.mp += mp; fl(h, '-5', '#ff6a5a'); L(`${c.n}: −5 de vida, +${mp} MP.`); return true; },
+  sacrificio(c) { const h = G.h; pay(c); h.hp -= 5; fl(h, '-5', '#ff6a5a'); L(`${c.n}: −5 de vida.`); gainMana(2, c.n); return true; },
   rompante(c) { pay(c); G.tb.pierce = true; fl(G.h, 'ROMPANTE', '#ffe45a'); L(`${c.n}: o próximo ataque básico ignora a defesa do alvo e não sofre contra-ataque.`); return true; },
   cravar_machado(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); strike(e, 1.5, c.n); inflict(e, 'bleed', { turns: 3 }); return true; },
   pele_grossa(c) { pay(c); G.pb.thick = 1; fx({ k: 'guard', d: 500 }); L(`${c.n}: até o fim da fase inimiga, cada golpe causa −1 de dano para cada 25% de vida que falta.`); return true; },
@@ -69,12 +71,12 @@ export const FX = {
   tudo_ou_nada(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); strike(e, G.h.hp <= G.h.max * 0.3 ? 4 : 3, c.n); return true; },
   // ---- Templário ----
   golpe_escudo(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); strike(e, 1, c.n); inflict(e, 'stun', { turns: 1 }); return true; },
-  oracao(c) { const h = G.h; pay(c); heal(Math.ceil(h.max * 0.4), c.n); return true; },
+  oracao(c) { const h = G.h; pay(c); heal(fade('oracao', Math.ceil(h.max * 0.4)), c.n); return true; },
   golpe_circular(c) { const list = around8(G.h); if (!list.length) return none(c, 'nenhum inimigo em volta.'); pay(c); fx({ k: 'guard', d: 400 }); sweep(list, 1, c.n); return true; },
   muralha(c) { pay(c); G.cardArmor = (G.cardArmor || 0) + 4; G.mvLeft = 0; fx({ k: 'guard', d: 500 }); L(`${c.n}: +4 de armadura até o fim da fase inimiga; sem movimento neste turno.`); return true; },
   represalia(c) { pay(c); G.pb.reprisal = 1; fl(G.h, 'REPRESÁLIA', '#ffe45a'); L(`${c.n}: até o próximo turno, seus contra-ataques causam dano inteiro.`); return true; },
-  punicao_divina(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); const v = strike(e, 1.5, c.n); heal(Math.ceil(v / 2), c.n); return true; },
-  escudo_fe(c) { pay(c); G.shield = (G.shield || 0) + 10; fx({ k: 'guard', d: 500 }); L(`${c.n}: +10 pontos de escudo até o fim da sala.`); return true; },
+  punicao_divina(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); const v = strike(e, 1.5, c.n); heal(Math.ceil((v * CONFIG_STATES.smiteHeal) / 100), c.n); return true; },
+  escudo_fe(c) { pay(c); const v = fade('escudo_fe', 10); G.shield = (G.shield || 0) + v; fx({ k: 'guard', d: 500 }); L(`${c.n}: +${v} ponto${v > 1 ? 's' : ''} de escudo até o fim da sala.`); return true; },
   onda_sagrada(c) {
     const cells = ahead(3), list = cells.map(([x, y]) => foeAt(x, y)).filter((e, i, a) => e && !e.under && a.indexOf(e) === i);
     if (!list.length) return none(c, 'nenhum inimigo nas 3 casas à frente.');
@@ -107,7 +109,7 @@ export const AIM = {
 
 export const CAN = {
   investida: () => !!charge(4),
-  sacrificio: () => G.h.hp > 5 && G.h.mp < G.h.maxMp,
+  sacrificio: () => G.h.hp > 5 && moreCards('sacrificio'),
   oracao: () => G.h.hp < G.h.max,
   salto_selvagem: () => !!leap(),
   golpe_circular: () => around8(G.h).length > 0,

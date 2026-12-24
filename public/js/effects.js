@@ -2,6 +2,7 @@
 // G.traps = armadilhas do Patrulheiro na sala: [{k, x, y}], com k 'caca', 'fumaca', 'espinhos' ou 'rede'.
 // G.zones = chão marcado: [{k, x, y, t}], com k 'fire' (em chamas) ou 'holy' (consagrado) e t = rodadas que faltam.
 // As duas listas valem só para a sala: são zeradas ao entrar (map.js).
+import { chaining } from './cards/kit.js';
 import { foeLoses, trapHit } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
 import { fl, fx } from './render.js';
@@ -29,7 +30,7 @@ export function inflict(e, kind, o = {}) {
   const late = G.turn === 'e' && !['burn', 'bleed', 'stun', 'ice'].includes(kind);
   if (late) o = { ...o, turns: (o.turns || 1) + 1 };
   const got = applyState(e, kind, o, S);
-  if (!got) { fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune.`); return null; }
+  if (!got) { fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune${e.noStun > 0 ? ': acabou de perder um turno' : ''}.`); return null; }
   const [word, color, text] = TEXT[got];
   fl(e, word, color);
   L(`${e.n} ${text}${got === 'burn' || got === 'bleed' ? `: −${e[got].dmg} de vida por rodada, por ${rounds(e[got].turns)}` : ` por ${rounds((o.turns || 1) - (late ? 1 : 0))}`}.`);
@@ -136,6 +137,7 @@ export function heroEffects() {
   const t = G.tb || {}, p = G.pb || {}, out = [], fury = G.h.sub === 'barbaro' ? missingSteps() : 0;
   if (fury) out.push([`FÚRIA +${fury} ATQ`, '#ff9a4a']);
   if (heroSurrounded()) out.push(['CERCADO', '#ffd27a']); // contra-ataque com dano inteiro
+  if (chaining()) out.push(['ENCADEAR', '#7fd8ff']);
   if (t.atk) out.push([`+${t.atk} ATQ`, '#ffe45a']);
   if (G.eagle > 0) out.push([`+${S.eagleRange} ALCANCE (${G.eagle})`, '#9cf']);
   if (t.free) out.push(['PASSO LIVRE', '#9fe8a0']);

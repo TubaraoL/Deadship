@@ -5,6 +5,8 @@
 //   blind        = turnos         ataca com desvantagem e, se luta à distância, só alcança a casa ao lado (`rng0` guarda o alcance)
 //   root         = turnos         ataca, mas não anda
 //   stun, stunK  = turnos, tipo   perde o turno; `stunK` é 'stun' (atordoado) ou 'ice' (congelado). Sem `stunK` é a dança do Bardo
+//   noStun       = turnos         acabou de perder um turno assim: imune a atordoar e congelar no turno seguinte (ai.js põe 2, porque a contagem do
+//                                 fim da mesma fase já tira 1)
 //   slow         = {pct, turns}   movimento reduzido
 //   mark, vuln   = turnos         marcado pelo Caçador; vulnerável (leva mais dano)
 //   cow          = turnos         acuado pelo uivo do lobo: ataca com desvantagem
@@ -28,7 +30,7 @@ export function applyState(e, kind, o, S) {
     if (e.rng > 1 && e.rng0 == null) { e.rng0 = e.rng; e.rng = 1; }
     return 'blind';
   }
-  if (kind === 'stun' && tough(e)) return null;
+  if ((kind === 'stun' && tough(e)) || ((kind === 'stun' || kind === 'ice') && e.noStun > 0)) return null;
   if ((kind === 'root' || kind === 'ice') && tough(e)) return applyState(e, 'slow', { turns }, S);
   if (kind === 'root') { e.root = Math.max(e.root || 0, turns); return 'root'; }
   if (kind === 'stun' || kind === 'ice') { e.stun = Math.max(e.stun || 0, turns); e.stunK = kind; return kind; }
@@ -59,7 +61,7 @@ export function tickStates(es, S, { spread = false } = {}) {
       if (--e[kind].turns <= 0) delete e[kind];
     }
     if (e.blind > 0 && --e.blind <= 0) { delete e.blind; if (e.rng0 != null) { e.rng = e.rng0; delete e.rng0; } }
-    for (const kind of ['root', 'mark', 'vuln', 'cow']) if (e[kind] > 0 && --e[kind] <= 0) delete e[kind];
+    for (const kind of ['root', 'mark', 'vuln', 'cow', 'noStun']) if (e[kind] > 0 && --e[kind] <= 0) delete e[kind];
     if (!(e.stun > 0)) delete e.stunK;
   }
   return hits;

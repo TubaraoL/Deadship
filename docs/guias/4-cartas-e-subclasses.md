@@ -12,7 +12,7 @@ Leia antes `0-contexto-base.md` e, em `docs/regras-de-combate.md`, "Classes, sub
 | `kind` | `adj` alvo encostado; `line` + `range` alvo em linha reta; `self` o resto |
 | `n`, `ic`, `desc` | nome único entre cartas **e** itens, símbolo de um caractere, texto |
 
-**O orçamento.** O jogador usa **uma carta por turno** e tem 3 de mana (4 o Mago, que recupera 1 por turno; os outros, 2 por sala). Uma carta compete com todas as outras da mão:
+**O orçamento.** A mana volta cheia a cada turno (3 no nível 1, 5 no 9, 7 no 16) e **cada carta da mão sai uma vez por turno**. Uma carta divide a mana do turno com as outras da mão. Pergunte sempre: e se ela for usada em todos os turnos da luta?
 - 1 MP rende perto de 1× ATQ, ou um estado com um golpe fraco;
 - 2 MP rendem perto de 2× ATQ num alvo, 1,5× com estado, ou 1× em área;
 - 3 MP rendem 3× num alvo ou um efeito que muda a sala.

@@ -10,16 +10,27 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 |---|---|---|
 | Metade esquerda do orbe (MOV, verde-água) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
 | Metade direita do orbe (ATQ, roxo) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
-| Botão B (e X, para trocar de carta) | Carta de ação | 1 por turno, a de classe ou outra da mão |
+| Barra de mana e botão B (e X, para trocar de carta) | Cartas de ação | quantas a mana pagar; cada carta da mão, uma vez por turno |
 
 - O orbe enche e esvazia conforme o que resta, com o número em cima; bloqueado, o lado do movimento fica vermelho com um ×. Fora de combate ele apaga.
-- Ataque gasto: o botão A fica cinza, com "ATACOU". Carta gasta: o botão B fica cinza, com "USADA".
+- Ataque gasto: o botão A fica cinza, com "ATACOU". A carta usada apaga na barra de baixo. O botão B fica cinza com "USADAS" quando não sobra carta, ou "SEM MP" quando sobra carta e falta mana.
 
-- Um recurso não gasta o outro. O jogador pode andar, atacar e usar a carta em qualquer ordem.
+- Um recurso não gasta o outro. O jogador pode andar, atacar e usar as cartas em qualquer ordem.
 - Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.
 - O turno só termina sozinho quando não sobra nada utilizável: nem movimento, nem ataque com alvo, nem carta que possa ser usada (com mana e, se pedir alvo, com alvo).
 - Ação sem alvo válido ou sem mana fica indisponível e não gasta mana nem a ação.
-- Usar poção em combate continua encerrando o turno. Pelo console, é o botão Y, em dois toques.
+- A poção de vida, em combate, encerra o turno; a de mana, não. Pelo console, é o botão Y, em dois toques.
+
+## Mana
+
+Regra do autor, de 24/12/2026, igual para todas as classes. Os números ficam em `CONFIG_MANA` e as contas, em `public/js/mana.js`.
+
+- A mana volta **cheia no começo de cada turno** do herói. O que sobra se perde.
+- **Máximo pelo nível:** 3 no começo, e +1 nos níveis 4, 8, 12 e 16, até 7. Itens e cartas de equipamento somam por cima, até 10.
+- **Cada carta da mão pode ser usada uma vez por turno.** O combo é entre cartas diferentes.
+- **Mana extra:** Poção de Mana (+3), Meditar (+2) e Sacrifício (+2) podem passar do máximo, só naquele turno. Na barra, o que passa aparece em lilás. Fora de combate a poção de mana não é gasta.
+- Garrafa de Tempestade, Pérola Negra e Coroa do Afogado dão +1, +2 e +3 de mana extra no primeiro turno de cada sala.
+- Limpar uma sala não dá mais mana.
 
 ## Dados
 
@@ -69,7 +80,8 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 - Uma skill válida acerta sempre e não rola ataque.
 - Se causa dano, o defensor rola o dado e reduz metade do que tirar, arredondado para baixo, mais a armadura. O dano não fica abaixo de 0.
 - Skills sem dano não pedem rolagem.
-- **Provocar (Guerreiro):** os inimigos atacam com desvantagem e o Guerreiro ganha armadura, por um turno.
+- **Provocar (Guerreiro):** os inimigos atacam com desvantagem e o Guerreiro ganha 1 de armadura, por um turno.
+- **Encadear (passiva do Mago, das duas subclasses também):** da segunda carta do turno em diante, as cartas de dano causam +0,75× ATQ. Qualquer carta conta como a primeira, até Meditar. A etiqueta "ENCADEAR" aparece no tabuleiro.
 - As cartas de cada classe e subclasse, os estados, as armadilhas e o lobo estão em "Classes, subclasses e cartas (Fase 6.5)", mais abaixo.
 
 ## Bloqueio e Esquiva
@@ -104,9 +116,9 @@ As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de da
 
 | Miniboss | Vida e ATQ, do começo ao fim do arco | Ataque em área |
 |---|---|---|
-| Midna XABLAU!! | 150 a 200 · 6 a 7 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
-| Nayru XABLAU!! | 120 a 165 · 5 a 6 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
-| Luna XABLAU!! | 130 a 175 · 6 a 7 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
+| Midna XABLAU!! | 225 a 300 · 6 a 7 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
+| Nayru XABLAU!! | 180 a 248 · 5 a 6 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
+| Luna XABLAU!! | 195 a 262 · 6 a 7 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
 
 - As casas ficam marcadas com listras um turno antes e **não seguem o herói**: dois passos sempre bastam para sair.
 - O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
@@ -116,7 +128,7 @@ As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de da
 
 ### A Fênix (chefe do Arco 2)
 
-Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 390 de vida, ATQ 5, dado D12 e 1 de redução de dano. Luta sozinha, numa sala de 12×10 sem espinhos.
+Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 620 de vida, ATQ 5, dado D12 e 1 de redução de dano. Luta sozinha, numa sala de 12×10 sem espinhos.
 
 - **As 4 casas:** qualquer uma vale como alvo, e ela alcança quem estiver encostado em qualquer uma. Não pode ser empurrada (a Flecha Empurrão causa o dano, sem o empurrão). O Assassino se teleporta para uma casa em volta dela.
 - **Ela não anda: voa.** Voa sempre que o herói está fora do alcance no turno dela e, de qualquer forma, a cada 4 turnos. Ao levantar, sai do tabuleiro por um turno e ninguém a atinge. A sombra do pouso fica marcada cobrindo a casa em que o herói estava. No turno seguinte ela pousa ali: quem ficou toma ATQ × 3 como skill e é arremessado para a casa livre mais próxima.
@@ -125,7 +137,7 @@ Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 390 de v
 - **Selo da Fênix:** quando ela chega à metade da vida, vai para o centro da sala e o console dá lugar ao enigma: seis dados de doze faces e um número. São três tentativas, sem relógio. Selo rompido: ela perde 5% da vida. Selo que resiste: ela recupera 25% do dano já sofrido, e o enigma volta se a vida cair de novo à metade (no máximo três por luta).
 - **Pena da Fênix:** só é entregue a quem rompe o primeiro Selo da luta. É um amuleto épico: equipado, faz o herói renascer uma vez com 30% da vida em vez de cair, e recarrega no descanso ou num andar novo.
 - **No História ela não cai:** aos 25% da vida a tela fica preta e começa o final da história.
-- **No Arcade** ela é a chefe grande dos andares da ilha (24, 28, 36 e 40; no 32 vêm só as três XABLAU!!) e precisa cair até 0. Tem 390 de vida no andar 24 e ganha 60 por bloco e +1 de ATQ a cada dois blocos. Com minibosses na sala, quem estiver nas casas dela quando ela pousa ou vai para o centro é só afastado, e durante o Selo ninguém age.
+- **No Arcade** ela é a chefe grande dos andares da ilha (24, 28, 36 e 40; no 32 vêm só as três XABLAU!!) e precisa cair até 0. Tem 620 de vida no andar 24 e ganha 90 por bloco e +1 de ATQ a cada dois blocos. Com minibosses na sala, quem estiver nas casas dela quando ela pousa ou vai para o centro é só afastado, e durante o Selo ninguém age.
 
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.
@@ -143,10 +155,10 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 
 | Classe | Subclasse | Passiva | Principal |
 |---|---|---|---|
-| Guerreiro | Bárbaro | Fúria: +1 de ATQ para cada 25% de vida que falta, até +3; cada abate recupera 2 de vida | Arremesso de Machado |
-| Guerreiro | Templário | Aparar: 25% de chance de aparar um ataque básico inimigo e não sofrer dano | Golpe de Escudo |
+| Guerreiro | Bárbaro | Fúria: +1 de ATQ para cada 25% de vida que falta, até +3; cada abate recupera 1 de vida | Arremesso de Machado |
+| Guerreiro | Templário | Aparar: 15% de chance de aparar um ataque básico inimigo e não sofrer dano | Golpe de Escudo |
 | Arqueiro | Caçador | Companheiro: ganha o lobo | Marcar a Presa |
-| Arqueiro | Patrulheiro | Emboscada: +2 de dano em inimigo com estado negativo | Armadilha de Caça |
+| Arqueiro | Patrulheiro | Emboscada: +3 de dano em inimigo com estado negativo | Armadilha de Caça |
 | Mago | Fogo | Combustão: inimigo que termina o turno ao lado de um queimando leva 1 de dano | Bola de Fogo |
 | Mago | Gelo | Frio Cortante: as cartas causam +3 de dano em alvo lento | Lança de Gelo |
 
@@ -155,7 +167,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 
 ### Cartas de habilidade
 
-- A mão tem 3 espaços (a principal e dois livres) e, com a subclasse, 4. Continua valendo **uma carta de ação por turno**.
+- A mão tem 3 espaços (a principal e dois livres) e, com a subclasse, 4. Cada carta pode ser usada **uma vez por turno**, enquanto houver mana.
 - As cartas genéricas deixaram de existir. Cada carta pertence a uma classe ou a uma subclasse e só cai para o herói certo.
 - **Sorteio:** antes da subclasse, cai uma carta base que o herói ainda não tem; depois, as base que faltam e as da subclasse, juntas, com peso por raridade (comum 60, incomum 30, rara 10). Sem carta nova, cai uma pilha de dobrões.
 - **Cadência:** carta de habilidade e carta de equipamento saem de sorteios separados. No História, o ciclo de 4 salas comuns é nada, habilidade, item, equipamento; a sala dupla dá habilidade e item. No Arcade, cai uma carta a cada duas salas comuns, alternando habilidade e equipamento.
@@ -167,7 +179,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 
 | Estado | O que faz | Chefes e minibosses |
 |---|---|---|
-| Queimadura | Perde 2 de vida no fim de cada fase inimiga | Vale (ninguém é imune, nem a Fênix) |
+| Queimadura | Perde 3 de vida no fim de cada fase inimiga | Vale (ninguém é imune, nem a Fênix) |
 | Sangramento | Perde 2 de vida no fim de cada fase inimiga | Vale |
 | Lento | Movimento reduzido (metade) | Vale |
 | Cego | Ataca com desvantagem; quem luta à distância só alcança a casa ao lado | Imunes |
@@ -178,6 +190,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 | Vulnerável | Leva +50% de dano de tudo | Vale |
 | Acuado | Ataca com desvantagem (Uivo do lobo) | Vale |
 
+- **Imune no turno seguinte:** quem perdeu um turno atordoado, congelado ou dançando não pode perder outro logo em seguida. Volta a valer um turno depois.
 - Repetir um estado **renova a duração**, sem somar o dano. Uma carta mais forte sobe o dano (a Chama Viva leva a queimadura a 4).
 - O dano da queimadura e do sangramento acontece no fim da fase inimiga, sem dado e sem armadura. Quem cai assim é abatido normalmente: dá XP e, se era o último, a sala é dada como limpa.
 - Estado posto durante a fase inimiga (por uma armadilha) começa a contar na rodada seguinte: "lento por 2 turnos" vale dois turnos do inimigo.
@@ -197,9 +210,13 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 - **Chão em chamas** (Mago de Fogo): o inimigo que entra na casa, passa por ela ou termina o turno nela fica queimando por 2 rodadas.
 - **Chão consagrado** (Templário): o inimigo que termina o turno nele perde 3 de vida; o herói recupera 2 por rodada enquanto estiver ali.
 
+### Oração e Escudo da Fé
+
+As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto uso em diante, 10%. Cada uma conta os seus usos, e a conta recomeça na sala seguinte.
+
 ### O lobo do Caçador
 
-- **Números:** o lobo tem ATQ e vida próprios. Começa com ATQ 5 e 20 de vida, tem 3 de movimento e usa o dado do Caçador. Ao chegar, recebe a parte dele das melhorias que o Caçador já tinha escolhido (metade do ATQ e um quarto da vida).
+- **Números:** o lobo tem ATQ e vida próprios. Começa com ATQ 8 e 40 de vida, tem 3 de movimento e usa o dado do Caçador. Ao chegar, recebe a parte dele das melhorias que o Caçador já tinha escolhido (metade do ATQ e um quarto da vida).
 - **Melhorias de nível do Caçador:** em vez de duas opções, são quatro, e cada uma dá a maior parte a um dos dois e um pouco ao outro, para a classe não ficar para trás por dividir os pontos. Meio ponto de ATQ só conta quando fecha um inteiro. Nos níveis múltiplos de 10 aparecem também as duas melhorias especiais do herói.
 
 | Opção | Caçador | Lobo |
@@ -215,7 +232,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 - **Passagem:** andar para a casa do lobo troca os dois de lugar. Fora de combate, o lobo segue o Caçador.
 - **Dano em área:** Maré, Rajada, Tremor e o pouso da Fênix acertam o lobo. Ele não pisa em espinhos nem dispara armadilhas.
 - **Sala limpa:** o lobo de pé recupera 8 de vida, como o herói.
-- **Queda:** se cair, volta na sala de combate seguinte com metade da vida. O descanso cura tudo. Com a carta Cuidar do Lobo, ele volta na rodada seguinte, com 35% da vida.
+- **Queda:** se cair, volta na sala de combate seguinte com 75% da vida. O descanso cura tudo. Com a carta Cuidar do Lobo, ele volta na rodada seguinte, com 35% da vida.
 - Abate do lobo dá XP ao Caçador.
 
 ### Cartas de equipamento
@@ -225,7 +242,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 - A penitência de vida é sempre em porcentagem da vida máxima, e nenhuma carta usa "−1 alcance" como penitência, porque isso não tira nada de quem já tem alcance 1.
 - "−50% do movimento" arredonda para baixo, com mínimo 1.
 - **A penitência de movimento tem de ser paga:** com o movimento já em 1, outra carta que tira movimento não pode ser equipada, e a bota ou a carta que dá o movimento não sai enquanto a outra estiver na mão.
-- **Pôr e tirar não cura nem gasta:** a vida e a mana atuais sobem e descem junto com o máximo. Vale para cartas e itens, que só podem ser trocados fora de combate.
+- **Pôr e tirar não cura nem gasta:** a vida atual sobe e desce junto com o máximo. Vale para cartas e itens, que só podem ser trocados fora de combate.
 - A mão tem 2 espaços de equipamento. A carta dura até o fim do andar (Arcade) ou do arco (História).
 - **Faixa sorteada pelo trecho do andar ou do arco:**
 

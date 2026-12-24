@@ -1,4 +1,5 @@
 // Itens de loja, consumíveis e relíquias.
+import { CONFIG_MANA } from '../config.js';
 import { classOpen } from './classes.js';
 import { ITEMS, ITEM_ART } from './item-list.js';
 
@@ -21,5 +22,5 @@ export const ITEM_BY_NAME=Object.fromEntries(ITEMS.map(it=>[it.n,it]));
 export const itemFits=(it,h)=>{const c=ITEM_BY_NAME[it.n]?.cls;return !c||c==h.classId||!classOpen(h.classId)};
 export const RUM={n:'Garrafa de Rum',ic:'🍾',heal:1,p:14};
 export const HP_POTION={n:'Poção de Vida',ic:'♥',sp:'pocaoVida',potion:'hp',healPct:.4,p:18};
-export const MP_POTION={n:'Poção de Mana',ic:'◆',sp:'pocaoMana',potion:'mp',restore:3,p:18};
+export const MP_POTION={n:'Poção de Mana',ic:'◆',sp:'pocaoMana',potion:'mp',restore:CONFIG_MANA.potion,p:18};
 export const mdesc=it=>it.heal?'Cura 40% da vida':Object.entries(it.m).map(([k,v])=>k=='revive'?`renasce uma vez com ${v}% da vida (recarrega no descanso ou num andar novo)`:`+${v} ${MK[k]}`).join(', ');

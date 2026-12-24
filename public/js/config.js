@@ -3,13 +3,18 @@
 // ===================== CONFIGURAÇÃO =====================
 // Tudo marcado com "// BALANCE" é placeholder de balanceamento: ajuste aqui, sem mexer na lógica.
 export const CONFIG_CLASSES={
- warrior:{hp:36,atk:5,mov:2,mana:3,skillCost:2,provArmor:3,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses); mana agora é menor e regenera por sala (CONFIG_CARDS.manaPerRoom)
- mage:{hp:24,atk:4,mov:2,mana:4,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2,manaRegen:1},  // BALANCE
- archer:{hp:30,atk:4,mov:2,mana:3,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:2,firstTurnShots:2}, // BALANCE
- assassin:{hp:28,atk:5,mov:3,mana:3,skillCost:2,tpRange:4,backMult:2,manaBackPct:50,stealthHpPct:50,stealthTurns:2}, // BALANCE
- bard:{hp:32,atk:4,mov:2,mana:4,skillCost:2,stunTurns:1,bossImmune:true},                               // BALANCE  bossImmune: o Vesbend e os minibosses não dançam
- ladino:{hp:30,atk:4,mov:3,mana:3,skillCost:1,stealDmgDiv:2,stealPct:25}                                // BALANCE  stats do Ladino são placeholders
+ warrior:{hp:36,atk:5,mov:2,skillCost:2,provArmor:1,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses)
+ mage:{hp:30,atk:4,mov:2,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2},  // BALANCE
+ archer:{hp:30,atk:4,mov:2,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:2,firstTurnShots:2}, // BALANCE
+ assassin:{hp:28,atk:5,mov:3,skillCost:2,tpRange:4,backMult:2,manaBackPct:50,stealthHpPct:50,stealthTurns:2}, // BALANCE
+ bard:{hp:32,atk:4,mov:2,skillCost:2,stunTurns:1,bossImmune:true},                               // BALANCE  bossImmune: o Vesbend e os minibosses não dançam
+ ladino:{hp:30,atk:4,mov:3,skillCost:1,stealDmgDiv:2,stealPct:25}                                // BALANCE  stats do Ladino são placeholders
 };
+// Mana: volta cheia a cada turno, e cada carta da mão pode ser usada uma vez por turno. base = máximo no nível 1; +1 a cada `every` níveis, até
+// top; itens e cartas de equipamento somam por cima, até cap. potion = o que a poção dá. Poção, Meditar e Sacrifício podem passar do máximo, só
+// naquele turno. chain = Encadear, a passiva do Mago: quanto sobe o multiplicador das cartas de dano a partir da segunda carta do turno.
+// fade = quanto rendem Oração e Escudo da Fé (em %) no 1º, 2º, 3º e do 4º uso em diante na mesma sala.
+export const CONFIG_MANA={base:3,every:4,top:7,cap:10,potion:3,chain:.75,fade:[100,66,33,10]}; // BALANCE
 // Salas MENORES: area alvo = inimigos x CELLS_PER_ENEMY. A "sala dupla" tem DOUBLE_MULT vezes os inimigos e limites maiores, pela mesma regra.
 export const CONFIG_MAP={CELLS_PER_ENEMY:12,MIN_W:6,MAX_W:14,MIN_H:5,MAX_H:11,                                 // BALANCE
  DOUBLE_ROOMS:1,DOUBLE_MULT:1.6,DOUBLE_MAX_W:20,DOUBLE_MAX_H:15,                                          // BALANCE  quantas salas duplas por mapa
@@ -22,19 +27,19 @@ export const CONFIG_LEVEL={xpBase:50,xpStep:25,xpPerKill:20,hp:8,dmg:1,milestone
 export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:-3,max:10,countPerHeat:.5,baseHpPct:10,hpPctPerHeat:10,atkHeatStep:3}; // BALANCE
 // Estados das cartas (Fase 6.5): dano por rodada da queimadura e do sangramento, o calor que o Mago de Fogo passa ao vizinho, o lento padrão,
 // quantas armadilhas cabem na sala, a chance de o Templário aparar e o chão marcado (rodadas de queimadura de quem pisa no fogo; dano e cura do chão consagrado).
-export const CONFIG_STATES={burn:2,bleed:2,burnSpread:1,slowPct:50,trapMax:3,parry:25,parryUp:60,zoneBurnTurns:2,holyDmg:3,holyHeal:2,
- markBonus:2,ambush:2,eagleRange:2,eagleTurns:3,frost:3,vulnPct:50,furyStep:25,furyMax:3,furyHeal:2}; // BALANCE  bônus do alvo marcado, da Emboscada e do Frio Cortante; alcance e rodadas do Olho de Águia; dano a mais no vulnerável; Fúria do Bárbaro (+1 ATQ a cada furyStep% de vida que falta; furyHeal = vida que ele recupera por abate)
+export const CONFIG_STATES={burn:3,bleed:2,burnSpread:1,slowPct:50,trapMax:3,parry:15,parryUp:60,zoneBurnTurns:2,holyDmg:3,holyHeal:2,
+ markBonus:2,ambush:3,eagleRange:2,eagleTurns:3,frost:3,vulnPct:50,furyStep:25,furyMax:3,furyHeal:1,smiteHeal:25}; // BALANCE  bônus do alvo marcado, da Emboscada e do Frio Cortante; alcance e rodadas do Olho de Águia; dano a mais no vulnerável; Fúria do Bárbaro (+1 ATQ a cada furyStep% de vida que falta; furyHeal = vida que ele recupera por abate)
 // Lobo do Caçador: ATQ e vida próprios (não seguem mais os do herói), movimento, % de vida com que volta na sala seguinte,
 // % que a carta Cuidar do Lobo cura (e com que ele volta por ela) e o bônus da Fera Alfa.
 // `ups` são as quatro melhorias de nível do Caçador: cada uma dá a maior parte a um dos dois e um pouco ao outro, para a classe
 // não ficar para trás por ter de dividir os pontos. Em cada par, [para o herói, para o lobo]. Meio ponto de ATQ só conta quando
 // fecha um ponto inteiro. `shareAtk` e `shareHp` dizem quanto das melhorias que o herói já tinha, ao escolher a subclasse, o lobo
 // recebe na chegada (as mesmas proporções de `ups.atk` e `ups.hp`).
-export const CONFIG_PET={atk:5,hp:20,mov:3,backPct:50,healPct:35,roomHeal:8,alphaAtk:3,alphaAttacks:2, // roomHeal: vida que o lobo recupera a cada sala limpa, como o herói
+export const CONFIG_PET={atk:8,hp:40,mov:3,backPct:75,healPct:35,roomHeal:8,alphaAtk:3,alphaAttacks:2, // roomHeal: vida que o lobo recupera a cada sala limpa, como o herói
  ups:{atk:[1,.5],hp:[8,2],petAtk:[.5,1],petHp:[3,6]},shareAtk:.5,shareHp:.25}; // BALANCE
 // Armadilhas do Patrulheiro: multiplicador do ATQ e duração do estado que cada uma deixa.
 export const CONFIG_TRAPS={caca:{mult:1,slowTurns:2},espinhos:{mult:2,bleedTurns:3},rede:{rootTurns:2},fumaca:{blindTurns:2}}; // BALANCE
-export const CONFIG_CARDS={manaPerRoom:2,cardEvery:2,rarity:{1:60,2:30,3:10},
+export const CONFIG_CARDS={cardEvery:2,rarity:{1:60,2:30,3:10},
  equipTiers:[[70,30,0,0],[30,50,20,0],[10,35,40,15]]}; // chance de cada faixa de equipamento (inicial, intermediário, forte, épico) por terço do andar ou do arco
 // die = dado de ataque e de defesa do inimigo (ver CONFIG_COMBAT). attacks = ataques básicos por turno (padrão 1).
 export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:1,die:6,bounty:1,role:'tank'},canh:{mov:1,die:4,bounty:2,role:'ranged'},capitao:{mov:1,die:12,bounty:8,role:'tank'},
@@ -47,24 +52,24 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
 export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
- enemies:[3,5],hpAdd:[2,9],atkAdd:[0,2],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
- bossHpAdd:20,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
+ enemies:[3,5],hpAdd:[7,19],atkAdd:[1,4],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
+ bossHpAdd:50,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
 // Arco 2, a ilha: começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida (o herói chega com D8, subclasse e itens
 // fortes), e sobe só vida e dano. A quantidade de inimigos
 // fica no teto do Arco 1, para o turno deles não ficar longo. Só o que muda em relação a CONFIG_STORY.
-export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[17,27],atkAdd:[2,4],movFrom:0,dieUpFrom:0}};              // BALANCE
+export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[31,49],atkAdd:[4,7],movFrom:0,dieUpFrom:0}};              // BALANCE
 // Minibosses (Fase 3A). Vida e dano vão do primeiro ao último tier do arco e já são os números que aparecem no jogo
 // (não recebem o acréscimo de CONFIG_DIFF.baseHpPct). No Arcade a mesma tabela segue o bloco de andares: bloco 1 = começo,
 // bloco 2 = meio, bloco 3 = fim; depois disso crescem a cada bloco. A sala é dimensionada como se tivesse roomWeight inimigos.
 // Mecânicas (Fase 3B): a Midna lança um jato em linha a cada jetEvery turnos (alcance jetRange, dano de skill = ATQ × jetMult, empurra jetPush casas);
 // a Luna entra na terra a cada burrowEvery turnos, fica um turno sem poder ser atingida e emerge ao lado do herói atacando com +emergeBonus.
 // A Nayru ataca duas vezes por turno (attacks, em CONFIG_FOES).
-export const CONFIG_MINI={midna:{hp:[40,64],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[24,40],atk:[2,3]},luna:{hp:[32,52],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
+export const CONFIG_MINI={midna:{hp:[60,96],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[36,60],atk:[2,3]},luna:{hp:[48,78],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
  // Arco 2. Bem acima do fim do Arco 1: lá o herói já tem D8, dois ataques por turno e o item épico, e com a tabela antiga a luta acabava
  // em dois ou três turnos, antes do golpe em área. Em 23/12/2026 ganharam mais vida e 1 a menos de ataque, para a luta durar
- // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Valores tirados da simulação de duelos; a confirmar jogando.
- midnaX:{hp:[150,200],atk:[6,7]},nayruX:{hp:[120,165],atk:[5,6]},lunaX:{hp:[130,175],atk:[6,7]},                 // BALANCE
- arcadeFullBlock:2,hpPerBlock:12,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
+ // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Em 24/12/2026, com a mana nova, mais 50% de vida; a confirmar jogando.
+ midnaX:{hp:[225,300],atk:[6,7]},nayruX:{hp:[180,248],atk:[5,6]},lunaX:{hp:[195,262],atk:[6,7]},                 // BALANCE
+ arcadeFullBlock:2,hpPerBlock:18,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
 // Ataques em área das minibosses XABLAU!! (ver areas.js). A Midna e a Nayru usam o delas no turno `first` da luta e depois a cada
 // `every` turnos, no lugar do ataque normal (o da Luna vem a cada mergulho, no ritmo de burrowEvery); mult = dano de skill, ATQ × mult;
 // side = quantas casas a área vai para cada lado do herói; tidePush = quantas casas a Maré arrasta.
@@ -86,8 +91,8 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 // mudam quando fecham um inteiro).
 // O lugar muda a cada placeFloors andares: 1 a 20 no navio, 21 a 40 na ilha, e segue alternando. Na ilha os chefes de andar são as
 // minibosses XABLAU!! e o chefe grande é a Fênix, que ganha fenixHpPerBlock de vida por bloco e +1 de dano a cada fenixAtkEveryBlocks blocos.
-export const CONFIG_ARCADE={blockFloors:4,placeFloors:20,bossHpPerBlock:18,bossAtkEveryBlocks:2,fenixHpPerBlock:60,fenixAtkEveryBlocks:2, // BALANCE
- foes:{slow:4,hp:[2,6],atk:[.25,1.5],n:[.5,1]}, // BALANCE
+export const CONFIG_ARCADE={blockFloors:4,placeFloors:20,bossHpPerBlock:27,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
+ foes:{slow:4,hp:[3,8],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo
 // (CONFIG_FOES, +bountyPerBlock por bloco). pileGold = pilha no chão quando não há carta nova para cair. miniGold = pilha do
@@ -98,5 +103,5 @@ export const CONFIG_LOOT={roomGold:2,roomGoldPerBlock:1,bountyPerBlock:1,pileGol
 // noDefBonus = dano a mais quando o defensor tira 1; counterDiv = o contra-ataque causa o dano dividido por isto;
 // skillDefDiv = contra skill, o defensor reduz o dado dividido por isto; dodgeNeed = resultado mínimo para passar na Esquiva;
 // critBossCapPct = teto do golpe crítico contra chefe, em % da vida máxima dele; rangedMeleeMod = ajuste no dado de quem
-// luta à distância e ataca um alvo encostado (rola um dado só); cardsPerTurn = cartas de ação por turno.
-export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,dodgeNeed:3,critBossCapPct:40,rangedMeleeMod:-1,cardsPerTurn:1}; // BALANCE
+// luta à distância e ataca um alvo encostado (rola um dado só).
+export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,dodgeNeed:3,critBossCapPct:40,rangedMeleeMod:-1}; // BALANCE

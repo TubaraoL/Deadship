@@ -9,7 +9,7 @@ Leitura obrigatória antes de qualquer guia desta pasta. Vale para uma sessão n
 - **História:** Arco 1 (o navio, chefe Vesbend) e Arco 2 (a ilha, chefe Minsay, a Fênix). A dificuldade sobe com o ponto do arco.
 - **Arcade:** andares sem fim, 1 a 20 no navio, 21 a 40 na ilha, e assim por diante.
 
-**Um turno do herói:** movimento, ataques básicos (duelo de dados, com contra-ataque) e **uma** carta de ação paga com mana. A ordem é livre. As cartas acertam sempre; o alvo só reduz metade do dado dele.
+**Um turno do herói:** movimento, ataques básicos (duelo de dados, com contra-ataque) e cartas de ação pagas com mana: cada uma da mão, uma vez por turno, com a mana cheia a cada turno. A ordem é livre. As cartas acertam sempre; o alvo só reduz metade do dado dele.
 
 **Classes abertas:** Guerreiro, Arqueiro e Mago. No nível 9 o herói escolhe uma subclasse: Bárbaro ou Templário, Caçador ou Patrulheiro, Fogo ou Gelo. Assassino, Bardo e Ladino existem no código, mas estão bloqueados.
 

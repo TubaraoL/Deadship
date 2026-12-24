@@ -13,7 +13,7 @@ import { G, minisDown, minisTotal, placeText, secOf } from '../state.js';
 import { $ } from '../util.js';
 
 function mpBar(){const h=G.h,cost=cardCost(G.hand.skills[G.cardSel==null?0:G.cardSel]||G.hand.skills[0]),pv=G.skillPreview&&G.es.length>0;let s='';
-for(let i=0;i<h.maxMp;i++){let c=i<h.mp?'on':'';if(pv){if(h.mp>=cost){if(i<h.mp&&i>=h.mp-cost)c+=' use'}else c+=' bad'}s+=`<i class="${c}"></i>`}
+for(let i=0;i<Math.max(h.maxMp,h.mp);i++){let c=i<h.mp?'on':'';if(i>=h.maxMp)c+=' ex';if(pv){if(h.mp>=cost){if(i<h.mp&&i>=h.mp-cost)c+=' use'}else c+=' bad'}s+=`<i class="${c}"></i>`}
 const el=$('#mpb');if(el.dataset.s!==s){el.innerHTML=s;el.dataset.s=s}el.setAttribute('aria-label',`Mana ${h.mp} de ${h.maxMp}`)}
 $('#potHp').src=spriteURL('pocaoVida');$('#potMp').src=spriteURL('pocaoMana');
 export function R(){if(!G)return;if(!G.skillPreview)G.cardSel=null;

@@ -16,6 +16,7 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 .mp{height:22px;box-sizing:border-box;gap:3px;padding:0;border-width:6px;border-image:url(hud/campo.png) 4 fill/8px;margin-top:2px}
 .mp i{margin:-1px 0;background:#15102b;box-shadow:none}
 .mp i.on{background:linear-gradient(#d2f7ff 0 2px,#5fd4ff 2px 4px,#1fa3f5 4px 7px,#1466b8 7px);box-shadow:none}
+.mp i.ex{background:linear-gradient(#fff 0 2px,#e6d2ff 2px 4px,#b98cff 4px 7px,#7a45d6 7px)} /* mana além do máximo, só neste turno */
 @keyframes mpUse{0%{background:#fff}50%{background:#15102b}}@keyframes mpBad{0%{background:#ff4f78}50%{background:#3a1030}}
 #levelRow{color:var(--gelo);font:8px 'Press Start 2P',monospace}#levelRow b{font-weight:400}
 #xpbar{height:6px;background:#0a0516;border:0;box-shadow:0 0 0 2px var(--bd),0 0 0 3px var(--noite)}#xpbar i{background:linear-gradient(#b4f1ff 0 2px,#1fa3f5 2px)}
@@ -49,6 +50,7 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 #deck::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(hud/borda.png) 0 0/120px 24px repeat-x;image-rendering:pixelated;pointer-events:none}
 #deckHandle{position:relative;padding-top:8px}.dkl{color:var(--gelo);text-shadow:1px 1px 0 var(--noite)}
 .mc{box-sizing:border-box;width:36px;height:46px;margin-top:-12px;border-width:6px;border-image:url(hud/carta0.png) 8 fill/12px}
+.mc.used{opacity:.4;filter:grayscale(1)}
 .mc em{color:#fff}.mc b{color:var(--gelo);margin-top:2px}
 .mc.sel{border-image-source:url(hud/magia.png);box-shadow:none;filter:drop-shadow(0 0 5px #5fd4ff)}.mc.empty,.mc.lock{border-image-source:url(hud/vaga.png);border-style:solid;background:none;opacity:.9}
 .mc.eqm,.mc.eq{height:34px;margin-top:0}.mc.eqm{border-image-source:url(hud/carta2.png)}.mc.lock b{color:var(--lilas)}

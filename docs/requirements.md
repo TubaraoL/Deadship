@@ -32,7 +32,7 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 
 ## Combate
 As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em resumo:
-- O turno do jogador tem três recursos independentes: movimento, ataques básicos e uma carta de ação. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
+- O turno do jogador tem três recursos independentes: movimento, ataques básicos e mana para as cartas de ação (cada carta da mão, uma vez por turno). A mana volta cheia a cada turno, e o máximo sobe com o nível, de 3 a 7, igual para todas as classes. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
 - Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
 - Crítico só com 20 num D20; contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo. O dado do herói começa em D6 e sobe um degrau a cada vitória sobre o Vesbend.
 - Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. O Guerreiro cercado por 2 ou mais inimigos contra-ataca com dano inteiro. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
@@ -68,7 +68,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Modo História, Arco 2 (a ilha): concluído o Arco 1, a janela de vitória e a tela inicial oferecem "Seguir para a ilha", que toca a cena de transição e começa o arco com o que o herói guardou. A ilha tem praia, mata e santuário, inimigos próprios, o Mascate da Mata no lugar da lojista, a fogueira no lugar das redes e as minibosses XABLAU!!, com ataque em área avisado. O cenário queima conforme o jogador avança. A porta do santuário abre com as três derrotadas e leva à chefe: Minsay, a Fênix, que ocupa 4 casas, voa em vez de andar e, na metade da vida, fecha-se no Selo, um enigma de dados. Quem rompe o primeiro Selo ganha a Pena da Fênix. Aos 25% da vida dela vem o final da história, com a pergunta de Dorma, e a tela inicial passa a mostrar o Arco 2 como concluído. Na sala há um retrato do Capitão que responde ao ataque com uma mensagem.
 - Recompensa do chefe do andar, direto na mochila: o miniboss dá um item forte (sem item forte novo, 12 dobrões); o trio do andar 12 dá um item forte e uma pilha de dobrões; o Vesbend dá o item épico e, se o jogador já o tem, uma pilha de dobrões.
 - O dado do herói sobe a cada vitória sobre o Vesbend: D8 no andar 4, D12 no andar 8 e D20 no andar 16.
-- Entre um andar e outro: cura de 50% da vida, mana cheia, e as cartas de equipamento expiram.
+- Entre um andar e outro: cura de 50% da vida, e as cartas de equipamento expiram.
 - Viagens salvas antes dos andares continuam de onde estão: a volta em que estavam conta como o andar de mesmo número, o mapa salvo ainda termina no Vesbend, e as regras novas valem do andar seguinte em diante.
 - O ranking ordena por andar, depois salas limpas e nível. Registros anteriores aos andares não são comparáveis e ficam como estão.
 
@@ -82,7 +82,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Minibosses
 - São três: Midna (água), Nayru (ar) e Luna (terra). No História cada um luta sozinho, numa sala própria; no Arcade eles são chefes de andar e, nos andares de chefe grande, lutam em grupo. Cada um tem uma mecânica própria: a Midna lança um jato em linha que empurra o herói, a Nayru ataca duas vezes por turno e a Luna entra na terra, fica um turno sem poder ser atingida e emerge atacando. O jogo avisa o jato e o mergulho um turno antes.
-- Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 40 a 64 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 24 a 40 e de 2 a 3, com 4 de movimento; Luna de 32 a 52 e de 3 a 4, com 2 de movimento.
+- Vida e dano seguem uma tabela própria, do começo ao fim do caminho: Midna de 60 a 96 de vida e de 3 a 4 de dano, com 2 de movimento; Nayru de 36 a 60 e de 2 a 3, com 4 de movimento; Luna de 48 a 78 e de 3 a 4, com 2 de movimento.
 - No História, há um miniboss em cada terço do navio (proa, meio e popa), em ordem sorteada. A sala só ganha o símbolo no mapa depois de descoberta, e o símbolo fica apagado quando ele é derrotado.
 - No História, a entrada da Loja final fica trancada até os três caírem. Tentar passar antes mostra "A porta só abre com os três guardiões derrotados (1/3)". O painel mostra o contador "☠ 1/3" ao lado do arco.
 - No Arcade não há sala de miniboss: o miniboss é o chefe do andar (ver "Arcade por andares"). Não há contador nem porta trancada.
@@ -106,7 +106,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
 - A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; nos três primeiros andares, no Arcade).
 - Itens fortes e o épico nunca são sorteados para a loja nem para sala comum. O item forte só vem de miniboss e o épico, do Vesbend, direto na mochila e anunciado na tela de vitória. No Arcade, o Vesbend que não tem mais o épico para dar entrega uma pilha de dobrões que cresce a cada bloco.
-- No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, nada. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões, vida e mana.
+- No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, nada. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões e vida.
 - O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
 - No Arcade, as salas só deixam cartas: uma a cada duas salas comuns limpas (a primeira não dá, a segunda dá). A sala dupla dá sempre uma carta e não entra na contagem.
 - Dobrões: cada sala limpa dá 2 fixos mais o valor de cada inimigo (Marujo 1, Craca 1, Canhoneiro 2, miniboss 5). No Arcade, o fixo e o valor de cada inimigo sobem 1 a cada bloco de andares. A pilha que substitui uma carta vale 5.

@@ -1,15 +1,15 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada e revisada com o autor. Da 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a `main` recebeu tudo o que estava pronto (PR #4): as fases até a 6.5, a Fase 7 até o balanceamento e a HUD amaldiçoada. Depois disso, na branch `feat/beta0.1`, entrou a **mana nova**, com rebalanceamento. Da Fase 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
-Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, que só vai para a `main` no fim de todas as fases. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
+Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 24/12/2026, depois da mana nova.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a conferência geral, os itens por classe, as cenas de subclasse e o balanceamento. A HUD amaldiçoada, feita em outra sessão, também está no jogo. **Falta, nesta ordem:**
+A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a conferência geral, os itens por classe, as cenas de subclasse e o balanceamento. A HUD amaldiçoada, feita em outra sessão, também está no jogo, e a **mana nova** (seção própria, na Fase 7) mudou a luta inteira: **o autor precisa jogar e dizer se os combos e a dificuldade estão bons.** **Falta, nesta ordem:**
 
 1. **Conferência curta:** jogar pelos botões, no navegador, o que entrou depois da conferência geral: itens por classe, cenas de subclasse, dificuldade nova e a HUD com os botões X, Y, L e R. Mais um bloco rápido no simulador de iPhone. **Começar pela tela baixa (375×553, iPhone SE com as barras do Safari), que ainda não cabe:** medido com a HUD nova em 24/12/2026, EQUIP e ESPERAR agora aparecem, mas a gaveta CARTAS (que começa em 507 px) cobre parte do A (vai até 532), do B (538) e do ▼ (546), e é preciso rolar 65 px. Em 320×568 cabe tudo. Caminhos a perguntar ao autor: encurtar o tabuleiro só nessas telas ou recolher a gaveta.
 2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
@@ -17,15 +17,15 @@ A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a confer
 
 Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada de perguntas: nada foi decidido.
 
-**A conferência curta só começa com o sim do autor.** O trabalho parou por hoje, a pedido dele.
+**A conferência curta só começa com o sim do autor.**
 
 ### O que está sem commit
-Só este registro do ponto de parada. Confira o `git status` ao retomar.
+Confira o `git status` ao retomar.
 
 ### Onde estamos
-- **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
-- **Na branch `feat/beta0.1`, tudo commitado e enviado** (último commit: `424b488`, a HUD): os Ajustes da Beta 0.1, as fases 4, 5 e 6.5, a Fase 7 até o balanceamento e a HUD. **Nada disso está em produção.**
-- **Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase nem PR intermediário.
+- **Na `main`:** tudo até o commit `79a2deb` (PR #4, 24/12/2026): fases 0 a 6.5, a Fase 7 até o balanceamento e a HUD. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
+- **Só na branch `feat/beta0.1`:** a mana nova e o rebalanceamento.
+- **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
 
@@ -53,14 +53,15 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 1. Fase 6.5, com a revisão conjunta de Guerreiro, Arqueiro, Mago e cartas de equipamento.
 2. Fase 7: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
 3. HUD amaldiçoada (ver a seção dela).
+4. Mana nova, com rebalanceamento das classes e dos inimigos (ver a seção dela, na Fase 7).
 
 ### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
-- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +17 a +27 de vida e de +2 a +4 de ATQ; sempre 5 por sala (números da Fase 7).
-- **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
-- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 390 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
+- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +31 a +49 de vida e de +4 a +7 de ATQ; sempre 5 por sala (números da mana nova).
+- **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 225 a 300 de vida e ATQ 6 a 7; Nayru 180 a 248 e 5 a 6; Luna 195 a 262 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
+- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 620 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
 - **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
-- **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 60 de vida por bloco e +1 de ATQ a cada dois.
-- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Balanceamento", na Fase 7.
+- **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 90 de vida por bloco e +1 de ATQ a cada dois.
+- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Mana nova", na Fase 7.
 - Os números dos inimigos comuns e da Fênix saíram da viagem inteira no simulador (`npm run balancear -- viagem historia`). Os das XABLAU!! e do Selo ainda são os das simulações de duelo da Fase 5. Nenhum foi confirmado por uma pessoa jogando.
 
 ### Pendências do autor
@@ -1515,6 +1516,66 @@ O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo 
 - **Não conferido:** celular de verdade e Android.
 
 ---
+
+### Mana nova (24/12/2026, pedida e aprovada pelo autor)
+
+**Por que:** sem recuperar mana na luta e com uma carta por turno, não havia combo. O jogador automático usava 0,46 carta por turno.
+
+**Decisões do autor**
+1. A mana volta cheia a cada turno, como no Hearthstone, e o que sobra se perde. Quem aumenta o máximo é o nível, não o turno.
+2. Acaba o limite de uma carta por turno: cada carta da mão sai uma vez por turno.
+3. Todas as classes começam com 3 e ganham +1 nos níveis 4, 8, 12 e 16, até 7. Itens e cartas de equipamento passam do 7, até 10.
+4. A passiva do Mago deixa de ser a regeneração e vira **Encadear**: da segunda carta do turno em diante, as cartas de dano batem mais. Aprovada com +0,5× ATQ; a medição pediu +0,75×.
+5. Poção de Mana (+3), Meditar (+2) e Sacrifício (+2) dão mana só para aquele turno, mesmo acima do máximo. A poção de mana não encerra o turno.
+6. As cartas que davam mana por sala limpa passam a dar essa mana no primeiro turno de cada sala.
+7. **Oração e Escudo da Fé** rendem 100%, 66%, 33% e 10% a cada uso na mesma sala (regra do autor, no lugar do "uma vez por sala" proposto). Quem foi atordoado ou congelado fica imune no turno seguinte.
+8. A dificuldade é compensada nos inimigos, mais em vida do que em dano, com os alvos de antes. A régua foi regravada.
+
+**Inimigos**
+
+| Número | Antes | Agora |
+|---|---|---|
+| Arco 1, inimigos comuns, do começo ao fim | +2 a +9 de vida, +0 a +2 de ATQ | +7 a +19 de vida, +1 a +4 de ATQ |
+| Arco 2, inimigos comuns, do começo ao fim | +17 a +27 de vida, +2 a +4 de ATQ | +31 a +49 de vida, +4 a +7 de ATQ |
+| Minibosses e XABLAU!! | — | 1,5× a vida, mesmo ATQ |
+| Vesbend no História | +20 de vida | +50 |
+| Fênix | 390 de vida | 620 |
+| Arcade, por andar | +2 (até o 4) e +6 de vida | +3 e +8 |
+| Arcade, vida a mais por bloco: chefe, Fênix, miniboss | 18, 60, 12 | 27, 90, 18 |
+
+**Classes e cartas**
+
+| O que | Antes | Agora |
+|---|---|---|
+| Provocar | +3 de armadura | +1 |
+| Vida inicial do Mago | 24 | 30 |
+| Queimadura | 2 por rodada | 3 |
+| Fúria, vida por abate | 2 | 1 |
+| Aparar | 25% | 15% |
+| Emboscada | +2 de dano | +3 |
+| Lobo | ATQ 5, 20 de vida, volta com 50% | ATQ 8, 40 de vida, volta com 75% |
+| Muralha | 1 MP | 2 MP |
+| Oração | 2 MP | 3 MP |
+| Punição Divina | 2 MP, cura metade do dano | 3 MP, cura um quarto |
+
+**História, passar o arco de primeira** (76 viagens por subclasse, ±11; total ±5)
+
+| | Bárbaro | Templário | Caçador | Patrulheiro | Fogo | Gelo | Total | Alvo |
+|---|---|---|---|---|---|---|---|---|
+| Arco 1 | 68% | 67% | 64% | 64% | 47% | 47% | 59% | 50% a 65%, ninguém abaixo de 40% |
+| Arco 2 | 72% | 77% | 48% | 53% | 45% | 80% | 62% | o mesmo |
+
+**Arcade** (5 viagens por subclasse, amostra pequena): 81% acabam entre os andares 5 e 20, 3% antes e 17% depois.
+
+**Notas:** Guerreiro 50, Arqueiro 50, Mago 50, Bárbaro 48, Templário 56, Caçador 49, Patrulheiro 47, Fogo 47, Gelo 53.
+
+**Pontos conhecidos**
+- O Templário segue 1 ponto acima da faixa: é o mais forte em salas e o normal contra chefe.
+- O jogador automático pode ficar atirando e andando em círculos contra um Canhoneiro quando o herói está com 1 de movimento (1 ou 2 viagens em 450). Uma pessoa encurrala o inimigo.
+- Os preços dos itens com mana não mudaram, e a mana passou a valer mais.
+- Nada disso foi jogado por uma pessoa.
+
+**No código:** `mana.js` (contas), `syncMana` e `turnMana` (`state.js`), `G.used` (cartas do turno), `G.uses` (usos na sala), `noStun` nos inimigos (`status.js`). Testes em `test/mana.test.ts`, que joga lutas de verdade por `test/mana-em-jogo.mjs`.
 
 ## História do jogo (lore)
 

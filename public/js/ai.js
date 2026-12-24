@@ -1,7 +1,7 @@
 // Turno dos inimigos: movimento em grupo por papel (tanque, cerco, à distância), ataques, Bloqueio/Esquiva e as mecânicas dos minibosses.
 import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
+import { CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
 import { crossFire, endOfEnemyPhase, fireAt, springTrap } from './effects.js';
 import { clearFootprint, fenixGate } from './fenix.js';
@@ -9,7 +9,7 @@ import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
 import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
-import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, petUp, reach } from './state.js';
+import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, petUp, reach, turnMana } from './state.js';
 import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
 
@@ -132,8 +132,8 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  const b=G.es.find(e=>e.boss&&e.kind!='fenix'); // só o Capitão convoca Marujos: a Fênix luta sozinha
  if(b&&G.t%4==0&&G.es.filter(e=>e.s=='marujo').length<2)for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(free(b.x+dx,b.y+dy)){const m=mk('marujo',b.x+dx,b.y+dy);m.vx=b.x;m.vy=b.y;G.es.push(m);L('O Capitão convoca um Marujo!');break}
  const act=[...G.es].sort((a,b)=>ROLEP[a.role||'tank']-ROLEP[b.role||'tank']),invis=G.stealth>0;
- for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;e.stun--;fl(e,e.stunK=='ice'?'CONGELADO':e.stunK?'ATORDOADO':'♪',e.stunK=='ice'?'#9fe8ff':e.stunK?'#ffe45a':'#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=e.root>0?0:enemyBudget(e)} // dança/invisível: pula o turno inteiro
- const endNow=()=>{G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov()};
+ for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;if(--e.stun<=0)e.noStun=2;fl(e,e.stunK=='ice'?'CONGELADO':e.stunK?'ATORDOADO':'♪',e.stunK=='ice'?'#9fe8ff':e.stunK?'#ffe45a':'#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=e.root>0?0:enemyBudget(e)} // dança/invisível: pula o turno inteiro
+ const endNow=()=>{G.attacksLeft=attacksPerTurn();G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov();turnMana()};
  // fase 0: mecânicas dos minibosses. A Luna debaixo da terra emerge e ataca; na vez de mergulhar, mergulha. Nos dois casos, o turno dela acaba aí.
  // A Fênix resolve o turno inteiro dela aqui (pouso, voo, Bicada ou Labareda).
  for(const e of act){if(e.kind!='fenix'||!G.es.includes(e))continue;await fenixTurn(e);R();if(await heroDown())return;await sleep(160)}
@@ -170,12 +170,11 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0||e.mvLeft<=0)continue;TG=petTargetFor(e);let c=chooseMove(e,e.mvLeft,true);if(c&&dodgeAway(e,c)){c=trapStop(e,c);e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv2=true}}
  TG=null;if(mv2)await sleep(240);
  for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e);crossFire(e)}
- // fim da fase inimiga: status expiram, armadura/provocação zeram, regeneração do Mago
+ // fim da fase inimiga: status expiram, armadura/provocação zeram
  for(const e of G.es){if(e.slow&&--e.slow.turns<=0){delete e.slow;delete e.frost;e.mvCarry=0}setWarn(e)}
  endOfEnemyPhase();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
  if(!G.es.length){endNow();return win()}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
  G.cardArmor=0;G.parryUp=0;if(G.pb.ward)G.shield=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam
  if(G.burn>0&&G.h.hp>0){burnTick();R();if(await heroDown())return} // queimadura da Labareda: tira vida no fim da fase inimiga
- if(G.h.classId=='mage'&&G.h.mp<G.h.maxMp){const add=Math.min(CONFIG_CLASSES.mage.manaRegen,G.h.maxMp-G.h.mp);G.h.mp+=add;fl(G.h,'+'+add+' MP','#7fd8ff')}
  endNow();if(!G.es.length)return win();if(fenixGate())return;R()}
