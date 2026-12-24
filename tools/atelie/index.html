@@ -168,7 +168,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
   <div class="grade" id="classesLista"></div>
   <div class="sub">
     <h3>Provador</h3>
-    <p class="mu">O jogo escolhe a aparência pelo nome do item: armas com "Faca" ou "Cutelo" mudam a lâmina, armaduras com "Oficial" ou "Névoa" mudam as cores, e qualquer amuleto desenha o pingente.</p>
+    <p class="mu">Arcos, cajados, robes e armaduras têm peça e cores próprias (<code>visual</code>, em <code>rascunhos.json</code>). As armas do Guerreiro com "Faca" ou "Cutelo" no nome mudam a lâmina, e qualquer amuleto desenha o cordão.</p>
     <div class="painel">
       <div class="campos">
         <label>Classe<select id="provClasse"></select></label>
@@ -373,6 +373,9 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
         <label>Emoji que o jogo mostra hoje<input id="itIcone" type="text" maxlength="4" placeholder="🥾" autocomplete="off"></label>
         <label>Tipo<select id="itSlot">
           <option value="w">Arma</option><option value="a">Armadura</option><option value="t">Amuleto</option><option value="b">Bota (novo)</option>
+        </select></label>
+        <label>Classe<select id="itClasse">
+          <option value="">Todas</option><option value="warrior">Guerreiro</option><option value="archer">Arqueiro</option><option value="mage">Mago</option>
         </select></label>
         <label>Faixa<select id="itFaixa">
           <option value="inicial">Inicial</option><option value="intermediario">Intermediário</option><option value="forte">Forte</option><option value="epico">Épico</option>

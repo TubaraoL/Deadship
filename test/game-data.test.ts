@@ -45,9 +45,10 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
 });
 
 test('todo sprite é quadrado e só usa letras da paleta', async () => {
-  const { P, SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET, HERO_WEAPONS } = await load('art/sprites.js');
+  const { P, SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET, HERO_WEAPONS, HERO_GEAR } = await load('art/sprites.js');
   const sprites: Record<string, string[]> = { ...SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET };
   for (const [name, rows] of Object.entries<string[]>(HERO_WEAPONS)) sprites[`HERO_WEAPONS.${name}`] = rows;
+  for (const [name, rows] of Object.entries<string[]>(HERO_GEAR)) sprites[`HERO_GEAR.${name}`] = rows;
   // Todos em 16×16, menos a Fênix: ela é em 32×32 porque ocupa 4 casas do tabuleiro.
   const BIG: Record<string, number> = { fenix: 32 };
   for (const [name, rows] of Object.entries(sprites)) {
@@ -87,8 +88,28 @@ test('os itens seguem as regras de faixa e todos têm ícone', async () => {
   }
   assert.equal(Object.keys(ITEM_BY_NAME).length, ITEMS.length, 'nomes repetidos');
   const count = (tier: string, slot?: string) => ITEMS.filter((i: any) => i.tier === tier && (!slot || i.sl === slot)).length;
-  assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 2]); // o Sabre do Vesbend e a Pena da Fênix
-  for (const slot of ['w', 'a', 't', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
+  for (const slot of ['t', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
+});
+
+test('arma e armadura têm dono; cada classe aberta tem opções em todas as faixas, e as fechadas usam tudo', async () => {
+  const { ITEMS, ITEM_BY_NAME, ITEM_ART, PENA, itemFits } = await load('data/items.js');
+  const { ITEM_LOOK } = await load('data/item-list.js');
+  const { HERO_GEAR } = await load('art/sprites.js');
+  const { OPEN_CLASSES } = await load('data/classes.js');
+  assert.ok(ITEM_ART);
+  for (const item of ITEMS) assert.equal(!!item.cls, ['w', 'a'].includes(item.sl), `${item.n}: dono`); // amuletos e botas são de todos
+  for (const cls of OPEN_CLASSES) {
+    const mine = ITEMS.filter((i: any) => i.cls === cls), count = (sl: string) => ['inicial', 'intermediario', 'forte', 'epico'].map((t) => mine.filter((i: any) => i.sl === sl && i.tier === t).length);
+    assert.deepEqual(count('w'), [3, 4, 3, 1], `${cls}: armas`); // o épico é o do Vesbend
+    assert.deepEqual(count('a'), [2, 2, 2, 0], `${cls}: armaduras`);
+    for (const it of mine) for (const other of OPEN_CLASSES) assert.equal(itemFits(it, { classId: other }), other === cls, `${it.n} em ${other}`);
+  }
+  assert.ok(itemFits(ITEM_BY_NAME['Arco de Vime'], { classId: 'bard' }) && itemFits(ITEM_BY_NAME[PENA], { classId: 'mage' }));
+  // item de partida salva antiga vem sem o dono gravado: quem decide é a lista atual
+  assert.ok(!itemFits({ n: 'Sabre Enferrujado', sl: 'w', m: { atk: 2 } }, { classId: 'mage' }));
+  // aparência no herói: toda armadura, arco e cajado tem peça e cores
+  for (const it of ITEMS) if (it.sl === 'a' || ['archer', 'mage'].includes(it.sl === 'w' ? it.cls : '')) assert.ok(ITEM_LOOK[it.n], `${it.n}: visual`);
+  for (const [name, look] of Object.entries<any>(ITEM_LOOK)) assert.ok(look.f === 'armadura' || HERO_GEAR[look.f], `${name}: peça ${look.f}`);
 });
 
 test('só três classes ficam abertas, cada uma com duas subclasses, e a carta achada é sempre da classe ou da subclasse do herói', async () => {

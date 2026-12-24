@@ -11,6 +11,8 @@
 // Fase 6.5 (subclasses), aprovados em 24/12/2026 e já em sprites.js: o lobo do Caçador, os emblemas das seis subclasses, o cadeado
 // e as quatro armadilhas do Patrulheiro. A Armadilha de Espinhos foi refeita duas vezes: primeiro estava vista de lado, depois virou
 // uma placa quadrada; a aprovada é oval como a de caça, com três espinhos em triângulo no centro e sem vermelho.
+// Fase 7 (itens por classe), aprovados em 24/12/2026: 11 arcos, 11 cajados e 8 armaduras, com o visual no herói. Os ícones ficam em
+// rascunhos.json e as peças do herói, em HERO_GEAR (sprites.js).
 window.VALIDACAO = {
   titulo: '',
   desenhos: [],

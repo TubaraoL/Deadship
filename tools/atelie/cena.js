@@ -28,7 +28,8 @@ const fechaJanela = () => { G().modal = null; Hud.R(); };
 // Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
 function exemplo() {
   const g = G();
-  g.inv.push(item('Sabre Enferrujado'), item('Casaco de Oficial'), item('Pérola Turva'), item('Botas de Convés'), item('Anzol da Sorte'), item('Colete Remendado'));
+  const [arma, armadura, reserva] = { archer: ['Arco Longo de Convés', 'Casaco de Oficial', 'Gibão de Lona'], mage: ['Cajado de Lampião', 'Manto de Vela', 'Camisa Listrada'] }[g.h.classId] || ['Sabre Enferrujado', 'Cota de Escamas', 'Colete de Cordame'];
+  g.inv.push(item(arma), item(armadura), item('Pérola Turva'), item('Botas de Convés'), item('Anzol da Sorte'), item(reserva));
   g.back = fechaJanela;
   for (let i = 0; i < 4; i++) Sh.eqp(0);
   fechaJanela();

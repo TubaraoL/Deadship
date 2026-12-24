@@ -108,7 +108,7 @@ function desenhaProvador() {
   destino.width = destino.height = J.HERO_BODY.length;
   destino.getContext('2d').drawImage(J.heroSprite({ classId: $('#provClasse').value, eq }), 0, 0);
   const camadas = [['Corpo', J.HERO_BODY], ['Bota', J.HERO_BOOTS], ['Armadura', J.HERO_ARMOR], ['Amuleto', J.HERO_AMULET], ['Escudo (só Guerreiro)', J.HERO_SHIELD], ['Capacete', J.HERO_HELMET],
-    ...Object.entries(J.HERO_WEAPONS).map(([k, v]) => ['Arma: ' + k, v])];
+    ...Object.entries(J.HERO_WEAPONS).map(([k, v]) => ['Arma: ' + k, v]), ...Object.entries(J.HERO_GEAR).map(([k, v]) => ['Item por classe: ' + k, v])];
   $('#provCamadas').replaceChildren(...camadas.map(([nome, linhas]) => {
     const c = tela(40, linhas); c.title = nome; c.setAttribute('aria-label', 'Camada ' + nome);
     return palco(c);
@@ -476,7 +476,7 @@ function montaMapas() {
 // ---------- Estado da bancada (o trabalho em andamento fica no localStorage do navegador) ----------
 const VAZIO = (n = 16) => Array(n).fill('.'.repeat(n));
 const lado = () => estado.sprite.length; // 16 (tamanho do jogo) ou 10 (rascunhos antigos)
-const ITEM_VAZIO = () => ({ nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
+const ITEM_VAZIO = () => ({ classe: '', visual: null, nome: '', icone: '', slot: 'w', faixa: 'inicial', efeitos: {}, preco: '', nota: '', linhas: null });
 let estado = { sprite: VAZIO(), cor: 'k', ferr: 'lapis', nome: '', categoria: 'inimigo', sobre: 'warrior', idSprite: null, item: ITEM_VAZIO(), idItem: null };
 let historico = [];
 const spriteValido = (v) => Array.isArray(v) && (v.length === 10 || v.length === 16) && v.every((l) => typeof l === 'string' && l.length === v.length && /^[.a-zA-Z]+$/.test(l));
@@ -605,7 +605,7 @@ function atualizaItem() {
 function montaBancadaItem() {
   $('#itEfeitos').replaceChildren(...EFEITOS.map((e) => el('label', {}, e.nome, el('input', { id: 'itEf_' + e.id, type: 'number', min: '0', max: '20', step: '1', placeholder: '0' }))));
   const liga = (sel, campo) => $(sel).addEventListener('input', (e) => { estado.item[campo] = e.target.value; atualizaItem(); });
-  liga('#itNome', 'nome'); liga('#itIcone', 'icone'); liga('#itSlot', 'slot'); liga('#itFaixa', 'faixa'); liga('#itPreco', 'preco'); liga('#itNota', 'nota');
+  liga('#itNome', 'nome'); liga('#itIcone', 'icone'); liga('#itSlot', 'slot'); liga('#itFaixa', 'faixa'); liga('#itClasse', 'classe'); liga('#itPreco', 'preco'); liga('#itNota', 'nota');
   for (const e of EFEITOS) $('#itEf_' + e.id).addEventListener('input', (ev) => { const v = Math.max(0, Math.min(20, Math.floor(Number(ev.target.value) || 0))); if (v) estado.item.efeitos[e.id] = v; else delete estado.item.efeitos[e.id]; atualizaItem(); });
   $('#itCopiar').addEventListener('click', () => copia($('#itCodigo'), $('#itEstado')));
   $('#itNovo').addEventListener('click', () => { estado.item = ITEM_VAZIO(); estado.idItem = null; preencheItem(); $('#itEstado').textContent = 'Item novo em branco.'; });
@@ -618,7 +618,7 @@ function montaBancadaItem() {
 }
 function preencheItem() {
   const it = estado.item;
-  $('#itNome').value = it.nome; $('#itIcone').value = it.icone; $('#itSlot').value = it.slot; $('#itFaixa').value = it.faixa; $('#itPreco').value = it.preco; $('#itNota').value = it.nota;
+  $('#itNome').value = it.nome; $('#itIcone').value = it.icone; $('#itSlot').value = it.slot; $('#itFaixa').value = it.faixa; $('#itClasse').value = it.classe || ''; $('#itPreco').value = it.preco; $('#itNota').value = it.nota;
   for (const e of EFEITOS) $('#itEf_' + e.id).value = it.efeitos[e.id] || '';
   atualizaItem();
 }
@@ -657,7 +657,7 @@ async function salvaItem() {
   const it = estado.item;
   if (!it.nome.trim()) { $('#itEstado').textContent = 'Dê um nome ao item antes de salvar.'; $('#itNome').focus(); return; }
   const c = calculaItem();
-  const id = await grava(estado.idItem, { tipo: 'item', nome: it.nome.trim(), icone: it.icone, slot: it.slot, faixa: it.faixa, efeitos: { ...it.efeitos }, preco: c.preco, nota: it.nota, linhas: spriteValido(it.linhas) ? it.linhas.slice() : null }, $('#itEstado'), 'na lista de itens');
+  const id = await grava(estado.idItem, { tipo: 'item', nome: it.nome.trim(), icone: it.icone, slot: it.slot, faixa: it.faixa, ...(it.classe ? { classe: it.classe } : {}), ...(it.visual ? { visual: it.visual } : {}), efeitos: { ...it.efeitos }, preco: c.preco, nota: it.nota, linhas: spriteValido(it.linhas) ? it.linhas.slice() : null }, $('#itEstado'), 'na lista de itens');
   if (id) { estado.idItem = id; guardaEstado(); }
 }
 const efeitosDoRascunho = (d) => EFEITOS.filter((e) => d.efeitos && Number(d.efeitos[e.id]) > 0).map((e) => `+${Number(d.efeitos[e.id])} ${e.nome.toLowerCase()}`).join(', ') || 'sem efeitos';
@@ -676,7 +676,7 @@ function botoesRascunho(id, d, aviso) {
       preencheSprite(); $('#bancada-sprite').scrollIntoView();
     } else if (d.tipo === 'item') {
       const ef = {}; for (const e of EFEITOS) { const v = Math.floor(Number(d.efeitos && d.efeitos[e.id])); if (v > 0) ef[e.id] = Math.min(20, v); }
-      estado.item = { nome: String(d.nome || ''), icone: String(d.icone || '').slice(0, 4), slot: SLOTS[d.slot] ? d.slot : 'w', faixa: FAIXAS[d.faixa] ? d.faixa : 'inicial', efeitos: ef,
+      estado.item = { classe: J.OPEN_CLASSES.includes(d.classe) ? d.classe : '', visual: d.visual || null, nome: String(d.nome || ''), icone: String(d.icone || '').slice(0, 4), slot: SLOTS[d.slot] ? d.slot : 'w', faixa: FAIXAS[d.faixa] ? d.faixa : 'inicial', efeitos: ef,
         preco: Number.isFinite(Number(d.preco)) ? String(Number(d.preco)) : '', nota: String(d.nota || ''), linhas: spriteValido(d.linhas) ? d.linhas.slice() : null };
       estado.idItem = id; preencheItem(); $('#bancada-item').scrollIntoView();
     }
@@ -701,7 +701,7 @@ function fichaItem(id, d) {
     el('div', { class: 'topo' }, iconeItem(d, 60),
       el('div', {}, el('div', { class: 'nome', text: String(d.nome || 'sem nome').slice(0, 40) }),
         el('span', { class: 'selo faixa-' + (FAIXAS[d.faixa] ? d.faixa : 'inicial'), text: FAIXAS[d.faixa] || 'Inicial' }), noJogo ? el('span', { class: 'selo', text: 'já no jogo' }) : null)),
-    el('p', {}, el('b', { text: efeitosDoRascunho(d) }), ` · ${Number(d.preco) || 0} dobrões`),
+    el('p', {}, el('b', { text: efeitosDoRascunho(d) }), ` · ${Number(d.preco) || 0} dobrões · ${d.classe ? J.CLASSES[d.classe].n : 'todas as classes'}`),
     d.nota ? el('p', { class: 'mu', text: String(d.nota).slice(0, 200) }) : null,
     botoesRascunho(id, d, $('#itensEstado')));
 }

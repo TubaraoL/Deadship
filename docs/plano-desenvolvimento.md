@@ -9,10 +9,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) e o próximo passo são os itens por classe. Depois da fase vem o **prólogo jogável**.
+**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe estão no jogo e as seis cenas de subclasse estão em prévia, à espera da aprovação do autor. O próximo passo é o balanceamento. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
-Os ajustes das cartas de equipamento e a correção das partidas salvas antigas (Fase 7). O último commit do autor é `cb9dfcd` (Guerreiro e Mago). Confira o `git status` ao retomar.
+Os itens por classe, já no jogo, a retirada do nome do topo e o roteiro das cenas de subclasse (Fase 7). O último commit do autor é `438674a` (cartas de equipamento e partidas salvas antigas). Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -92,6 +92,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
 | 13 | Fase 6.5 — Subclasses e cartas por classe (implementada e revisada em 24/12/2026) | `feat/beta0.1` | Fase 5B |
 | 14 | Fase 7 — Fechamento (em andamento) | `feat/beta0.1` | Fase 6.5 |
+| — | Controle do jogo: mudança anunciada pelo autor em 24/12/2026, ainda sem desenho nem data. Inclui o encaixe em telas baixas | `feat/beta0.1` | a definir |
 
 ### Estrutura em módulos (feita em 22/12/2026)
 - O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
@@ -1420,9 +1421,9 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 - "Reduzir movimento": cenas, falas e tabuleiro parados.
 - Safari do iPhone 17 Pro, no simulador: uma luta e a gaveta de cartas.
 
-**Encontrado, a decidir**
-- Em tela baixa (375×553, o espaço do Safari num iPhone SE), a gaveta CARTAS cobre EQUIP e ESPERAR; é preciso rolar a página a cada turno. Instalado como aplicativo, cabe.
-- História antiga com Assassino, Bardo ou Ladino: o quarto espaço diz que abre no nível 9, mas essas classes não têm subclasse.
+**Encontrado**
+- Em tela baixa (375×553, o espaço do Safari num iPhone SE), a gaveta CARTAS cobre EQUIP e ESPERAR; é preciso rolar a página a cada turno. Instalado como aplicativo, cabe. O autor preferiu só tirar o nome do topo, o que devolve 33 px mas ainda não basta; o resto fica para a fase do controle.
+- História antiga com Assassino, Bardo ou Ladino: o quarto espaço diz que abre no nível 9, mas essas classes não têm subclasse. Fica como está até elas serem abertas ou o autor pedir.
 
 **Dificuldade da viagem inteira.** O jogador automático limpa o mapa, compra e equipa o que acha. Vitórias de primeira, sem morrer no arco (15 histórias por subclasse):
 
@@ -1438,6 +1439,27 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 - No Arcade, a viagem ou acaba até o andar 4 ou passa do 50: depois do primeiro bloco, o herói cresce mais rápido que os inimigos.
 
 **Não conferido:** celular de verdade, Android, instalação como aplicativo e uma partida jogada por uma pessoa.
+
+### Rodada 2: dificuldade e itens por classe (24/12/2026)
+
+**Dificuldade**
+- **História:** o alvo é passar cada arco de primeira em 50% a 65% das vezes, medido na viagem inteira com o jogador automático, e nenhuma subclasse abaixo de 40%. No Arco 2 o aperto vem principalmente das salas comuns (15% a 20% da vida por sala, contra 7% hoje), e não só da chefe.
+- **Arcade:** andar 1 um pouco mais leve, principalmente a sala dupla, e inimigos que crescem mais depois do andar 4. A meta é a maioria das viagens acabar entre os andares 5 e 20.
+- **Tela baixa:** o nome do jogo saiu do topo da tela. A proposta de encurtar o tabuleiro foi deixada de lado: o autor vai mudar o controle do jogo em breve, e o encaixe em telas baixas entra nessa fase. Num iPhone SE com as barras do Safari, a gaveta ainda cobre EQUIP e ESPERAR até lá.
+
+**Itens por classe**
+- **Armas:** as 11 atuais ficam só com o Guerreiro. Entram 11 arcos (Arqueiro) e 11 cajados (Mago), na mesma divisão: 3 iniciais, 4 intermediários, 3 fortes e 1 épico do Vesbend.
+- **Armaduras:** pesada para o Guerreiro (Peitoral de Cortiça, Cota de Escamas, Armadura de Casco), leve para o Arqueiro (Colete Remendado, Gibão de Lona, Casaco de Oficial, Capa de Névoa) e robe para o Mago (Camisa Listrada, Manto de Vela, Sobretudo do Almirante), completadas com peças novas.
+- **Amuletos e botas:** continuam de todos.
+- **Sorteio, loja e recompensas:** só mostram itens que a classe pode usar.
+- **Partidas em andamento:** o item equipado que deixou de servir fica até o jogador trocar; depois de tirado não volta, e só serve para vender. Assassino, Bardo e Ladino, em viagens antigas, continuam usando tudo.
+- **Aprovados pelo autor em 24/12/2026 e já no jogo:** 11 arcos, 11 cajados e 8 armaduras (72 itens no total), com o visual no herói. A lista é a de `tools/atelie/rascunhos.json`. Cada classe tem duas armaduras em cada faixa, até a forte.
+- **Onde está:** `cls` e `ITEM_LOOK` em `data/item-list.js`; `itemFits` em `data/items.js`; as peças do herói em `HERO_GEAR` (`art/sprites.js`).
+- **Para o balanceamento:** na nota do simulador, os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater passam de 80, e quase todos os iniciais de vida ficam abaixo de 40. O simulador `npm run balancear` ainda veste as três classes com os itens antigos, que agora são do Guerreiro e do Arqueiro: antes de balancear, trocar os itens das etapas em `cenarios.mjs` e regravar a régua, com a aprovação do autor.
+
+**Cenas da escolha de subclasse** (pedido do autor em 24/12/2026)
+- Uma cena curta para cada uma das seis, sem fala, de cerca de 3 segundos, depois de confirmar a escolha: o herói do jogador à direita e o poder dele à esquerda, com o nome da subclasse.
+- **Situação:** prévias prontas em `tools/cenas/previa/` (`node tools/cenas/cenas.mjs sub`), à espera da aprovação. Os textos dos títulos são rascunho. Depois do sim: gerar os arquivos do jogo, ligar em `screens/subclass.js` e pôr as folhas em `public/sw.js`.
 
 ---
 

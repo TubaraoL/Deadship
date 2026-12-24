@@ -238,19 +238,22 @@ test('a cadência do História entrega nada, habilidade, item e equipamento a ca
 
   assert.deepEqual([interChance(0), interChance(0.4), interChance(0.9)], [0.2, 0.5, 0.8]);
 
-  const { ITEMS } = await load('data/items.js');
-  const taken = new Set<string>();
+  const { ITEMS, itemFits } = await load('data/items.js');
   let state = 7;
   const random = () => { state = (state * 1664525 + 1013904223) % 4294967296; return state / 4294967296; };
-  // sorteando até acabar: nunca repete, nunca entrega forte nem épico, e entrega todos os 28 que podem sair
-  for (let i = 0; i < 28; i++) {
-    const item = rollItem(ITEMS, taken, 0.5, random);
-    assert.ok(item, `sorteio ${i}`);
-    assert.ok(['inicial', 'intermediario'].includes(item.tier));
-    assert.ok(!taken.has(item.n), 'item repetido');
-    taken.add(item.n);
+  // sorteando até acabar, em cada classe: nunca repete, nunca entrega forte nem épico, e entrega todos os 25 que podem sair para ela
+  for (const classId of ['warrior', 'archer', 'mage']) {
+    const taken = new Set<string>(), mine = ITEMS.filter((it: any) => itemFits(it, { classId }));
+    for (let i = 0; i < 25; i++) {
+      const item = rollItem(mine, taken, 0.5, random);
+      assert.ok(item, `sorteio ${i}`);
+      assert.ok(['inicial', 'intermediario'].includes(item.tier));
+      assert.ok(!item.cls || item.cls === classId, 'item de outra classe');
+      assert.ok(!taken.has(item.n), 'item repetido');
+      taken.add(item.n);
+    }
+    assert.equal(rollItem(mine, taken, 0.5, random), null);
   }
-  assert.equal(rollItem(ITEMS, taken, 0.5, random), null);
 });
 
 test('o Arco 2 começa onde o Arco 1 termina e sobe só vida e dano, com cinco inimigos por sala', async () => {

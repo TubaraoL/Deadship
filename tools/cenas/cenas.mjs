@@ -597,7 +597,115 @@ const FENIX = [
 ];
 const fenixCena = (i) => ({ fala: true, atores: [], ...FENIX[i], id: ['fenix-1', 'fenix-2', 'selo-rompido', 'selo-resiste'][i], nome: `Fênix: ${FENIX[i].nome}` });
 
-const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau), ...FENIX.map((_, i) => fenixCena(i))];
+// ---- Escolha da subclasse (Fase 7): cena curta, sem fala. O herói do jogador fica à direita; à esquerda aparece o poder que ele ganha. ----
+const NOITE_MATA = [[40, 58, 86], [24, 36, 66], [12, 20, 44], [6, 9, 24]];
+const SANGUE = [[52, 8, 14], [112, 16, 20], [178, 34, 28], [232, 84, 40], [255, 176, 92]];
+const OURO = [[92, 58, 16], [176, 122, 30], [242, 210, 90], [255, 244, 190]];
+const GELO = P.hueRamp(6, { hue: 204, shift: 30, sat: 0.42, light: [0.06, 0.62] });
+const CRISTAL = [[30, 66, 128], [58, 122, 198], [110, 196, 236], [206, 244, 255]];
+const girado = (spr, q) => { const b = new P.Buf(16, 16); spr.px.forEach((c, i) => { let x = i % 16, y = (i / 16) | 0; for (let k = 0; k < q % 4; k++) [x, y] = [15 - y, x]; b.px[y * 16 + x] = c; }); return b; };
+// Cor translúcida sobre a cena, em faixas com uma tira fina de pontilhado entre elas. `clarao` é a mancha de luz em volta de um ponto.
+const tinge = (buf, cor, forca) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = P.band(P.clamp(forca(x, y)), 12, x, y, 0.3) / 11; if (a > 0) P.blend(buf, x, y, cor, a); } };
+const clarao = (buf, cx, cy, r, cor, a) => tinge(buf, cor, (x, y) => a * brilho(cx, cy, r, r)(x, y));
+// Labareda de energia que sobe atrás de alguém: larga na base e rasgada no alto.
+function aura(buf, cx, base, larg, alt, f, forca, cols, seed = 9) {
+  if (forca <= 0.02) return;
+  for (let y = Math.max(0, base - alt); y < base; y++) for (let x = Math.max(0, cx - larg); x < Math.min(W, cx + larg); x++) {
+    const h = (base - y) / alt, dx = Math.abs(x - cx) / (larg * (1 - 0.3 * h));
+    const v = (1.25 - dx - 0.62 * h) * forca * P.clamp(0.35 + h * 5) + (P.loopNoise(x * 0.13, y * 0.09, f % LOOP, LOOP, 0.4, 3, seed) - 0.5) * (0.6 + 0.7 * h) * P.clamp(forca * 1.4);
+    if (v > 0.2) buf.pset(x, y, cols[P.band(P.clamp((v - 0.2) * 1.15), cols.length, x, y, 0.2)]);
+  }
+}
+// Pontos de luz subindo, em ciclo.
+function centelhas(buf, f, cx, larg, base, alt, forca, cor, n = 16, seed = 3) {
+  for (let i = 0; i < n && forca > 0; i++) { const k = (f / LOOP + P.hash(i, 4, seed)) % 1, x = cx + (P.hash(i, 5, seed) - 0.5) * larg + Math.sin(k * TAU + i) * 2; P.blend(buf, Math.round(x), Math.round(base - k * alt - P.hash(i, 6, seed) * 10), cor, forca * (1 - k)); }
+}
+const flecha = (buf, x, y, voa, len = 26) => { // haste com contorno escuro e penas; no ar ela mostra a ponta e deixa um risco de vento
+  for (const [folga, cor] of [[1, () => [8, 12, 12]], [0, (k) => (voa && k < 3 ? [226, 232, 240] : k > len - 9 ? (k % 3 ? [150, 236, 130] : [240, 250, 236]) : [196, 140, 78])]]) for (let k = 0; k < len; k++) { const px = Math.round(x - k * 0.45), py = Math.round(y - k), w = k > len - 9 ? 3 : 2; buf.rect(px - folga - (w > 2 ? 1 : 0), py, px + w + folga, py + 1, cor(k)); }
+  if (voa) for (let k = len; k < len + 26; k++) P.blend(buf, Math.round(x - k * 0.45), Math.round(y - k), [200, 240, 190], 0.5 * (1 - (k - len) / 26)); };
+function cristal(buf, x, base, w, h, incl) { // ponta de gelo em duas faces: a da esquerda recebe a luz
+  if (h < 2) return; const px = x + incl; buf.poly([[x - w, base], [px, base - h], [x, base]], CRISTAL[2]); buf.poly([[x, base], [px, base - h], [x + w, base]], CRISTAL[1]);
+  buf.line(x - w, base, px, base - h, CRISTAL[3]); buf.line(x + w, base, px, base - h, CRISTAL[0]);
+}
+const HX = 88, HY = 40, HC = HX + 32, PISO = 84, embl = (id) => sprite('emb' + id);
+const porao = (buf, G, cx) => { P.surface(buf, { height: alturaParede, cols: madeira, y0: 0, y1: PISO, relief: 3, dither: 0.2, shade: (x, y) => 0.22 + 0.95 * G * brilho(cx, 52, 70, 50)(x, y) }); P.surface(buf, { height: alturaAssoalho(PISO), cols: madeira, y0: PISO, y1: H, relief: 3, dither: 0.2, shade: (x, y) => 0.22 + 0.95 * G * brilho(cx, 96, 80, 30)(x, y) }); };
+function mataDeNoite(buf, cam, luar) {
+  const fundo = umaVez(cam, 'fundo', (b) => {
+    P.sky(b, { cols: NOITE_MATA, y0: 0, y1: PISO }); estrelas(b, 44, 21); if (luar) { clarao(b, 80, 44, 56, [96, 116, 170], 0.75); lua(b, 80, 44, 23); }
+    arvoresEscuras(b, luar ? [[2, 90, 38, 3.4, 4], [158, 90, 38, 3.4, 20]] : [[8, 90, 34, 3, 4], [50, 86, 26, 2.2, 9], [88, 86, 24, 2, 14], [150, 90, 36, 3.2, 20]], [[9, 17, 20], [15, 29, 27], [25, 46, 36]]);
+    P.surface(b, { height: (x, y) => P.fbm(x * 0.09, y * 0.2, 3, 8), cols: P.hueRamp(6, { hue: 130, shift: 40, sat: 0.3, light: [0.04, 0.26] }), y0: PISO, y1: H, relief: 4, dither: 0.2, shade: (x, y) => 0.45 + 0.6 * brilho(80, 100, 80, 26)(x, y) });
+  });
+  buf.px.set(fundo.px);
+}
+const SUBCENAS = {
+  barbaro: { cls: 'warrior', nome: 'Bárbaro', sub: 'Quanto menos vida, mais forte', cor: [238, 90, 50], nota: 'Um machado entra girando e se crava no assoalho. A Fúria sobe em volta do herói.',
+    desenha(buf, f) {
+      const crava = P.clamp((f - 9) / 3), furia = P.ease.sine(P.clamp((f - 9) / 6)), pulso = 0.85 + 0.15 * Math.sin((f / LOOP) * TAU), m = embl('Barbaro');
+      porao(buf, 0.35 + 0.35 * furia, 96); tinge(buf, [150, 14, 16], (x, y) => 0.5 * furia * pulso * brilho(HC, 60, 74, 56)(x, y));
+      aura(buf, HC, 104, 62, 116, f, furia * pulso, SANGUE); centelhas(buf, f, HC, 90, 100, 76, furia, SANGUE[4]);
+      if (f < 9) ampliado(buf, girado(m, f), Math.round(-46 + (f / 9) * 64), Math.round(20 + 30 * (f / 9) ** 2), 3);
+      else { for (let y = 97; y < 101; y++) for (let x = 20; x < 66; x++) if (((x - 43) / 23) ** 2 + ((y - 99) / 2.4) ** 2 < 1) P.blend(buf, x, y, ESCURO, 0.6);
+        ampliado(buf, m, 18, 52 + (f === 9 ? 2 : 0), 3); for (const [a, b, c, d] of [[43, 100, 30, 104], [43, 100, 55, 105], [43, 100, 38, 109], [43, 100, 62, 101]]) buf.line(a, b, c, d, [10, 6, 6]); }
+      if (f >= 9 && f < 16) { const k = f - 9; for (let i = 0; i < 16; i++) { const g = -Math.PI * P.hash(i, 1, 6), v = 2 + P.hash(i, 2, 6) * 4; buf.rect(Math.round(43 + Math.cos(g) * v * k), Math.round(98 + Math.sin(g) * v * k + 0.6 * k * k), Math.round(43 + Math.cos(g) * v * k) + 2, Math.round(98 + Math.sin(g) * v * k + 0.6 * k * k) + 1, i % 2 ? [168, 115, 63] : [110, 70, 36]); } }
+      if (f === 9) tinge(buf, [255, 236, 200], () => 0.5);
+    } },
+  templario: { cls: 'warrior', nome: 'Templário', sub: 'Apara, cura e atordoa', cor: [242, 210, 90], nota: 'Uma coluna de luz desce sobre o herói, o chão se consagra e o escudo pousa ao lado dele.',
+    desenha(buf, f) {
+      const luz = P.ease.sine(P.clamp((f - 2) / 7)), desce = P.ease.sine(P.clamp((f - 5) / 9)), chao = P.ease.sine(P.clamp((f - 9) / 6)), flut = f >= 14 ? Math.round(Math.sin(((f - 14) / LOOP) * TAU) * 1.4) : 0;
+      porao(buf, 0.3 + 0.5 * luz, 92);
+      for (const [cx, w, forca] of [[HC, 34, 1], [42, 22, 0.8]]) for (let y = 0; y < 106; y++) for (let x = 0; x < W; x++) { const l = w * (0.55 + 0.45 * (y / 106)), dx = Math.abs(x - cx) / l; if (dx < 1 && y < 106 * luz + 8 * (1 - dx)) { const raio = 0.82 + 0.18 * Math.sin((x - cx) * 0.55 + Math.sin((f / LOOP) * TAU) * 0.8); P.blend(buf, x, y, dx < 0.45 ? OURO[3] : OURO[2], Math.round(10 * 0.72 * forca * (1 - dx * 0.75) * raio) / 10); } }
+      if (chao > 0) for (const [r, a] of [[1, 0.95], [0.72, 0.7]]) for (let g = 0; g < 200; g++) { const t = (g / 200) * TAU; if (g / 200 > chao) break; buf.rect(Math.round(HC + Math.cos(t) * 40 * r), Math.round(102 + Math.sin(t) * 9 * r), Math.round(HC + Math.cos(t) * 40 * r) + 1, Math.round(102 + Math.sin(t) * 9 * r) + 1, a > 0.8 ? OURO[3] : OURO[2]); }
+      clarao(buf, 42, 72 - 40 * (1 - desce), 34, OURO[2], 0.55 * desce);
+      if (f >= 5) ampliado(buf, embl('Templario'), 18, Math.round(-34 + 84 * desce) + flut, 3, (c) => P.mix(OURO[3], c, Math.round(4 * P.clamp((f - 8) / 6)) / 4));
+      centelhas(buf, f, HC, 74, 104, 92, luz, OURO[3], 18, 5); centelhas(buf, f, 42, 46, 104, 80, luz, OURO[3], 10, 11);
+    } },
+  cacador: { cls: 'archer', nome: 'Caçador', sub: 'Nunca mais luta sozinho', cor: [185, 210, 230], nota: 'Na mata, dois olhos acendem no escuro. O lobo sai da sombra e para ao lado do herói.',
+    desenha(buf, f) {
+      const sai = P.ease.sine(P.clamp((f - 7) / 8)), olho = f >= 3, x = Math.round(2 + 12 * sai), sombra = [7, 10, 18], lobo = sprite('lobo');
+      mataDeNoite(buf, this.cam ??= {}, true); for (let y = 40; y < 104; y++) for (let xx = 0; xx < 90; xx++) P.blend(buf, xx, y, [5, 8, 16], Math.round(6 * 0.75 * (1 - sai) * brilho(36, 78, 46, 34)(xx, y)) / 6);
+      for (let y = 100; y < 107; y++) for (let xx = x; xx < x + 64; xx++) if (((xx - x - 32) / 30) ** 2 + ((y - 103) / 3.4) ** 2 < 1) P.blend(buf, xx, y, ESCURO, 0.55 * sai);
+      ampliado(buf, lobo, x, 40, 4, (c, px, py) => (SP.lobo[py][px] === 'y' ? (olho && f !== 5 ? [255, 226, 80] : sombra) : P.mix(sombra, c, Math.round(5 * sai) / 5)));
+      if (olho && f !== 5) clarao(buf, x + 45, 67, 7, [255, 226, 80], 0.4 * (1 - 0.6 * sai));
+      P.mist(buf, { x: 60, y: 104, w: 90, h: 16, below: 8, t: f % LOOP, T: LOOP, col: [170, 194, 224], strength: 0.95, rise: 0.05 }); centelhas(buf, f, 80, 150, 108, 40, 0.8 * sai, [214, 230, 255], 14, 19);
+    } },
+  patrulheiro: { cls: 'archer', nome: 'Patrulheiro', sub: 'Armadilhas e flechas em área', cor: [110, 214, 96], nota: 'Uma chuva de flechas crava no chão da mata e a armadilha se arma ao lado do herói, no meio da fumaça.',
+    desenha(buf, f) {
+      const arma = P.clamp((f - 10) / 3), fum = P.ease.sine(P.clamp((f - 11) / 5)), VOO = 4;
+      mataDeNoite(buf, this.cam ??= {}); tinge(buf, [40, 110, 40], (x, y) => 0.35 * fum * brilho(44, 90, 60, 34)(x, y));
+      P.mist(buf, { x: 46, y: 98, w: 70, h: 34, below: 14, t: f % LOOP, T: LOOP, col: [120, 190, 110], strength: 0.8 * fum, rise: 0.06 });
+      [[14, 88, 2], [82, 88, 3], [34, 86, 4], [58, 87, 5], [156, 92, 5], [74, 94, 6], [9, 100, 7], [46, 88, 7], [84, 104, 8], [152, 110, 9], [72, 112, 10], [12, 114, 11]].forEach(([x, y, t]) => { const k = (f - t) / VOO; if (k >= 0) flecha(buf, x - 45 * (1 - Math.min(1, k)), y - 100 * (1 - Math.min(1, k)), k < 1); if (k >= 1 && k < 1.6) for (const d of [-5, -3, 4, 6]) buf.rect(x + d, y - 1 - Math.abs(d) * (k > 1.2 ? 1 : 0), x + d + 2, y - Math.abs(d) * (k > 1.2 ? 1 : 0), [130, 150, 90]); });
+      if (f >= 10) { for (let y = 68; y < 106; y++) for (let x = 22; x < 62; x++) if (((x - 42) / 19) ** 2 + ((y - 86) / 15) ** 2 < 1) buf.pset(x, y, [16, 22, 18]); ampliado(buf, embl('Patrulheiro'), 18, 62 - (f === 10 ? 4 : 0), 3, (c) => P.mix([210, 255, 190], c, arma)); if (f === 11 || f === 12) buf.ring(42, 86, 24 + (f - 11) * 8, 2, [190, 255, 170], 0.9, 0.4); }
+      centelhas(buf, f, 44, 80, 104, 50, fum, [170, 240, 140], 10, 13);
+    } },
+  fogo: { cls: 'mage', nome: 'Mago de Fogo', sub: 'Queimadura que se espalha', cor: [250, 150, 40], nota: 'O chão racha em brasa, uma bola de fogo cresce ao lado do herói e as chamas sobem atrás dele.',
+    desenha(buf, f) {
+      const r = P.ease.sine(P.clamp((f - 2) / 9)), bola = P.ease.sine(P.clamp((f - 5) / 9)), pulso = 0.8 + 0.2 * Math.sin((f / LOOP) * TAU);
+      P.surface(buf, { height: rocha, cols: pedra, y0: 0, y1: PISO, relief: 5, dither: 0.2, shade: (x, y) => 0.18 + 0.75 * r * brilho(90, 80, 80, 50)(x, y) });
+      P.surface(buf, { height: rocha, cols: pedra, y0: PISO, y1: H, relief: 5, dither: 0.2, shade: (x, y) => 0.25 + 0.8 * r * brilho(90, 96, 90, 30)(x, y) });
+      for (let y = PISO; y < H; y++) for (let x = 0; x < W; x++) { const v = P.clamp(((rocha(x - 2, y) + rocha(x + 2, y) + rocha(x, y - 2) + rocha(x, y + 2)) / 4 - rocha(x, y)) * 2.4) * r * (0.75 + 0.25 * Math.sin((f / LOOP) * TAU + x * 0.2)); if (v > 0.12) buf.pset(x, y, P.ramp(LAVA, v)); }
+      tinge(buf, [170, 50, 10], (x, y) => 0.42 * r * pulso * brilho(90, 70, 84, 56)(x, y));
+      aura(buf, HC, 104, 62, 118, f, r, FOGO, 17);
+      const R = 6 + 17 * bola + Math.sin((f / LOOP) * TAU) * 1.2; if (bola > 0) { clarao(buf, 42, 66, R + 16, FOGO[2], 0.5 * bola);
+        for (let y = 30; y < 104; y++) for (let x = 6; x < 80; x++) { const d = Math.hypot(x - 42, y - 68 + 0) / R, n = P.loopNoise(x * 0.16, y * 0.13, f % LOOP, LOOP, 0.4, 3, 23) - 0.5, sobe = y < 68 ? 0.35 * ((68 - y) / R) : 0, v = 1.25 - d + n * (0.5 + d * 0.5) + sobe * 0.6 * (Math.abs(x - 42) < R ? 1 : 0); if (v > 0.2 && d < 2.1) buf.pset(x, y, FOGO[P.band(P.clamp((v - 0.2) * 1.05), FOGO.length, x, y, 0.2)]); } }
+      brasas(buf, f, 80, r, 26, 7);
+    } },
+  gelo: { cls: 'mage', nome: 'Mago de Gelo', sub: 'O frio que corta fundo', cor: [90, 210, 234], nota: 'O frio toma a caverna, pontas de gelo brotam do chão e um cristal se forma ao lado do herói.',
+    desenha(buf, f) {
+      const r = P.ease.sine(P.clamp((f - 2) / 9)), cr = P.ease.sine(P.clamp((f - 7) / 7)), flut = f >= 15 ? Math.round(Math.sin(((f - 15) / LOOP) * TAU) * 1.4) : 0;
+      P.surface(buf, { height: rocha, cols: GELO, y0: 0, y1: PISO, relief: 5, dither: 0.2, shade: (x, y) => 0.16 + 0.7 * r * brilho(84, 60, 84, 56)(x, y) });
+      [[8, 9, 44, -4, 3], [150, 9, 56, 5, 4], [134, 7, 34, 3, 6], [78, 8, 40, -2, 5], [24, 6, 26, -3, 7], [94, 6, 62, -5, 6]].forEach(([x, w, h, i, t]) => { const k = P.ease.sine(P.clamp((f - t) / 5)); cristal(buf, x, PISO + 2, Math.round(w * (0.5 + 0.5 * k)), Math.round(h * k), i); });
+      P.reflect(buf, { y0: PISO, y1: H, t: 0, T: LOOP, cols: [[60, 120, 160], [28, 66, 108], [12, 30, 62]], keep: 0.55, falloff: 0.012, squash: 1.2, sp: 0 });
+      if (cr > 0) { clarao(buf, 42, 68, 34, CRISTAL[2], 0.42 * cr); ampliado(buf, embl('Gelo'), 18, 44 + flut, 3, (c, x, y) => (15 - y > cr * 16 ? null : P.mix([240, 252, 255], c, Math.round(4 * P.clamp((f - 11) / 4)) / 4)));
+        if (f >= 14) { const b = Math.floor(((f - 14) % LOOP) / 2); for (const [x, y, q] of [[28, 52, 1], [56, 62, 3], [40, 86, 5]]) if (q === b) { buf.rect(x - 2, y, x + 3, y + 1, [255, 255, 255]); buf.rect(x, y - 2, x + 1, y + 3, [255, 255, 255]); } } }
+      [[70, 6, 15, 2, 9], [14, 5, 12, -2, 10], [152, 6, 18, 3, 9]].forEach(([x, w, h, i, t]) => { const k = P.ease.sine(P.clamp((f - t) / 4)); cristal(buf, x, 114, Math.round(w * k), Math.round(h * k), i); });
+      for (let i = 0; i < 26; i++) { const k = (f / LOOP + P.hash(i, 1, 31)) % 1, x = Math.round(P.hash(i, 2, 31) * W + Math.sin(k * TAU + i) * 3), y = Math.round(-4 + k * 124); P.blend(buf, x, y, [230, 246, 255], 0.85 * r); if (i % 4 === 0) P.blend(buf, x + 1, y, [230, 246, 255], 0.6 * r); }
+      P.mist(buf, { x: 80, y: 104, w: 100, h: 18, below: 10, t: f % LOOP, T: LOOP, col: [190, 226, 246], strength: 0.6 * r, rise: 0.05 });
+    } },
+};
+const subCena = (id) => { const c = SUBCENAS[id]; return { id: `sub-${id}`, nome: `Escolha da subclasse: ${c.nome}`, nota: c.nota, quadros: 28, voltaEm: 16, previaClasse: c.cls,
+  atores: [{ quem: 'heroi', x: HX, y: HY, s: 4, luz: (f) => 0.22 + 0.78 * P.ease.sine(P.clamp((f - 4) / 9)) }], titulo: { nome: c.nome.toUpperCase(), sub: c.sub, cor: c.cor, aPartirDe: 14 }, desenha(buf, f) { c.desenha(buf, f); } }; };
+
+const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau), ...FENIX.map((_, i) => fenixCena(i)), ...Object.keys(SUBCENAS).map(subCena)];
 
 // Nas prévias, a caixa de texto do jogo é desenhada no lugar dela (ela cobre a cena de TEXTO para baixo), com riscos no lugar
 // das letras: os textos de verdade ficam em public/js/data/cutscenes.js. Nas folhas do jogo ela não entra.
@@ -613,7 +721,7 @@ const previa = join(raiz, 'tools/cenas/previa'), jogo = join(raiz, 'public/cenas
 mkdirSync(previa, { recursive: true });
 if (paraJogo) mkdirSync(jogo, { recursive: true });
 const changed = (a, b, y0, y1) => { let n = 0; for (let i = y0 * W; i < y1 * W; i++) if (a.px[i] !== b.px[i]) n++; return n / ((y1 - y0) * W); };
-const lista = [], resumo = [], sequencia = [], chefe = [];   // sequencia = a transição para a ilha inteira, num GIF só
+const lista = [], resumo = [], sequencia = [], chefe = [], subclasses = [];   // sequencia = a transição para a ilha inteira, num GIF só
 
 for (const c of CENAS) {
   const base = Array.from({ length: c.quadros }, (_, f) => { const b = new P.Buf(W, H); c.desenha(b, f); return b; });
@@ -622,7 +730,7 @@ for (const c of CENAS) {
     titulo: c.titulo ? { nome: c.titulo.nome, sub: c.titulo.sub, cor: '#' + c.titulo.cor.map((v) => v.toString(16).padStart(2, '0')).join(''), de: c.titulo.aPartirDe } : null });
   if (so && !c.id.startsWith(so)) continue;
   // prévia: os quadros com os atores de exemplo por cima, como o jogo vai desenhar
-  const comAtores = base.map((b, f) => { const o = new P.Buf(W, H); o.px.set(b.px); c.atores.forEach((a, i) => ator(o, ATORES_PREVIA[a.quem], a, luz[i][f])); if (c.fala) caixaDeTexto(o); return o; });
+  const comAtores = base.map((b, f) => { const o = new P.Buf(W, H); o.px.set(b.px); c.atores.forEach((a, i) => ator(o, c.previaClasse ? heroi(c.previaClasse) : ATORES_PREVIA[a.quem], a, luz[i][f])); if (c.fala) caixaDeTexto(o); return o; });
   resumo.push({ buf: comAtores[c.quadros - 1], label: c.id.toUpperCase(), scale: 2 });
   // conferência em números: quanto muda de um quadro para o outro no trecho que se repete, e na emenda do ciclo
   const ini = c.voltaEm, fim = c.quadros - 1, medias = [];
@@ -640,13 +748,15 @@ for (const c of CENAS) {
   const tempos = Array(c.quadros).fill(DELAY);
   writeFileSync(join(previa, `${c.id}.gif`), P.gif([...comAtores, ...comAtores.slice(c.voltaEm), ...comAtores.slice(c.voltaEm)], { delay: [...tempos, ...tempos.slice(c.voltaEm), ...tempos.slice(c.voltaEm)], scale: 3 }));
   if (c.id.startsWith('ilha-')) sequencia.push(...comAtores, ...comAtores.slice(c.voltaEm));
+  if (c.id.startsWith('sub-')) subclasses.push(...comAtores, ...comAtores.slice(-9));
   if (c.id.startsWith('fenix-')) chefe.push(...comAtores, ...comAtores.slice(c.voltaEm), ...comAtores.slice(c.voltaEm));
   if (paraJogo) P.save(P.pack(base, { cols: COLS }), join(jogo, `${c.id}.png`));
 }
 
 if (sequencia.length) writeFileSync(join(previa, 'transicao-ilha.gif'), P.gif(sequencia, { delay: DELAY, scale: 3 }));
 if (chefe.length) writeFileSync(join(previa, 'entrada-fenix.gif'), P.gif(chefe, { delay: DELAY, scale: 3 }));
-if (!so) P.save(P.sheet(resumo, { cols: 3, gap: 8 }), join(previa, 'todas.png')); // o último quadro de cada cena, lado a lado
+if (subclasses.length) writeFileSync(join(previa, 'subclasses.gif'), P.gif(subclasses, { delay: DELAY, scale: 3 }));
+if (!so || so === 'sub') P.save(P.sheet(resumo, { cols: 3, gap: 8 }), join(previa, so ? 'subclasses.png' : 'todas.png')); // o último quadro de cada cena, lado a lado
 // lista do ateliê (seção "Cenas")
 writeFileSync(join(raiz, 'tools/cenas/cenas.json'), JSON.stringify(CENAS.map((c) => ({ id: c.id, nome: c.nome, nota: c.nota,
   quadros: `${c.quadros} quadros de ${W}×${H}, ${DELAY} ms cada${c.voltaEm ? `; depois repete a partir do quadro ${c.voltaEm}` : '; repete enquanto o texto está na tela'}.${c.fala ? ' Embaixo fica a caixa de texto.' : ''}` })), null, 2) + '\n');

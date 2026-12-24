@@ -6,8 +6,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
 body{margin:0;overscroll-behavior:none;background:var(--bg);color:var(--tx);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none}
 main{max-width:520px;margin:0 auto;padding:4px 10px 78px}
-h1,h2,button{font-family:'Press Start 2P',ui-monospace,monospace}
-h1{font-size:clamp(8px,2.8vw,11px);line-height:1.4;margin:1px 0 3px;color:var(--mu)}
+h2,button{font-family:'Press Start 2P',ui-monospace,monospace}
 #hud{display:flex;gap:10px;align-items:stretch;margin-bottom:3px}
 #hl{flex:1;min-width:0}
 .hp{position:relative;height:20px;background:#120c07;border:3px solid #7a5a38;box-shadow:0 0 0 1px #000}

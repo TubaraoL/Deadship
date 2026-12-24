@@ -12,6 +12,8 @@ Equipamento de um de quatro espaços, que dá só bônus. Não confundir com **c
 | `sl` | `slot` | `w` arma, `a` armadura, `t` amuleto, `b` bota |
 | `tier` | `faixa` | `inicial`, `intermediario`, `forte`, `epico` |
 | `m` | `efeitos` | ver a tabela abaixo |
+| `cls` | `classe` | dono do item; ver "Itens por classe" |
+| `ITEM_LOOK[nome]` | `visual` | peça e cores no herói |
 | `p` | `preco` | dobrões na loja |
 | `ITEM_ART[nome]` | `linhas` | ícone 16×16: 16 textos de 16 letras |
 
@@ -34,23 +36,20 @@ Equipamento de um de quatro espaços, que dá só bônus. Não confundir com **c
 
 **De onde cada faixa sai:** iniciais e intermediários caem em salas e aparecem na loja; fortes vêm de minibosses; épicos, de chefes. Efeito novo, fora da tabela, é mudança de regra: abre rodada de perguntas e mexe em `exporta-itens.mjs`, `data/items.js` (`MK`), no ateliê e no combate.
 
-## Itens por classe (direção decidida, ainda não implementada)
+## Itens por classe
 
-Decisão do autor em 24/12/2026: no futuro, cada item será de uma classe. O **Arqueiro** só equipa arcos e armadura leve; o **Mago**, só cajados e robes. Hoje qualquer classe equipa tudo, e o Arqueiro perde o arco no desenho quando equipa um sabre; o autor pediu para deixar assim até essa mudança.
+Toda arma e toda armadura tem dono; amuletos e botas servem para todos. O sorteio, a loja e as recompensas só mostram o que a classe pode usar.
 
-O que já dá para fazer ao criar um item:
-- **Pensar em uma classe.** Dê ao item nome, desenho e efeitos com a cara dela, e anote no campo `nota` do rascunho, no formato `Classe: Arqueiro. ...`.
-- **Escolher efeitos que a classe usa.** Alcance para o Guerreiro muda o jeito de jogar; mana para o Mago vale mais que para os outros, porque ele a recupera por turno.
-- **Cobrir as faixas.** Uma classe precisa de armas nas quatro faixas para não ficar sem opção num trecho da viagem.
+| Classe | Arma | Armadura |
+|---|---|---|
+| Guerreiro | lâminas, machados, arpões, bastões e escudos | pesada |
+| Arqueiro | só arcos | leve |
+| Mago | só cajados | robe |
 
-Proposta para o Guerreiro, a confirmar: espadas, machados e escudos, com armadura pesada. Amuletos e botas podem continuar de todos.
-
-**A primeira sessão que for ligar a restrição** precisa abrir uma rodada de perguntas sobre: o destino dos 42 itens atuais, se o sorteio e a loja só mostram itens da classe, o que acontece com viagens salvas e se amuleto e bota ficam livres. No código, ela encosta em:
-- `tools/atelie/exporta-itens.mjs` e `app.js`: o campo novo (sugestão: `classes: ['archer']`; vazio vale para todas);
-- `public/js/story/loot.js` (`rollItem`) e `public/js/loot.js`: sorteio, loja e recompensa de chefe;
-- `public/js/screens/shop.js`: `eqp` e a janela de equipamentos;
-- `public/js/art/canvas.js` (`heroSprite`): hoje o desenho da arma e a cor da armadura vêm de pedaços do **nome** (`Faca`, `Cutelo`, `Oficial`, `Névoa`); com itens por classe, convém um campo próprio;
-- `test/game-data.test.ts`.
+- **`classe`** (no rascunho) e **`cls`** (no jogo): `warrior`, `archer` ou `mage`. Sem o campo, serve para todos.
+- **`visual`**: como o item aparece no herói. `forma` é a peça (`armadura`, `robe`, `arco0` a `arco2`, `cajado0`, `cajado1`, desenhadas em `HERO_GEAR`) e `cores`, a lista de cores. Na armadura e no robe: pano, detalhe e, se quiser, elmo. No arco: braço, sombra, empunhadura e corda. No cajado: haste, cabeça, brilho e faixa. As armas do Guerreiro ainda não usam `visual`.
+- **Cobrir as faixas:** cada classe tem hoje 3, 4, 3 e 1 armas (inicial, intermediário, forte, épico) e 2, 2 e 2 armaduras. Há teste com essas contagens.
+- **Viagens antigas:** item de outra classe continua equipado até o jogador tirar; depois só dá para vender. Assassino, Bardo e Ladino, enquanto fechados, usam tudo.
 
 ## Passo a passo
 
@@ -62,9 +61,10 @@ Proposta para o Guerreiro, a confirmar: espadas, machados e escudos, com armadur
 
 ```json
 "itemw12": {
-  "tipo": "item", "nome": "Arco de Osso", "icone": "🏹", "slot": "w", "faixa": "intermediario",
+  "tipo": "item", "nome": "Arco de Osso", "icone": "🏹", "slot": "w", "faixa": "intermediario", "classe": "archer",
+  "visual": { "forma": "arco1", "cores": ["#f4f4f4", "#b9bfcc", "#7d4e26", "#f4f4f4"] },
   "efeitos": { "atk": 1, "healKill": 1 }, "preco": 22,
-  "nota": "Classe: Arqueiro.", "linhas": ["................", "…16 linhas de 16 letras…"],
+  "nota": "", "linhas": ["................", "…16 linhas de 16 letras…"],
   "atualizadoEm": "2026-12-24T12:00:00.000Z"
 }
 ```

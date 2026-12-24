@@ -1,319 +1,4 @@
 {
-  "itemw01": {
-    "tipo": "item",
-    "nome": "Faca de Cozinha",
-    "icone": "🔪",
-    "slot": "w",
-    "faixa": "inicial",
-    "efeitos": {
-      "atk": 1
-    },
-    "preco": 12,
-    "nota": "Já existe no jogo.",
-    "atualizadoEm": "2026-12-22T15:00:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "................",
-      "................",
-      "..........k.....",
-      ".........kwk....",
-      "........klLk....",
-      ".......klLk.....",
-      "......klLk......",
-      ".....klLk.......",
-      "....knkk........",
-      "...knNk.........",
-      "..kNkk..........",
-      "...k............",
-      "................",
-      "................"
-    ]
-  },
-  "itemw02": {
-    "tipo": "item",
-    "nome": "Remo Partido",
-    "icone": "🛶",
-    "slot": "w",
-    "faixa": "inicial",
-    "efeitos": {
-      "max": 3
-    },
-    "preco": 12,
-    "nota": "Serve para aparar golpes.",
-    "atualizadoEm": "2026-12-22T14:59:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "...........kk...",
-      "..........kTNk..",
-      ".........kTTnk..",
-      "........kTTnk...",
-      "........kTnk....",
-      ".......knkk.....",
-      "......knNk......",
-      ".....knNk.......",
-      "....knNk........",
-      "...knNk.........",
-      "..knNk..........",
-      ".knNk...........",
-      "..kk............",
-      "................"
-    ]
-  },
-  "itemw03": {
-    "tipo": "item",
-    "nome": "Tampa de Barril",
-    "icone": "🛢️",
-    "slot": "w",
-    "faixa": "inicial",
-    "efeitos": {
-      "max": 5
-    },
-    "preco": 20,
-    "nota": "Escudo improvisado.",
-    "atualizadoEm": "2026-12-22T14:58:00.000Z",
-    "linhas": [
-      "................",
-      ".......kk.......",
-      ".....kkLLkk.....",
-      "....klLLLLLk....",
-      "...klNTnNnnLk...",
-      "..kLTNTnNnnNLk..",
-      "..kLTNTnNnnNLk..",
-      ".kLLnNnyynnNLLk.",
-      ".kLLnNnyYnnNLLk.",
-      "..kLnNnnNnnNLk..",
-      "..kLnNnnNnnNLk..",
-      "...kLNnnNnnLk...",
-      "....kLLLLLLk....",
-      ".....kkLLkk.....",
-      ".......kk.......",
-      "................"
-    ]
-  },
-  "itemw04": {
-    "tipo": "item",
-    "nome": "Sabre Enferrujado",
-    "icone": "🗡️",
-    "slot": "w",
-    "faixa": "intermediario",
-    "efeitos": {
-      "atk": 2
-    },
-    "preco": 26,
-    "nota": "Já existe no jogo. Preço atual 26; a régua daria 24.",
-    "atualizadoEm": "2026-12-22T14:57:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "................",
-      "...........k....",
-      "..........kwk...",
-      ".........klLk...",
-      "........klok....",
-      ".......klNk.....",
-      "....k.klok......",
-      "...kYklNk.......",
-      "....kYkk........",
-      "...knkYk........",
-      "..knNkk.........",
-      "...kk...........",
-      "................",
-      "................"
-    ]
-  },
-  "itemw05": {
-    "tipo": "item",
-    "nome": "Arpão Curto",
-    "icone": "🔱",
-    "slot": "w",
-    "faixa": "intermediario",
-    "efeitos": {
-      "atk": 1,
-      "maxMp": 1
-    },
-    "preco": 24,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:56:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "............k...",
-      ".........kkkwk..",
-      "........kLllk...",
-      ".........kllk...",
-      "........klLLk...",
-      ".......knkkk....",
-      "......knNk......",
-      ".....knNk.......",
-      "....knNk........",
-      "...knNk.........",
-      "..knNk..........",
-      "...kk...........",
-      "................",
-      "................"
-    ]
-  },
-  "itemw06": {
-    "tipo": "item",
-    "nome": "Machadinha de Abordagem",
-    "icone": "🪓",
-    "slot": "w",
-    "faixa": "intermediario",
-    "efeitos": {
-      "atk": 1,
-      "healKill": 1
-    },
-    "preco": 22,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:55:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "......kkkk......",
-      ".....kwllLk.....",
-      "....kwwlllk.....",
-      "....kwwlllnk....",
-      ".....kwLLnk.....",
-      "......kknNk.....",
-      "......knNk......",
-      ".....knNk.......",
-      "....knNk........",
-      "...knNk.........",
-      "..knNk..........",
-      "...kk...........",
-      "................",
-      "................"
-    ]
-  },
-  "itemw07": {
-    "tipo": "item",
-    "nome": "Bastão de Vigia",
-    "icone": "🦯",
-    "slot": "w",
-    "faixa": "intermediario",
-    "efeitos": {
-      "atk": 1,
-      "max": 3
-    },
-    "preco": 24,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:54:00.000Z",
-    "linhas": [
-      "................",
-      "............kk..",
-      "...........koyk.",
-      "..........kyook.",
-      "..........kyyk..",
-      ".........knNk...",
-      "........knNk....",
-      ".......knNk.....",
-      "......kLLk......",
-      ".....knNk.......",
-      "....knNk........",
-      "...knNk.........",
-      "..kyyk..........",
-      "...kk...........",
-      "................",
-      "................"
-    ]
-  },
-  "itemw08": {
-    "tipo": "item",
-    "nome": "Cutelo do Capitão",
-    "icone": "⚔️",
-    "slot": "w",
-    "faixa": "forte",
-    "efeitos": {
-      "atk": 3
-    },
-    "preco": 45,
-    "nota": "Já existe no jogo. Preço atual 45; a régua daria 36.",
-    "atualizadoEm": "2026-12-22T14:53:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      ".......kkkkkk...",
-      "......kwwwwwwk..",
-      ".....kllllllllk.",
-      ".....kllllllklk.",
-      ".....kllllllllk.",
-      ".....kllllllllk.",
-      ".....kLLLLLLLLk.",
-      ".....kyLLLLLLLk.",
-      "....kyykkkkkkk..",
-      "...knyk.........",
-      "..knNk..........",
-      ".knNk...........",
-      "..kk............",
-      "................"
-    ]
-  },
-  "itemw09": {
-    "tipo": "item",
-    "nome": "Arpão de Baleeiro",
-    "icone": "🐋",
-    "slot": "w",
-    "faixa": "forte",
-    "efeitos": {
-      "range": 1,
-      "atk": 1
-    },
-    "preco": 42,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:52:00.000Z",
-    "linhas": [
-      "................",
-      "............kk..",
-      "...........kwwk.",
-      "........kkkllwk.",
-      ".......kLLlllk..",
-      "........kkllk...",
-      "........klLLk...",
-      ".......knNkLk...",
-      "......knNk.k....",
-      ".....krrk.......",
-      "....knNk........",
-      "...krrk.........",
-      "..knNk..........",
-      ".knNk...........",
-      "..kk............",
-      "................"
-    ]
-  },
-  "itemw10": {
-    "tipo": "item",
-    "nome": "Espada de Coral Vivo",
-    "icone": "🪸",
-    "slot": "w",
-    "faixa": "forte",
-    "efeitos": {
-      "atk": 2,
-      "healKill": 2
-    },
-    "preco": 44,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:51:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "............k...",
-      "...........kwk..",
-      "..........kmrk..",
-      ".........kwrk...",
-      "........kmrk....",
-      ".......kwrrk....",
-      "....k.kmrkk.....",
-      "...kckmrrk......",
-      "....kckkk.......",
-      "...kBkck........",
-      "..kBNkk.........",
-      ".kckk...........",
-      "..k.............",
-      "................"
-    ]
-  },
   "itema01": {
     "tipo": "item",
     "nome": "Colete Remendado",
@@ -343,7 +28,15 @@
       "...knnnnnNNNk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "archer",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#7d4e26",
+        "#a8733f"
+      ]
+    }
   },
   "itema02": {
     "tipo": "item",
@@ -374,7 +67,15 @@
       "...kbbbbbBBBk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "mage",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#3a6fd8",
+        "#f4f4f4"
+      ]
+    }
   },
   "itema03": {
     "tipo": "item",
@@ -405,7 +106,15 @@
       "...kTTTTTnnnk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "archer",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#a8733f",
+        "#f4f4f4"
+      ]
+    }
   },
   "itema04": {
     "tipo": "item",
@@ -436,7 +145,15 @@
       "...krrrrrRRRk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "archer",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#b8322c",
+        "#f2d230"
+      ]
+    }
   },
   "itema05": {
     "tipo": "item",
@@ -467,7 +184,15 @@
       "...kddddddddk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "warrior",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#8a91a1",
+        "#f4f4f4"
+      ]
+    }
   },
   "itema06": {
     "tipo": "item",
@@ -499,7 +224,15 @@
       ".kwwwwwwwlllllk.",
       "..kkkkkkkkkkkk..",
       "................"
-    ]
+    ],
+    "classe": "mage",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#d9dce4",
+        "#f2d230"
+      ]
+    }
   },
   "itema07": {
     "tipo": "item",
@@ -531,7 +264,15 @@
       "...kNNNNNNNNk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "warrior",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#a8733f",
+        "#553319"
+      ]
+    }
   },
   "itema08": {
     "tipo": "item",
@@ -563,7 +304,16 @@
       ".kLLwLLLLdddddk.",
       "..kkkkkkkkkkkk..",
       "................"
-    ]
+    ],
+    "classe": "archer",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#667c9b",
+        "#8ee0dc",
+        "#86c9cf"
+      ]
+    }
   },
   "itema09": {
     "tipo": "item",
@@ -594,7 +344,16 @@
       "...knnnnnNNNk...",
       "....kkkkkkkk....",
       "................"
-    ]
+    ],
+    "classe": "warrior",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#7d4e26",
+        "#b9bfcc",
+        "#8a91a1"
+      ]
+    }
   },
   "itema10": {
     "tipo": "item",
@@ -626,6 +385,647 @@
       "...kbbbbbBBBk...",
       "...kyyyyyYYYk...",
       "....kkkkkkkk...."
+    ],
+    "classe": "mage",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#3a6fd8",
+        "#f2d230",
+        "#f2d230"
+      ]
+    }
+  },
+  "itema11": {
+    "tipo": "item",
+    "nome": "Peitoral de Panela",
+    "icone": "🛡️",
+    "slot": "a",
+    "faixa": "inicial",
+    "classe": "warrior",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "Panela amassada com duas correias.",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#b9bfcc",
+        "#7d4e26"
+      ]
+    },
+    "linhas": [
+      "................",
+      "................",
+      "....kk....kk....",
+      "...knnk..knNk...",
+      "...knnkkkknNk...",
+      "..kwlllllllLLk..",
+      ".kwllllllllLLLk.",
+      ".kllldlllllLLLk.",
+      ".klllldllllLLLk.",
+      ".klllllllllLLLk.",
+      ".klllllldllLLLk.",
+      ".kllllllldlLLLk.",
+      "..kllllllLLLLk..",
+      "...kLLLLLLDDk...",
+      "....kkkkkkkk....",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema12": {
+    "tipo": "item",
+    "nome": "Colete de Cordame",
+    "icone": "🛡️",
+    "slot": "a",
+    "faixa": "inicial",
+    "classe": "warrior",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "Corda grossa enrolada no peito.",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#a8733f",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "................",
+      "................",
+      "....kk....kk....",
+      "...kTTk..kTnk...",
+      "...knTTkkTTnk...",
+      "..kTTTTTTTTnnk..",
+      "..knnnnnnnnNNk..",
+      "..kTTTTTTTTnnk..",
+      "..knnnnnnnnNNk..",
+      "..kTTTyyyTTnnk..",
+      "..knnnyYynnNNk..",
+      "..kTTTyyyTTnnk..",
+      "..knnnnnnnnNNk..",
+      "...kTTTTTTnnk...",
+      "....kkkkkkkk....",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema13": {
+    "tipo": "item",
+    "nome": "Couraça de Abordagem",
+    "icone": "🛡️",
+    "slot": "a",
+    "faixa": "forte",
+    "classe": "warrior",
+    "efeitos": {
+      "atk": 1,
+      "red": 1
+    },
+    "preco": 44,
+    "nota": "Aço com ombreiras de espinho: protege e fere.",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#555b6a",
+        "#d93a32",
+        "#d93a32"
+      ]
+    },
+    "linhas": [
+      "k.............k.",
+      "lk..........kkLk",
+      "klkk.kk..kkkLkk.",
+      "klllkddkkdDkLLLk",
+      "lwlldddkkdDDLLLD",
+      "klllrrddddRRLLDk",
+      ".kkdrrrrrRRRDkk.",
+      "..kdrrryyRRRDk..",
+      "..kddrywwyRDDk..",
+      "..kdddyyyyDDDk..",
+      "..krdddddDDDRk..",
+      "..krrdddDDDRRk..",
+      "..kdrrddDDRRDk..",
+      "...kddrrRRDDk...",
+      "....kkkkkkkk....",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema14": {
+    "tipo": "item",
+    "nome": "Jaqueta de Arraia",
+    "icone": "🧥",
+    "slot": "a",
+    "faixa": "intermediario",
+    "classe": "archer",
+    "efeitos": {
+      "max": 3,
+      "healKill": 1
+    },
+    "preco": 22,
+    "nota": "Couro pintado de arraia. Cura a cada abate.",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#27509f",
+        "#5ad2ea"
+      ]
+    },
+    "linhas": [
+      "................",
+      "................",
+      "...kkk....kkk...",
+      "..kbbbk..kBBBk..",
+      ".kbbcbbkkBBBBBk.",
+      "kbbbbbbyybBBcBBk",
+      "kbcbbbbyybBBBBBk",
+      "kbbbkbcbbBBkBBBk",
+      "kbbbkbbbbBckBBBk",
+      "kcbkkbbcbBBkkBck",
+      ".kk.kbbbbBBk.kk.",
+      "....kcbbbBBk....",
+      "....kbbbcBBk....",
+      "....kbbbbBBk....",
+      ".....kkkkkk.....",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema15": {
+    "tipo": "item",
+    "nome": "Traje de Corsário",
+    "icone": "🧥",
+    "slot": "a",
+    "faixa": "forte",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 1,
+      "mov": 1
+    },
+    "preco": 44,
+    "nota": "Leve e com facas no cinto. Dano e um passo a mais.",
+    "visual": {
+      "forma": "armadura",
+      "cores": [
+        "#3fb04a",
+        "#d93a32",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "................",
+      "................",
+      "...kkk.kk.kkk...",
+      "..kgggkrrkGGGk..",
+      ".kgggggrrGGGGGk.",
+      "kgyggggrRGGGyGGk",
+      "kgggggwrRwGGGGGk",
+      "kgggkgwwwwGkGGGk",
+      "knnkkgwwwwGkknNk",
+      ".kk.kggwwGGk.kk.",
+      "...kyyyyyyyYk...",
+      "...kngglGlGNk...",
+      "...kgggwGwGGk...",
+      "...kgggkkGGGk...",
+      "....kkk..kkk....",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema16": {
+    "tipo": "item",
+    "nome": "Roupão Puído",
+    "icone": "👘",
+    "slot": "a",
+    "faixa": "inicial",
+    "classe": "mage",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "Remendado e com a barra rasgada.",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#8a44c8",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "................",
+      ".....kk..kk.....",
+      "....kppkkpPk....",
+      "...kpppwwPPPk...",
+      "..kppppwwPPPPk..",
+      ".kpppppwpPPPPPk.",
+      ".kppTTppPPPPPPk.",
+      ".kppTTppPPPPPk..",
+      "..kpppppPPPPk...",
+      "..kyyyyyYYYYk...",
+      "..kppppppPPPk...",
+      ".kpppppppPnnPk..",
+      ".kppkppppPnnPPk.",
+      ".kpkkppkpPkPPk..",
+      "..k..kk.kk.kk...",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema17": {
+    "tipo": "item",
+    "nome": "Túnica do Cartógrafo",
+    "icone": "👘",
+    "slot": "a",
+    "faixa": "intermediario",
+    "classe": "mage",
+    "efeitos": {
+      "max": 6
+    },
+    "preco": 26,
+    "nota": "Um mapa costurado no pano. Muita vida para um Mago.",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#e8d3a8",
+        "#d93a32"
+      ]
+    },
+    "linhas": [
+      "................",
+      ".....kk..kk.....",
+      "....knnkknNk....",
+      "...kTwTnnTsSk...",
+      "..kwwwwwwwsssk..",
+      ".kwggwwwwwsgssk.",
+      ".kgggwwwwsgggsk.",
+      ".kwgkwwwrwsgksk.",
+      "..kwwwwrwwsssk..",
+      "..kwgwrwwbsssk..",
+      "..kggrwwbbbssk..",
+      ".kwggwwwwbssssk.",
+      ".kwwwwwwwwssssk.",
+      ".kTTTTTTTTnnnnk.",
+      "..kkkkkkkkkkkk..",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itema18": {
+    "tipo": "item",
+    "nome": "Robe do Abismo",
+    "icone": "👘",
+    "slot": "a",
+    "faixa": "forte",
+    "classe": "mage",
+    "efeitos": {
+      "red": 1,
+      "maxMp": 2
+    },
+    "preco": 48,
+    "nota": "Capuz fundo, com olhos dentro. Protege e dá mana.",
+    "visual": {
+      "forma": "robe",
+      "cores": [
+        "#5f2e8f",
+        "#5ad2ea",
+        "#5f2e8f"
+      ]
+    },
+    "linhas": [
+      "......kkkk......",
+      ".....kpppPk.....",
+      "....kpPPPPPk....",
+      "...kpPkkkkPPk...",
+      "...kpkckkckPk...",
+      "...kpPkkkkPPk...",
+      "..kpppPPPPPPPk..",
+      ".kpppcpPPPcPPPk.",
+      ".kppcpppPPPcPPk.",
+      "kpppcpppPPPcPPPk",
+      "kppppcccccccPPPk",
+      "kpppppppPPPPPPPk",
+      "kppcppcpPcPPcPPk",
+      "kpcwcpcpPcPcwcPk",
+      ".kkkkkkkkkkkkkk.",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemb01": {
+    "tipo": "item",
+    "nome": "Sandálias de Corda",
+    "icone": "🩴",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:30:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....kkk........",
+      "....kTTTk.......",
+      "....kTnTk.......",
+      ".....knNk.......",
+      ".....knk.k......",
+      "....knknknk.....",
+      "...knkkknknkk...",
+      "..kTTTTTTTTTTk..",
+      "..kNNNNNNNNNNk..",
+      "...kkkkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb02": {
+    "tipo": "item",
+    "nome": "Tamancos de Convés",
+    "icone": "👞",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "max": 4
+    },
+    "preco": 16,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:29:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".......kkkkk....",
+      "....kkkrrrTTk...",
+      "...knTTnnnNNk...",
+      "...knnnnnnNNnk..",
+      "...knnnnnnNNnk..",
+      "...kNNNNNNNNNk..",
+      "...kNNNNkkNNNk..",
+      "....kkkk..kkk...",
+      "................"
+    ]
+  },
+  "itemb03": {
+    "tipo": "item",
+    "nome": "Botas de Bico de Ferro",
+    "icone": "🥾",
+    "slot": "b",
+    "faixa": "inicial",
+    "efeitos": {
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "O ataque vem do chute.",
+    "atualizadoEm": "2026-12-22T14:28:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      ".....kkkkk......",
+      "....kTTnNNk.....",
+      "....kTnnNNk.....",
+      "....knnnNNk.....",
+      "....knnnNNk.....",
+      "....knnnNNk.....",
+      "....knnnNNk.....",
+      "....knnnNNkk....",
+      "....knnnnnllk...",
+      "....knnnnnlLLk..",
+      "....kNNNNNLLLk..",
+      "....kkkkkkkkkk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb04": {
+    "tipo": "item",
+    "nome": "Botas de Convés",
+    "icone": "👢",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "mov": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:27:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "....kkkkkkk.....",
+      "...kTTTTnnnk....",
+      "...kTTTTnnnk....",
+      "....knnnNNk.....",
+      "....knTnNNk.....",
+      "....knTnNNk.....",
+      "....knnnNNk.....",
+      "....knnyyNkk....",
+      "....knnnnnnnk...",
+      "....knnnnnnNNk..",
+      "....kNNNNNNNNk..",
+      "....kNNNNNNNNk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb05": {
+    "tipo": "item",
+    "nome": "Galochas de Tempestade",
+    "icone": "☔",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "red": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:26:00.000Z",
+    "linhas": [
+      "................",
+      ".....kkkkk......",
+      "....kYYYYYk.....",
+      "....kywyYYk.....",
+      "....kywyYYk.....",
+      "....kywyYYk.....",
+      "....kyyyYYk.....",
+      "....kyyyYYk.....",
+      "....kyyyYYk.....",
+      "....kyyyYYkk....",
+      "....kyyyyyyyk...",
+      "....kyyyyyyYYk..",
+      "....kYYYYYYYYk..",
+      "....kddddddddk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb06": {
+    "tipo": "item",
+    "nome": "Botas de Cano Alto",
+    "icone": "👢",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "max": 6
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:25:00.000Z",
+    "linhas": [
+      "....kkkkkkk.....",
+      "...kLLLLdddk....",
+      "...kLLLLdddk....",
+      "....kdddDDk.....",
+      "....kdddDDk.....",
+      "....kdddDDk.....",
+      "....kdyyDDk.....",
+      "....kdddDDk.....",
+      "....kdLdDDk.....",
+      "....kdLdDDkk....",
+      "....kdddddddk...",
+      "....kddddddDDk..",
+      "....kDDDDDDDDk..",
+      "....kkkkkkkkkk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb07": {
+    "tipo": "item",
+    "nome": "Botas de Marujo",
+    "icone": "🥾",
+    "slot": "b",
+    "faixa": "intermediario",
+    "efeitos": {
+      "mov": 1,
+      "max": 2
+    },
+    "preco": 32,
+    "nota": "O intermediário mais caro.",
+    "atualizadoEm": "2026-12-22T14:24:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "....kkkkkkk.....",
+      "...kwwwwlllk....",
+      "...kwwwwlllk....",
+      "....kbbbBBk.....",
+      "....kbbbBBk.....",
+      "....kwwwllk.....",
+      "....kbbbBBk.....",
+      "....kbbbBBkk....",
+      "....kbbbbbbbk...",
+      "....kbbbbbbBBk..",
+      "....kBBBBBBBBk..",
+      "....kNNNNNNNNk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb08": {
+    "tipo": "item",
+    "nome": "Botas de Sete Léguas",
+    "icone": "💨",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 2
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:23:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "....kkkkkkk.....",
+      "...kyyyyYYYk....",
+      "..kkyyyyYYYk....",
+      ".kwkkpppPPk.....",
+      "kwlwwppyPPk.....",
+      ".kwwwpywyPk.....",
+      "..kllppyPPk.....",
+      "...kkpppPPkk....",
+      "....kpppppppk...",
+      "....kppppppPPk..",
+      "....kPPPPPPPPk..",
+      "....kyyyyyyyyk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb09": {
+    "tipo": "item",
+    "nome": "Botas do Contramestre",
+    "icone": "⚓",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 1,
+      "red": 1
+    },
+    "preco": 48,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:22:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "....kkkkkkk.....",
+      "...kddddDDDk....",
+      "...kddddDDDk....",
+      "....krrrRRk.....",
+      "....krrrRRk.....",
+      "....kdddddk.....",
+      "....krkyRRk.....",
+      "....kryyRRkk....",
+      "....krrrrrrrk...",
+      "....krrrrrrRRk..",
+      "....kRRRRRRRRk..",
+      "....kkkkkkkkkk..",
+      ".....kkkkkkkk...",
+      "................"
+    ]
+  },
+  "itemb10": {
+    "tipo": "item",
+    "nome": "Botas de Maré",
+    "icone": "🌊",
+    "slot": "b",
+    "faixa": "forte",
+    "efeitos": {
+      "mov": 1,
+      "max": 5
+    },
+    "preco": 44,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:21:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "....kkkkkkk.....",
+      "...kwwwwccck....",
+      "...kwwwwccck....",
+      "....kcccbbk.....",
+      "....kwcwbbk.....",
+      "....kcwcwbk.....",
+      "....kbcbbbk.....",
+      "....kcbcbbkk....",
+      "....kccccccck...",
+      "....kcwcwcwbbk..",
+      "....kbbbbbbbbk..",
+      "....kBBBBBBBBk..",
+      ".....kkkkkkkk...",
+      "................"
     ]
   },
   "itemt01": {
@@ -943,318 +1343,361 @@
       "................"
     ]
   },
-  "itemb01": {
+  "itemt13": {
     "tipo": "item",
-    "nome": "Sandálias de Corda",
-    "icone": "🩴",
-    "slot": "b",
-    "faixa": "inicial",
+    "nome": "Pena da Fênix",
+    "icone": "🪶",
+    "slot": "t",
+    "faixa": "epico",
     "efeitos": {
-      "max": 3
+      "revive": 30
     },
-    "preco": 12,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:30:00.000Z",
+    "preco": 90,
+    "nota": "Só vem do Selo da Fênix rompido na primeira vez. Revive o herói uma vez com 30% da vida; recarrega no descanso ou num andar novo. Não é vendida.",
+    "atualizadoEm": "2026-12-23T21:00:00.000Z",
     "linhas": [
       "................",
+      "...........kk...",
+      ".........kkyyk..",
+      ".......kkyyoyk..",
+      "......kyyoowok..",
+      ".....kyooworrk..",
+      "....kyoowrrork..",
+      "....kyowrroork..",
+      "...kyowrrooyk...",
+      "...kowrrooyk....",
+      "..kkwroooyk.....",
+      "..kwkrooyk......",
+      ".kwk.kkkk.......",
+      ".kk.............",
       "................",
-      "................",
-      "................",
-      "................",
-      ".....kkk........",
-      "....kTTTk.......",
-      "....kTnTk.......",
-      ".....knNk.......",
-      ".....knk.k......",
-      "....knknknk.....",
-      "...knkkknknkk...",
-      "..kTTTTTTTTTTk..",
-      "..kNNNNNNNNNNk..",
-      "...kkkkkkkkkk...",
       "................"
     ]
   },
-  "itemb02": {
+  "itemw01": {
     "tipo": "item",
-    "nome": "Tamancos de Convés",
-    "icone": "👞",
-    "slot": "b",
-    "faixa": "inicial",
-    "efeitos": {
-      "max": 4
-    },
-    "preco": 16,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:29:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "................",
-      "................",
-      "................",
-      "................",
-      "................",
-      ".......kkkkk....",
-      "....kkkrrrTTk...",
-      "...knTTnnnNNk...",
-      "...knnnnnnNNnk..",
-      "...knnnnnnNNnk..",
-      "...kNNNNNNNNNk..",
-      "...kNNNNkkNNNk..",
-      "....kkkk..kkk...",
-      "................"
-    ]
-  },
-  "itemb03": {
-    "tipo": "item",
-    "nome": "Botas de Bico de Ferro",
-    "icone": "🥾",
-    "slot": "b",
+    "nome": "Faca de Cozinha",
+    "icone": "🔪",
+    "slot": "w",
     "faixa": "inicial",
     "efeitos": {
       "atk": 1
     },
     "preco": 12,
-    "nota": "O ataque vem do chute.",
-    "atualizadoEm": "2026-12-22T14:28:00.000Z",
+    "nota": "Já existe no jogo.",
+    "atualizadoEm": "2026-12-22T15:00:00.000Z",
     "linhas": [
       "................",
       "................",
-      ".....kkkkk......",
-      "....kTTnNNk.....",
-      "....kTnnNNk.....",
-      "....knnnNNk.....",
-      "....knnnNNk.....",
-      "....knnnNNk.....",
-      "....knnnNNk.....",
-      "....knnnNNkk....",
-      "....knnnnnllk...",
-      "....knnnnnlLLk..",
-      "....kNNNNNLLLk..",
-      "....kkkkkkkkkk..",
-      ".....kkkkkkkk...",
+      "................",
+      "................",
+      "..........k.....",
+      ".........kwk....",
+      "........klLk....",
+      ".......klLk.....",
+      "......klLk......",
+      ".....klLk.......",
+      "....knkk........",
+      "...knNk.........",
+      "..kNkk..........",
+      "...k............",
+      "................",
       "................"
-    ]
+    ],
+    "classe": "warrior"
   },
-  "itemb04": {
+  "itemw02": {
     "tipo": "item",
-    "nome": "Botas de Convés",
-    "icone": "👢",
-    "slot": "b",
-    "faixa": "intermediario",
+    "nome": "Remo Partido",
+    "icone": "🛶",
+    "slot": "w",
+    "faixa": "inicial",
     "efeitos": {
-      "mov": 1
+      "max": 3
     },
-    "preco": 24,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:27:00.000Z",
+    "preco": 12,
+    "nota": "Serve para aparar golpes.",
+    "atualizadoEm": "2026-12-22T14:59:00.000Z",
     "linhas": [
       "................",
       "................",
-      "....kkkkkkk.....",
-      "...kTTTTnnnk....",
-      "...kTTTTnnnk....",
-      "....knnnNNk.....",
-      "....knTnNNk.....",
-      "....knTnNNk.....",
-      "....knnnNNk.....",
-      "....knnyyNkk....",
-      "....knnnnnnnk...",
-      "....knnnnnnNNk..",
-      "....kNNNNNNNNk..",
-      "....kNNNNNNNNk..",
-      ".....kkkkkkkk...",
+      "...........kk...",
+      "..........kTNk..",
+      ".........kTTnk..",
+      "........kTTnk...",
+      "........kTnk....",
+      ".......knkk.....",
+      "......knNk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
       "................"
-    ]
+    ],
+    "classe": "warrior"
   },
-  "itemb05": {
+  "itemw03": {
     "tipo": "item",
-    "nome": "Galochas de Tempestade",
-    "icone": "☔",
-    "slot": "b",
-    "faixa": "intermediario",
+    "nome": "Tampa de Barril",
+    "icone": "🛢️",
+    "slot": "w",
+    "faixa": "inicial",
     "efeitos": {
-      "red": 1
-    },
-    "preco": 24,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:26:00.000Z",
-    "linhas": [
-      "................",
-      ".....kkkkk......",
-      "....kYYYYYk.....",
-      "....kywyYYk.....",
-      "....kywyYYk.....",
-      "....kywyYYk.....",
-      "....kyyyYYk.....",
-      "....kyyyYYk.....",
-      "....kyyyYYk.....",
-      "....kyyyYYkk....",
-      "....kyyyyyyyk...",
-      "....kyyyyyyYYk..",
-      "....kYYYYYYYYk..",
-      "....kddddddddk..",
-      ".....kkkkkkkk...",
-      "................"
-    ]
-  },
-  "itemb06": {
-    "tipo": "item",
-    "nome": "Botas de Cano Alto",
-    "icone": "👢",
-    "slot": "b",
-    "faixa": "intermediario",
-    "efeitos": {
-      "max": 6
-    },
-    "preco": 24,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:25:00.000Z",
-    "linhas": [
-      "....kkkkkkk.....",
-      "...kLLLLdddk....",
-      "...kLLLLdddk....",
-      "....kdddDDk.....",
-      "....kdddDDk.....",
-      "....kdddDDk.....",
-      "....kdyyDDk.....",
-      "....kdddDDk.....",
-      "....kdLdDDk.....",
-      "....kdLdDDkk....",
-      "....kdddddddk...",
-      "....kddddddDDk..",
-      "....kDDDDDDDDk..",
-      "....kkkkkkkkkk..",
-      ".....kkkkkkkk...",
-      "................"
-    ]
-  },
-  "itemb07": {
-    "tipo": "item",
-    "nome": "Botas de Marujo",
-    "icone": "🥾",
-    "slot": "b",
-    "faixa": "intermediario",
-    "efeitos": {
-      "mov": 1,
-      "max": 2
-    },
-    "preco": 32,
-    "nota": "O intermediário mais caro.",
-    "atualizadoEm": "2026-12-22T14:24:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "....kkkkkkk.....",
-      "...kwwwwlllk....",
-      "...kwwwwlllk....",
-      "....kbbbBBk.....",
-      "....kbbbBBk.....",
-      "....kwwwllk.....",
-      "....kbbbBBk.....",
-      "....kbbbBBkk....",
-      "....kbbbbbbbk...",
-      "....kbbbbbbBBk..",
-      "....kBBBBBBBBk..",
-      "....kNNNNNNNNk..",
-      ".....kkkkkkkk...",
-      "................"
-    ]
-  },
-  "itemb08": {
-    "tipo": "item",
-    "nome": "Botas de Sete Léguas",
-    "icone": "💨",
-    "slot": "b",
-    "faixa": "forte",
-    "efeitos": {
-      "mov": 2
-    },
-    "preco": 48,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:23:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "....kkkkkkk.....",
-      "...kyyyyYYYk....",
-      "..kkyyyyYYYk....",
-      ".kwkkpppPPk.....",
-      "kwlwwppyPPk.....",
-      ".kwwwpywyPk.....",
-      "..kllppyPPk.....",
-      "...kkpppPPkk....",
-      "....kpppppppk...",
-      "....kppppppPPk..",
-      "....kPPPPPPPPk..",
-      "....kyyyyyyyyk..",
-      ".....kkkkkkkk...",
-      "................"
-    ]
-  },
-  "itemb09": {
-    "tipo": "item",
-    "nome": "Botas do Contramestre",
-    "icone": "⚓",
-    "slot": "b",
-    "faixa": "forte",
-    "efeitos": {
-      "mov": 1,
-      "red": 1
-    },
-    "preco": 48,
-    "nota": "",
-    "atualizadoEm": "2026-12-22T14:22:00.000Z",
-    "linhas": [
-      "................",
-      "................",
-      "....kkkkkkk.....",
-      "...kddddDDDk....",
-      "...kddddDDDk....",
-      "....krrrRRk.....",
-      "....krrrRRk.....",
-      "....kdddddk.....",
-      "....krkyRRk.....",
-      "....kryyRRkk....",
-      "....krrrrrrrk...",
-      "....krrrrrrRRk..",
-      "....kRRRRRRRRk..",
-      "....kkkkkkkkkk..",
-      ".....kkkkkkkk...",
-      "................"
-    ]
-  },
-  "itemb10": {
-    "tipo": "item",
-    "nome": "Botas de Maré",
-    "icone": "🌊",
-    "slot": "b",
-    "faixa": "forte",
-    "efeitos": {
-      "mov": 1,
       "max": 5
+    },
+    "preco": 20,
+    "nota": "Escudo improvisado.",
+    "atualizadoEm": "2026-12-22T14:58:00.000Z",
+    "linhas": [
+      "................",
+      ".......kk.......",
+      ".....kkLLkk.....",
+      "....klLLLLLk....",
+      "...klNTnNnnLk...",
+      "..kLTNTnNnnNLk..",
+      "..kLTNTnNnnNLk..",
+      ".kLLnNnyynnNLLk.",
+      ".kLLnNnyYnnNLLk.",
+      "..kLnNnnNnnNLk..",
+      "..kLnNnnNnnNLk..",
+      "...kLNnnNnnLk...",
+      "....kLLLLLLk....",
+      ".....kkLLkk.....",
+      ".......kk.......",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw04": {
+    "tipo": "item",
+    "nome": "Sabre Enferrujado",
+    "icone": "🗡️",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 2
+    },
+    "preco": 26,
+    "nota": "Já existe no jogo. Preço atual 26; a régua daria 24.",
+    "atualizadoEm": "2026-12-22T14:57:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "................",
+      "...........k....",
+      "..........kwk...",
+      ".........klLk...",
+      "........klok....",
+      ".......klNk.....",
+      "....k.klok......",
+      "...kYklNk.......",
+      "....kYkk........",
+      "...knkYk........",
+      "..knNkk.........",
+      "...kk...........",
+      "................",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw05": {
+    "tipo": "item",
+    "nome": "Arpão Curto",
+    "icone": "🔱",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:56:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "............k...",
+      ".........kkkwk..",
+      "........kLllk...",
+      ".........kllk...",
+      "........klLLk...",
+      ".......knkkk....",
+      "......knNk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      "...kk...........",
+      "................",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw06": {
+    "tipo": "item",
+    "nome": "Machadinha de Abordagem",
+    "icone": "🪓",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "healKill": 1
+    },
+    "preco": 22,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:55:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      "......kkkk......",
+      ".....kwllLk.....",
+      "....kwwlllk.....",
+      "....kwwlllnk....",
+      ".....kwLLnk.....",
+      "......kknNk.....",
+      "......knNk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      "...kk...........",
+      "................",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw07": {
+    "tipo": "item",
+    "nome": "Bastão de Vigia",
+    "icone": "🦯",
+    "slot": "w",
+    "faixa": "intermediario",
+    "efeitos": {
+      "atk": 1,
+      "max": 3
+    },
+    "preco": 24,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:54:00.000Z",
+    "linhas": [
+      "................",
+      "............kk..",
+      "...........koyk.",
+      "..........kyook.",
+      "..........kyyk..",
+      ".........knNk...",
+      "........knNk....",
+      ".......knNk.....",
+      "......kLLk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..kyyk..........",
+      "...kk...........",
+      "................",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw08": {
+    "tipo": "item",
+    "nome": "Cutelo do Capitão",
+    "icone": "⚔️",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "atk": 3
+    },
+    "preco": 45,
+    "nota": "Já existe no jogo. Preço atual 45; a régua daria 36.",
+    "atualizadoEm": "2026-12-22T14:53:00.000Z",
+    "linhas": [
+      "................",
+      "................",
+      ".......kkkkkk...",
+      "......kwwwwwwk..",
+      ".....kllllllllk.",
+      ".....kllllllklk.",
+      ".....kllllllllk.",
+      ".....kllllllllk.",
+      ".....kLLLLLLLLk.",
+      ".....kyLLLLLLLk.",
+      "....kyykkkkkkk..",
+      "...knyk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw09": {
+    "tipo": "item",
+    "nome": "Arpão de Baleeiro",
+    "icone": "🐋",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "range": 1,
+      "atk": 1
+    },
+    "preco": 42,
+    "nota": "",
+    "atualizadoEm": "2026-12-22T14:52:00.000Z",
+    "linhas": [
+      "................",
+      "............kk..",
+      "...........kwwk.",
+      "........kkkllwk.",
+      ".......kLLlllk..",
+      "........kkllk...",
+      "........klLLk...",
+      ".......knNkLk...",
+      "......knNk.k....",
+      ".....krrk.......",
+      "....knNk........",
+      "...krrk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "classe": "warrior"
+  },
+  "itemw10": {
+    "tipo": "item",
+    "nome": "Espada de Coral Vivo",
+    "icone": "🪸",
+    "slot": "w",
+    "faixa": "forte",
+    "efeitos": {
+      "atk": 2,
+      "healKill": 2
     },
     "preco": 44,
     "nota": "",
-    "atualizadoEm": "2026-12-22T14:21:00.000Z",
+    "atualizadoEm": "2026-12-22T14:51:00.000Z",
     "linhas": [
       "................",
       "................",
-      "....kkkkkkk.....",
-      "...kwwwwccck....",
-      "...kwwwwccck....",
-      "....kcccbbk.....",
-      "....kwcwbbk.....",
-      "....kcwcwbk.....",
-      "....kbcbbbk.....",
-      "....kcbcbbkk....",
-      "....kccccccck...",
-      "....kcwcwcwbbk..",
-      "....kbbbbbbbbk..",
-      "....kBBBBBBBBk..",
-      ".....kkkkkkkk...",
+      "............k...",
+      "...........kwk..",
+      "..........kmrk..",
+      ".........kwrk...",
+      "........kmrk....",
+      ".......kwrrk....",
+      "....k.kmrkk.....",
+      "...kckmrrk......",
+      "....kckkk.......",
+      "...kBkck........",
+      "..kBNkk.........",
+      ".kckk...........",
+      "..k.............",
       "................"
-    ]
+    ],
+    "classe": "warrior"
   },
   "itemw11": {
     "tipo": "item",
@@ -1287,37 +1730,922 @@
       ".kykk...........",
       "..k.............",
       "................"
-    ]
+    ],
+    "classe": "warrior"
   },
-  "itemt13": {
+  "itemw12": {
     "tipo": "item",
-    "nome": "Pena da Fênix",
-    "icone": "🪶",
-    "slot": "t",
-    "faixa": "epico",
+    "nome": "Arco de Vime",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "archer",
     "efeitos": {
-      "revive": 30
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "Fino e torto, mas atira.",
+    "visual": {
+      "forma": "arco0",
+      "cores": [
+        "#a8733f",
+        "#7d4e26",
+        "#553319",
+        "#f4f4f4"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".......kkTTTTk..",
+      "......kTTnnnnTk.",
+      ".....kNNnkkkknk.",
+      "....kNNnk...wk..",
+      "...kNNkk...w....",
+      "..kNNk....w.....",
+      ".kTNnk...w......",
+      ".kTnk...w.......",
+      "kTnk...w........",
+      "kTnk..w.........",
+      "kTnk.w..........",
+      "kTnkw...........",
+      ".kTnk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw13": {
+    "tipo": "item",
+    "nome": "Arco de Barrica",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "archer",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "Feito de aduela, com aros de ferro.",
+    "visual": {
+      "forma": "arco0",
+      "cores": [
+        "#7d4e26",
+        "#553319",
+        "#b9bfcc",
+        "#a8733f"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".......kknnlnk..",
+      "......knnNNLNnk.",
+      ".....klLNkkkkNk.",
+      "....klLNk...Tk..",
+      "...klLkk...T....",
+      "..klLk....T.....",
+      ".knLNk...T......",
+      ".knNk...T.......",
+      "knNk...T........",
+      "knNk..T.........",
+      "klLk.T..........",
+      "knNkT...........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw14": {
+    "tipo": "item",
+    "nome": "Arco de Remo",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "archer",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "Pás largas nas pontas: também apara golpe.",
+    "visual": {
+      "forma": "arco0",
+      "cores": [
+        "#a8733f",
+        "#7d4e26",
+        "#d93a32",
+        "#b9bfcc"
+      ]
+    },
+    "linhas": [
+      ".........kkkkk..",
+      ".......kkTTTTnk.",
+      "......kTTnTTnnk.",
+      ".....krRnkknnnk.",
+      "....krRnk..klk..",
+      "...krRkk...l....",
+      "..krRk....l.....",
+      ".kTRnk...l......",
+      ".kTnk...l.......",
+      "kTnk...l........",
+      "kTTk..l.........",
+      "kTTnkl..........",
+      "kTnnl...........",
+      "knnnk...........",
+      ".kkk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw15": {
+    "tipo": "item",
+    "nome": "Arco Longo de Convés",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 2
+    },
+    "preco": 26,
+    "nota": "O que dá mais dano da faixa.",
+    "visual": {
+      "forma": "arco1",
+      "cores": [
+        "#d93a32",
+        "#9e2a24",
+        "#f2d230",
+        "#f4f4f4"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".......kkrrrrk..",
+      "......krrRRRRyk.",
+      ".....kyYRRkkkYk.",
+      "....kyYRRk..wk..",
+      "...kyYRRk..w....",
+      "..kyYRkk..w.....",
+      ".krYRRk..w......",
+      ".krRRk..w.......",
+      "krRRk..w........",
+      "krRk..w.........",
+      "krRk.w..........",
+      "krRkw...........",
+      ".kyYk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw16": {
+    "tipo": "item",
+    "nome": "Arco de Tentáculo",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 1,
+      "healKill": 1
+    },
+    "preco": 22,
+    "nota": "Ainda se mexe. Cura a cada abate.",
+    "visual": {
+      "forma": "arco1",
+      "cores": [
+        "#df5aa0",
+        "#8a44c8",
+        "#5f2e8f",
+        "#df5aa0"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".......kkmmmmk..",
+      "......kmmpwppmk.",
+      ".....kPPwpkkkpk.",
+      "....kPPppk.kmpk.",
+      "...kPwppk..mkk..",
+      "..kPPpkk..m.....",
+      ".kmPppk..m......",
+      ".kmwpk..m.......",
+      "kmppk..m........",
+      "kmwk..m.........",
+      "kmpkkm..........",
+      "kmpkmk..........",
+      ".kmppk..........",
+      "..kkk...........",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw17": {
+    "tipo": "item",
+    "nome": "Arco de Corda Encantada",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 1,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "A corda brilha: um ponto de mana a mais.",
+    "visual": {
+      "forma": "arco1",
+      "cores": [
+        "#3a6fd8",
+        "#27509f",
+        "#b9bfcc",
+        "#5ad2ea"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".......kkbbbwk..",
+      "......kbbBBBBck.",
+      ".....klLBBkkkBk.",
+      "....klLBBk..ck..",
+      "...klLBBk..c....",
+      "..klLBkk..c.....",
+      ".kbLBBk..c......",
+      ".kbBBk..c.......",
+      "kbBBk..c........",
+      "kbBk..c.........",
+      "kbBk.c..........",
+      "kwBkc...........",
+      ".kcBk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw18": {
+    "tipo": "item",
+    "nome": "Arco da Gávea",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "archer",
+    "efeitos": {
+      "max": 2,
+      "mov": 1
+    },
+    "preco": 32,
+    "nota": "Leve, com penas de gaivota. Um passo a mais por turno.",
+    "visual": {
+      "forma": "arco1",
+      "cores": [
+        "#f4f4f4",
+        "#b9bfcc",
+        "#7d4e26",
+        "#f4f4f4"
+      ]
+    },
+    "linhas": [
+      ".........kkkkk..",
+      ".......kkwwwwwk.",
+      "......kwwllwlwk.",
+      ".....knNlkkklLk.",
+      "....knNlk...wk..",
+      "...knNkk...w....",
+      "..knNk....w.....",
+      ".kwNlk...w......",
+      ".kwlk...w.......",
+      "kwlk...w........",
+      "kwlk..w.........",
+      "kwwk.w..........",
+      "kwllw...........",
+      "kwwLk...........",
+      ".kkk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw19": {
+    "tipo": "item",
+    "nome": "Arco de Costela",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 3
+    },
+    "preco": 45,
+    "nota": "Osso de baleia com esporões.",
+    "visual": {
+      "forma": "arco2",
+      "cores": [
+        "#f4f4f4",
+        "#b9bfcc",
+        "#d93a32",
+        "#d93a32"
+      ]
+    },
+    "linhas": [
+      "......kk.kwkkk..",
+      ".....kwwkwwwwwk.",
+      "....k.kwwllllwk.",
+      "...kwkrRllkkklk.",
+      "..kwlrRllk..rk..",
+      ".k.krRllk..r....",
+      "kwkrRlkk..r.....",
+      "kwwRllk..r......",
+      ".kwllk..r.......",
+      "kwllk..r........",
+      "wwlk..r.........",
+      "kwlk.r..........",
+      "kwlkr...........",
+      "kwwlk...........",
+      ".kkk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw20": {
+    "tipo": "item",
+    "nome": "Arco do Artilheiro",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 1,
+      "range": 1
+    },
+    "preco": 42,
+    "nota": "Luneta de latão na mira. Alcança uma casa a mais.",
+    "visual": {
+      "forma": "arco2",
+      "cores": [
+        "#555b6a",
+        "#353a4b",
+        "#f2d230",
+        "#f4f4f4"
+      ]
+    },
+    "linhas": [
+      ".........kkkk...",
+      ".kkk...kkdyddk..",
+      ".kcck.kddDYDDyk.",
+      ".kcyykyYDDkkkYk.",
+      "..kyYYkDDk..wk..",
+      "...kYyykk..w....",
+      "..kykyYYk.w.....",
+      ".kdYDkYokw......",
+      ".kdDDkkkw.......",
+      "kdDDk..w........",
+      "kyYk..w.........",
+      "kdDk.w..........",
+      "kdDkw...........",
+      ".kyYk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw21": {
+    "tipo": "item",
+    "nome": "Arco do Albatroz",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 1,
+      "mov": 1
+    },
+    "preco": 42,
+    "nota": "Asas abertas: dano e um passo a mais por turno.",
+    "visual": {
+      "forma": "arco2",
+      "cores": [
+        "#f4f4f4",
+        "#b9bfcc",
+        "#ee8a22",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "........kwwwwk..",
+      ".......kwwwllwk.",
+      "...kk.kwwllLLwk.",
+      "..kywkyolkkkklk.",
+      "..kwyoolk...yk..",
+      "...koykk...y....",
+      "..kyok....y.....",
+      ".kwolk...y......",
+      "kwwlk...y.......",
+      "wwlk...y........",
+      "wwlk..y.........",
+      "wlLk.y..........",
+      "wlLky...........",
+      "kwwlk...........",
+      ".kkk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw22": {
+    "tipo": "item",
+    "nome": "Arco Fantasma do CAPITÃO!!",
+    "icone": "🏹",
+    "slot": "w",
+    "faixa": "epico",
+    "classe": "archer",
+    "efeitos": {
+      "atk": 3,
+      "range": 1,
+      "mov": 1
     },
     "preco": 90,
-    "nota": "Só vem do Selo da Fênix rompido na primeira vez. Revive o herói uma vez com 30% da vida; recarrega no descanso ou num andar novo. Não é vendida.",
-    "atualizadoEm": "2026-12-23T21:00:00.000Z",
+    "nota": "O épico do Vesbend para o Arqueiro.",
+    "visual": {
+      "forma": "arco2",
+      "cores": [
+        "#5ad2ea",
+        "#8a44c8",
+        "#f4f4f4",
+        "#5ad2ea"
+      ]
+    },
+    "linhas": [
+      ".......kkpkkkkk.",
+      "......kpkwwwwcpk",
+      "...kkkkwwccccwk.",
+      "..kwwwwkcckkkck.",
+      "..kwkwkwkk..ck..",
+      "..kwwwwwk..c....",
+      ".kkkwkwk..c.....",
+      "kpwklwlk.c......",
+      "kkwckkk.c.......",
+      "pwcck..c........",
+      "kwck..c.........",
+      "kwck.c..........",
+      "kwckc...........",
+      "kcwck...........",
+      "kpkk............",
+      ".k.............."
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw23": {
+    "tipo": "item",
+    "nome": "Galho de Mangue",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 1
+    },
+    "preco": 12,
+    "nota": "Torto e com duas folhas.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#a8733f",
+        "#3fb04a",
+        "#2b7d36",
+        "#a8733f"
+      ]
+    },
     "linhas": [
       "................",
-      "...........kk...",
-      ".........kkyyk..",
-      ".......kkyyoyk..",
-      "......kyyoowok..",
-      ".....kyooworrk..",
-      "....kyoowrrork..",
-      "....kyowrroork..",
-      "...kyowrrooyk...",
-      "...kowrrooyk....",
-      "..kkwroooyk.....",
-      "..kwkrooyk......",
-      ".kwk.kkkk.......",
-      ".kk.............",
-      "................",
+      "..........k..k..",
+      ".........kgkkTk.",
+      "........kgGkTTk.",
+      ".........kGTnk..",
+      "........kTTnk...",
+      "........kTNk....",
+      ".......kTNk.....",
+      "......kTNk......",
+      ".....kTNk.......",
+      "....kTNk........",
+      "...kTNk.........",
+      "..kTNk..........",
+      ".kTNk...........",
+      "..kk............",
       "................"
-    ]
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw24": {
+    "tipo": "item",
+    "nome": "Cajado de Boia",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "mage",
+    "efeitos": {
+      "max": 3
+    },
+    "preco": 12,
+    "nota": "A boia salva mais de uma vez.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#7d4e26",
+        "#d93a32",
+        "#f4f4f4",
+        "#553319"
+      ]
+    },
+    "linhas": [
+      "................",
+      ".........kkk....",
+      "........krrwk...",
+      ".......krkkwwk..",
+      ".......krk.kRk..",
+      ".......kwwkkRk..",
+      "........kwRRk...",
+      ".......knNkk....",
+      "......knNk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw25": {
+    "tipo": "item",
+    "nome": "Cajado de Leme",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "inicial",
+    "classe": "mage",
+    "efeitos": {
+      "max": 5
+    },
+    "preco": 20,
+    "nota": "Pedaço de leme na ponta.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#7d4e26",
+        "#a8733f",
+        "#f2d230",
+        "#553319"
+      ]
+    },
+    "linhas": [
+      ".......k..k..k..",
+      "......kTkkTkkTk.",
+      ".......kTTnnTk..",
+      ".......kTkkknk..",
+      "......kTTkyknNk.",
+      ".......knkkkNk..",
+      ".......kTnnNNk..",
+      "......kTkkNkkNk.",
+      "......knNkk..k..",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw26": {
+    "tipo": "item",
+    "nome": "Cajado de Lampião",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 2
+    },
+    "preco": 26,
+    "nota": "O que dá mais dano da faixa.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#7d4e26",
+        "#ee8a22",
+        "#f2d230",
+        "#8a91a1"
+      ]
+    },
+    "linhas": [
+      "..........k.....",
+      ".........kLk....",
+      "........klLLk...",
+      ".......klyooLk..",
+      ".......klywoLk..",
+      ".......klyyoLk..",
+      "........kLLLk...",
+      ".......knNkk....",
+      "......knNk......",
+      ".....knNk.......",
+      "....knNk........",
+      "...knNk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw27": {
+    "tipo": "item",
+    "nome": "Cajado de Concha",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 1,
+      "maxMp": 1
+    },
+    "preco": 24,
+    "nota": "Guarda o som do mar e um ponto de mana.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#7d4e26",
+        "#df5aa0",
+        "#f4f4f4",
+        "#cf8f5f"
+      ]
+    },
+    "linhas": [
+      ".........kkk....",
+      "........kmmmk...",
+      ".......kmwmwmk..",
+      ".......kmmwmmk..",
+      ".......kwmwmwk..",
+      "........ksSsk...",
+      "........kkkk....",
+      ".......knNk.....",
+      "......knNk......",
+      ".....knNk.......",
+      "....kcck........",
+      "...knNk.........",
+      "..knNk..........",
+      ".knNk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw28": {
+    "tipo": "item",
+    "nome": "Cajado de Água-Viva",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 1,
+      "healKill": 1
+    },
+    "preco": 22,
+    "nota": "Queima quem encosta. Cura a cada abate.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#b9bfcc",
+        "#8a44c8",
+        "#df5aa0",
+        "#8a91a1"
+      ]
+    },
+    "linhas": [
+      ".........kkk....",
+      "........kpppk...",
+      ".......kpwmpPk..",
+      "......kpwmmppPk.",
+      "......kppppPPPk.",
+      "......kmkpkmkPk.",
+      "......kmkkkmkk..",
+      ".......kk..k....",
+      "......klLk......",
+      ".....klLk.......",
+      "....klLk........",
+      "...klLk.........",
+      "..klLk..........",
+      ".klLk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw29": {
+    "tipo": "item",
+    "nome": "Cajado de Pérola",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "intermediario",
+    "classe": "mage",
+    "efeitos": {
+      "red": 1
+    },
+    "preco": 24,
+    "nota": "Duro como pérola: protege em vez de ferir.",
+    "visual": {
+      "forma": "cajado0",
+      "cores": [
+        "#3a6fd8",
+        "#b9bfcc",
+        "#f4f4f4",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "..........kk....",
+      ".........kwlk...",
+      "........kwwwlk..",
+      ".......kywwlLk..",
+      ".......kyylLYk..",
+      "........kyyYk...",
+      "........kkkk....",
+      ".......kbBk.....",
+      "......kbBk......",
+      ".....kbBk.......",
+      "....kbBk........",
+      "...kbBk.........",
+      "..kbBk..........",
+      ".kbBk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw30": {
+    "tipo": "item",
+    "nome": "Cajado do Trovão",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 3
+    },
+    "preco": 45,
+    "nota": "Um raio preso na ponta.",
+    "visual": {
+      "forma": "cajado1",
+      "cores": [
+        "#555b6a",
+        "#f2d230",
+        "#f4f4f4",
+        "#f2d230"
+      ]
+    },
+    "linhas": [
+      "........kywwwck.",
+      ".......kyywwykc.",
+      "......kyyyyykkk.",
+      ".......kkyywwyyk",
+      ".....c...kyyyyk.",
+      "......c.kyyokk..",
+      "........kyok..c.",
+      ".......kyok.....",
+      "......kyyk......",
+      ".....kdDk.......",
+      "....kdDk........",
+      "...kyyk.........",
+      "..kdDk..........",
+      ".kdDk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw31": {
+    "tipo": "item",
+    "nome": "Cajado do Farol",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "mage",
+    "efeitos": {
+      "max": 4,
+      "range": 1
+    },
+    "preco": 46,
+    "nota": "A luz vai longe: uma casa a mais de alcance.",
+    "visual": {
+      "forma": "cajado1",
+      "cores": [
+        "#d93a32",
+        "#f2d230",
+        "#f4f4f4",
+        "#b9bfcc"
+      ]
+    },
+    "linhas": [
+      ".........krrk...",
+      ".......kkrrRRkk.",
+      "......kykyywokyk",
+      ".......kyywwyoyk",
+      "......kykoyyokyk",
+      ".......kkLLLk.k.",
+      "........kkkk....",
+      ".......kwrk.....",
+      "......krrk......",
+      ".....kwrk.......",
+      "....krrk........",
+      "...kwrk.........",
+      "..krrk..........",
+      ".kwrk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw32": {
+    "tipo": "item",
+    "nome": "Cajado do Abismo",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "forte",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 2,
+      "maxMp": 2
+    },
+    "preco": 48,
+    "nota": "Um olho das profundezas. Dano e muita mana.",
+    "visual": {
+      "forma": "cajado1",
+      "cores": [
+        "#8a44c8",
+        "#5ad2ea",
+        "#f4f4f4",
+        "#5f2e8f"
+      ]
+    },
+    "linhas": [
+      "......kpk...kpk.",
+      "......kppkkkPPk.",
+      ".......kpcccPk..",
+      ".......kcwkcbk..",
+      ".......kcckcbk..",
+      ".......kPcbbPk..",
+      "........kPPPk...",
+      ".......kkkkk....",
+      "......kpPk......",
+      ".....kpPk.......",
+      "....kpPk........",
+      "...kpPk.........",
+      "..kpPk..........",
+      ".kpPk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
+  },
+  "itemw33": {
+    "tipo": "item",
+    "nome": "Cajado Fantasma do CAPITÃO!!",
+    "icone": "🪄",
+    "slot": "w",
+    "faixa": "epico",
+    "classe": "mage",
+    "efeitos": {
+      "atk": 4,
+      "maxMp": 1,
+      "range": 1
+    },
+    "preco": 90,
+    "nota": "O épico do Vesbend para o Mago.",
+    "visual": {
+      "forma": "cajado1",
+      "cores": [
+        "#f2d230",
+        "#f4f4f4",
+        "#5ad2ea",
+        "#8a44c8"
+      ]
+    },
+    "linhas": [
+      ".......kckwkck..",
+      "......pckwwwckc.",
+      ".......kwwwwlk..",
+      "......kcwkwklk..",
+      ".......kwwwllckp",
+      ".......kcwlwlk..",
+      "........klklk...",
+      ".......kkk.k....",
+      "......kppk......",
+      ".....kyYk.......",
+      "....kyYk........",
+      "...kppk.........",
+      "..kyYk..........",
+      ".kyYk...........",
+      "..kk............",
+      "................"
+    ],
+    "atualizadoEm": "2026-12-24T18:00:00.000Z"
   }
 }

@@ -99,7 +99,10 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Itens e recompensas
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
-- São 41 itens, em quatro faixas: 12 iniciais, 16 intermediários, 12 fortes e 1 épico. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e no épico. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
+- São 72 itens, em quatro faixas: 21 iniciais, 26 intermediários, 21 fortes e 4 épicos. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e épicos. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
+- Armas e armaduras são de uma classe: o Guerreiro usa lâminas e armadura pesada; o Arqueiro, arcos e armadura leve; o Mago, cajados e robes. Amuletos e botas servem para todos. Sorteio, loja e recompensas só mostram o que a classe pode usar.
+- O arco, o cajado, o robe e a armadura equipados aparecem no herói com a cor do item.
+- Numa viagem começada antes dessa regra, o item de outra classe continua equipado até ser tirado; depois disso só serve para vender.
 - Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
 - A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; nos três primeiros andares, no Arcade).
 - Itens fortes e o épico nunca são sorteados para a loja nem para sala comum. O item forte só vem de miniboss e o épico, do Vesbend, direto na mochila e anunciado na tela de vitória. No Arcade, o Vesbend que não tem mais o épico para dar entrega uma pilha de dobrões que cresce a cada bloco.

@@ -1,4 +1,5 @@
 // Itens de loja, consumíveis e relíquias.
+import { classOpen } from './classes.js';
 import { ITEMS, ITEM_ART } from './item-list.js';
 
 export const RELICS=[
@@ -16,6 +17,8 @@ export const PENA='Pena da Fênix';
 // A lista de itens e os ícones vêm do Ateliê (npm run atelie:itens).
 export { ITEMS, ITEM_ART };
 export const ITEM_BY_NAME=Object.fromEntries(ITEMS.map(it=>[it.n,it]));
+// O item serve para este herói? Item sem dono serve para todos. As classes que não estão abertas (viagens antigas) usam tudo.
+export const itemFits=(it,h)=>{const c=ITEM_BY_NAME[it.n]?.cls;return !c||c==h.classId||!classOpen(h.classId)};
 export const RUM={n:'Garrafa de Rum',ic:'🍾',heal:1,p:14};
 export const HP_POTION={n:'Poção de Vida',ic:'♥',sp:'pocaoVida',potion:'hp',healPct:.4,p:18};
 export const MP_POTION={n:'Poção de Mana',ic:'◆',sp:'pocaoMana',potion:'mp',restore:3,p:18};

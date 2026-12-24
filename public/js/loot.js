@@ -2,7 +2,7 @@
 import { itemIconHTML } from './art/canvas.js';
 import { blockOf } from './arcade-floors.js';
 import { CONFIG_ARCADE, CONFIG_LOOT } from './config.js';
-import { ITEMS, ITEM_BY_NAME, PENA, mdesc } from './data/items.js';
+import { ITEMS, ITEM_BY_NAME, PENA, itemFits, mdesc } from './data/items.js';
 import { G, secOf } from './state.js';
 import { tierFraction } from './story/difficulty.js';
 import { interChance, rollItem } from './story/loot.js';
@@ -19,6 +19,9 @@ export function takenItems() {
   return taken;
 }
 
+// Só entra em sorteio, loja e recompensa o que a classe do herói pode usar.
+const usable = () => ITEMS.filter((i) => itemFits(i, G.h));
+
 // Em que ponto do caminho o jogador está: no História, o tier da sala; no Arcade, o andar (os três primeiros).
 function progressPoint(r) {
   if (G.mode === 'historia' && G.arc > 1) return 1; // a ilha começa onde o navio terminou
@@ -28,14 +31,14 @@ function progressPoint(r) {
 
 // Item para o chão de uma sala limpa (ou null, se o jogador já tem todos os que podem sair).
 export function rollRoomItem(r) {
-  return rollItem(ITEMS, takenItems(), interChance(progressPoint(r)), Math.random);
+  return rollItem(usable(), takenItems(), interChance(progressPoint(r)), Math.random);
 }
 
 // Estoque de itens de uma loja: até `count` itens diferentes, só iniciais e intermediários.
 export function rollShopItems(r, count) {
   const taken = takenItems(), list = [];
   for (let i = 0; i < count; i++) {
-    const it = rollItem(ITEMS, taken, interChance(progressPoint(r)), Math.random);
+    const it = rollItem(usable(), taken, interChance(progressPoint(r)), Math.random);
     if (!it) break;
     taken.add(it.n); list.push(it);
   }
@@ -45,7 +48,7 @@ export function rollShopItems(r, count) {
 // Item forte de um miniboss (ou null, se o jogador já tem todos): no chão da sala, no História; direto na mochila,
 // quando o miniboss é o chefe do andar no Arcade. É a única origem dos itens fortes.
 export function rollStrongItem() {
-  const taken = takenItems(), pool = ITEMS.filter((i) => i.tier === 'forte' && !taken.has(i.n));
+  const taken = takenItems(), pool = usable().filter((i) => i.tier === 'forte' && !taken.has(i.n));
   return pool.length ? pool[rnd(pool.length)] : null;
 }
 
@@ -64,7 +67,7 @@ export function grantBossReward(plan) {
     reward.gold = bossPile(); // a Fênix do Arcade deixa só o tesouro do andar: a Pena vem do Selo
   } else if (G.mode === 'historia' || !plan || plan.includes('capitao')) {
     const taken = takenItems();
-    if (!give(ITEMS.find((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
+    if (!give(usable().find((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
   } else {
     const strong = give(rollStrongItem());
     if (plan.length > 1) reward.gold = bossPile();
