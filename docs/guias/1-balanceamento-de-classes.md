@@ -14,6 +14,7 @@ Leia antes `0-contexto-base.md` e, em `docs/regras-de-combate.md`, "Classes, sub
 | `cenarios.mjs` | as etapas da viagem: nível, itens, ponto do arco |
 | `jogador.mjs` | o jogador automático |
 | `cartas.mjs` | quanto ele acha que cada carta vale naquele momento |
+| `viagem.mjs` | a viagem inteira: mapa, loja, itens, descanso, subclasse e chefes |
 | `jogo.mjs` | carrega o jogo sem tela, com relógio próprio e sorteio repetível |
 | `referencia.json` | a régua: quanto vale a nota 50 |
 
@@ -27,6 +28,10 @@ npm run balancear -- classe barbaro
 
 ```bash
 npm run balancear -- cartas barbaro
+```
+
+```bash
+npm run balancear -- viagem historia --passos 75
 ```
 
 ```bash
@@ -54,6 +59,19 @@ Cada classe joga em duas etapas (a base no Arco 1, a subclasse no Arco 2) e em d
 A mão é sorteada a cada viagem com os pesos de raridade do jogo, para a nota valer para a classe e não para a melhor mão. Todos têm o mesmo nível, os mesmos itens e uma poção de cada.
 
 O simulador procura **a força de inimigo em que a classe vence metade das viagens**. Força ×1,5 quer dizer inimigos com 50% a mais de vida *e* de dano. É a coluna "Aguenta".
+
+## A dificuldade: a viagem inteira
+
+`viagem historia` e `viagem arcade` jogam do primeiro passo ao fim, com loja, itens fortes, poções, Selo e Pena. É por aí que se mede se o jogo está fácil ou difícil. A luta isolada engana: nela a Fênix parecia dura, com 7% a 20% de vitórias, e na viagem ela perdia quase sempre.
+
+**Alvos do autor (24/12/2026)**
+- História: passar cada arco de primeira em 50% a 65% das vezes, e nenhuma subclasse abaixo de 40%.
+- Salas comuns do Arco 2: 15% a 20% da vida por sala.
+- Arcade: a maioria das viagens acaba entre os andares 5 e 20.
+
+- `--passos` é o número de viagens por subclasse. Com 75 a margem é de ±5 no total e ±11 por subclasse: diferença menor que isso é sorte. Confirme com outra `--semente`.
+- O História com 75 leva cerca de 50 segundos. O Arcade é lento, porque uma viagem longa passa de 2.000 turnos: use `--ate 4` para olhar só o começo e deixe a medida completa em segundo plano.
+- O jogador automático limpa o mapa todo, resolve 70% dos Selos e não planeja. Uma pessoa atenta deve ir melhor do que ele.
 
 ## A nota
 
@@ -119,7 +137,7 @@ Depois, as decisões em rodada de perguntas, com recomendação.
 
 ## A referência
 
-`referencia.json` é a régua. Foi medida em 24/12/2026, com as três classes e as seis subclasses como estavam: **50 é a média delas naquele dia, não um ideal escolhido pelo autor.** Se a média estiver fácil demais, todas podem ter 50 e o jogo continuar fácil.
+`referencia.json` é a régua. Foi regravada em 24/12/2026, na Fase 7, com cada classe vestindo os itens dela e com os inimigos novos: **50 é a média das classes naquele dia, não um ideal escolhido pelo autor.** Notas anteriores a essa data não são comparáveis. Se a média estiver fácil demais, todas podem ter 50 e o jogo continuar fácil.
 
 - **Não regravar a cada ajuste.** A régua parada é o que permite comparar uma rodada com a outra.
 - Regravar só com a aprovação do autor, quando mudar algo que vale para todos: regra de combate, etapa em `cenarios.mjs`, jeito do jogador automático ou números dos inimigos. Avisar que as notas antigas deixam de ser comparáveis.
@@ -147,3 +165,4 @@ Uma linha por rodada. É a memória entre sessões.
 | 24/12/2026 | todas (medida inicial) | — | Guerreiro 47, Arqueiro 45, Mago 57, Bárbaro 42, Templário 48, Caçador 55, Patrulheiro 50, Fogo 53, Gelo 52 | nada: é a régua. Fora da faixa: Mago (forte no Arco 1) e Bárbaro (fraco em salas, 38 e 39) |
 | 24/12/2026 | Mago, Fogo e Gelo | 57, 53, 52 | 54, 52, 51 | vida inicial 26 → 24; Meditar só antes de atacar; Estilhaço, Estilhaçar, Lança Glacial, Chama Viva, Atiçar e Frio Profundo; chão em chamas queima quem atravessa |
 | 24/12/2026 | Guerreiro, Bárbaro e Templário | 48, 43, 49 | 51, 48, 51 | contra-ataque inteiro quando cercado por 2 ou mais (as três fichas); Fúria recupera 2 de vida por abate; Ação Dupla 2 → 1 MP. Salas: 43/40 → 48/45, 38/37 → 51/48, 52/50 → 56/54; chefe igual |
+| 24/12/2026 | todas (régua nova, Fase 7) | — | Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49 | nenhuma classe mudou: inimigos novos nos dois modos e cada classe com os itens dela. Notas de antes não são comparáveis |

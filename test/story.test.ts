@@ -149,7 +149,17 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   assert.deepEqual([24, 28, 40].map((f) => fenixGrowth(f, A)), [{ hp: 0, atk: 0 }, { hp: A.fenixHpPerBlock, atk: 0 }, { hp: 4 * A.fenixHpPerBlock, atk: 2 }]);
 });
 
-test('a dificuldade do História começa como o início do Arcade e termina como o fim do 2º ciclo', async () => {
+test('no Arcade os inimigos comuns nunca enfraquecem de um andar para o outro e crescem mais depois do primeiro bloco', async () => {
+  const { foeGrowth } = await load('arcade-floors.js');
+  const { CONFIG_ARCADE: A } = await load('config.js');
+  assert.deepEqual(foeGrowth(1, A), { hp: 0, atk: 0, n: 0 });
+  assert.equal(A.foes.slow, A.blockFloors); // o ritmo muda junto com o fim do primeiro bloco
+  const step = (floor: number) => { const a = foeGrowth(floor, A), b = foeGrowth(floor + 1, A); return { hp: b.hp - a.hp, atk: b.atk - a.atk, n: b.n - a.n }; };
+  for (let floor = 1; floor < 40; floor++) for (const v of Object.values(step(floor))) assert.ok(v >= 0, `andar ${floor}`);
+  assert.ok(step(6).hp > step(2).hp && step(6).atk > step(2).atk);
+});
+
+test('a dificuldade do História sobe em linha reta do primeiro ao último tier do arco, pelos números de CONFIG_STORY', async () => {
   const { storyEnemyCount, storyFoe, tierFraction } = await load('story/difficulty.js');
   const { CONFIG_STORY: S, CONFIG_MAP: C, CONFIG_DIFF } = await load('config.js');
   const { FOES } = await load('data/foes.js');
@@ -159,20 +169,20 @@ test('a dificuldade do História começa como o início do Arcade e termina como
   assert.equal(tierFraction(14, 14), 1);
   assert.equal(tierFraction(3, 0), 1);
 
-  // primeira sala: 3 inimigos, vida e dano do começo do Arcade
+  // primeira sala: 3 inimigos (5 na dupla), sem dano, movimento nem dado a mais
   assert.equal(storyEnemyCount('fight', 0, S, C), 3);
-  assert.equal(storyEnemyCount('double', 0, S, C), 6);
+  assert.equal(storyEnemyCount('double', 0, S, C), 5);
   const first = storyFoe(marujo, 0, S, CONFIG_DIFF.baseHpPct);
-  assert.equal(first.hp, Math.round(marujo.hp * (1 + CONFIG_DIFF.baseHpPct / 100)));
+  assert.equal(first.hp, Math.round((marujo.hp + S.hpAdd[0]) * (1 + CONFIG_DIFF.baseHpPct / 100)));
   assert.equal(first.atk, marujo.atk);
   assert.equal(first.die, marujo.die);
   assert.equal(first.mov, marujo.mov);
 
-  // última sala: 5 inimigos, +5 de vida, +1 de dano, +1 de movimento e um degrau de dado (D4 vira D6)
+  // última sala: 5 inimigos, a vida e o dano do fim da tabela, +1 de movimento e um degrau de dado (D4 vira D6)
   assert.equal(storyEnemyCount('fight', 1, S, C), 5);
   const last = storyFoe(marujo, 1, S, CONFIG_DIFF.baseHpPct);
-  assert.equal(last.hp, Math.round((marujo.hp + 5) * (1 + CONFIG_DIFF.baseHpPct / 100)));
-  assert.equal(last.atk, marujo.atk + 1);
+  assert.equal(last.hp, Math.round((marujo.hp + S.hpAdd[1]) * (1 + CONFIG_DIFF.baseHpPct / 100)));
+  assert.equal(last.atk, marujo.atk + S.atkAdd[1]);
   assert.equal(last.die, 6);
   assert.equal(last.mov, marujo.mov + 1);
   assert.equal(storyFoe(marujo, 0.5, S, CONFIG_DIFF.baseHpPct).mov, marujo.mov);
@@ -256,7 +266,7 @@ test('a cadência do História entrega nada, habilidade, item e equipamento a ca
   }
 });
 
-test('o Arco 2 começa onde o Arco 1 termina e sobe só vida e dano, com cinco inimigos por sala', async () => {
+test('o Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com mais vida, e sobe só vida e dano, com cinco inimigos por sala', async () => {
   const { arcConf, miniFoe, storyEnemyCount, storyFoe } = await load('story/difficulty.js');
   const { CONFIG_ARCS: A, CONFIG_DIFF, CONFIG_MAP: C, CONFIG_MINI: M, CONFIG_STORY: S } = await load('config.js');
   const { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } = await load('data/foes.js');
@@ -268,12 +278,13 @@ test('o Arco 2 começa onde o Arco 1 termina e sobe só vida e dano, com cinco i
     const a = FOES[ship], b = FOES[isle];
     assert.deepEqual([b.hp, b.atk, b.mov, b.rng, b.die, b.role, b.bounty], [a.hp, a.atk, a.mov, a.rng, a.die, a.role, a.bounty], isle);
     const end1 = storyFoe(a, 1, arc1, pct), start2 = storyFoe(b, 0, arc2, pct), end2 = storyFoe(b, 1, arc2, pct);
-    assert.deepEqual([start2.hp, start2.atk, start2.mov, start2.die], [end1.hp, end1.atk, end1.mov, end1.die], isle);
+    assert.deepEqual([start2.atk, start2.mov, start2.die], [end1.atk, end1.mov, end1.die], isle);
+    assert.ok(start2.hp > end1.hp, isle);
     assert.ok(end2.hp > start2.hp && end2.atk > start2.atk, isle);
     assert.deepEqual([end2.mov, end2.die], [start2.mov, start2.die], isle);
   }
   assert.equal(FOES.salamandra.shot, 'bolaFogo');
-  for (const f of [0, 0.5, 1]) { assert.equal(storyEnemyCount('fight', f, arc2, C), 5); assert.equal(storyEnemyCount('double', f, arc2, C), 10); }
+  for (const f of [0, 0.5, 1]) { assert.equal(storyEnemyCount('fight', f, arc2, C), 5); assert.equal(storyEnemyCount('double', f, arc2, C), 8); }
 
   // minibosses XABLAU!!: uma para cada original, com a mesma mecânica, 1 de redução e uma tabela mais forte que a da original do começo ao fim
   assert.deepEqual(XABLAU_IDS, MINI_IDS.map((id: string) => id + 'X'));

@@ -40,7 +40,7 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
   assert.equal(FOES.nayru.attacks, 2);
   // a Fênix: chefe, a única de 4 casas, com os números aprovados
   const { fenix } = FOES;
-  assert.deepEqual([fenix.boss, fenix.size, fenix.kind, fenix.hp, fenix.atk, fenix.die, fenix.red], [1, 2, 'fenix', 420, 5, 12, 1]);
+  assert.deepEqual([fenix.boss, fenix.size, fenix.kind, fenix.hp, fenix.atk, fenix.die, fenix.red], [1, 2, 'fenix', 390, 5, 12, 1]);
   assert.ok(Object.values<any>(FOES).every((foe) => foe === fenix || !foe.size));
 });
 

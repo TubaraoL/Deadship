@@ -9,10 +9,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O próximo passo é o balanceamento. Depois da fase vem o **prólogo jogável**.
+**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O balanceamento foi aplicado em 24/12/2026 e espera a avaliação do autor. Depois vêm a conferência curta e a documentação. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
-As seis cenas de subclasse no jogo (Fase 7). O último commit do autor é `f410a8c` (itens por classe). Confira o `git status` ao retomar.
+O balanceamento da Fase 7 (números do História e do Arcade, régua nova e a viagem inteira no simulador). O último commit do autor é `7658f9a` (cenas de subclasse). Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -42,9 +42,9 @@ As seis cenas de subclasse no jogo (Fase 7). O último commit do autor é `f410a
 Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", inclusive as duas ordens de trabalho (5A e 5B).
 
 ### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
-- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): começam onde o Arco 1 termina e chegam a +10 de vida e +2 de ATQ; sempre 5 por sala.
+- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +17 a +27 de vida e de +2 a +4 de ATQ; sempre 5 por sala (números da Fase 7).
 - **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
-- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 420 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
+- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 390 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
 - **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
 - **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 60 de vida por bloco e +1 de ATQ a cada dois.
 - Todos esses números saíram de simulação de duelos, não de partidas. As simulações eram roteiros temporários e não ficaram no repositório.
@@ -1425,7 +1425,7 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 - Em tela baixa (375×553, o espaço do Safari num iPhone SE), a gaveta CARTAS cobre EQUIP e ESPERAR; é preciso rolar a página a cada turno. Instalado como aplicativo, cabe. O autor preferiu só tirar o nome do topo, o que devolve 33 px mas ainda não basta; o resto fica para a fase do controle.
 - História antiga com Assassino, Bardo ou Ladino: o quarto espaço diz que abre no nível 9, mas essas classes não têm subclasse. Fica como está até elas serem abertas ou o autor pedir.
 
-**Dificuldade da viagem inteira.** O jogador automático limpa o mapa, compra e equipa o que acha. Vitórias de primeira, sem morrer no arco (15 histórias por subclasse):
+**Dificuldade da viagem inteira, antes do balanceamento.** O jogador automático limpa o mapa, compra e equipa o que acha. Vitórias de primeira, sem morrer no arco (15 histórias por subclasse):
 
 | Força dos inimigos (vida e dano) | Arco 1 | Arco 2 |
 |---|---|---|
@@ -1455,7 +1455,39 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 - **Partidas em andamento:** o item equipado que deixou de servir fica até o jogador trocar; depois de tirado não volta, e só serve para vender. Assassino, Bardo e Ladino, em viagens antigas, continuam usando tudo.
 - **Aprovados pelo autor em 24/12/2026 e já no jogo:** 11 arcos, 11 cajados e 8 armaduras (72 itens no total), com o visual no herói. A lista é a de `tools/atelie/rascunhos.json`. Cada classe tem duas armaduras em cada faixa, até a forte.
 - **Onde está:** `cls` e `ITEM_LOOK` em `data/item-list.js`; `itemFits` em `data/items.js`; as peças do herói em `HERO_GEAR` (`art/sprites.js`).
-- **Para o balanceamento:** na nota do simulador, os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater passam de 80, e quase todos os iniciais de vida ficam abaixo de 40. O simulador `npm run balancear` ainda veste as três classes com os itens antigos, que agora são do Guerreiro e do Arqueiro: antes de balancear, trocar os itens das etapas em `cenarios.mjs` e regravar a régua, com a aprovação do autor.
+- **Diferença entre itens da mesma faixa:** os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater rendem bem mais que a média, e os iniciais que só dão vida, menos. Não foi mexido no balanceamento da Fase 7.
+
+### Balanceamento (24/12/2026)
+
+Aplicado em `config.js` e `data/foes.js`, à espera da avaliação do autor. Só mudaram números de inimigos: nenhuma classe, carta ou item foi mexido.
+
+| Número | Antes | Agora |
+|---|---|---|
+| Sala dupla, nos dois modos | 2× os inimigos | 1,6× |
+| Arco 1, inimigos comuns, do começo ao fim | +0 a +5 de vida, +0 a +1 de ATQ | +2 a +9 de vida, +0 a +2 de ATQ |
+| Arco 2, inimigos comuns, do começo ao fim | +5 a +10 de vida, +1 a +2 de ATQ | +17 a +27 de vida, +2 a +4 de ATQ |
+| Fênix | 420 de vida | 390 |
+| Arcade, por andar, até o 4 | +3 de vida, +1/3 de ATQ, +1 inimigo | +2 de vida, +1/4 de ATQ, +1 inimigo a cada dois andares |
+| Arcade, por andar, do 5 em diante | o mesmo | +6 de vida, +1,5 de ATQ, +1 inimigo (até 12 por sala) |
+
+**História, passar o arco de primeira** (75 viagens por subclasse, ±11; total ±5):
+
+| | Bárbaro | Templário | Caçador | Patrulheiro | Fogo | Gelo | Total | Alvo |
+|---|---|---|---|---|---|---|---|---|
+| Arco 1 | 48% | 44% | 45% | 41% | 72% | 73% | 54% | 50% a 65%, ninguém abaixo de 40% |
+| Arco 2 | 85% | 88% | 61% | 53% | 48% | 51% | 64% | o mesmo |
+
+Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
+
+**Arcade, onde a viagem acaba** (40 viagens por subclasse): andar 1, 8%; 2 a 4, 23%; **5 a 20, 68%**; do 21 em diante, 3%. Antes, 68% acabavam até o andar 4, e quem passava dele seguia até depois do 50.
+
+**Régua:** regravada com cada classe vestindo os itens dela. Notas: Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49.
+
+**Para o autor avaliar**
+- O Guerreiro sofre no Arco 1 e sobra no Arco 2; o Mago faz o contrário. Aproximar os dois pede mexer em classe.
+- No Arcade, Bárbaro e Templário vão mais longe (mediana 12 e 9) que os outros (6 e 7).
+- A ilha do Arcade, do andar 21 em diante, passou a ser rara: só os Guerreiros chegaram lá na medida.
+- Tudo isso é do jogador automático. Uma pessoa atenta deve ir melhor.
 
 **Cenas da escolha de subclasse** (pedido do autor em 24/12/2026)
 - Uma cena curta para cada uma das seis, sem fala, de cerca de 3 segundos, depois de confirmar a escolha: o herói do jogador à direita e o poder dele à esquerda, com o nome da subclasse.

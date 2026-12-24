@@ -37,6 +37,13 @@ export function miniStrength(floor, A, M) {
 // Vale para todas as salas do andar.
 export const floorLook = (floor, A) => ((floor - 1) % A.blockFloors) / (A.blockFloors - 1);
 
+// O que os inimigos comuns ganham no andar: um ritmo nos primeiros (até A.foes.slow) e outro, mais forte, dali em diante.
+// `atk` e `n` vêm quebrados: quem usa soma o resto e arredonda para baixo.
+export function foeGrowth(floor, A) {
+  const F = A.foes, early = Math.min(floor, F.slow) - 1, late = Math.max(0, floor - F.slow), sum = ([a, b]) => early * a + late * b;
+  return { hp: Math.round(sum(F.hp)), atk: sum(F.atk), n: Math.floor(sum(F.n) + 1e-9) };
+}
+
 // Vida e dano a mais do chefe do lugar no andar: ele cresce a cada bloco, não a cada andar.
 export function bossGrowth(floor, A) {
   const done = placeBlocks(floor, A);

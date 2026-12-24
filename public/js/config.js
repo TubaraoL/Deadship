@@ -10,9 +10,9 @@ export const CONFIG_CLASSES={
  bard:{hp:32,atk:4,mov:2,mana:4,skillCost:2,stunTurns:1,bossImmune:true},                               // BALANCE  bossImmune: o Vesbend e os minibosses não dançam
  ladino:{hp:30,atk:4,mov:3,mana:3,skillCost:1,stealDmgDiv:2,stealPct:25}                                // BALANCE  stats do Ladino são placeholders
 };
-// Salas MENORES: area alvo = inimigos x CELLS_PER_ENEMY. A "sala dupla" tem o dobro de inimigos e limites maiores, pela mesma regra.
+// Salas MENORES: area alvo = inimigos x CELLS_PER_ENEMY. A "sala dupla" tem DOUBLE_MULT vezes os inimigos e limites maiores, pela mesma regra.
 export const CONFIG_MAP={CELLS_PER_ENEMY:12,MIN_W:6,MAX_W:14,MIN_H:5,MAX_H:11,                                 // BALANCE
- DOUBLE_ROOMS:1,DOUBLE_MULT:2,DOUBLE_MAX_W:20,DOUBLE_MAX_H:15,                                          // BALANCE  quantas salas duplas por mapa
+ DOUBLE_ROOMS:1,DOUBLE_MULT:1.6,DOUBLE_MAX_W:20,DOUBLE_MAX_H:15,                                          // BALANCE  quantas salas duplas por mapa
  BOSS_MIN_W:10,BOSS_MAX_W:14,BOSS_MIN_H:8,BOSS_MAX_H:11,BOSS_WEIGHT:4,                                  // BALANCE
  ENEMY_BASE:3,ENEMY_MAX:8,QUIET:{start:[6,4],shop:[8,6],rest:[8,6]},OBS_PER_CELL:[.047,.073],SPIKE_PER_CELL:[.03,.06]}; // BALANCE
 export const CONFIG_HAZARD={spikeDmg:2}; // BALANCE  dano do chão de espinhos (ignora armadura)
@@ -47,11 +47,12 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
 export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
- enemies:[3,5],hpAdd:[0,5],atkAdd:[0,1],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
+ enemies:[3,5],hpAdd:[2,9],atkAdd:[0,2],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
  bossHpAdd:20,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
-// Arco 2, a ilha: começa onde o Arco 1 termina (vida, dano, movimento e dado) e sobe só vida e dano. A quantidade de inimigos
+// Arco 2, a ilha: começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida (o herói chega com D8, subclasse e itens
+// fortes), e sobe só vida e dano. A quantidade de inimigos
 // fica no teto do Arco 1, para o turno deles não ficar longo. Só o que muda em relação a CONFIG_STORY.
-export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[5,10],atkAdd:[1,2],movFrom:0,dieUpFrom:0}};              // BALANCE
+export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[17,27],atkAdd:[2,4],movFrom:0,dieUpFrom:0}};              // BALANCE
 // Minibosses (Fase 3A). Vida e dano vão do primeiro ao último tier do arco e já são os números que aparecem no jogo
 // (não recebem o acréscimo de CONFIG_DIFF.baseHpPct). No Arcade a mesma tabela segue o bloco de andares: bloco 1 = começo,
 // bloco 2 = meio, bloco 3 = fim; depois disso crescem a cada bloco. A sala é dimensionada como se tivesse roomWeight inimigos.
@@ -81,9 +82,12 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 // Arcade por andares. O navio é vencido em blocos de blockFloors andares: nos primeiros, um miniboss é o chefe do andar;
 // no último de cada bloco vem o chefe grande, conforme bigBosses (um por bloco; o último vale para os blocos seguintes).
 // O Vesbend ganha bossHpPerBlock de vida por bloco e +1 de dano a cada bossAtkEveryBlocks blocos.
+// foes = quanto os inimigos comuns ganham por andar: até o andar `slow` e dali em diante (vida, ATQ e inimigos por sala; o ATQ e a quantidade só
+// mudam quando fecham um inteiro).
 // O lugar muda a cada placeFloors andares: 1 a 20 no navio, 21 a 40 na ilha, e segue alternando. Na ilha os chefes de andar são as
 // minibosses XABLAU!! e o chefe grande é a Fênix, que ganha fenixHpPerBlock de vida por bloco e +1 de dano a cada fenixAtkEveryBlocks blocos.
 export const CONFIG_ARCADE={blockFloors:4,placeFloors:20,bossHpPerBlock:18,bossAtkEveryBlocks:2,fenixHpPerBlock:60,fenixAtkEveryBlocks:2, // BALANCE
+ foes:{slow:4,hp:[2,6],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo
 // (CONFIG_FOES, +bountyPerBlock por bloco). pileGold = pilha no chão quando não há carta nova para cair. miniGold = pilha do

@@ -102,10 +102,10 @@ O simulador mede quanto a classe melhora com o item em relação ao espaço vazi
 - Iniciais e intermediários são medidos no meio do Arco 1, com as classes base; fortes e épicos, no começo do Arco 2, com as subclasses. `--classe` escolhe quem testa e `--etapa`, o momento.
 - **Item de uma classe só é julgado nela**, mas rode também sem `--classe`: a diferença mostra se ele é específico de verdade.
 - O jogador automático **não aproveita bem movimento** e não dá valor a dobrões. Nesses casos, diga que a nota é um piso.
-- A faixa épica só tem um item na régua (o Sabre Fantasma): ali, 50 quer dizer "tão forte quanto ele".
+- A faixa épica tem três itens na régua, um por classe, todos do Vesbend.
 - Nota fora da faixa pede outro número, não outro preço. O preço segue os pesos da tabela.
 
-**O que a medida dos itens de hoje mostrou** (24/12/2026), para calibrar os novos:
+**O que a medida dos itens mostrou** (24/12/2026, antes dos itens por classe), para calibrar os novos:
 - `healKill` rende bem mais do que o peso no preço sugere: a Machadinha de Abordagem e o Peitoral de Cortiça são os intermediários que mais ajudam, e a Espada de Coral Vivo, o forte. Vai com calma: em sala cheia ela cura muito.
 - `maxMp` rende pouco para quem não recupera mana por turno: a Pérola Turva (+2) é o intermediário mais fraco.
 - Os ganhos de todos estão em `detalhe`, no `tools/balanceamento/referencia.json`.

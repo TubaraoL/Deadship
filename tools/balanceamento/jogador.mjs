@@ -114,7 +114,7 @@ export function criaJogador(M, opcoes = {}) {
   async function sala(maxTurnos = 60) {
     const g = G(), pv0 = g.h.hp; parado = 0; let turnos = 0, sofrido = 0, antes = 0;
     // no História a Fênix não cai: a luta acaba aos 25% da vida dela
-    const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
+    const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.mode === 'historia' && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
     while (!g.over && g.es.length && !caiu() && turnos < maxTurnos) {
       const total = () => g.h.hp + g.es.reduce((a, e) => a + e.hp, 0) + g.es.length, antesDoTurno = total();
       turnos++; await turno(); if (!livre()) await espera(livre); sofrido += Math.max(0, (g.roomDmg || 0) - antes); antes = g.roomDmg || 0;

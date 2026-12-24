@@ -1,5 +1,5 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
-import { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
+import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { groundHit } from './effects.js';
@@ -46,8 +46,8 @@ export function mk(key,x,y){
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
   return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),arcConf(CONFIG_STORY,CONFIG_ARCS,G.arc),CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
- const grow=bossGrowth(cy+1,CONFIG_ARCADE); // os inimigos comuns crescem a cada andar; o Vesbend, a cada bloco
- const hp=Math.max(1,Math.round((f.hp+(b?grow.hp:cy*3+sec))*baseHp*hm)),atk=Math.max(1,f.atk+(b?grow.atk:Math.floor((cy+sec)/3))+Math.trunc(heat/D.atkHeatStep));
+ const grow=b?bossGrowth(cy+1,CONFIG_ARCADE):foeGrowth(cy+1,CONFIG_ARCADE); // os inimigos comuns crescem a cada andar; o Vesbend, a cada bloco
+ const hp=Math.max(1,Math.round((f.hp+grow.hp+(b?0:sec))*baseHp*hm)),atk=Math.max(1,f.atk+Math.floor(grow.atk+(b?0:sec/3)+1e-9)+Math.trunc(heat/D.atkHeatStep));
  return{...f,hp,max:hp,atk,x,y,bounty:(f.bounty||0)+CONFIG_LOOT.bountyPerBlock*(blockOf(cy+1,CONFIG_ARCADE)-1),stolen:0}}
 // Dificuldade dinâmica: avalia o dano sofrido na sala. Pouco/nenhum dano -> inimigos mais fortes/numerosos; muito dano -> alivia.
 export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max*100,low=h.hp/h.max*100<=D.hardHpPct;let d=0;
@@ -59,7 +59,7 @@ function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
  if(G.mode=='historia')return storyPlan(r,pick);
  if(r.t=='mini')return[r.mini];
  if(r.t=='boss')list=['capitao']; // só para viagens salvas antes dos andares: hoje o chefe do andar já vem decidido em genMap
- else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+cy+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
+ else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+foeGrowth(cy+1,CONFIG_ARCADE).n+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
  return list}
 // Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
 const isFenixRoom=r=>!!r.plan&&r.plan.includes('fenix');

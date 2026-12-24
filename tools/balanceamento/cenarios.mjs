@@ -1,11 +1,17 @@
 // Os momentos da viagem em que tudo é medido. Cada etapa diz o nível, o equipamento e o ponto do arco; as salas são as do jogo.
 // Mudar uma etapa muda a régua: as notas antigas deixam de ser comparáveis e a referência precisa ser regravada (ver o guia).
+// Cada classe veste a arma e a armadura dela, da mesma faixa e o mais parecidas possível; amuleto e bota são de todos.
+const VESTE = {
+  inicial: { warrior: ['Faca de Cozinha', 'Peitoral de Panela'], archer: ['Arco de Vime', 'Colete Remendado'], mage: ['Galho de Mangue', 'Roupão Puído'] },
+  intermediario: { warrior: ['Sabre Enferrujado', 'Cota de Escamas'], archer: ['Arco Longo de Convés', 'Casaco de Oficial'], mage: ['Cajado de Lampião', 'Túnica do Cartógrafo'] },
+  forte: { warrior: ['Cutelo do Capitão', 'Couraça de Abordagem'], archer: ['Arco de Costela', 'Capa de Névoa'], mage: ['Cajado do Trovão', 'Sobretudo do Almirante'] },
+};
 export const ETAPAS = {
   inicio: { nome: 'Começo do Arco 1', arco: 1, ponto: 0.05, nivel: 2, dado: 6, cartas: 1, itens: [] },
-  meio: { nome: 'Meio do Arco 1', arco: 1, ponto: 0.5, nivel: 6, dado: 6, cartas: 2, itens: ['Faca de Cozinha', 'Colete Remendado'] },
-  chefeNavio: { nome: 'Chefe do Arco 1', arco: 1, ponto: 1, nivel: 8, dado: 6, cartas: 2, itens: ['Sabre Enferrujado', 'Casaco de Oficial', 'Anzol da Sorte'] },
-  ilha: { nome: 'Começo do Arco 2', arco: 2, ponto: 0.15, nivel: 10, dado: 8, cartas: 3, itens: ['Sabre Enferrujado', 'Casaco de Oficial', 'Anzol da Sorte'] },
-  fim: { nome: 'Fim do Arco 2', arco: 2, ponto: 0.9, nivel: 13, dado: 8, cartas: 3, itens: ['Cutelo do Capitão', 'Capa de Névoa', 'Bússola Quebrada', 'Botas de Convés'] },
+  meio: { nome: 'Meio do Arco 1', arco: 1, ponto: 0.5, nivel: 6, dado: 6, cartas: 2, veste: 'inicial', itens: [] },
+  chefeNavio: { nome: 'Chefe do Arco 1', arco: 1, ponto: 1, nivel: 8, dado: 6, cartas: 2, veste: 'intermediario', itens: ['Anzol da Sorte'] },
+  ilha: { nome: 'Começo do Arco 2', arco: 2, ponto: 0.15, nivel: 10, dado: 8, cartas: 3, veste: 'intermediario', itens: ['Anzol da Sorte'] },
+  fim: { nome: 'Fim do Arco 2', arco: 2, ponto: 0.9, nivel: 13, dado: 8, cartas: 3, veste: 'forte', itens: ['Bússola Quebrada', 'Botas de Convés'] },
 };
 export const PROVAS = { salas: 'quatro salas comuns seguidas', chefe: 'uma miniboss' };
 export const SALAS_POR_VIAGEM = 4;
@@ -43,7 +49,7 @@ export function monta(M, id, etapa, o = {}) {
     else if (lv % 2) sobe('hp', 0, L.hp); else sobe('atk', L.dmg, 0);
   }
   if (h.sub === 'cacador') { const P = config.CONFIG_PET; h.ups.petAtk = (h.ups.petAtk || 0) + 4 * P.shareAtk; h.ups.petHp = (h.ups.petHp || 0) + Math.round(4 * L.hp * P.shareHp); } // o que o lobo herda ao chegar (petSummon)
-  const itens = [...E.itens];
+  const itens = [...(E.veste ? VESTE[E.veste][cls] : []), ...E.itens];
   for (const n of o.itens || []) { const it = Itens.ITEM_BY_NAME[n]; if (!it) throw new Error(`item desconhecido: ${n}`); const j = itens.findIndex((a) => Itens.ITEM_BY_NAME[a].sl === it.sl); if (j >= 0) itens.splice(j, 1); itens.push(n); }
   for (const n of itens) { const it = Itens.ITEM_BY_NAME[n]; if (o.semItem === it.sl) continue; Loja.app(h, it.m, 1); h.eq[it.sl] = it; }
   g.hand.skills = [h.sub ? Subs.SUBS[h.sub].main : 'skill_' + cls, ...(o.soPrincipal ? [o.soEsta].filter(Boolean) : mao(M, h, E.cartas, o.mao || []))]; while (g.hand.skills.length < 4) g.hand.skills.push(null);
