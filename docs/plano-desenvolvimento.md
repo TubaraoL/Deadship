@@ -9,7 +9,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O balanceamento foi aplicado em 24/12/2026 e espera a avaliação do autor. Depois vêm a conferência curta e a documentação. Depois da fase vem o **prólogo jogável**.
+**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O balanceamento foi aplicado e aceito pelo autor em 24/12/2026. Faltam a conferência curta e a documentação. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
 O balanceamento da Fase 7 (números do História e do Arcade, régua nova e a viagem inteira no simulador). O último commit do autor é `7658f9a` (cenas de subclasse). Confira o `git status` ao retomar.
@@ -1459,7 +1459,7 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 
 ### Balanceamento (24/12/2026)
 
-Aplicado em `config.js` e `data/foes.js`, à espera da avaliação do autor. Só mudaram números de inimigos: nenhuma classe, carta ou item foi mexido.
+Aplicado em `config.js` e `data/foes.js`. **Números aceitos pelo autor em 24/12/2026.** Só mudaram números de inimigos: nenhuma classe, carta ou item foi mexido.
 
 | Número | Antes | Agora |
 |---|---|---|
@@ -1483,7 +1483,7 @@ Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
 
 **Régua:** regravada com cada classe vestindo os itens dela. Notas: Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49.
 
-**Para o autor avaliar**
+**Pontos conhecidos, sem mudança pedida**
 - O Guerreiro sofre no Arco 1 e sobra no Arco 2; o Mago faz o contrário. Aproximar os dois pede mexer em classe.
 - No Arcade, Bárbaro e Templário vão mais longe (mediana 12 e 9) que os outros (6 e 7).
 - A ilha do Arcade, do andar 21 em diante, passou a ser rara: só os Guerreiros chegaram lá na medida.
