@@ -184,3 +184,47 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 @keyframes cutIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @keyframes cutBlink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cutTitle,#cutNext{animation:none}}
+/* Caixa de texto no estilo das cenas (Game Boy): o retrato do Capitão e o final da história. */
+.gbBox{box-sizing:border-box;background:#0b1218;border:3px solid #f4f4f4;box-shadow:inset 0 0 0 2px #0b1218,inset 0 0 0 4px #5a6a78,0 0 0 2px #000;padding:12px 14px;text-align:left}
+.gbBox p{margin:0;font:clamp(8px,2.6vw,10px)/1.9 'Press Start 2P',monospace;color:#f4f4f4}
+/* Selo da Fênix: o painel ocupa o lugar do console. Os dados são D12 desenhados em SVG e entram rolando. */
+#gb.sealOn>#gbr,#gb.sealOn>#ss{display:none}
+#seal{display:grid;gap:9px;justify-items:center;font-family:'Press Start 2P',ui-monospace,monospace;color:#f4e6c4}
+#sealTop{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;padding:0 4px;box-sizing:border-box}
+#sealInfo{text-align:left;font-size:7px;line-height:1.8;min-height:52px}
+#sealInfo b{display:block;color:#f2d230;font-size:10px;margin-bottom:3px;text-shadow:2px 2px 0 #000}
+#sealTries{display:flex;gap:5px;margin:2px 0 4px}
+#sealTries i{width:11px;height:14px;background:linear-gradient(#f2d230,#ee8a22 55%,#d93a32);clip-path:polygon(50% 0,100% 62%,78% 100%,22% 100%,0 62%)}
+#sealTries i.off{background:#2a1c12}
+#sealRing{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;border:4px solid #f2d230;box-shadow:0 0 0 2px #1a110a,inset 0 0 0 2px #7a5518,0 0 16px rgba(242,210,48,.55);background:radial-gradient(circle,#6a220e,#1c0a06);color:#ffe58a;font-size:22px;text-shadow:2px 2px 0 #000}
+#sealRing.no{animation:sealShake .35s}#sealRing.pop{animation:sealLand .3s ease-out}
+#sealRing.yes{border-color:#fff;color:#fff;box-shadow:0 0 0 2px #1a110a,0 0 26px #ffe58a}
+#sealRing.lost{border-color:#7a3a2a;color:#b88;box-shadow:0 0 0 2px #1a110a}
+#sealDice{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}
+#sealDice button{position:relative;aspect-ratio:1;min-width:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;touch-action:manipulation;filter:drop-shadow(0 3px 0 #1a110a)}
+#sealDice svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#sealDice .o{fill:#c3cbd9;stroke:#1a110a;stroke-width:6;stroke-linejoin:round}
+#sealDice .i{fill:#f7f7f7;stroke:#1a110a;stroke-width:4;stroke-linejoin:round}
+#sealDice line{stroke:#1a110a;stroke-width:4}
+#sealDice b{position:relative;font:clamp(8px,3vw,12px) 'Press Start 2P',ui-monospace,monospace;color:#12161c}
+#sealDice button.on{transform:translateY(3px);filter:drop-shadow(0 0 6px rgba(242,210,48,.95))}
+#sealDice button.on .o{fill:#c29a1c}#sealDice button.on .i{fill:#f2d230}
+#sealDice button.roll{animation:sealRoll .3s linear infinite}#sealDice button.land{animation:sealLand .26s ease-out}
+#sealDice button:disabled{opacity:1}
+#sealBottom{display:flex;align-items:center;justify-content:center;gap:12px}
+#sealBottom button{font-size:8px;padding:9px 10px}#sealBottom button:disabled{opacity:.45}
+#sealGo{background:#f2d230;color:#2a1c08;border-color:#4a3410}
+@keyframes sealShake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes sealRoll{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(90deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-6px) rotate(270deg)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes sealLand{0%{transform:scale(1.3)}100%{transform:scale(1)}}
+@media(max-width:340px){#sealRing{width:58px;height:58px;font-size:18px}}
+/* Final da história: a tela fica preta, vem a pergunta e, no fim, "Continua marujo....". */
+#fin{position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity 1s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box}
+#fin.on{opacity:1}
+#finBox{width:min(100%,430px)}#finSign{display:block;margin-top:8px;text-align:right;color:#f2d230;font:8px 'Press Start 2P',monospace;min-height:10px}
+#finOpts{display:grid;gap:8px;margin-top:12px}#finOpts button{font-size:8px;line-height:1.6;text-align:left;padding:10px;background:#0b1218;color:#f4f4f4;border:2px solid #5a6a78}
+#finOpts button:hover,#finOpts button:focus-visible{border-color:#f2d230;color:#f2d230;outline:none}
+#finLast,#finTap{margin:0;opacity:0;transition:opacity 2.4s;font-family:'Press Start 2P',monospace;text-align:center}
+#finLast{font-size:clamp(10px,3.4vw,14px);color:#f4f4f4}#finTap{font-size:7px;color:#8fb0b0;transition-duration:1s}
+#finLast.on,#finTap.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#sealRing.no,#sealRing.pop,#sealDice button.roll,#sealDice button.land{animation:none}#fin,#finLast,#finTap{transition:none}}

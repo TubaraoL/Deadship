@@ -1288,5 +1288,36 @@
       "..k.............",
       "................"
     ]
+  },
+  "itemt13": {
+    "tipo": "item",
+    "nome": "Pena da Fênix",
+    "icone": "🪶",
+    "slot": "t",
+    "faixa": "epico",
+    "efeitos": {
+      "revive": 30
+    },
+    "preco": 90,
+    "nota": "Só vem do Selo da Fênix rompido na primeira vez. Revive o herói uma vez com 30% da vida; recarrega no descanso ou num andar novo. Não é vendida.",
+    "atualizadoEm": "2026-12-23T21:00:00.000Z",
+    "linhas": [
+      "................",
+      "...........kk...",
+      ".........kkyyk..",
+      ".......kkyyoyk..",
+      "......kyyoowok..",
+      ".....kyooworrk..",
+      "....kyoowrrork..",
+      "....kyowrroork..",
+      "...kyowrrooyk...",
+      "...kowrrooyk....",
+      "..kkwroooyk.....",
+      "..kwkrooyk......",
+      ".kwk.kkkk.......",
+      ".kk.............",
+      "................",
+      "................"
+    ]
   }
 }

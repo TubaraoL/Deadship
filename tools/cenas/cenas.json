@@ -21,67 +21,67 @@
     "id": "vesbend-1",
     "nome": "Entrada do Vesbend, quadro 1",
     "nota": "A cabine do capitão no escuro, com a janela de popa aberta para a lua. O Vesbend é só uma silhueta de olhos acesos.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "vesbend-2",
     "nome": "Entrada do Vesbend, quadro 2",
     "nota": "As chamas fantasmas acendem dos dois lados e o capitão aparece em cores.",
-    "quadros": "22 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 10. A linha branca marca onde começa a caixa de texto."
+    "quadros": "22 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 10. Embaixo fica a caixa de texto."
   },
   {
     "id": "abertura-1",
     "nome": "Abertura do História, quadro 1",
     "nota": "A visão: o navio fantasma no mar, de noite, entre a névoa.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "abertura-2",
     "nome": "Abertura do História, quadro 2",
     "nota": "O pirata chamando o nome do jogador: o Vesbend em silhueta, na névoa, com os olhos acesos.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "abertura-3",
     "nome": "Abertura do História, quadro 3",
     "nota": "O despertar: a vila ao amanhecer, com o herói em primeiro plano.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "abertura-4",
     "nome": "Abertura do História, quadro 4",
     "nota": "A maga da vila, junto à fogueira, falando do navio visto perto do porto.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "abertura-5",
     "nome": "Abertura do História, quadro 5",
     "nota": "O porto: o herói e os amigos no cais, diante do navio fantasma atracado.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "ilha-1",
     "nome": "Transição para a ilha, quadro 1: o portal",
     "nota": "O Vesbend, derrotado, é puxado para dentro de um portal, e a cabine fica vazia.",
-    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. A linha branca marca onde começa a caixa de texto."
+    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. Embaixo fica a caixa de texto."
   },
   {
     "id": "ilha-2",
     "nome": "Transição para a ilha, quadro 2: a ilha",
     "nota": "O navio, sem capitão, encalha na praia de uma ilha coberta de mata, ao amanhecer.",
-    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. A linha branca marca onde começa a caixa de texto."
+    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. Embaixo fica a caixa de texto."
   },
   {
     "id": "ilha-3",
     "nome": "Transição para a ilha, quadro 3: o desembarque",
     "nota": "O herói na areia, com o navio encalhado atrás e a mata verde à frente.",
-    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. A linha branca marca onde começa a caixa de texto."
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
   },
   {
     "id": "ilha-4",
     "nome": "Transição para a ilha, quadro 4: o fogo na mata",
     "nota": "A mata escura. Um clarão acende ao fundo, cresce e se abre como duas asas de fogo atrás das árvores.",
-    "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. A linha branca marca onde começa a caixa de texto."
+    "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. Embaixo fica a caixa de texto."
   },
   {
     "id": "entrada-midna-xablau",
@@ -100,5 +100,29 @@
     "nome": "Entrada na sala da Luna XABLAU!!",
     "nota": "A clareira de pedra rachada: os olhos acendem e a lava sobe pelas frestas em volta da Luna.",
     "quadros": "26 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 14."
+  },
+  {
+    "id": "fenix-1",
+    "nome": "Fênix: a Feiticeira",
+    "nota": "O santuário em chamas. A Feiticeira Minsay espera entre as colunas, com o orbe de fogo nas mãos.",
+    "quadros": "12 quadros de 160×120, 100 ms cada; repete enquanto o texto está na tela. Embaixo fica a caixa de texto."
+  },
+  {
+    "id": "fenix-2",
+    "nome": "Fênix: a transformação",
+    "nota": "Uma coluna de fogo engole a Feiticeira, abre-se em asas e dela sai a Fênix.",
+    "quadros": "44 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 32. Embaixo fica a caixa de texto."
+  },
+  {
+    "id": "selo-rompido",
+    "nome": "Fênix: o selo rompido",
+    "nota": "O anel do selo racha e se desfaz em faíscas. Uma pena se solta da Fênix e cai aos pés do herói.",
+    "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. Embaixo fica a caixa de texto."
+  },
+  {
+    "id": "selo-resiste",
+    "nome": "Fênix: o selo resiste",
+    "nota": "O anel do selo arde mais forte. Uma pena se solta da Fênix, pega fogo no ar e vira cinza antes de tocar o chão.",
+    "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. Embaixo fica a caixa de texto."
   }
 ]

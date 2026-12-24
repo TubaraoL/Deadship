@@ -1,0 +1,45 @@
+// A luta da Fênix fora dos turnos: o Selo (quando ela chega à metade da vida) e o final da história (aos 25%, no História).
+// Os turnos dela (voo, pouso, Bicada e Labareda) ficam em ai.js.
+import { CONFIG_FENIX, CONFIG_SEAL } from './config.js';
+import { ITEM_BY_NAME, PENA } from './data/items.js';
+import { H, W, hazardHit } from './map.js';
+import { fl, fx } from './render.js';
+import { playCutscene } from './screens/cutscene.js';
+import { toast } from './screens/deck.js';
+import { openFinale } from './screens/finale.js';
+import { R } from './screens/hud.js';
+import { openSealPanel } from './screens/seal.js';
+import { G, L, free } from './state.js';
+import { covers, mid } from './util.js';
+
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+// Tira o herói de dentro das casas da Fênix: ele vai para a casa livre mais próxima em volta dela.
+export function ejectHero(e,text){const h=G.h,seen=new Set([h.x+','+h.y]),q=[[h.x,h.y]];
+ while(q.length){const[x,y]=q.shift();for(const s of D4){const nx=x+s[0],ny=y+s[1],k=nx+','+ny;if(seen.has(k)||nx<0||ny<0||nx>=W||ny>=H)continue;seen.add(k);
+  if(free(nx,ny)){h.x=nx;h.y=ny;if(text)fl(h,text,'#ffd27a',200);hazardHit(h);return true}
+  if(covers(e,nx,ny))q.push([nx,ny])}}
+ return false}
+const hasPena=()=>[...G.inv,...Object.values(G.h.eq)].some(it=>it&&it.n==PENA);
+
+// Chamado sempre que o controle volta ao jogador (fim de um ataque, de uma carta e da fase inimiga). Abre o Selo ou o final da
+// história quando é a hora; devolve true se abriu algo (quem chamou não devolve o turno: o Selo e o final cuidam disso).
+export function fenixGate(){if(!G||G.over)return false;if(G.seal)return true;const e=G.es.find(x=>x.kind=='fenix');if(!e)return false;
+ const S=CONFIG_SEAL,half=e.max*S.at/100;
+ if(e.hp>half)e.sealArmed=true; // voltou a ficar acima da metade (depois de um selo que resistiu): o enigma pode voltar
+ if(e.sealArmed!==false&&e.hp<=half&&(e.seals||0)<S.max){openSeal(e);return true}
+ if(G.mode=='historia'&&e.hp<=e.max*CONFIG_FENIX.endPct/100){openFinale();return true}
+ return false}
+
+// O Selo: ela vai para o centro da sala (se estava no ar, o pouso é cancelado) e o console dá lugar ao enigma.
+function openSeal(e){const first=!(e.seals>0),z=e.size||1;e.seals=(e.seals||0)+1;e.sealArmed=false;G.turn='s';G.skillPreview=false;
+ e.area=null;e.under=false;e.air=false;e.sinceLand=0;e.x=e.vx=Math.floor((W-z)/2);e.y=e.vy=Math.floor((H-z)/2);
+ if(covers(e,G.h.x,G.h.y))ejectHero(e); // herói no centro: só é afastado, sem dano
+ G.seal={state:'open'};L('O Selo da Fênix se fecha em volta dela.');R();
+ openSealPanel(first,state=>{if(G.seal)G.seal.state=state},broken=>closeSeal(e,first,broken))}
+function closeSeal(e,first,broken){if(!G||G.over)return;G.seal=null;const S=CONFIG_SEAL;
+ if(broken){const v=Math.round(e.max*S.hitPct/100);e.hp=Math.max(1,e.hp-v);fl(e,'-'+v,'#ffe45a');fx({k:'cardpop',x:mid(e,'x'),y:mid(e,'y'),d:700});L(`Selo rompido! ${e.n} perde ${v} de vida.`)}
+ else{const v=Math.round((e.max-e.hp)*S.healPct/100);e.hp+=v;fl(e,'+'+v,'#5aff7a');L(`O selo resistiu: ${e.n} recupera ${v} de vida.`)}
+ // A Pena só vem do primeiro Selo da luta, rompido; errando esse, ela queima.
+ if(first&&broken&&!hasPena()){G.inv.push(ITEM_BY_NAME[PENA]);toast('🪶 Pena da Fênix','Amuleto épico: renasce uma vez com 30% da vida. Está na mochila: equipe pelo botão EQUIP.');L('Item obtido: Pena da Fênix (na mochila).')}
+ const resume=()=>{if(!G||G.over)return;if(fenixGate())return;G.turn='p';R()};
+ R();if(first)playCutscene(broken?'selo-rompido':'selo-resiste',resume);else resume()}

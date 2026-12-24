@@ -8,6 +8,12 @@ import { fl, fx } from './render.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
 import { G, L, atkNow, free } from './state.js';
+import { covers, toward } from './util.js';
+
+// Casas em volta de um alvo para onde o Assassino pode se teleportar: primeiro a de trás, depois as outras.
+function around(e,dx,dy){const z=e.size||1;if(z==1)return[[e.x+dx,e.y+dy],[e.x,e.y-1],[e.x,e.y+1],[e.x-1,e.y],[e.x+1,e.y]];
+ const cells=[],far=c=>(c[0]-G.h.x)*dx+(c[1]-G.h.y)*dy;for(let i=0;i<z;i++)cells.push([e.x+i,e.y-1],[e.x+i,e.y+z],[e.x-1,e.y+i],[e.x+z,e.y+i]);
+ return cells.sort((a,b)=>far(b)-far(a))}
 
 const SKILLS={
  warrior(c,cf){G.h.mp-=c.skillCost;G.prov={armor:cf.provArmor,t:cf.provTurns};G.armorTmp=cf.provArmor; // provocados, os inimigos atacam com desvantagem; a armadura (G.armorTmp) zera no fim da fase inimiga
@@ -16,14 +22,14 @@ const SKILLS={
   G.h.mp-=c.skillCost;skillHit(e,Math.max(1,Math.ceil(atkNow()*cf.iceMult)),c.skill,true);
   if(G.es.includes(e)){e.slow={pct:cf.slowPct,turns:cf.slowTurns};e.mvCarry=0;fl(e,'LENTO','#9fe8ff');L(`${e.n} ficou lento (${cf.slowPct}% por ${cf.slowTurns} turnos).`)}return true},
  archer(c,cf){const e=rangedTarget(cf.skillRange);if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
-  const dx=Math.sign(e.x-G.h.x),dy=Math.sign(e.y-G.h.y);G.h.mp-=c.skillCost;skillHit(e,Math.max(1,Math.ceil(atkNow()*cf.pushMult)),c.skill,true);
-  if(G.es.includes(e)&&slideUnit(e,dx,dy,cf.pushDist)){fl(e,'EMPURRÃO','#ffe0a0');hazardHit(e)}
+  const[dx,dy]=toward(G.h,e);G.h.mp-=c.skillCost;skillHit(e,Math.max(1,Math.ceil(atkNow()*cf.pushMult)),c.skill,true);
+  if(G.es.includes(e)&&!(e.size>1)&&slideUnit(e,dx,dy,cf.pushDist)){fl(e,'EMPURRÃO','#ffe0a0');hazardHit(e)}
   if(slideUnit(G.h,-dx,-dy,cf.recoilDist)){fl(G.h,'RECUO','#ffe0a0');hazardHit(G.h)} // o recuo acontece mesmo se o alvo morrer
   return true},
  assassin(c,cf){const e=rangedTarget(cf.tpRange);if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
-  const dx=Math.sign(e.x-G.h.x),dy=Math.sign(e.y-G.h.y),opts=[[e.x+dx,e.y+dy],[e.x,e.y-1],[e.x,e.y+1],[e.x-1,e.y],[e.x+1,e.y]];
+  const[dx,dy]=toward(G.h,e),opts=around(e,dx,dy);
   const cell=opts.find(o=>(o[0]!=G.h.x||o[1]!=G.h.y)&&free(o[0],o[1]));if(!cell){L(`${c.skill}: sem espaço livre ao redor do alvo.`);return false}
-  G.h.mp-=c.skillCost;fx({k:'poof',x:G.h.x,y:G.h.y,d:320});G.h.x=G.h.vx=cell[0];G.h.y=G.h.vy=cell[1];G.face=[Math.sign(e.x-cell[0]),Math.sign(e.y-cell[1])];fx({k:'poof',x:cell[0],y:cell[1],d:320});
+  G.h.mp-=c.skillCost;fx({k:'poof',x:G.h.x,y:G.h.y,d:320});G.h.x=G.h.vx=cell[0];G.h.y=G.h.vy=cell[1];G.face=toward({x:cell[0],y:cell[1]},e);fx({k:'poof',x:cell[0],y:cell[1],d:320});
   skillHit(e,Math.max(1,Math.ceil(atkNow()*cf.backMult)),c.skill,false);
   if(!G.es.includes(e)){const back=Math.ceil(c.skillCost*cf.manaBackPct/100);G.h.mp=Math.min(G.h.maxMp,G.h.mp+back);L(`Abate! Devolve ${back} MP.`);fl(G.h,'+'+back+' MP','#7fd8ff')} // arredonda para cima
   hazardHit(G.h);
@@ -46,7 +52,7 @@ const CARD_FX={
  acao_dupla(c){G.h.mp-=c.cost;G.attacksLeft=(G.attacksLeft||0)+1;fl(G.h,'+1 ATQ','#ffe45a');L('Ação Dupla: +1 ataque neste turno.');return true}
 };
 export const cardCost=id=>{const c=CARDS[id];return c.cls?CLASSES[c.cls].skillCost:c.cost};
-function adjTarget(){const l=foesAdj();if(!l.length)return null;return l.find(e=>e.x==G.h.x+G.face[0]&&e.y==G.h.y+G.face[1])||l.sort((a,b)=>a.hp-b.hp)[0]}
+function adjTarget(){const l=foesAdj();if(!l.length)return null;return l.find(e=>covers(e,G.h.x+G.face[0],G.h.y+G.face[1]))||l.sort((a,b)=>a.hp-b.hp)[0]}
 function selCard(){const id=G.hand.skills[G.cardSel==null?0:G.cardSel]||G.hand.skills[0];return CARDS[id]}
 export function previewCells(){const c=selCard();if(c.cls)return skillCells();if(c.kind=='adj'){const s=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])s.add((G.h.x+dx)+','+(G.h.y+dy));return s}return new Set([G.h.x+','+G.h.y])}
 export function previewTarget(){const c=selCard();if(c.cls)return skillTarget();return c.kind=='adj'?adjTarget():null}

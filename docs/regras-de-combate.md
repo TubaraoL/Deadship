@@ -102,15 +102,27 @@ As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de da
 
 | Miniboss | Vida e ATQ, do começo ao fim do arco | Ataque em área |
 |---|---|---|
-| Midna XABLAU!! | 104 a 144 · 7 a 8 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
-| Nayru XABLAU!! | 80 a 110 · 6 a 7 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
-| Luna XABLAU!! | 86 a 118 · 7 a 8 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
+| Midna XABLAU!! | 150 a 200 · 6 a 7 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
+| Nayru XABLAU!! | 120 a 165 · 5 a 6 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
+| Luna XABLAU!! | 130 a 175 · 6 a 7 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
 
 - As casas ficam marcadas com listras um turno antes e **não seguem o herói**: dois passos sempre bastam para sair.
 - O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
 - A Midna e a Nayru usam o golpe no 2º turno da luta e depois a cada 4. O da Luna vem a cada mergulho.
 - É um golpe no chão: acontece mesmo com o herói invisível. A invisibilidade só impede que uma área nova seja marcada.
 - Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Canhoneiro. O Arco 2 começa com os números do fim do Arco 1 e sobe só vida e dano; são sempre 5 por sala (10 na dupla).
+
+### A Fênix (chefe do Arco 2)
+
+Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 420 de vida, ATQ 5, dado D12 e 1 de redução de dano. Luta sozinha, numa sala de 12×10 sem espinhos.
+
+- **As 4 casas:** qualquer uma vale como alvo, e ela alcança quem estiver encostado em qualquer uma. Não pode ser empurrada (a Flecha Empurrão causa o dano, sem o empurrão). O Assassino se teleporta para uma casa em volta dela.
+- **Ela não anda: voa.** Voa sempre que o herói está fora do alcance no turno dela e, de qualquer forma, a cada 4 turnos. Ao levantar, sai do tabuleiro por um turno e ninguém a atinge. A sombra do pouso fica marcada cobrindo a casa em que o herói estava. No turno seguinte ela pousa ali: quem ficou toma ATQ × 3 como skill e é arremessado para a casa livre mais próxima.
+- **Bicada:** ataque básico, com contra-ataque normal.
+- **Labareda:** uma a cada 2 Bicadas. Acerta sempre e não recebe contra-ataque. Causa metade do ATQ no contato e deixa o herói **queimando**: 3 de vida por rodada, por 3 rodadas, no fim da fase inimiga. A armadura não reduz (o escudo absorve) e a queimadura não acumula: uma Labareda nova só renova as 3 rodadas.
+- **Selo da Fênix:** quando ela chega à metade da vida, vai para o centro da sala e o console dá lugar ao enigma: seis dados de doze faces e um número. São três tentativas, sem relógio. Selo rompido: ela perde 5% da vida. Selo que resiste: ela recupera 25% do dano já sofrido, e o enigma volta se a vida cair de novo à metade (no máximo três por luta).
+- **Pena da Fênix:** só é entregue a quem rompe o primeiro Selo da luta. É um amuleto épico: equipado, faz o herói renascer uma vez com 30% da vida em vez de cair, e recarrega no descanso ou num andar novo.
+- **No História ela não cai:** aos 25% da vida a tela fica preta e começa o final da história.
 
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.

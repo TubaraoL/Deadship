@@ -28,7 +28,8 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
     if (card.t === 'equip') assert.ok(card.mods && card.pro && card.con, id);
   }
   for (const [id, foe] of Object.entries<any>(FOES)) {
-    for (const key of ['hp', 'atk', 'mov', 'rng']) assert.ok(foe[key] > 0, `${id}.${key}`);
+    for (const key of ['hp', 'atk', 'rng']) assert.ok(foe[key] > 0, `${id}.${key}`);
+    assert.ok(id === 'fenix' ? foe.mov === 0 : foe.mov > 0, `${id}.mov`); // a Fênix não anda: voa
     assert.ok(DICE.includes(foe.die), `${id}.die`);
     assert.ok(['tank', 'flank', 'ranged'].includes(foe.role), `${id}.role`);
   }
@@ -36,14 +37,20 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
   // dados da Fase 3C: comuns D4 ou D6, minibosses D8 e o Vesbend D12; a Nayru ataca duas vezes
   assert.deepEqual(['marujo', 'canh', 'craca', 'midna', 'nayru', 'luna', 'capitao'].map((id) => FOES[id].die), [4, 4, 6, 8, 8, 8, 12]);
   assert.equal(FOES.nayru.attacks, 2);
+  // a Fênix: chefe, a única de 4 casas, com os números aprovados
+  const { fenix } = FOES;
+  assert.deepEqual([fenix.boss, fenix.size, fenix.kind, fenix.hp, fenix.atk, fenix.die, fenix.red], [1, 2, 'fenix', 420, 5, 12, 1]);
+  assert.ok(Object.values<any>(FOES).every((foe) => foe === fenix || !foe.size));
 });
 
 test('todo sprite é quadrado e só usa letras da paleta', async () => {
   const { P, SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET, HERO_WEAPONS } = await load('art/sprites.js');
   const sprites: Record<string, string[]> = { ...SP, HERO_BODY, HERO_BOOTS, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_AMULET };
   for (const [name, rows] of Object.entries<string[]>(HERO_WEAPONS)) sprites[`HERO_WEAPONS.${name}`] = rows;
-  const size = 16;
+  // Todos em 16×16, menos a Fênix: ela é em 32×32 porque ocupa 4 casas do tabuleiro.
+  const BIG: Record<string, number> = { fenix: 32 };
   for (const [name, rows] of Object.entries(sprites)) {
+    const size = BIG[name] || 16;
     assert.equal(rows.length, size, `${name}: linhas`);
     for (const row of rows) {
       assert.equal(row.length, size, `${name}: largura`);
@@ -79,6 +86,6 @@ test('os itens seguem as regras de faixa e todos têm ícone', async () => {
   }
   assert.equal(Object.keys(ITEM_BY_NAME).length, ITEMS.length, 'nomes repetidos');
   const count = (tier: string, slot?: string) => ITEMS.filter((i: any) => i.tier === tier && (!slot || i.sl === slot)).length;
-  assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 1]);
+  assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 2]); // o Sabre do Vesbend e a Pena da Fênix
   for (const slot of ['w', 'a', 't', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
 });

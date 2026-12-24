@@ -535,6 +535,96 @@ SP.arvoreF3b=[
  "rroykkkkkkkyyorr",
  ".kkkkkRkkkRkkkk."
 ];
+// Fase 5B (aprovados em 23/12/2026, ainda sem uso no jogo): a Feiticeira Minsay, antes de virar a Fênix, a Pena da Fênix e o retrato do Capitão.
+SP.minsay=[
+ "...r...oo...r...",
+ "..kok.kyyk.kok..",
+ "..kyokkyykkoyk..",
+ "..kwwwwwwwwwwk..",
+ ".kwwsssssssswwk.",
+ ".kwlsyksskyslwk.",
+ ".kwlsssssssslwk.",
+ ".kwlsssrrssslwk.",
+ "kwwlkkkkkkkklwwk",
+ "kwlkPpoyyopPklwk",
+ "kwlkPoywwyoPklwk",
+ ".klkPpoyyopPklk.",
+ ".kkkPPpoopPPkkk.",
+ "..kPPPPppPPPPk..",
+ ".kPPyPPPPPPyPPk.",
+ ".kkkkkkkkkkkkkk."
+];
+SP.pena=[
+ "................",
+ "...........kk...",
+ ".........kkyyk..",
+ ".......kkyyoyk..",
+ "......kyyoowok..",
+ ".....kyooworrk..",
+ "....kyoowrrork..",
+ "....kyowrroork..",
+ "...kyowrrooyk...",
+ "...kowrrooyk....",
+ "..kkwroooyk.....",
+ "..kwkrooyk......",
+ ".kwk.kkkk.......",
+ ".kk.............",
+ "................",
+ "................"
+];
+SP.retrato=[
+ "................",
+ ".kkkkkkkkkkkkkk.",
+ ".kyyyyyyyyyyyYk.",
+ ".kyDDDDDDDDDDYk.",
+ ".kyDDkddddkDDYk.",
+ ".kyDkyyyyyykDYk.",
+ ".kyDDkwwwwkDDYk.",
+ ".kyDDkcwwckDDYk.",
+ ".kyDDkwkkwkDDYk.",
+ ".kyDkrrwwrrkDYk.",
+ ".kyDkrryyrrkDYk.",
+ ".kyYYYYYYYYYYYk.",
+ ".kkkkkkkkkkkkkk.",
+ "...knk....knk...",
+ "..knk......knk..",
+ "..kkk......kkk.."
+];
+// A Fênix (aprovada em 23/12/2026, ainda sem uso): a única em 32×32, porque ocupa 4 casas do tabuleiro.
+SP.fenix=[
+ "...kyk..........kkrk......kyk...",
+ "..kyoyk........krkork....kyoyk..",
+ "..kyoyk.......kroryok....kyoyk..",
+ ".kyooyk......koyyoyok....kyooyk.",
+ ".kyoroyk....koyyyyork...kyoroyk.",
+ "kyooroyk...kkyckyyok....kyorooyk",
+ "kyorRooyk.kooyyyyyok...kyooRroyk",
+ "yoorRrooykkokoyyyok...kyoorRrooy",
+ "yorrRrrooykkkoyyyok..kyoorrRrroy",
+ "yorrRrrrooykkkoyyokkkyoorrrRrroy",
+ "yyorRrrRrrooykoyyokyoorrRrrRroyy",
+ "kyorrRrrRrrrooyyyyoorrrRrrRrroyk",
+ "ykyorRrrRrrrRroyyorRrrrRrrRroyky",
+ "yykyorRrrRrrRrrwwrrRrrRrrRroykyy",
+ "kyykyorRrrRrrrrwwrrrrRrrRroykyyk",
+ ".kyykyorRrrRrrrwwrrrRrrRroykyyk.",
+ "..kyykyoorrRrrrwwrrrRrrooykyyk..",
+ "...kyykyyoorrrrwwrrrrooyykyyk...",
+ "....kkyykyyoorryyrrooyykyykk....",
+ "......kkyykyyooyyooyykyykk......",
+ "........kk.kkroyyorkk.kk........",
+ "..........kkrooyyoorkk..........",
+ ".........krkrooyyoorkrk.........",
+ "........krokkroyyorkkork........",
+ ".......kroykkroyyorkkyork.......",
+ ".......kroyk.kroork.kyork.......",
+ "......krooyk.kroork.kyoork......",
+ "......kroyyk.kryyrk.kyyork......",
+ ".....kroyyk...kook...kyyork.....",
+ ".....kryyk....kyyk....kyyrk.....",
+ "......kyk......kk......kyk......",
+ ".......k................k......."
+];
 // Minibosses "xablau" do Arco 2 (aprovadas em 22/12/2026): as mesmas três, tomadas pelo fogo.
 SP.midnaX=[
  "..r...o..o...r..",

@@ -26,6 +26,7 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
  midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}, // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala
  // A ilha (Arco 2): os comuns têm o comportamento dos do navio; as minibosses XABLAU!! ganham redução de dano (red).
  diabrete:{mov:2,die:4,bounty:1,role:'flank'},casca:{mov:1,die:6,bounty:1,role:'tank'},salamandra:{mov:1,die:4,bounty:2,role:'ranged'},
+ fenix:{mov:0,die:12,bounty:8,role:'tank',red:1}, // a Fênix não anda: voa (ver CONFIG_FENIX)
  midnaX:{mov:2,die:8,bounty:5,role:'tank',red:1},nayruX:{mov:4,die:8,bounty:5,role:'flank',attacks:2,red:1},lunaX:{mov:2,die:8,bounty:5,role:'tank',red:1}}; // BALANCE
 // Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
@@ -44,13 +45,24 @@ export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[5,10],atkAdd:[1,2],movFrom:0,d
 // A Nayru ataca duas vezes por turno (attacks, em CONFIG_FOES).
 export const CONFIG_MINI={midna:{hp:[40,64],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[24,40],atk:[2,3]},luna:{hp:[32,52],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
  // Arco 2. Bem acima do fim do Arco 1: lá o herói já tem D8, dois ataques por turno e o item épico, e com a tabela antiga a luta acabava
- // em dois ou três turnos, antes do golpe em área. Valores tirados da simulação de duelos; a confirmar jogando.
- midnaX:{hp:[104,144],atk:[7,8]},nayruX:{hp:[80,110],atk:[6,7]},lunaX:{hp:[86,118],atk:[7,8]},                 // BALANCE
+ // em dois ou três turnos, antes do golpe em área. Em 23/12/2026 ganharam mais vida e 1 a menos de ataque, para a luta durar
+ // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Valores tirados da simulação de duelos; a confirmar jogando.
+ midnaX:{hp:[150,200],atk:[6,7]},nayruX:{hp:[120,165],atk:[5,6]},lunaX:{hp:[130,175],atk:[6,7]},                 // BALANCE
  arcadeFullBlock:2,hpPerBlock:12,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
 // Ataques em área das minibosses XABLAU!! (ver areas.js). A Midna e a Nayru usam o delas no turno `first` da luta e depois a cada
 // `every` turnos, no lugar do ataque normal (o da Luna vem a cada mergulho, no ritmo de burrowEvery); mult = dano de skill, ATQ × mult;
 // side = quantas casas a área vai para cada lado do herói; tidePush = quantas casas a Maré arrasta.
 export const CONFIG_XABLAU={first:2,every:4,mult:3,side:1,tidePush:2}; // BALANCE
+// A Fênix (Fase 5B): ocupa 4 casas e não anda. flyEvery = de quantos em quantos turnos ela levanta voo mesmo com o herói ao alcance
+// (fora do alcance, voa na hora); landMult = dano do pouso em quem ficou na sombra (ATQ × landMult, como skill);
+// flameEvery = uma Labareda a cada tantas Bicadas; a Labareda causa ATQ ÷ flameDiv no contato e deixa o herói queimando:
+// burn de vida por rodada, por burnRounds rodadas, sem redução de armadura e sem acumular;
+// endPct = % da vida dela em que a luta do História termina (lá ela não cai); room = tamanho da sala dela.
+export const CONFIG_FENIX={flyEvery:4,landMult:3,flameEvery:2,flameDiv:2,burn:3,burnRounds:3,endPct:25,room:[12,10]}; // BALANCE
+// Selo da Fênix (Fase 5B, ver seal.js): die = o dado do enigma (D12, o dado da Fênix, seja qual for o do herói); dice = quantos dados aparecem; tries = tentativas por enigma; pick = de quantos dados a
+// resposta sorteada é feita, no mínimo e no máximo; at = % da vida da Fênix em que o enigma aparece; hitPct = % da vida que ela
+// perde quando o selo é rompido; healPct = % do dano já sofrido que ela recupera quando o selo resiste; max = enigmas por luta.
+export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPct:25,max:3}; // BALANCE
 // Arcade por andares. O navio é vencido em blocos de blockFloors andares: nos primeiros, um miniboss é o chefe do andar;
 // no último de cada bloco vem o chefe grande, conforme bigBosses (um por bloco; o último vale para os blocos seguintes).
 // O Vesbend ganha bossHpPerBlock de vida por bloco e +1 de dano a cada bossAtkEveryBlocks blocos.

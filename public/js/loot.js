@@ -2,7 +2,7 @@
 import { itemIconHTML } from './art/canvas.js';
 import { blockOf } from './arcade-floors.js';
 import { CONFIG_ARCADE, CONFIG_LOOT } from './config.js';
-import { ITEMS, ITEM_BY_NAME, mdesc } from './data/items.js';
+import { ITEMS, ITEM_BY_NAME, PENA, mdesc } from './data/items.js';
 import { G, secOf } from './state.js';
 import { tierFraction } from './story/difficulty.js';
 import { interChance, rollItem } from './story/loot.js';
@@ -62,7 +62,7 @@ export function grantBossReward(plan) {
   const give = (it) => { if (it) { G.inv.push(it); reward.item = it.n; } return it; };
   if (G.mode === 'historia' || !plan || plan.includes('capitao')) {
     const taken = takenItems();
-    if (!give(ITEMS.find((i) => i.tier === 'epico' && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
+    if (!give(ITEMS.find((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
   } else {
     const strong = give(rollStrongItem());
     if (plan.length > 1) reward.gold = bossPile();

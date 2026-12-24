@@ -12,6 +12,7 @@ import { SAVE_LOST, clearRun, savedRun, setSaveNotice } from './save.js';
 import { nickConfirmed, showNickPrompt } from './screens/nick.js';
 import { setTitleMode, showTitle } from './screens/title.js';
 import { storyArcDone } from './story/run.js';
+import { covers } from './util.js';
 
 export let G=null;
 export let M={best:0};
@@ -25,7 +26,9 @@ export const placeText=()=>PLACE_TEXT[placeOf()]||PLACE_TEXT[1]; // nomes e fala
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
 export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
 export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r&&r.o&&r.o.x==x&&r.o.y==y?r.o:null};
-const at=(x,y)=>[G.h,...G.es].find(u=>u.x==x&&u.y==y);
+const at=(x,y)=>[G.h,...G.es].find(u=>covers(u,x,y));
+// Inimigo que ocupa a casa (a Fênix ocupa quatro).
+export const foeAt=(x,y)=>G.es.find(u=>covers(u,x,y));
 export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!objAt(x,y)&&!(G.es.length&&G.doors.some(d=>d.x==x&&d.y==y));
 export const ex=()=>!G.es.length&&!G.modal;
 // Minibosses do mapa atual: quantos existem e quantos já caíram. A porta trancada (sala com `lock`) abre quando todos caem.
@@ -42,7 +45,7 @@ export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h
 export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];
 while(q.length){const[x,y,d]=q.shift();if(d>=lim)continue;
 for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}}}return r}
-export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,cardLeft:CONFIG_COMBAT.cardsPerTurn,dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],runId:makeRunId()}}
+export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,cardLeft:CONFIG_COMBAT.cardsPerTurn,dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null],equips:[null,null]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],penaSpent:false,burn:0,seal:null,runId:makeRunId()}}
 export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);setTitleMode(null);G=freshState(CLASSES[classId]?classId:'warrior');genMap();enter(G.cur,'w')}
 // Continuar: restaura a viagem e entra de novo na sala salva, pelo mesmo lado. Sala ainda não limpa: os inimigos nascem de novo.
 // Janelas obrigatórias (melhoria de nível, "Andar concluído" ou "Arco concluído") reabrem; as opcionais voltam fechadas.

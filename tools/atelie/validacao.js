@@ -5,6 +5,9 @@
 // Da ilha (Fase 5A), aprovados em 22/12/2026 e já em sprites.js: diabrete, casca, salamandra, bolaFogo, mascate, fogueira,
 // fogueiraU e as minibosses "xablau" (midnaX, nayruX e lunaX; a primeira proposta foi recusada por ter pouco fogo).
 // A árvore da ilha (arvore, arvoreF1, F2 e F3, com o segundo quadro em cada "b"), no lugar do toco: aprovada em 23/12/2026.
+// Fase 5B, aprovados em 23/12/2026 e já em sprites.js: a Feiticeira Minsay, a Pena da Fênix, o retrato do Capitão e a Fênix.
+// A Fênix de 16×16 foi recusada duas vezes (de frente parecia um pintinho; de perfil, uma galinha); a aprovada é em 32×32 e ocupa 4 casas.
+// O formato aceita desenhos maiores: basta ter mais linhas (32 textos de 32 letras para 32×32).
 window.VALIDACAO = {
   titulo: '',
   desenhos: [],

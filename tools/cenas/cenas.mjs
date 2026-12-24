@@ -498,15 +498,122 @@ function entradaXablau(id) {
   };
 }
 
-const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau)];
+// ---- A chefe da ilha (Fase 5B): o santuário em chamas. Quatro cenas: a Feiticeira Minsay, a transformação em Fênix,
+// o selo rompido (a pena cai perto do herói) e o selo que resiste (a pena queima antes de tocar o chão).
+const fenixSpr = sprite('fenix'), minsaySpr = sprite('minsay'), penaSpr = sprite('pena');
+const BRANCO = [255, 246, 206];
+function arvoresEscuras(b, lista, cor) { for (const [x, base, h, w, seed] of lista) P.branchTree(b, { x, base, trunk: h, width: w, depth: 4, spread: 0.55, up: 0.22, clumpR: [5, 8], cols: cor, bark: cor, seed, light: [0, -0.5, 0.6] }); }
+// Fundo comum: o clarão do fogo no céu, a mata queimada ao longe, duas colunas de pedra e o chão rachado com lava. G = força da luz (0 a 1).
+function santuario(buf, f, G, cam, cx = 96) {
+  const CHAO = 88, pulso = 1 + 0.06 * Math.sin((f / LOOP) * TAU);
+  buf.field((x, y) => 0.07 + 0.62 * G * pulso * brilho(cx, 48, 86, 54)(x, y), P.palette([[8, 6, 10], [40, 14, 12], [110, 36, 16], [200, 84, 26]], 7));
+  buf.sprite(umaVez(cam, 'longe', (b) => {
+    arvoresEscuras(b, [[20, 84, 30, 2.2, 61], [58, 82, 26, 2, 62], [120, 82, 28, 2, 64], [146, 84, 32, 2.4, 65]], [[12, 10, 12], [20, 15, 15], [30, 20, 17]]);
+    for (const x of [6, 146]) { b.rect(x, 30, x + 9, CHAO, [34, 30, 34]); b.rect(x, 30, x + 2, CHAO, [58, 50, 52]); b.rect(x - 2, 26, x + 11, 31, [46, 40, 44]); b.rect(x - 2, 26, x + 11, 27, [74, 64, 64]); }   // colunas do santuário
+  }), 0, 0);
+  buf.sprite(umaVez(cam, 'chao', (b) => P.surface(b, { height: rocha, cols: pedra, y0: CHAO, y1: H, relief: 5, dither: 0.2, shade: () => 0.5 })), 0, 0);
+  for (let y = CHAO + 1; y < H; y++) for (let x = 0; x < W; x++) {
+    const fundura = (rocha(x - 2, y) + rocha(x + 2, y) + rocha(x, y - 2) + rocha(x, y + 2)) / 4 - rocha(x, y);
+    const v = P.clamp(fundura * 2.2) * brilho(cx, CHAO + 4, 80, 34)(x, y) * G * (0.75 + 0.25 * Math.sin((f / LOOP) * TAU + x * 0.2));
+    if (fundura > 0.1 && v > 0.08) buf.pset(x, y, P.ramp(LAVA, v));
+  }
+  for (let y = CHAO - 6; y < CHAO + 8; y++) for (let x = 0; x < W; x++) P.blend(buf, x, y, BRASA, Math.round(4 * 0.3 * G * brilho(cx, CHAO, 70, 9)(x, y) * pulso) / 4);
+}
+function brasas(buf, f, cx, forca, n = 20, seed = 3) {
+  for (let i = 0; i < n; i++) { const k = (f / LOOP + P.hash(i, 4, seed)) % 1, x = cx + (P.hash(i, 5, seed) - 0.5) * 130 + Math.sin(k * TAU + i) * 3, y = 92 - k * 70 - P.hash(i, 6, seed) * 16;
+    P.blend(buf, Math.round(x), Math.round(y), k < 0.5 ? FOGO[4] : FOGO[2], 0.95 * forca * (1 - k)); }
+}
+// Anel do selo em volta da Fênix: dois aros dourados e doze marcas que giram. `a` = quanto dele existe (0 a 1).
+function anelDoSelo(buf, cx, cy, R, f, a, cor = [242, 210, 48]) {
+  if (a <= 0) return;
+  buf.ring(cx, cy, R, 2, cor, a, 0.3); buf.ring(cx, cy, R - 6, 1, cor, 0.8 * a, 0.3);
+  for (let i = 0; i < 12; i++) { const g = (f / LOOP) * TAU / 3 + i * TAU / 12, x = Math.round(cx + Math.cos(g) * (R - 3)), y = Math.round(cy + Math.sin(g) * (R - 3));
+    if (P.hash(i, 1, 77) < a) buf.rect(x - 1, y - 1, x + (i % 3 ? 1 : 2), y + (i % 3 ? 1 : 2), [255, 240, 170]); }
+}
+const FENIX = [
+  {
+    nome: 'a Feiticeira', quadros: LOOP, voltaEm: 0, nota: 'O santuário em chamas. A Feiticeira Minsay espera entre as colunas, com o orbe de fogo nas mãos.',
+    atores: [{ quem: 'heroi', x: 4, y: 28, s: 4, luz: () => 0.8 }],
+    desenha(buf, f) {
+      santuario(buf, f, 0.75, this.cam ??= {}, 112);
+      for (const [i, x] of [[0, 78], [1, 148]]) (this.chamas ??= [new P.Flame({ height: 22, width: 6, cols: FOGO, bits: 0.3, seed: 3 }), new P.Flame({ height: 22, width: 6, cols: FOGO, bits: 0.3, seed: 8 })])[i].draw(buf, x, 90, f);
+      ampliado(buf, minsaySpr, 80, 26, 4);
+      buf.blob(112, 68, 9 + Math.sin((f / LOOP) * TAU) * 1.5, [255, 200, 90], 0.35, 0.8);   // o orbe pulsa
+      brasas(buf, f, 112, 0.9);
+    },
+  },
+  {
+    nome: 'a transformação', quadros: 44, voltaEm: 32, nota: 'Uma coluna de fogo engole a Feiticeira, abre-se em asas e dela sai a Fênix.',
+    desenha(buf, f) {
+      const cx = 80, sobe = P.ease.sine(P.clamp(f / 9)), abre = P.ease.sine(P.clamp((f - 12) / 9)), some = P.ease.sine(P.clamp((f - 22) / 8)), t = f % LOOP;
+      const fogo = sobe * (1 - some), revela = P.clamp((f - 20) / 10);
+      santuario(buf, f, 0.55 + 0.45 * Math.max(fogo, revela), this.cam ??= {}, cx);
+      if (f < 16) ampliado(buf, minsaySpr, cx - 32, 26, 4, (c) => P.mix(c, BRANCO, P.clamp((f - 4) / 8)));                 // a Feiticeira some na luz
+      if (f >= 12) ampliado(buf, fenixSpr, cx - 48, -6 + Math.round(Math.sin((f / LOOP) * TAU) * 1.5), 3, (c) => P.mix(BRANCO, c, Math.round(revela * 4) / 4));
+      if (fogo > 0.02) for (let y = 0; y < 92; y++) for (let x = 8; x < 152; x++) {                                          // a coluna de fogo, que se abre em asas
+        const dx = Math.abs(x - cx), larg = 9 + 4 * sobe + 46 * abre * Math.max(0, 1 - Math.abs(y - 34) / 44), topo = 92 - 96 * sobe;
+        const v = (1 - dx / larg) * (y > topo ? 1 : 0) * fogo + (P.loopNoise(x * 0.12, y * 0.1, t, LOOP, 0.35, 3, 9) - 0.5) * 0.7;
+        if (v > 0.16) buf.pset(x, y, FOGO[P.band(P.clamp(v * 1.2), FOGO.length, x, y, 0.2)]);
+      }
+      if (f >= 20 && f < 24) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) P.blend(buf, x, y, BRANCO, 0.5 * (1 - (f - 20) / 4));   // clarão
+      brasas(buf, f, cx, 0.4 + 0.6 * Math.max(fogo, revela), 26, 5);
+    },
+  },
+  {
+    nome: 'o selo rompido', quadros: 40, voltaEm: 28, nota: 'O anel do selo racha e se desfaz em faíscas. Uma pena se solta da Fênix e cai aos pés do herói.',
+    atores: [{ quem: 'heroi', x: 4, y: 28, s: 4, luz: () => 0.85 }],
+    desenha(buf, f) {
+      const cx = 116, cy = 44, racha = P.clamp((f - 5) / 7), cai = P.ease.sine(P.clamp((f - 10) / 16));
+      santuario(buf, f, 0.8, this.cam ??= {}, cx);
+      anelDoSelo(buf, cx, cy, 40, f, 1 - racha);
+      ampliado(buf, fenixSpr, cx - 32, cy - 34, 2);
+      for (let i = 0; i < 26 && racha > 0 && f < 22; i++) { const g = P.hash(i, 1, 4) * TAU, r = 40 + (f - 5) * (1.5 + P.hash(i, 2, 4) * 3); P.blend(buf, Math.round(cx + Math.cos(g) * r), Math.round(cy + Math.sin(g) * r), [255, 240, 170], P.clamp(1.3 - (f - 5) / 14)); }
+      if (f >= 10) {                                                                                                        // a pena: balança no ar e pousa
+        const x = 96 - 26 * cai + Math.sin(cai * 9) * 6 * (1 - cai), y = 34 + 26 * cai;
+        buf.blob(x + 16, y + 16, 15 + Math.sin((f / LOOP) * TAU) * 2, [255, 200, 90], 0.22 + 0.1 * cai, 0.9);
+        ampliado(buf, penaSpr, Math.round(x), Math.round(y), 2);
+      }
+      brasas(buf, f, cx, 0.8);
+    },
+  },
+  {
+    nome: 'o selo resiste', quadros: 40, voltaEm: 28, nota: 'O anel do selo arde mais forte. Uma pena se solta da Fênix, pega fogo no ar e vira cinza antes de tocar o chão.',
+    atores: [{ quem: 'heroi', x: 4, y: 28, s: 4, luz: () => 0.85 }],
+    desenha(buf, f) {
+      const cx = 116, cy = 44, cai = P.clamp((f - 6) / 18), queima = P.clamp((f - 12) / 10);
+      santuario(buf, f, 0.8, this.cam ??= {}, cx);
+      anelDoSelo(buf, cx, cy, 40, f, 1, P.mix([242, 210, 48], [255, 110, 40], 0.5 + 0.5 * Math.sin((f / LOOP) * TAU)));
+      buf.ring(cx, cy, 43, 2, [255, 110, 40], 0.5, 0.6);
+      ampliado(buf, fenixSpr, cx - 32, cy - 34, 2);
+      if (f >= 6 && queima < 1) {                                                                                           // a pena cai e é comida pelo fogo, de baixo para cima
+        const x = 96 - 18 * cai + Math.sin(cai * 9) * 6, y = 34 + 18 * cai;
+        ampliado(buf, penaSpr, Math.round(x), Math.round(y), 2, (c, px, py) => (P.hash(px, py, 21) < queima * 1.15 ? null : P.mix(c, [40, 20, 16], queima * 0.6)));
+        if (queima > 0) (this.fogo ??= new P.Flame({ height: 20, width: 7, cols: FOGO, bits: 0.5, seed: 6 })).draw(buf, Math.round(x) + 14, Math.round(y) + 30, f);
+      }
+      for (let i = 0; i < 16 && f >= 14; i++) { const k = P.clamp((f - 14 - P.hash(i, 1, 8) * 6) / 18), x = 84 + P.hash(i, 2, 8) * 30 + Math.sin(k * 5 + i) * 3, y = 60 + k * 30; if (k > 0 && k < 1) P.blend(buf, Math.round(x), Math.round(y), [150, 140, 136], 0.8 * (1 - k)); }   // cinzas
+      brasas(buf, f, cx, 0.8);
+    },
+  },
+];
+const fenixCena = (i) => ({ fala: true, atores: [], ...FENIX[i], id: ['fenix-1', 'fenix-2', 'selo-rompido', 'selo-resiste'][i], nome: `Fênix: ${FENIX[i].nome}` });
 
+const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau), ...FENIX.map((_, i) => fenixCena(i))];
+
+// Nas prévias, a caixa de texto do jogo é desenhada no lugar dela (ela cobre a cena de TEXTO para baixo), com riscos no lugar
+// das letras: os textos de verdade ficam em public/js/data/cutscenes.js. Nas folhas do jogo ela não entra.
+function caixaDeTexto(o) {
+  const x0 = 3, y0 = TEXTO + 1, x1 = W - 3, y1 = H - 3;
+  o.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, [0, 0, 0]); o.rect(x0, y0, x1, y1, [244, 244, 244]); o.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, [11, 18, 24]);
+  for (const [y, w] of [[y0 + 7, 118], [y0 + 14, 84]]) for (let x = x0 + 6; x < x0 + 6 + w; x += 6) o.rect(x, y, x + 4, y + 2, [150, 160, 170]);
+  o.rect(x1 - 8, y1 - 6, x1 - 5, y1 - 4, [242, 210, 48]);
+}
 // ---- Geração ----
 const args = process.argv.slice(2), paraJogo = args.includes('--jogo'), so = args.find((a) => !a.startsWith('--'));
 const previa = join(raiz, 'tools/cenas/previa'), jogo = join(raiz, 'public/cenas'), COLS = 6;
 mkdirSync(previa, { recursive: true });
 if (paraJogo) mkdirSync(jogo, { recursive: true });
 const changed = (a, b, y0, y1) => { let n = 0; for (let i = y0 * W; i < y1 * W; i++) if (a.px[i] !== b.px[i]) n++; return n / ((y1 - y0) * W); };
-const lista = [], resumo = [], sequencia = [];   // sequencia = a transição para a ilha inteira, num GIF só
+const lista = [], resumo = [], sequencia = [], chefe = [];   // sequencia = a transição para a ilha inteira, num GIF só
 
 for (const c of CENAS) {
   const base = Array.from({ length: c.quadros }, (_, f) => { const b = new P.Buf(W, H); c.desenha(b, f); return b; });
@@ -515,7 +622,7 @@ for (const c of CENAS) {
     titulo: c.titulo ? { nome: c.titulo.nome, sub: c.titulo.sub, cor: '#' + c.titulo.cor.map((v) => v.toString(16).padStart(2, '0')).join(''), de: c.titulo.aPartirDe } : null });
   if (so && !c.id.startsWith(so)) continue;
   // prévia: os quadros com os atores de exemplo por cima, como o jogo vai desenhar
-  const comAtores = base.map((b, f) => { const o = new P.Buf(W, H); o.px.set(b.px); c.atores.forEach((a, i) => ator(o, ATORES_PREVIA[a.quem], a, luz[i][f])); if (c.fala) o.rect(0, TEXTO, W, TEXTO + 1, [240, 240, 240]); return o; });
+  const comAtores = base.map((b, f) => { const o = new P.Buf(W, H); o.px.set(b.px); c.atores.forEach((a, i) => ator(o, ATORES_PREVIA[a.quem], a, luz[i][f])); if (c.fala) caixaDeTexto(o); return o; });
   resumo.push({ buf: comAtores[c.quadros - 1], label: c.id.toUpperCase(), scale: 2 });
   // conferência em números: quanto muda de um quadro para o outro no trecho que se repete, e na emenda do ciclo
   const ini = c.voltaEm, fim = c.quadros - 1, medias = [];
@@ -533,14 +640,16 @@ for (const c of CENAS) {
   const tempos = Array(c.quadros).fill(DELAY);
   writeFileSync(join(previa, `${c.id}.gif`), P.gif([...comAtores, ...comAtores.slice(c.voltaEm), ...comAtores.slice(c.voltaEm)], { delay: [...tempos, ...tempos.slice(c.voltaEm), ...tempos.slice(c.voltaEm)], scale: 3 }));
   if (c.id.startsWith('ilha-')) sequencia.push(...comAtores, ...comAtores.slice(c.voltaEm));
+  if (c.id.startsWith('fenix-')) chefe.push(...comAtores, ...comAtores.slice(c.voltaEm), ...comAtores.slice(c.voltaEm));
   if (paraJogo) P.save(P.pack(base, { cols: COLS }), join(jogo, `${c.id}.png`));
 }
 
 if (sequencia.length) writeFileSync(join(previa, 'transicao-ilha.gif'), P.gif(sequencia, { delay: DELAY, scale: 3 }));
+if (chefe.length) writeFileSync(join(previa, 'entrada-fenix.gif'), P.gif(chefe, { delay: DELAY, scale: 3 }));
 if (!so) P.save(P.sheet(resumo, { cols: 3, gap: 8 }), join(previa, 'todas.png')); // o último quadro de cada cena, lado a lado
 // lista do ateliê (seção "Cenas")
 writeFileSync(join(raiz, 'tools/cenas/cenas.json'), JSON.stringify(CENAS.map((c) => ({ id: c.id, nome: c.nome, nota: c.nota,
-  quadros: `${c.quadros} quadros de ${W}×${H}, ${DELAY} ms cada${c.voltaEm ? `; depois repete a partir do quadro ${c.voltaEm}` : '; repete enquanto o texto está na tela'}.${c.fala ? ' A linha branca marca onde começa a caixa de texto.' : ''}` })), null, 2) + '\n');
+  quadros: `${c.quadros} quadros de ${W}×${H}, ${DELAY} ms cada${c.voltaEm ? `; depois repete a partir do quadro ${c.voltaEm}` : '; repete enquanto o texto está na tela'}.${c.fala ? ' Embaixo fica a caixa de texto.' : ''}` })), null, 2) + '\n');
 if (paraJogo && !so) {
   const js = `// GERADO por tools/cenas/cenas.mjs (npm run cenas:jogo). Não edite à mão: mude o roteiro e gere de novo.
 // Cada cena é uma folha de quadros em /cenas/<id>.png, com \`cols\` quadros por linha. \`n\` = total de quadros;

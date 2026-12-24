@@ -1,13 +1,14 @@
 // Turno dos inimigos: movimento em grupo por papel (tanque, cerco, à distância), ataques, Bloqueio/Esquiva e as mecânicas dos minibosses.
 import { gustCells, tideCells, tremorCells } from './areas.js';
-import { enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
+import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
+import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
+import { ejectHero, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
 import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, reach } from './state.js';
-import { man, rnd, sleep } from './util.js';
+import { covers, man, mid, rnd, sleep } from './util.js';
 
 async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
@@ -50,7 +51,7 @@ function dodgeAway(e,c){if(e.dodged||G.stealth>0||man(e,G.h)!=1||Math.abs(c[0]-G
 // ---- Mecânicas dos minibosses (Fase 3B) ----
 // Midna: a cada jetEvery turnos, com o herói em linha reta e sem nada no caminho, lança um jato que causa dano de skill e o empurra.
 function jetDir(e){const h=G.h,M=CONFIG_MINI.midna,d=man(e,h);if((e.x!=h.x&&e.y!=h.y)||d<1||d>M.jetRange)return null;
- const dx=Math.sign(h.x-e.x),dy=Math.sign(h.y-e.y);for(let i=1;i<d;i++){const x=e.x+dx*i,y=e.y+dy*i;if(G.obs.has(x+','+y)||G.es.some(o=>o.x==x&&o.y==y))return null}return[dx,dy]}
+ const dx=Math.sign(h.x-e.x),dy=Math.sign(h.y-e.y);for(let i=1;i<d;i++){const x=e.x+dx*i,y=e.y+dy*i;if(G.obs.has(x+','+y)||G.es.some(o=>covers(o,x,y)))return null}return[dx,dy]}
 async function jet(e,dir){const h=G.h,M=CONFIG_MINI.midna;L(`${e.n} lança um jato d'água!`);fx({k:'jet',x0:e.x,y0:e.y,x1:h.x,y1:h.y,d:420});await sleep(220);
  foeSkillHit(e,e.atk*M.jetMult,"Jato d'água");e.jetCd=0;
  if(h.hp>0&&slideUnit(h,dir[0],dir[1],M.jetPush)){fl(h,'EMPURRADO','#9fe8ff',200);L('O jato empurra você.');hazardHit(h)}}
@@ -84,19 +85,47 @@ async function gust(e,cells){const list=cells.map(c=>c.split(',').map(Number)),o
 async function tremor(e,cells){const c=cells[0].split(',').map(Number),hit=inArea(cells),to=free(c[0],c[1])?c:emergeCell(e);
  L(`${e.n} racha o chão!`);fx({k:'quake',cells,d:900});if(to){e.x=e.vx=to[0];e.y=e.vy=to[1];e.under=false;e.tick=0;fl(e,'EMERGIU','#d8b48a')}
  await sleep(300);if(hit)areaHit(e,'Tremor');if(to)hazardHit(e)}
+// ---- A Fênix (Fase 5B): ocupa 4 casas e não anda. Com o herói encostado, ataca: Bicada (ataque básico) e, a cada flameEvery
+// Bicadas, uma Labareda, que quase não fere no contato mas deixa o herói queimando. Com o herói fora de alcance, ou a cada
+// flyEvery turnos, levanta voo: some do tabuleiro por um turno (ninguém a atinge) e a sombra do pouso fica marcada no chão,
+// cobrindo a casa em que o herói estava. No turno seguinte ela pousa ali; quem ficou toma o golpe e é arremessado para fora.
+function landSpot(e){const h=G.h,z=e.size,clear=(x,y)=>{for(let j=0;j<z;j++)for(let i=0;i<z;i++){const a=x+i,b=y+j;
+   if(a<0||b<0||a>=W||b>=H||G.obs.has(a+','+b)||objAt(a,b)||G.doors.some(d=>d.x==a&&d.y==b)||G.es.some(o=>o!==e&&covers(o,a,b)))return false}return true};
+ const over=[];for(let j=0;j<z;j++)for(let i=0;i<z;i++)if(clear(h.x-i,h.y-j))over.push([h.x-i,h.y-j]);
+ if(over.length)return over[rnd(over.length)];
+ let best=null,bd=1e9;for(let y=0;y<=H-z;y++)for(let x=0;x<=W-z;x++)if(clear(x,y)){const d=man({x,y,size:z},h);if(d<bd){bd=d;best=[x,y]}}return best} // sem espaço em cima do herói: o lugar livre mais perto
+const blockCells=(x,y,z)=>{const cells=[];for(let j=0;j<z;j++)for(let i=0;i<z;i++)cells.push((x+i)+','+(y+j));return cells};
+function takeoff(e){const spot=landSpot(e);if(!spot)return false;
+ fx({k:'dust',x:mid(e,'x'),y:mid(e,'y'),d:420});fl(e,'VOOU','#ffd27a');L(`${e.n} levanta voo: saia da sombra!`);
+ e.land=spot;e.area={k:'land',cells:blockCells(spot[0],spot[1],e.size)};e.x=e.y=e.vx=e.vy=-99;e.under=true;e.air=true;return true}
+async function touchdown(e){const[x,y]=e.land,h=G.h,cells=e.area?e.area.cells:blockCells(x,y,e.size);
+ e.area=null;e.under=false;e.air=false;e.x=e.vx=x;e.y=e.vy=y;e.sinceLand=0;L(`${e.n} pousa!`);fx({k:'quake',cells,d:700});fx({k:'screen',d:320});await sleep(260);
+ if(covers(e,h.x,h.y)){foeSkillHit(e,e.atk*CONFIG_FENIX.landMult,'Pouso');if(h.hp>0)ejectHero(e,'ARREMESSADO')}}
+async function flame(e){const h=G.h,F=CONFIG_FENIX;L(`${e.n} sopra uma labareda!`);fx({k:'boom',x:h.x,y:h.y,d:420});await sleep(200);
+ foeSkillHit(e,Math.ceil(e.atk/F.flameDiv),'Labareda');
+ if(h.hp>0){G.burn=F.burnRounds;fl(h,'QUEIMANDO','#ff9a4a',260);L(`Você está queimando: −${F.burn} de vida por rodada, por ${F.burnRounds} rodadas.`)}}
+async function fenixTurn(e){const F=CONFIG_FENIX;e.skip=true; // o turno dela se resolve todo aqui
+ if(e.air)return touchdown(e); // a sombra já estava marcada: o pouso acontece mesmo com o herói invisível
+ e.sinceLand=(e.sinceLand||0)+1;if(G.stealth>0)return;
+ const far=man(e,G.h)>e.rng;
+ if((far||e.sinceLand>=F.flyEvery)&&takeoff(e)){await sleep(300);return}
+ if(far)return;
+ if((e.pecks||0)>=F.flameEvery){e.pecks=0;await flame(e)}else{e.pecks=(e.pecks||0)+1;await sleep(120);await enemyBasic(e)}}
 // Aviso para o jogador do que o miniboss fará no próximo turno: o jato da Midna e o mergulho da Luna.
 function setWarn(e){setArea(e);if(e.area)return;if(e.kind=='midna')e.warn=(e.jetCd||0)+1>=CONFIG_MINI.midna.jetEvery?'jet':null;
  else if(e.kind=='luna')e.warn=!e.under&&(e.tick||0)+1>=CONFIG_MINI.luna.burrowEvery?'dig':null}
 const heroDown=async()=>{if(G.h.hp>0)return false;if(!G.over){await sleep(300);if(!G.over)lose()}return true};
 export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90);G.hit=0;
- const b=G.es.find(e=>e.boss);
+ const b=G.es.find(e=>e.boss&&e.kind!='fenix'); // só o Capitão convoca Marujos: a Fênix luta sozinha
  if(b&&G.t%4==0&&G.es.filter(e=>e.s=='marujo').length<2)for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(free(b.x+dx,b.y+dy)){const m=mk('marujo',b.x+dx,b.y+dy);m.vx=b.x;m.vy=b.y;G.es.push(m);L('O Capitão convoca um Marujo!');break}
  const act=[...G.es].sort((a,b)=>ROLEP[a.role||'tank']-ROLEP[b.role||'tank']),invis=G.stealth>0;
  for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;e.stun--;fl(e,'♪','#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=enemyBudget(e)} // dança/invisível: pula o turno inteiro
  const endNow=()=>{G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov()};
  // fase 0: mecânicas dos minibosses. A Luna debaixo da terra emerge e ataca; na vez de mergulhar, mergulha. Nos dois casos, o turno dela acaba aí.
- // Antes de tudo, os ataques em área já marcados: acontecem mesmo com o herói invisível e gastam o turno da miniboss.
- for(const e of act){if(!e.area||!G.es.includes(e))continue;const{k,cells}=e.area;e.area=null;e.areaCd=0;e.skip=true;
+ // A Fênix resolve o turno inteiro dela aqui (pouso, voo, Bicada ou Labareda).
+ for(const e of act){if(e.kind!='fenix'||!G.es.includes(e))continue;await fenixTurn(e);R();if(await heroDown())return;await sleep(160)}
+ // Depois, os ataques em área já marcados das minibosses: acontecem mesmo com o herói invisível e gastam o turno delas.
+ for(const e of act){if(!e.area||e.kind=='fenix'||!G.es.includes(e))continue;const{k,cells}=e.area;e.area=null;e.areaCd=0;e.skip=true;
   if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;await(k=='tide'?tide:k=='gust'?gust:tremor)(e,cells);R();if(await heroDown())return;await sleep(200)}
  for(const e of act){if(e.skip||!G.es.includes(e))continue;
   if(e.xablau)e.areaCd=areaCd(e)+1;
@@ -129,5 +158,6 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of G.es){if(e.slow&&--e.slow.turns<=0){delete e.slow;e.mvCarry=0}setWarn(e)}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
  G.cardArmor=0;if(G.stealth>0)G.stealth--;
+ if(G.burn>0&&G.h.hp>0){burnTick();R();if(await heroDown())return} // queimadura da Labareda: tira vida no fim da fase inimiga
  if(G.h.classId=='mage'&&G.h.mp<G.h.maxMp){const add=Math.min(CONFIG_CLASSES.mage.manaRegen,G.h.maxMp-G.h.mp);G.h.mp+=add;fl(G.h,'+'+add+' MP','#7fd8ff')}
- endNow();if(!G.es.length)return win();R()}
+ endNow();if(!G.es.length)return win();if(fenixGate())return;R()}

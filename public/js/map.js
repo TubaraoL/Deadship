@@ -2,7 +2,7 @@
 import { blockOf, bossGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
-import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
+import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_FENIX, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { FOES, ISLE_FOE, MINI_IDS } from './data/foes.js';
 import { DIRS, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
@@ -35,6 +35,7 @@ export const hasVesbend=r=>!r.plan||r.plan.includes('capitao');
 export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):placeText().rooms[r.t];
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
+ if(FOES[key].kind=='fenix')return{...FOES[key],max:FOES[key].hp,x,y,stolen:0}; // números fixos, aprovados pela simulação
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
   const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M);
   return{...miniFoe(key,FOES[key],s.f,M,s.extra),x,y,stolen:0}}
@@ -57,12 +58,15 @@ function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
  else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+cy+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);for(let i=0;i<n;i++)list.push(pick())}
  return list}
 // Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
+const isFenixRoom=r=>!!r.plan&&r.plan.includes('fenix');
 function roomDims(r){const C=CONFIG_MAP;
+ if(isFenixRoom(r))return[...CONFIG_FENIX.room];
  if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}
  if(r.t=='fight'||r.t=='double'||r.t=='mini'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=(r.t=='mini'?CONFIG_MINI.roomWeight:Math.max(1,r.plan.length))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);return[w,clamp(Math.round(w*.75),C.MIN_H,mxh)]}
  return C.QUIET[r.t]||C.QUIET.start}
 function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3));
- for(const k of r.plan){let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
+ for(const k of r.plan){const z=FOES[k].size||1;if(z>1){G.es.push(mk(k,Math.floor((W-z)/2),Math.floor((H-z)/2)));continue} // a Fênix começa no centro
+  let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
 const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 // Nível de maldição da sala (Fase 4), de 0 a 1, guardado na primeira visita: é ele que escolhe as cores e os efeitos do tabuleiro.
 // História: o ponto do arco em que a sala foi descoberta (o tier dela; em loja, redes e entrada, o tier em que o jogador está).
@@ -70,11 +74,13 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
+const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
- while(r.obs.length<n&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&q!=ox+','+oy&&!r.obs.includes(q))r.obs.push(q)}
- if(isCombatRoom(r)){r.spikes=[];const sp=CONFIG_MAP.SPIKE_PER_CELL,ns=Math.max(1,Math.round(W*H*(sp[0]+Math.random()*(sp[1]-sp[0]))));g=0;
+ while(r.obs.length<n&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&q!=ox+','+oy&&!r.obs.includes(q)&&(!big||((x<=2||x>=W-3||y<=2||y>=H-3)&&q!=(W-3)+',1')))r.obs.push(q)}
+ if(big){r.spikes=[];r.o={k:'retrato',x:W-3,y:1}}
+ else if(isCombatRoom(r)){r.spikes=[];const sp=CONFIG_MAP.SPIKE_PER_CELL,ns=Math.max(1,Math.round(W*H*(sp[0]+Math.random()*(sp[1]-sp[0]))));g=0;
   while(r.spikes.length<ns&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&!r.obs.includes(q)&&!r.spikes.includes(q))r.spikes.push(q)}}
  if(r.t=='shop')r.o={k:'mer',x:ox,y:oy};if(r.t=='rest')r.o={k:'rede',x:ox,y:oy}}
 G.obs=new Set(r.obs);G.spk=new Set(r.spikes||[]);G.drops=r.drops||(r.drops=[]);const[c,rw]=k.split(',').map(Number);G.doors=[];
@@ -84,7 +90,7 @@ if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
 L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
-if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
+if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:isFenixRoom(r)?'fenix':hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
@@ -94,5 +100,4 @@ export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HA
 // nesse caso devolve 'locked' e quem chamou põe o herói de volta onde estava.
 export function moved(){const h=G.h,d=G.doors.find(d=>d.x==h.x&&d.y==h.y);if(!d||G.es.length)return;
  if(doorLocked(d.to)){const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
- if(G.mode=='historia'&&G.arc>1&&G.rooms[d.to].t=='boss'){G.modal='<h2>O santuário</h2><p>Um calor de forno sai pela fresta da porta, mas ela não cede.</p><p><small>O santuário ainda está em preparo. Sua viagem continua salva: quando ele abrir, você segue daqui.</small></p><button onclick="G.modal=null;R()">Voltar</button>';return'locked'} // a chefe da ilha chega na Fase 5B
  enter(d.to,SIDE[d.dx+','+d.dy])}

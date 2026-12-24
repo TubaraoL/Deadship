@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v14';
+const VERSION = 'v16';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -25,6 +25,7 @@ const GAME_FILES = [
   '/js/data/map.js',
   '/js/data/scene-list.js',
   '/js/dice.js',
+  '/js/fenix.js',
   '/js/input.js',
   '/js/level.js',
   '/js/loot.js',
@@ -35,12 +36,15 @@ const GAME_FILES = [
   '/js/render.js',
   '/js/theme.js',
   '/js/save.js',
+  '/js/seal.js',
   '/js/screens/cutscene.js',
   '/js/screens/deck.js',
+  '/js/screens/finale.js',
   '/js/screens/hud.js',
   '/js/screens/menu.js',
   '/js/screens/nick.js',
   '/js/screens/ranking.js',
+  '/js/screens/seal.js',
   '/js/screens/shop.js',
   '/js/screens/title.js',
   '/js/skills.js',
@@ -64,10 +68,14 @@ const SCENE_FILES = [
   '/cenas/entrada-midna.png',
   '/cenas/entrada-nayru-xablau.png',
   '/cenas/entrada-nayru.png',
+  '/cenas/fenix-1.png',
+  '/cenas/fenix-2.png',
   '/cenas/ilha-1.png',
   '/cenas/ilha-2.png',
   '/cenas/ilha-3.png',
   '/cenas/ilha-4.png',
+  '/cenas/selo-resiste.png',
+  '/cenas/selo-rompido.png',
   '/cenas/vesbend-1.png',
   '/cenas/vesbend-2.png',
 ];

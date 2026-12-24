@@ -9,8 +9,9 @@ import { G, L, placeText } from '../state.js';
 
 // A loja sorteia 4 itens iniciais ou intermediários que o jogador ainda não tem, mais as poções e o rum.
 export function interact(o){const r=G.rooms[G.cur];
+if(o.k=='retrato'){G.modal='<div class="gbBox"><p>Uma imagem do CAPITÃO!! Preso em um objeto mágico</p></div><button onclick="G.modal=null;R()">Fechar</button>';return R()} // texto do autor
 if(o.k=='mer'){if(!r.stock)r.stock=rollShopItems(r,4).concat([HP_POTION,MP_POTION,RUM]);G.stock=r.stock;shop()}
-else if(!r.used){r.used=1;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L(placeText().rested);saveRun();R()}
+else if(!r.used){r.used=1;G.penaSpent=false;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L(placeText().rested);saveRun();R()}
 else{const m=placeText().restUsed;if(G.log[G.log.length-1]!==m)L(m);R()}}
 export function shop(){G.modal=`<h2>${placeText().shop}<br>Dobrões: ${G.gold}</h2><p><small>Poções de vida e mana, armas, armaduras, amuletos e botas.</small></p>`+G.stock.map((it,i)=>it?`<button onclick="buy(${i})" ${G.gold<it.p?'disabled':''}>${it.sl?itemIconHTML(it):it.sp?`<img class="ico" src="${spriteURL(it.sp)}" alt="">`:it.ic+' '}${it.n} · ${it.p} dobrões<br><small>${it.potion=='hp'?'Poção de PV · cura 40% da vida máxima':it.potion=='mp'?'Poção de MP · recupera 3 MP':it.heal?'Consumível · cura 40% da vida':SLN[it.sl]+' · '+mdesc(it)}</small></button>`:'').join('')+`<button onclick="sellList()">Vender itens</button><button onclick="G.back=shop;eq()">Equipamentos</button><button onclick="G.modal=null;R()">Seguir viagem</button>`;R()}
 export function buy(i){const it=G.stock[i];if(!it||G.gold<it.p)return;G.gold-=it.p;if(it.potion)G.pots[it.potion]++;else if(it.heal)G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.4));else G.inv.push(it);G.stock[i]=null;saveRun();shop()}

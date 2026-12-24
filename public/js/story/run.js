@@ -89,7 +89,7 @@ export function startArc(classId) {
 // Inimigos de uma sala do História, decididos na primeira visita. É aqui que o tier sobe.
 export function storyPlan(r, pick) {
   const S = arcConf(CONFIG_STORY, CONFIG_ARCS, G.arc);
-  if (r.t === 'boss') { r.tier = G.maxTier; return ['capitao', ...Array.from({ length: S.bossMinions }, () => 'marujo')]; }
+  if (r.t === 'boss') { r.tier = G.maxTier; return G.arc > 1 ? ['fenix'] : ['capitao', ...Array.from({ length: S.bossMinions }, () => 'marujo')]; } // a Fênix luta sozinha
   if (r.t !== 'fight' && r.t !== 'double' && r.t !== 'mini') return [];
   r.tier = G.tier; G.tier++;
   if (r.t === 'mini') return [r.mini]; // o miniboss luta sozinho e conta como uma sala de combate
@@ -114,6 +114,15 @@ export function storyArcDone() {
   G.over = 1;
   G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p>${arc < STORY_ARCS ? '<button onclick="retryArc()">Seguir para a ilha</button>' : ''}<button onclick="showTitle()">Tela inicial</button>`;
   R();
+}
+
+// Fim da história (por enquanto): a Fênix chegou ao limite de vida e o evento final começou. Grava o progresso como um arco
+// concluído e encerra a viagem; `answer` é a opção escolhida na pergunta final, guardada para os próximos arcos.
+export function storyFinish(answer) {
+  const store = readStore();
+  store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null;
+  if (answer != null) store.historia.answer = answer;
+  writeStore(store);
 }
 
 // "Recomeçar a história do zero": apaga viagem, checkpoint e status, e libera a escolha de classe.

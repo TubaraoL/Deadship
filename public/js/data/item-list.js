@@ -2,7 +2,7 @@
 // altere o item no Ateliê e rode "npm run atelie:itens".
 
 // Itens equipáveis. sl = tipo (w arma, a armadura, t amuleto, b bota); tier = faixa (inicial, intermediario, forte, epico);
-// m = efeitos, sempre bônus (atk, max, red, mov, maxMp, healKill, range); p = preço na loja.
+// m = efeitos, sempre bônus (atk, max, red, mov, maxMp, healKill, range; revive = % da vida com que o herói renasce); p = preço na loja.
 export const ITEMS=[
 {n:"Faca de Cozinha",sl:'w',tier:'inicial',ic:"🔪",m:{atk:1},p:12},
 {n:"Remo Partido",sl:'w',tier:'inicial',ic:"🛶",m:{max:3},p:12},
@@ -35,6 +35,7 @@ export const ITEMS=[
 {n:"Dobrão Amaldiçoado",sl:'t',tier:'forte',ic:"🪙",m:{atk:2,max:4},p:42},
 {n:"Coração do Kraken",sl:'t',tier:'forte',ic:"🐙",m:{red:1,maxMp:2},p:48},
 {n:"Olho da Tempestade",sl:'t',tier:'forte',ic:"🌩️",m:{maxMp:1,range:1},p:42},
+{n:"Pena da Fênix",sl:'t',tier:'epico',ic:"🪶",m:{revive:30},p:90},
 {n:"Sandálias de Corda",sl:'b',tier:'inicial',ic:"🩴",m:{max:3},p:12},
 {n:"Tamancos de Convés",sl:'b',tier:'inicial',ic:"👞",m:{max:4},p:16},
 {n:"Botas de Bico de Ferro",sl:'b',tier:'inicial',ic:"🥾",m:{atk:1},p:12},
@@ -604,6 +605,24 @@ export const ITEM_ART={
  "....kBBBBBBk....",
  ".....kkBBkk.....",
  ".......kk.......",
+ "................"
+],
+"Pena da Fênix":[
+ "................",
+ "...........kk...",
+ ".........kkyyk..",
+ ".......kkyyoyk..",
+ "......kyyoowok..",
+ ".....kyooworrk..",
+ "....kyoowrrork..",
+ "....kyowrroork..",
+ "...kyowrrooyk...",
+ "...kowrrooyk....",
+ "..kkwroooyk.....",
+ "..kwkrooyk......",
+ ".kwk.kkkk.......",
+ ".kk.............",
+ "................",
  "................"
 ],
 "Sandálias de Corda":[

@@ -70,6 +70,8 @@ async function comXablau(id) {
   if (id === 'lunaX') { e.area = { k: 'tremor', cells: Ar.tremorCells(h, Mp.W, Mp.H) }; e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; }
   Hud.R();
 }
+// Sala da Fênix: o Arco 2 com as minibosses derrotadas. A cena de entrada só toca nas telas "cena-...". Devolve a Fênix.
+function naFenix() { naIlha(); avanca(4); derrotaMinis(); Mp.enter(sala('boss'), 'w'); if (!cena.startsWith('cena-')) Cut.skipCutscene(); return G().es[0]; }
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
@@ -129,10 +131,16 @@ const CENAS = {
   'ilha-mapa': () => { naIlha(); avanca(5); derrotaMinis(1); Mn.openMap(); },
   'ilha-titulo': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
   'ilha-caiu': () => { naIlha(); avanca(2); C.lose(); },
+  // A Fênix (Fase 5B): a sala da chefe de verdade, com as três minibosses derrotadas.
+  'cena-fenix': () => { naFenix(); },
+  'fenix-luta': () => { naFenix(); },
+  'fenix-voo': async () => { naFenix(); C.wait(); await new Promise((r) => setTimeout(r, 1600)); },
+  'fenix-selo': async () => { const e = naFenix(); e.hp = Math.floor(e.max / 2); (await import('/js/fenix.js')).fenixGate(); },
+  'fenix-final': async () => { const e = naFenix(); e.hp = Math.floor(e.max / 4); e.sealArmed = false; (await import('/js/fenix.js')).fenixGate(); },
+  'retrato': () => { naFenix(); const o = G().rooms[G().cur].o, h = G().h; h.x = h.vx = o.x - 1; h.y = h.vy = o.y; G().face = [1, 0]; C.atkA(); },
   'xablau-mare': () => comXablau('midnaX'),
   'xablau-rajada': () => comXablau('nayruX'),
   'xablau-tremor': () => comXablau('lunaX'),
-  'santuario': () => { naIlha(); avanca(4); derrotaMinis(); Mp.enter(antessala(), 'w'); const g = G(), h = g.h, d = g.doors.find((x) => x.dx === 1); g.es.length = 0; h.x = h.vx = d.x - 1; h.y = h.vy = d.y; C.step(1, 0); const d2 = G().doors.find((x) => x.dx === 1); G().h.x = G().h.vx = d2.x - 1; G().h.y = G().h.vy = d2.y; C.step(1, 0); },
   'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; g.cardLeft = 0; g.mvLeft = 1; Hud.R(); },
   'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
 };

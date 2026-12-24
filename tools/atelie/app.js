@@ -132,6 +132,9 @@ function montaCenario() {
     ['tarq', 'Herói base', 'Molde do herói antes das camadas de classe.'],
     ['bolaFogo', 'Bola de fogo', 'Projétil da Salamandra.'],
     ['mascate', 'Mascate da Mata', 'Loja da ilha.'], ['fogueira', 'Fogueira', 'Descanso da ilha.'], ['fogueiraU', 'Fogueira apagada', 'Depois do descanso.'], ['arvore', 'Árvore', 'Obstáculo da ilha, no lugar do barril.'], ['arvoreF1', 'Árvore começando a queimar', 'A partir de um terço da queimada.'], ['arvoreF2', 'Árvore em chamas', 'A partir de dois terços.'], ['arvoreF3', 'Árvore carbonizada', 'No fim da ilha, a partir de 90%.'],
+    ['minsay', 'Feiticeira Minsay', 'A chefe da ilha antes de se transformar na Fênix. Ainda sem uso no jogo.'], ['pena', 'Pena da Fênix', 'O amuleto épico da Fênix e a pena que cai no chão. Ainda sem uso no jogo.'],
+    ['fenix', 'Fênix', 'A chefe final, em 32×32: ocupa 4 casas. Ainda sem uso no jogo.'],
+    ['retrato', 'Retrato do Capitão', 'O objeto mágico da sala da Fênix, sobre um cavalete. Ainda sem uso no jogo.'],
     ['pocaoVida', 'Poção de Vida', 'Ícone do painel e da loja.'], ['pocaoMana', 'Poção de Mana', 'O mesmo frasco, com o líquido azul.'],
     ['dado1', 'Dado, quadro 1', 'Rola no canto do tabuleiro a cada rolagem, sem mostrar o resultado.'], ['dado2', 'Dado, quadro 2', 'O dado girando.'], ['dado3', 'Dado, quadro 3', 'Outra face, para dar a impressão de rolagem.'],
   ];
@@ -197,7 +200,8 @@ function montaValidacao() {
     cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * C, y * C + r * 24, C, 24);
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * C, y * C + r * 24 + 22, C, 2);
   }
-  fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, 28, 5); cx.drawImage(img, x, y, 48, 48); });
+  fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; const s = 48 * img.width / 16; // desenho maior que 16×16 (a Fênix de 32×32) ocupa mais de uma casa
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, s - 20, 5); cx.drawImage(img, x, s > 48 ? y - 24 : y, s, s); });
 }
 
 // ---------- Maldição do navio (Fase 4) e queimada da ilha (Fase 5A): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
@@ -297,6 +301,7 @@ const TELAS = [
   ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-vesbend', 'Entrada do Vesbend', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Cenas', 'cena-fenix', 'Entrada da Fênix', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
   ['Cenas', 'cena-ilha', 'Transição para a ilha', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
   ['Cenas', 'cena-midna-xablau', 'Entrada da Midna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-nayru-xablau', 'Entrada da Nayru XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
@@ -309,7 +314,11 @@ const TELAS = [
   ['Arco 2 · a ilha', 'ilha-loja-aberta', 'Loja do Mascate', 'screens/shop.js', 'shop'],
   ['Arco 2 · a ilha', 'ilha-descanso', 'Fogueira', 'screens/shop.js', 'interact'],
   ['Arco 2 · a ilha', 'ilha-mapa', 'Mapa da ilha', 'render.js', 'fullMapHTML'],
-  ['Arco 2 · a ilha', 'santuario', 'Porta do santuário', 'map.js', 'moved'],
+  ['Arco 2 · a ilha', 'fenix-luta', 'Sala da Fênix', 'map.js e ai.js', 'spawn e fenixTurn'],
+  ['Arco 2 · a ilha', 'fenix-voo', 'Fênix · voo e sombra do pouso', 'ai.js', 'takeoff e touchdown'],
+  ['Arco 2 · a ilha', 'fenix-selo', 'Fênix · Selo', 'fenix.js e screens/seal.js', 'fenixGate e openSealPanel'],
+  ['Arco 2 · a ilha', 'fenix-final', 'Fênix · final da história', 'screens/finale.js', 'openFinale'],
+  ['Arco 2 · a ilha', 'retrato', 'Retrato do Capitão', 'screens/shop.js', 'interact'],
   ['Arco 2 · a ilha', 'ilha-caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'nivel', 'Subir de nível', 'level.js', 'showLevelUp'],
   ['Fim de sala e de viagem', 'fim-viagem', 'Fim da viagem', 'combat.js', 'lose'],
