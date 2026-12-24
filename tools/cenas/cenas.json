@@ -124,5 +124,41 @@
     "nome": "Fênix: o selo resiste",
     "nota": "O anel do selo arde mais forte. Uma pena se solta da Fênix, pega fogo no ar e vira cinza antes de tocar o chão.",
     "quadros": "40 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 28. Embaixo fica a caixa de texto."
+  },
+  {
+    "id": "sub-barbaro",
+    "nome": "Escolha da subclasse: Bárbaro",
+    "nota": "Um machado entra girando e se crava no assoalho. A Fúria sobe em volta do herói.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
+  },
+  {
+    "id": "sub-templario",
+    "nome": "Escolha da subclasse: Templário",
+    "nota": "Uma coluna de luz desce sobre o herói, o chão se consagra e o escudo pousa ao lado dele.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
+  },
+  {
+    "id": "sub-cacador",
+    "nome": "Escolha da subclasse: Caçador",
+    "nota": "Na mata, dois olhos acendem no escuro. O lobo sai da sombra e para ao lado do herói.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
+  },
+  {
+    "id": "sub-patrulheiro",
+    "nome": "Escolha da subclasse: Patrulheiro",
+    "nota": "Uma chuva de flechas crava no chão da mata e a armadilha se arma ao lado do herói, no meio da fumaça.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
+  },
+  {
+    "id": "sub-fogo",
+    "nome": "Escolha da subclasse: Mago de Fogo",
+    "nota": "O chão racha em brasa, uma bola de fogo cresce ao lado do herói e as chamas sobem atrás dele.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
+  },
+  {
+    "id": "sub-gelo",
+    "nome": "Escolha da subclasse: Mago de Gelo",
+    "nota": "O frio toma a caverna, pontas de gelo brotam do chão e um cristal se forma ao lado do herói.",
+    "quadros": "28 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 16."
   }
 ]

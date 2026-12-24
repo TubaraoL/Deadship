@@ -28,6 +28,13 @@ export const SEQUENCES={
  ],
  'selo-rompido':[{scene:'selo-rompido',text:['O selo se rompe, e uma pena cai aos seus pés.','Ainda quente. Ainda viva.']}],
  'selo-resiste':[{scene:'selo-resiste',text:['Uma pena se solta... e vira cinza antes de tocar o chão.']}],
+ // Escolha da subclasse, no nível 9: uma cena curta e sem fala para cada uma.
+ 'sub-barbaro':[{scene:'sub-barbaro'}],
+ 'sub-templario':[{scene:'sub-templario'}],
+ 'sub-cacador':[{scene:'sub-cacador'}],
+ 'sub-patrulheiro':[{scene:'sub-patrulheiro'}],
+ 'sub-fogo':[{scene:'sub-fogo'}],
+ 'sub-gelo':[{scene:'sub-gelo'}],
  // Do Arco 1 para o Arco 2: vai tocar no botão "Seguir para a ilha" (Fase 5A).
  ilha:[
   {scene:'ilha-1',text:['Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final.']},

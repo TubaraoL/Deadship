@@ -631,7 +631,7 @@ const HX = 88, HY = 40, HC = HX + 32, PISO = 84, embl = (id) => sprite('emb' + i
 const porao = (buf, G, cx) => { P.surface(buf, { height: alturaParede, cols: madeira, y0: 0, y1: PISO, relief: 3, dither: 0.2, shade: (x, y) => 0.22 + 0.95 * G * brilho(cx, 52, 70, 50)(x, y) }); P.surface(buf, { height: alturaAssoalho(PISO), cols: madeira, y0: PISO, y1: H, relief: 3, dither: 0.2, shade: (x, y) => 0.22 + 0.95 * G * brilho(cx, 96, 80, 30)(x, y) }); };
 function mataDeNoite(buf, cam, luar) {
   const fundo = umaVez(cam, 'fundo', (b) => {
-    P.sky(b, { cols: NOITE_MATA, y0: 0, y1: PISO }); estrelas(b, 44, 21); if (luar) { clarao(b, 80, 44, 56, [96, 116, 170], 0.75); lua(b, 80, 44, 23); }
+    P.sky(b, { cols: NOITE_MATA, y0: 0, y1: PISO }); estrelas(b, 44, 21); if (luar) { clarao(b, 80, 58, 56, [96, 116, 170], 0.75); lua(b, 80, 58, 22); }
     arvoresEscuras(b, luar ? [[2, 90, 38, 3.4, 4], [158, 90, 38, 3.4, 20]] : [[8, 90, 34, 3, 4], [50, 86, 26, 2.2, 9], [88, 86, 24, 2, 14], [150, 90, 36, 3.2, 20]], [[9, 17, 20], [15, 29, 27], [25, 46, 36]]);
     P.surface(b, { height: (x, y) => P.fbm(x * 0.09, y * 0.2, 3, 8), cols: P.hueRamp(6, { hue: 130, shift: 40, sat: 0.3, light: [0.04, 0.26] }), y0: PISO, y1: H, relief: 4, dither: 0.2, shade: (x, y) => 0.45 + 0.6 * brilho(80, 100, 80, 26)(x, y) });
   });

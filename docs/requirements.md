@@ -43,7 +43,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 - Três classes podem ser escolhidas: Guerreiro, Arqueiro e Mago. As outras três aparecem com cadeado, com o texto "Em breve", e não podem ser escolhidas.
 - Cada classe tem uma habilidade principal, sempre na mão, e quatro cartas base, que se acham no chão.
-- No nível 9, ao fim da sala, o jogador escolhe uma de duas subclasses: Bárbaro ou Templário (Guerreiro), Caçador ou Patrulheiro (Arqueiro), Fogo ou Gelo (Mago). A escolha vale até o fim da viagem ou da história.
+- No nível 9, ao fim da sala, o jogador escolhe uma de duas subclasses: Bárbaro ou Templário (Guerreiro), Caçador ou Patrulheiro (Arqueiro), Fogo ou Gelo (Mago). A escolha vale até o fim da viagem ou da história. Confirmada a escolha, toca uma cena curta da subclasse, com o herói do jogador, que segue sozinha.
 - A subclasse dá uma passiva, troca a habilidade principal e abre o quarto espaço da mão. Antes dela, o quarto espaço aparece com cadeado e o texto "SUB".
 - Cada subclasse tem dez cartas próprias, que só caem para quem a escolheu.
 - O Caçador luta ao lado de um lobo, que age sozinho. O Patrulheiro arma armadilhas na casa à frente dele. O Mago de Fogo põe fogo nos inimigos e no chão. O Mago de Gelo deixa os inimigos lentos e bate mais forte neles.

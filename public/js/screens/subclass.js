@@ -7,6 +7,7 @@ import { SUBS, subsOf } from '../data/subclasses.js';
 import { petSummon } from '../pet.js';
 import { fl, fx } from '../render.js';
 import { saveRun } from '../save.js';
+import { playCutscene } from './cutscene.js';
 import { toast } from './deck.js';
 import { R } from './hud.js';
 import { G, L } from '../state.js';
@@ -22,7 +23,8 @@ export function openSubChoice(cb){after=cb||null;picked=null;show()}
 export function pickSub(id){if(!G||!SUBS[id]||SUBS[id].cls!=G.h.classId||G.h.sub)return;picked=id;show()}
 export function confirmSub(){if(!G||!picked||G.h.sub)return;const h=G.h,s=SUBS[picked];
  h.sub=picked;G.hand.skills[0]=s.main;while(G.hand.skills.length<4)G.hand.skills.push(null);
- fl(h,s.n.toUpperCase()+'!','#ffe45a');fx({k:'guard',d:500});L(`Subclasse: ${s.n}. Passiva ${s.passive.n}; ${CARDS[s.main].n} entra no lugar da habilidade principal; o quarto espaço da mão abriu.`);
- toast(`${s.n}`,`${s.passive.n}: ${s.passive.desc}`);
+ L(`Subclasse: ${s.n}. Passiva ${s.passive.n}; ${CARDS[s.main].n} entra no lugar da habilidade principal; o quarto espaço da mão abriu.`);
  if(h.sub=='cacador')petSummon();
- picked=null;G.modal=null;saveRun();const cb=after;after=null;if(cb)cb();else R()}
+ picked=null;G.modal=null;saveRun();const cb=after;after=null;
+ // a cena da subclasse; o aviso e o que vinha depois (fim do arco ou do andar) esperam por ela. A escolha já está salva.
+ playCutscene('sub-'+h.sub,()=>{fl(h,s.n.toUpperCase()+'!','#ffe45a');fx({k:'guard',d:500});toast(`${s.n}`,`${s.passive.n}: ${s.passive.desc}`);if(cb)cb();else R()})}

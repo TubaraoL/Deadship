@@ -186,6 +186,12 @@ const CENAS = {
   'ilha-caiu': () => { naIlha(); avanca(2); C.lose(); },
   // A Fênix (Fase 5B): a sala da chefe de verdade, com as três minibosses derrotadas.
   'cena-fenix': () => { naFenix(); },
+  'cena-sub-barbaro': () => { S.newGame('warrior'); exemplo(); comSub(0); },
+  'cena-sub-templario': () => { S.newGame('warrior'); exemplo(); comSub(1); },
+  'cena-sub-cacador': () => { S.newGame('archer'); exemplo(); comSub(0); },
+  'cena-sub-patrulheiro': () => { S.newGame('archer'); exemplo(); comSub(1); },
+  'cena-sub-fogo': () => { S.newGame('mage'); exemplo(); comSub(0); },
+  'cena-sub-gelo': () => { S.newGame('mage'); exemplo(); comSub(1); },
   'fenix-luta': () => { naFenix(); },
   'fenix-voo': async () => { naFenix(); C.wait(); await new Promise((r) => setTimeout(r, 1600)); },
   'fenix-selo': async () => { const e = naFenix(); e.hp = Math.floor(e.max / 2); (await import('/js/fenix.js')).fenixGate(); },

@@ -9,10 +9,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe estão no jogo e as seis cenas de subclasse estão em prévia, à espera da aprovação do autor. O próximo passo é o balanceamento. Depois da fase vem o **prólogo jogável**.
+**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O próximo passo é o balanceamento. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
-Os itens por classe, já no jogo, a retirada do nome do topo e o roteiro das cenas de subclasse (Fase 7). O último commit do autor é `438674a` (cartas de equipamento e partidas salvas antigas). Confira o `git status` ao retomar.
+As seis cenas de subclasse no jogo (Fase 7). O último commit do autor é `f410a8c` (itens por classe). Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -71,7 +71,7 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 - Ateliê: `npm run atelie` (porta 3131). "Em validação" está vazio. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
 - Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 42, contando a Pena da Fênix.
 - Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
-- Arquivo novo em `public/js` ou em `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v17`).
+- Arquivo novo em `public/js` ou em `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v22`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -1459,7 +1459,7 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 
 **Cenas da escolha de subclasse** (pedido do autor em 24/12/2026)
 - Uma cena curta para cada uma das seis, sem fala, de cerca de 3 segundos, depois de confirmar a escolha: o herói do jogador à direita e o poder dele à esquerda, com o nome da subclasse.
-- **Situação:** prévias prontas em `tools/cenas/previa/` (`node tools/cenas/cenas.mjs sub`), à espera da aprovação. Os textos dos títulos são rascunho. Depois do sim: gerar os arquivos do jogo, ligar em `screens/subclass.js` e pôr as folhas em `public/sw.js`.
+- **Aprovadas em 24/12/2026, com os textos dos títulos, e já no jogo:** sequências `sub-*` em `data/cutscenes.js`, chamadas por `confirmSub` (`screens/subclass.js`). A escolha é gravada antes da cena; o aviso da passiva e a janela seguinte (fim de arco ou de andar) esperam ela acabar.
 
 ---
 
