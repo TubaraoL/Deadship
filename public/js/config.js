@@ -3,8 +3,8 @@
 // ===================== CONFIGURAÇÃO =====================
 // Tudo marcado com "// BALANCE" é placeholder de balanceamento: ajuste aqui, sem mexer na lógica.
 export const CONFIG_CLASSES={
- warrior:{hp:36,atk:5,mov:2,mana:3,skillCost:2,provArmor:3,provTurns:1},                  // BALANCE  mana agora é menor e regenera por sala (CONFIG_CARDS.manaPerRoom)
- mage:{hp:26,atk:4,mov:2,mana:4,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2,manaRegen:1},  // BALANCE
+ warrior:{hp:36,atk:5,mov:2,mana:3,skillCost:2,provArmor:3,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses); mana agora é menor e regenera por sala (CONFIG_CARDS.manaPerRoom)
+ mage:{hp:24,atk:4,mov:2,mana:4,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2,manaRegen:1},  // BALANCE
  archer:{hp:30,atk:4,mov:2,mana:3,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:2,firstTurnShots:2}, // BALANCE
  assassin:{hp:28,atk:5,mov:3,mana:3,skillCost:2,tpRange:4,backMult:2,manaBackPct:50,stealthHpPct:50,stealthTurns:2}, // BALANCE
  bard:{hp:32,atk:4,mov:2,mana:4,skillCost:2,stunTurns:1,bossImmune:true},                               // BALANCE  bossImmune: o Vesbend e os minibosses não dançam
@@ -23,7 +23,7 @@ export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:
 // Estados das cartas (Fase 6.5): dano por rodada da queimadura e do sangramento, o calor que o Mago de Fogo passa ao vizinho, o lento padrão,
 // quantas armadilhas cabem na sala, a chance de o Templário aparar e o chão marcado (rodadas de queimadura de quem pisa no fogo; dano e cura do chão consagrado).
 export const CONFIG_STATES={burn:2,bleed:2,burnSpread:1,slowPct:50,trapMax:3,parry:25,parryUp:60,zoneBurnTurns:2,holyDmg:3,holyHeal:2,
- markBonus:2,ambush:2,eagleRange:2,eagleTurns:3,frost:3,vulnPct:50,furyStep:25,furyMax:3}; // BALANCE  bônus do alvo marcado, da Emboscada e do Frio Cortante; alcance e rodadas do Olho de Águia; dano a mais no vulnerável; Fúria do Bárbaro (+1 ATQ a cada furyStep% de vida que falta)
+ markBonus:2,ambush:2,eagleRange:2,eagleTurns:3,frost:3,vulnPct:50,furyStep:25,furyMax:3,furyHeal:2}; // BALANCE  bônus do alvo marcado, da Emboscada e do Frio Cortante; alcance e rodadas do Olho de Águia; dano a mais no vulnerável; Fúria do Bárbaro (+1 ATQ a cada furyStep% de vida que falta; furyHeal = vida que ele recupera por abate)
 // Lobo do Caçador: ATQ e vida próprios (não seguem mais os do herói), movimento, % de vida com que volta na sala seguinte,
 // % que a carta Cuidar do Lobo cura (e com que ele volta por ela) e o bônus da Fera Alfa.
 // `ups` são as quatro melhorias de nível do Caçador: cada uma dá a maior parte a um dos dois e um pouco ao outro, para a classe

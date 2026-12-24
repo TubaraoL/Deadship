@@ -132,3 +132,26 @@ test('casas alcançáveis: um canto fechado por obstáculos e portas fica de for
   assert.ok(!cells.has('4,2') && !cells.has('3,2') && !cells.has('4,1'));
   assert.equal(cells.size, 5 * 3 - 3);
 });
+
+test('renovar o lento guarda a fração de passo; o primeiro lento começa do zero', async () => {
+  const { applyState } = await load('status.js');
+  const { CONFIG_STATES } = await load('config.js');
+  const foe: any = { mvCarry: 0.9 };
+  applyState(foe, 'slow', { turns: 2 }, CONFIG_STATES);
+  assert.equal(foe.mvCarry, 0);
+  foe.mvCarry = 0.5;
+  applyState(foe, 'slow', { turns: 2 }, CONFIG_STATES);
+  assert.equal(foe.mvCarry, 0.5);
+});
+
+test('cercado: conta só inimigos encostados, sem diagonais e sem quem está debaixo da terra', async () => {
+  const { surrounded } = await load('status.js');
+  const hero = { x: 5, y: 5 };
+  const foe = (x: number, y: number, o = {}) => ({ x, y, ...o });
+  assert.ok(!surrounded(hero, [foe(5, 4)], 2));
+  assert.ok(surrounded(hero, [foe(5, 4), foe(6, 5)], 2));
+  assert.ok(!surrounded(hero, [foe(5, 4), foe(6, 6)], 2)); // diagonal
+  assert.ok(!surrounded(hero, [foe(5, 4), foe(7, 5)], 2)); // longe
+  assert.ok(!surrounded(hero, [foe(5, 4), foe(6, 5, { under: true })], 2));
+  assert.ok(!surrounded(hero, [foe(6, 5, { size: 2 })], 2)); // a Fênix ocupa 4 casas, mas é um inimigo só
+});

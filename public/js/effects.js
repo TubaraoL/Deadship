@@ -3,10 +3,10 @@
 // G.zones = chão marcado: [{k, x, y, t}], com k 'fire' (em chamas) ou 'holy' (consagrado) e t = rodadas que faltam.
 // As duas listas valem só para a sala: são zeradas ao entrar (map.js).
 import { foeLoses, trapHit } from './combat.js';
-import { CONFIG_STATES, CONFIG_TRAPS } from './config.js';
+import { CONFIG_CLASSES, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
 import { fl, fx } from './render.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
-import { applyState, hindered, tickStates } from './status.js';
+import { applyState, hindered, surrounded, tickStates } from './status.js';
 import { covers, man } from './util.js';
 
 const S = CONFIG_STATES;
@@ -81,6 +81,9 @@ export function zoneEnter(e) {
   inflict(e, 'burn', { turns: S.zoneBurnTurns });
   return true;
 }
+export const fireAt = (x, y) => G.zones.some((z) => z.k === 'fire' && z.x === x && z.y === y);
+// Inimigo que passou por chão em chamas no caminho, sem parar nele, também fica queimando (ai.js marca `crossed`).
+export function crossFire(e) { if (e.crossed && G.es.includes(e)) inflict(e, 'burn', { turns: S.zoneBurnTurns }); e.crossed = false; }
 // Tudo o que o chão faz a quem pisou nele agora: armadilha e chão em chamas. Devolve true se algo aconteceu.
 export function groundHit(e) {
   const sprung = springTrap(e), burned = zoneEnter(e);
@@ -110,6 +113,12 @@ export function endOfEnemyPhase() {
 // Chance de o Templário aparar um ataque básico inimigo, em %. 0 para quem não é Templário.
 export const parryChance = () => (G.h.sub === 'templario' ? (G.parryUp ? S.parryUp : S.parry) : 0);
 
+// O contra-ataque do herói causa dano inteiro, não metade: Guerreiro cercado ou Represália do Templário.
+export const heroSurrounded = () => G.h.classId === 'warrior' && surrounded(G.h, G.es, CONFIG_CLASSES.warrior.surroundMin);
+export const fullCounter = () => heroSurrounded() || !!(G.pb && G.pb.reprisal);
+// Vida que o Bárbaro recupera por abate (parte da Fúria).
+export const furyHeal = () => (G.h.sub === 'barbaro' ? S.furyHeal : 0);
+
 // Dano a mais do herói contra este inimigo: alvo marcado (Caçador), Emboscada (Patrulheiro, contra quem tem estado negativo)
 // e, só nas cartas, Frio Cortante (Mago de Gelo, contra quem está lento).
 export function bonusVs(e, card) {
@@ -126,6 +135,7 @@ export function heroEffects() {
   if (!G || !G.es.length) return [];
   const t = G.tb || {}, p = G.pb || {}, out = [], fury = G.h.sub === 'barbaro' ? missingSteps() : 0;
   if (fury) out.push([`FÚRIA +${fury} ATQ`, '#ff9a4a']);
+  if (heroSurrounded()) out.push(['CERCADO', '#ffd27a']); // contra-ataque com dano inteiro
   if (t.atk) out.push([`+${t.atk} ATQ`, '#ffe45a']);
   if (G.eagle > 0) out.push([`+${S.eagleRange} ALCANCE (${G.eagle})`, '#9cf']);
   if (t.free) out.push(['PASSO LIVRE', '#9fe8a0']);
@@ -135,6 +145,7 @@ export function heroEffects() {
   if (t.chillHit) out.push(['TOQUE GÉLIDO', '#9fe8ff']);
   if (t.frenzy) out.push(['FRENESI', '#ffe45a']);
   if (t.trail) out.push(['RASTRO DE CHAMAS', '#ff9a4a']);
+  if (G.shield > 0) out.push([`ESCUDO ${G.shield}`, '#5ad2ea']);
   if (G.cardArmor) out.push([`+${G.cardArmor} ARMADURA`, '#5ad2ea']);
   if (p.thick) out.push([`PELE GROSSA −${missingSteps()}`, '#d8b48a']);
   if (p.takeMore) out.push([`SOFRE +${p.takeMore}`, '#ff6a5a']);

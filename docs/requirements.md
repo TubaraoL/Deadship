@@ -35,7 +35,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - O turno do jogador tem três recursos independentes: movimento, ataques básicos e uma carta de ação. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
 - Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
 - Crítico só com 20 num D20; contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo. O dado do herói começa em D6 e sobe um degrau a cada vitória sobre o Vesbend.
-- Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
+- Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. O Guerreiro cercado por 2 ou mais inimigos contra-ataca com dano inteiro. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
 - Quem está encostado num oponente e tenta se afastar testa a Esquiva, uma vez por turno; se falhar, fica Bloqueado.
 - Durante a rolagem e a animação o jogo não aceita comandos. Os dados rolados e o dano sobem sobre os combatentes, e a aba Mensagens guarda a conta de cada golpe.
 

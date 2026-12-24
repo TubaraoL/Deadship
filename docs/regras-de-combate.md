@@ -59,6 +59,7 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 - Depois de um ataque básico, acertando ou errando, o defensor contra-ataca se sobreviver e tiver o atacante no alcance.
 - O contra-ataque usa um dado só, erra com 1 e causa metade do dano, arredondado para baixo. O atacante original rola a defesa.
 - Vale para os dois lados: o herói também contra-ataca.
+- **Guerreiro cercado** (passiva dele, do Bárbaro e do Templário): com 2 ou mais inimigos encostados, sem contar diagonais, o contra-ataque dele causa dano inteiro. A etiqueta "CERCADO" aparece no tabuleiro.
 - Não há contra-ataque em cadeia.
 - Skills nunca provocam contra-ataque.
 - Inimigo dançando (Dança Coletiva do Bardo) não contra-ataca. O Vesbend e os minibosses são imunes à dança.
@@ -142,7 +143,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 
 | Classe | Subclasse | Passiva | Principal |
 |---|---|---|---|
-| Guerreiro | Bárbaro | Fúria: +1 de ATQ para cada 25% de vida que falta, até +3 | Arremesso de Machado |
+| Guerreiro | Bárbaro | Fúria: +1 de ATQ para cada 25% de vida que falta, até +3; cada abate recupera 2 de vida | Arremesso de Machado |
 | Guerreiro | Templário | Aparar: 25% de chance de aparar um ataque básico inimigo e não sofrer dano | Golpe de Escudo |
 | Arqueiro | Caçador | Companheiro: ganha o lobo | Marcar a Presa |
 | Arqueiro | Patrulheiro | Emboscada: +2 de dano em inimigo com estado negativo | Armadilha de Caça |
@@ -193,7 +194,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 | De Fumaça | Cego por 2 turnos; os inimigos ao lado também |
 | Rede | Preso por 2 turnos |
 
-- **Chão em chamas** (Mago de Fogo): o inimigo que entra na casa, ou termina o turno nela, fica queimando por 2 rodadas.
+- **Chão em chamas** (Mago de Fogo): o inimigo que entra na casa, passa por ela ou termina o turno nela fica queimando por 2 rodadas.
 - **Chão consagrado** (Templário): o inimigo que termina o turno nele perde 3 de vida; o herói recupera 2 por rodada enquanto estiver ali.
 
 ### O lobo do Caçador
@@ -249,6 +250,6 @@ O documento original deixava quatro valores em aberto. Ficaram assim, para rever
 | Regra | Valor |
 |---|---|
 | Bônus quando o defensor tira 1 | +2 de dano |
-| Contra-ataque | metade do dano, arredondado para baixo |
+| Contra-ataque | metade do dano, arredondado para baixo; inteiro para o Guerreiro cercado |
 | Redução de skill | metade do dado de defesa, arredondado para baixo, mais a armadura |
 | Esquiva | passa com 3 ou mais |

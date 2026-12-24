@@ -1,7 +1,7 @@
 // Combate: alvos, o duelo de dados dos ataques básicos, contra-ataque, skills, Bloqueio/Esquiva, movimento, poções, vitória e derrota.
 // G.turn: 'p' = vez do jogador; 'e' = fase inimiga; 'r' = resolução (rolagem e animação em andamento, sem aceitar comandos).
 import { enemyTurn } from './ai.js';
-import { addZone, bonusVs, inflict, parryChance } from './effects.js';
+import { addZone, bonusVs, fullCounter, furyHeal, inflict, parryChance } from './effects.js';
 import { petFollow, petRoomHeal, petSwap, petTurn } from './pet.js';
 import { checkPickup, expireEquips, spawnDrops } from './cards.js';
 import { blockOf } from './arcade-floors.js';
@@ -39,7 +39,7 @@ export function tgt(){const range=heroRange();if(range>1)return rangedTarget(ran
 const PORTAL_MS=1100;
 export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;if(G.tb&&G.tb.frenzy&&G.turn!='e'){G.attacksLeft++;fl(G.h,'+1 ATQ','#ffe45a')} // Frenesi do Bárbaro: cada abate devolve um ataque básico
 G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
-awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0);if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}
+awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}
 const portal=e.mini||(e.boss&&G.mode=='historia'),at={s:e.s,z:sizeOf(e),x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy};
 if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450})}
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
@@ -67,13 +67,13 @@ function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=isRanged(a)
  const mode=!hero&&(G.prov||a.blind>0||a.cow>0)?'dis':o.counter||close||(hero&&cmv('oneDie'))?'one':'adv',mod=(close?C.rangedMeleeMod:0)+(hero?cmv('heroDie'):cmv('enemyDie'));
  const first=hero&&!o.counter,pierce=first&&!!G.tb.pierce; // Rompante: o próximo ataque básico ignora o dado de defesa
  const base=(hero?atkNow()+bonusVs(d,false):a.atk-(a.slow&&a.frost?1:0))+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=rollAttack(dieOf(a),mode,rnd,mod),def=pierce?{die:dieOf(d),v:0,none:false}:rollDefense(dieOf(d),rnd);
- let v=basicDamage(base,atk,def,armor,C,d);if(o.counter&&!(hero&&pb('reprisal')))v=counterDamage(v,C); // Represália do Templário: contra-ataque com dano inteiro
+ let v=basicDamage(base,atk,def,armor,C,d);const full=hero&&o.counter&&fullCounter();if(o.counter&&!full)v=counterDamage(v,C); // Guerreiro cercado ou Represália: contra-ataque com dano inteiro
  showRoll(a,atk);showDefense(d,def);
  if(isRanged(a)&&!close){if(hero)fx({k:'proj',x0:a.x,y0:a.y,x1:mid(d,'x'),y1:mid(d,'y'),d:300});else fx({k:'boom',x:d.x,y:d.y,d:380})}else lunge(a,d);
  const who=`${a.n} → ${d.n}${o.counter?' (contra-ataque)':''}`,dice=`dado${atk.rolls.length>1?'s':''} ${atk.rolls.join(' e ')}${mode=='dis'?' (desvantagem)':''}${atk.mod?` (${atk.mod>0?'+':''}${atk.mod})`:''}`;
  if(atk.miss){fl(a,'ERROU','#c8d0d8',260);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);return 0}
  if(!hero&&v>0&&rnd(100)<parryChance()){fl(h,'APAROU','#ffe9a0',260);fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);return 0} // passiva do Templário
- const sum=`${base}+${atk.used}${def.none?`+${C.noDefBonus}`:`−${def.v}`}${armor?`−${armor}`:''}`,extra=`${atk.crit?' · CRÍTICO, dano em dobro':''}${o.counter?' · metade no contra-ataque':''}`;
+ const sum=`${base}+${atk.used}${def.none?`+${C.noDefBonus}`:`−${def.v}`}${armor?`−${armor}`:''}`,extra=`${atk.crit?' · CRÍTICO, dano em dobro':''}${o.counter?full?' · dano inteiro no contra-ataque':' · metade no contra-ataque':''}`;
  let absorbed=0;
  if(hero){v=hurtFoe(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260});fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}}
  else{const r=hurtHero(v);v=r.v;absorbed=r.absorbed}

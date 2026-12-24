@@ -35,7 +35,7 @@ export function applyState(e, kind, o, S) {
   if (kind === 'slow') {
     const pct = o.pct || S.slowPct, was = e.slow;
     e.slow = { pct: Math.max(pct, was ? was.pct : 0), turns: Math.max(turns, was ? was.turns : 0) };
-    e.mvCarry = 0;
+    if (!was) e.mvCarry = 0; // renovar o lento não apaga a fração de passo já guardada: senão quem tem 1 de movimento nunca mais andaria
     return 'slow';
   }
   if (kind === 'mark' || kind === 'vuln' || kind === 'cow') { e[kind] = Math.max(e[kind] || 0, turns); return kind; }
@@ -104,3 +104,6 @@ export function openCells(from, blocked, W, H) {
 
 // Posição, no caminho, da primeira casa com armadilha; -1 se o caminho não passa por nenhuma.
 export const firstTrap = (path, traps) => path.findIndex(([x, y]) => traps.some((t) => t.x === x && t.y === y));
+
+// Passiva do Guerreiro (e das subclasses dele): cercado por `min` ou mais inimigos encostados, o contra-ataque causa dano inteiro.
+export const surrounded = (h, foes, min) => foes.filter((e) => !e.under && man(e, h) === 1).length >= min;

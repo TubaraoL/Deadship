@@ -132,7 +132,7 @@ Sem `--gravar` ele só mede. As partes são `classes`, `itens` (com `--faixa`, u
 
 ## Considerações sobre o jogo de hoje
 
-- **A mana é o gargalo do Guerreiro e do Arqueiro.** Com 3 de mana e 2 por sala, eles usam poucas cartas por luta; uma carta a mais na mão muda pouco. Carta de 1 MP vale mais do que parece. O Mago recupera 1 por turno e quase sempre tem carta: por isso fica na frente no Arco 1.
+- **A mana é o gargalo do Guerreiro e do Arqueiro.** Com 3 de mana e 2 por sala, eles usam poucas cartas por luta; uma carta a mais na mão muda pouco. Carta de 1 MP vale mais do que parece. O Mago recupera 1 por turno e quase sempre tem carta: por isso ficou na frente no Arco 1 e teve a vida reduzida.
 - **Área e controle valem em salas; dano num alvo, no chefe.** Atordoar, cegar, prender e congelar não pegam em chefe e miniboss.
 - **Vida recuperada é forte**, porque as salas são seguidas e a cura entre elas é fixa (8). O valor fixo pesa menos conforme o nível sobe.
 - **Bônus fixo some com o nível.** +2 de dano é metade do ATQ no nível 1 e pouco no nível 13. Se a nota cai da primeira para a segunda etapa, procure valor fixo.
@@ -145,3 +145,5 @@ Uma linha por rodada. É a memória entre sessões.
 | Data | Quem | Antes | Depois | O que mudou |
 |---|---|---|---|---|
 | 24/12/2026 | todas (medida inicial) | — | Guerreiro 47, Arqueiro 45, Mago 57, Bárbaro 42, Templário 48, Caçador 55, Patrulheiro 50, Fogo 53, Gelo 52 | nada: é a régua. Fora da faixa: Mago (forte no Arco 1) e Bárbaro (fraco em salas, 38 e 39) |
+| 24/12/2026 | Mago, Fogo e Gelo | 57, 53, 52 | 54, 52, 51 | vida inicial 26 → 24; Meditar só antes de atacar; Estilhaço, Estilhaçar, Lança Glacial, Chama Viva, Atiçar e Frio Profundo; chão em chamas queima quem atravessa |
+| 24/12/2026 | Guerreiro, Bárbaro e Templário | 48, 43, 49 | 51, 48, 51 | contra-ataque inteiro quando cercado por 2 ou mais (as três fichas); Fúria recupera 2 de vida por abate; Ação Dupla 2 → 1 MP. Salas: 43/40 → 48/45, 38/37 → 51/48, 52/50 → 56/54; chefe igual |

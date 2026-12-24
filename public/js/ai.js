@@ -3,7 +3,7 @@ import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
-import { endOfEnemyPhase, springTrap } from './effects.js';
+import { crossFire, endOfEnemyPhase, fireAt, springTrap } from './effects.js';
 import { clearFootprint, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
@@ -47,7 +47,9 @@ function chooseMove(e,budget,after){const cells=Object.values(reach(e,budget)).f
  return best&&(best[0]!=e.x||best[1]!=e.y)?best:null}
 // Armadilhas do Patrulheiro: os inimigos não as enxergam. Se o caminho até a casa escolhida passa por uma, o inimigo para nela
 // e não anda mais neste turno (ela dispara no hazardHit que vem depois do movimento). Devolve a casa em que ele de fato para.
-function trapStop(e,c){if(!G.traps.length)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps);
+// O caminho também diz se ele passou por cima de chão em chamas sem parar nele (`e.crossed`): crossFire queima depois do movimento.
+function trapStop(e,c){e.crossed=false;if(!G.traps.length&&!G.zones.length)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps),walked=i<0?path:path.slice(0,i+1);
+ e.crossed=walked.some(c=>fireAt(...c))&&!fireAt(...walked.at(-1));
  return i<0?c:[path[i][0],path[i][1],e.mvLeft]} // pisou: gasta todo o movimento do turno, mesmo que a armadilha esteja na casa de chegada
 // ---- Bloqueio/Esquiva dos inimigos: encostado no herói e indo para uma casa longe dele, o inimigo testa (uma vez por turno).
 // Falhou: não se move neste turno. O herói invisível não bloqueia.
@@ -149,7 +151,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  G.taken=new Set(G.es.filter(e=>man(e,G.h)==1).map(e=>e.x+','+e.y));let mv=false;
  for(const e of act){if(!G.es.includes(e)||e.skip||e.mvLeft<=0)continue;TG=petTargetFor(e);const d=man(e,tg());if(e.role=='ranged'?d==e.rng:d<=e.rng)continue;let c=chooseMove(e,e.mvLeft,false);if(c&&dodgeAway(e,c)){c=trapStop(e,c);e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv=true}}
  TG=null;if(mv)await sleep(240);
- for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e)}
+ for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e);crossFire(e)}
  if(!G.es.length){endNow();return win()}
  // fase 2: ataques. Um ataque básico por inimigo (a Nayru faz dois); cada um pode receber o contra-ataque do herói.
  // A Midna troca o ataque pelo jato quando ele está pronto e o herói está na linha.
@@ -167,7 +169,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  G.taken=new Set(G.es.filter(e=>man(e,G.h)==1).map(e=>e.x+','+e.y));let mv2=false;
  for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0||e.mvLeft<=0)continue;TG=petTargetFor(e);let c=chooseMove(e,e.mvLeft,true);if(c&&dodgeAway(e,c)){c=trapStop(e,c);e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv2=true}}
  TG=null;if(mv2)await sleep(240);
- for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e)}
+ for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e);crossFire(e)}
  // fim da fase inimiga: status expiram, armadura/provocação zeram, regeneração do Mago
  for(const e of G.es){if(e.slow&&--e.slow.turns<=0){delete e.slow;delete e.frost;e.mvCarry=0}setWarn(e)}
  endOfEnemyPhase();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados

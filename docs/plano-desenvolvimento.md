@@ -9,10 +9,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Seguir a revisão conjunta da Fase 6.5 com o autor:** o Mago (Fogo e Gelo) e as cartas de equipamento. O Arqueiro foi revisado e ajustado em 24/12/2026. A prévia de área das cartas do Arqueiro e do Mago, que ele tinha pedido, foi aplicada em 24/12/2026 (ver a seção da fase).
+**Seguir a revisão conjunta da Fase 6.5 com o autor:** as cartas de equipamento. O Arqueiro e o Mago foram revisados e ajustados em 24/12/2026; o balanceamento do Guerreiro está numa sessão própria. A prévia de área das cartas do Arqueiro e do Mago, que ele tinha pedido, foi aplicada em 24/12/2026 (ver a seção da fase).
 
 ### O que está sem commit
-Tudo da Fase 6.5: o último commit do autor é `b92dd86` (a ilha no Arcade). Comando sugerido: `git add -A`, depois `git commit -m 'feat(subclasses): Fase 6.5 com subclasses, cartas por classe, lobo do Caçador, armadilhas, estados e equipamentos por faixa'` e `git push`. Os guias e o simulador podem ir num commit próprio (`docs/guias`, `tools/balanceamento`, `test/balanceamento.test.ts` e `package.json`).
+A Fase 6.5 foi commitada pelo autor em `d205c02`. Confira o `git status` ao retomar: os ajustes do Mago e o trabalho da sessão do Guerreiro vieram depois.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -50,7 +50,7 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 - Todos esses números saíram de simulação de duelos, não de partidas. As simulações eram roteiros temporários e não ficaram no repositório.
 
 ### Ao retomar, nesta ordem
-1. **Revisão conjunta da Fase 6.5 com o autor.** Ela está implementada inteira (oito etapas; ver a seção da fase). Já revisados com ele em 24/12/2026: o Guerreiro (cinco defeitos corrigidos; os números ficaram para o balanceamento), o lobo do Caçador (ATQ e vida próprios, quatro melhorias divididas, cura por sala limpa) e a carta de equipamento achada, que passou a ir para a coleção. A prévia de área vale para as três classes. O Arqueiro também foi revisado. Faltam o Mago e as cartas de equipamento.
+1. **Revisão conjunta da Fase 6.5 com o autor.** Ela está implementada inteira (oito etapas; ver a seção da fase). Já revisados com ele em 24/12/2026: o Guerreiro (cinco defeitos corrigidos; os números ficaram para o balanceamento), o lobo do Caçador (ATQ e vida próprios, quatro melhorias divididas, cura por sala limpa) e a carta de equipamento achada, que passou a ir para a coleção. A prévia de área vale para as três classes. O Arqueiro e o Mago também foram revisados. Faltam as cartas de equipamento.
 2. **Dificuldade e números:** ficam para a fase de balanceamento (Fase 7). Os testers estão jogando e o autor passa o retorno deles no fim do plano. O teste jogado do Caçador mostrou que o começo do Arco 2 é fácil para um herói de nível 10.
 3. **Fase 7 (fechamento)** e, depois, o **prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson).
 
@@ -1151,6 +1151,15 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 - **Números:** Espinhos 2 MP, Rede 1 MP, Mordida Feroz 3× o ATQ do lobo, Olho de Águia por 3 rodadas (`G.eagle`).
 - **Não mexido, por decisão dele:** o desenho da fumaça e o Arqueiro sem arco quando equipa outra arma. No futuro, os itens serão por classe: o Arqueiro só equipa arcos e armadura leve; o Mago, só cajados e robes.
 
+**Ajustes do Mago (24/12/2026, aprovados pelo autor).**
+- **Defeitos corrigidos:** inimigo que atravessa chão em chamas também queima (antes, só quem parava nele); renovar o lento não prende mais quem tem 1 de movimento; Piscar não para em espinhos; o escudo aparece em etiqueta (`ESCUDO n`), também para o Templário.
+- **Números e cartas:** vida inicial de 26 para 24; Meditar só antes de atacar; Estilhaço de Gelo 1,5× em alvo lento, Estilhaçar 3×, Lança Glacial 3×; Chama Viva também causa 1× ATQ; Atiçar causa a queimadura que falta; Frio Profundo vale para todos os inimigos lentos.
+
+**Balanceamento do Guerreiro (24/12/2026, aprovado pelo autor).**
+- **Passiva nova do Guerreiro, que vale também no Bárbaro e no Templário:** com 2 ou mais inimigos encostados, o contra-ataque causa dano inteiro (`surroundMin`, em `CONFIG_CLASSES`). Etiqueta "CERCADO" na tela. As três fichas eram fracas em salas, por apanhar de vários e acertar um só.
+- **Números:** a Fúria do Bárbaro também recupera 2 de vida por abate (`furyHeal`); Ação Dupla de 2 para 1 MP.
+- **Descartado, pela medição:** Arremesso de Machado a 1 MP (66% do uso) e Rompante grátis (acima das raras). Frenesi e Fúria Cega rendem pouco no simulador e não foram mexidas.
+
 **Guias para sessões filhas e simulador (24/12/2026, a pedido do autor).** Em `docs/guias/`: contexto base, balanceamento de classes, itens, inimigos, cartas e subclasses, arte e cenas. O simulador (`tools/balanceamento/`, `npm run balancear`) roda o jogo de verdade sem navegador e dá notas de 0 a 100, com 45 a 55 como ideal. A nota 50 é a média das classes em 24/12/2026, não um alvo de dificuldade.
 - **Achado e corrigido, com o ok do autor:** cerca de 1 sala em 750 nascia impossível para quem luta corpo a corpo, com um inimigo num canto fechado por obstáculos e portas (que não abrem durante a luta). Agora os inimigos só nascem em casas com caminho até o herói (`openCells`, em `status.js`, usada por `spawn`, em `map.js`). Medido em cerca de 60 mil salas dos dois modos: nenhuma impossível e nenhum inimigo faltando.
 
@@ -1176,9 +1185,9 @@ Custo em MP. Raridade: comum, incomum ou rara (pesos 60, 30 e 10 no sorteio). "�
 | Golpe Pesado | 2 | comum | 2× ATQ num inimigo adjacente. Já existe. |
 | Escudo de Madeira | 1 | comum | +2 de armadura até o fim da fase inimiga. Já existe. |
 | Investida | 1 | comum | Avança até 3 casas em linha reta até um inimigo e causa 1× ATQ. |
-| Ação Dupla | 2 | rara | +1 ataque básico neste turno. Já existe. |
+| Ação Dupla | 1 | rara | +1 ataque básico neste turno. Já existe. |
 
-**Bárbaro.** Passiva, Fúria: +1 de ATQ para cada 25% de vida que falta, até +3. Principal, Arremesso de Machado (2 MP): 1,5× ATQ num alvo a até 3 casas em linha reta.
+**Bárbaro.** Passiva, Fúria: +1 de ATQ para cada 25% de vida que falta, até +3; cada abate recupera 2 de vida. Principal, Arremesso de Machado (2 MP): 1,5× ATQ num alvo a até 3 casas em linha reta.
 
 | Carta | Custo | Raridade | Efeito |
 |---|---|---|---|
@@ -1261,7 +1270,7 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 - **Cuidar do Lobo, confirmado:** com o lobo caído, a carta pode ser usada de qualquer lugar e ele reaparece ao lado do Caçador no começo da rodada seguinte, com 35% da vida. Sem a carta, ele só volta na sala seguinte.
 - **Queimadura em inimigos:** 2 de vida no fim de cada fase inimiga, pela duração que a carta disser. Queimar de novo renova a duração, sem somar o dano. Ninguém é imune, nem a Fênix nem os inimigos da ilha.
 - **Combustão (passiva do Fogo):** inimigo que termina o turno ao lado de um inimigo queimando leva 1 de dano por rodada, uma vez só, e não pega fogo.
-- **Chão em chamas:** inimigo que entra na casa ou termina o turno nela fica queimando.
+- **Chão em chamas:** inimigo que entra na casa, passa por ela ou termina o turno nela fica queimando.
 - **Congelado:** é o atordoamento com nome de gelo. Chefes e minibosses ficam lentos no lugar de congelados. Contra a Fênix, o lento não muda o movimento, mas conta como estado.
 - **Mana do Mago:** ele recupera 1 MP por turno, então os efeitos de defesa das cartas dele duram só até o fim da fase inimiga.
 
@@ -1271,8 +1280,8 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 |---|---|---|---|
 | Míssil Arcano (principal) | 2 | fixa | 1,5× ATQ num alvo a até 4 casas em linha reta. É a Lança de Gelo de hoje, sem o lento. |
 | Escudo Arcano | 1 | comum | Ganha 6 pontos de escudo até o fim da fase inimiga. |
-| Piscar | 1 | comum | Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva. |
-| Meditar | 0 | comum | Recupera 2 MP e perde o ataque básico deste turno. |
+| Piscar | 1 | comum | Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva e sem parar em espinhos. |
+| Meditar | 0 | comum | Só antes de atacar: recupera 2 MP e perde os ataques básicos deste turno. |
 | Explosão Arcana | 3 | rara | 1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa. |
 
 **Fogo.** Passiva, Combustão. Principal, Bola de Fogo (2 MP): 1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.
@@ -1281,11 +1290,11 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 |---|---|---|---|
 | Faísca | 1 | comum | 1× ATQ a até 3 casas e queima por 2 rodadas. |
 | Rastro de Chamas | 1 | comum | As casas por onde ele andar neste turno ficam em chamas por 2 rodadas. |
-| Atiçar | 1 | comum | Todos os inimigos queimando levam o dano da queimadura agora, além do normal. |
+| Atiçar | 1 | comum | Todos os inimigos queimando levam agora todo o dano que falta da queimadura, e ela continua. |
 | Explosão de Chamas | 2 | comum | 1× ATQ no alvo e nos inimigos ao lado dele; todos ficam queimando por 2 rodadas. |
 | Propagar | 1 | incomum | A queimadura de um alvo passa para todos os inimigos ao lado dele. |
 | Parede de Fogo | 2 | incomum | As 3 casas atravessadas à frente dele ficam em chamas por 3 rodadas. |
-| Chama Viva | 2 | incomum | A queimadura do alvo passa a 4 por rodada e a duração se renova. |
+| Chama Viva | 2 | incomum | 1× ATQ, e a queimadura do alvo passa a 4 por rodada, por 3 rodadas. |
 | Manto de Chamas | 2 | incomum | Até o fim da fase inimiga, quem o atacar corpo a corpo leva 2 de dano e fica queimando. |
 | Detonar | 2 | rara | Cada inimigo queimando leva 2× ATQ, e a queimadura dele acaba. |
 | Meteoro | 3 | rara | 2,5× ATQ no alvo e 1,5× nos inimigos ao lado; as 9 casas ficam em chamas por 2 rodadas. |
@@ -1294,14 +1303,14 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 
 | Carta | Custo | Raridade | Efeito |
 |---|---|---|---|
-| Estilhaço de Gelo | 1 | comum | 1× ATQ a até 4 casas; 2× se o alvo estiver lento. |
+| Estilhaço de Gelo | 1 | comum | 1× ATQ a até 4 casas; 1,5× se o alvo estiver lento. |
 | Toque Gélido | 1 | comum | O próximo ataque básico do turno deixa o alvo lento por 2 turnos. |
 | Armadura de Gelo | 1 | comum | +3 de armadura até o fim da fase inimiga; quem o atacar corpo a corpo fica lento. |
-| Frio Profundo | 1 | comum | Dobra a duração do lento do alvo, e ele perde 1 de ATQ enquanto estiver lento. |
+| Frio Profundo | 1 | comum | Dobra a duração do lento de todos os inimigos lentos, e eles perdem 1 de ATQ enquanto isso. |
 | Prisão de Gelo | 2 | comum | Congela o alvo: ele não anda nem ataca por 1 turno. |
-| Lança Glacial | 3 | incomum | 2,5× ATQ num alvo a até 5 casas em linha reta. |
+| Lança Glacial | 3 | incomum | 3× ATQ num alvo a até 5 casas em linha reta. |
 | Nevasca | 2 | incomum | Todos os inimigos a até 3 casas ficam lentos por 2 turnos. Não causa dano. |
-| Estilhaçar | 2 | incomum | 2× ATQ num alvo lento; se ele morrer, os inimigos ao lado ficam lentos. |
+| Estilhaçar | 2 | incomum | 3× ATQ num alvo lento; se ele morrer, os inimigos ao lado ficam lentos. |
 | Cristalizar | 2 | rara | O alvo lento fica vulnerável: leva +50% de dano de tudo por 2 turnos. |
 | Zero Absoluto | 4 | rara | 3× ATQ num alvo em linha reta; 4,5× se ele estiver lento. Custo subido de 3 para 4 pelo autor: gasta a mana inteira do Mago. |
 
