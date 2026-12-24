@@ -123,6 +123,7 @@ Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 420 de v
 - **Selo da Fênix:** quando ela chega à metade da vida, vai para o centro da sala e o console dá lugar ao enigma: seis dados de doze faces e um número. São três tentativas, sem relógio. Selo rompido: ela perde 5% da vida. Selo que resiste: ela recupera 25% do dano já sofrido, e o enigma volta se a vida cair de novo à metade (no máximo três por luta).
 - **Pena da Fênix:** só é entregue a quem rompe o primeiro Selo da luta. É um amuleto épico: equipado, faz o herói renascer uma vez com 30% da vida em vez de cair, e recarrega no descanso ou num andar novo.
 - **No História ela não cai:** aos 25% da vida a tela fica preta e começa o final da história.
+- **No Arcade** ela é a chefe grande dos andares da ilha (24, 28, 36 e 40; no 32 vêm só as três XABLAU!!) e precisa cair até 0. Tem 420 de vida no andar 24 e ganha 60 por bloco e +1 de ATQ a cada dois blocos. Com minibosses na sala, quem estiver nas casas dela quando ela pousa ou vai para o centro é só afastado, e durante o Selo ninguém age.
 
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.

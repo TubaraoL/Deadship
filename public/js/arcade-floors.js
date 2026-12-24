@@ -8,17 +8,28 @@ export const blockOf = (floor, A) => Math.ceil(floor / A.blockFloors);
 // O último andar de cada bloco é o do chefe grande.
 export const isBigFloor = (floor, A) => floor % A.blockFloors === 0;
 
-// Chefe do andar: nos andares comuns, um miniboss sozinho; no último do bloco, o que a tabela bigBosses disser
-// (a última linha vale para todos os blocos seguintes).
+// Lugar do andar: o Arcade alterna os lugares em ciclos de A.placeFloors andares (1 a 20 no navio, 21 a 40 na ilha,
+// 41 a 60 de volta ao navio, e assim por diante). 1 = o navio, 2 = a ilha.
+export const placeOfFloor = (floor, A) => (Math.floor((floor - 1) / A.placeFloors) % 2 ? 2 : 1);
+const cycleBlocks = (A) => A.placeFloors / A.blockFloors;
+// Bloco do andar dentro do ciclo do lugar (0 = o primeiro).
+const localBlock = (floor, A) => (blockOf(floor, A) - 1) % cycleBlocks(A);
+// Quantos blocos daquele lugar já ficaram para trás, somando as visitas anteriores a ele: é o que faz os chefes crescerem.
+export const placeBlocks = (floor, A) => Math.floor(Math.floor((floor - 1) / A.placeFloors) / 2) * cycleBlocks(A) + localBlock(floor, A);
+
+// Chefe do andar: nos andares comuns, um miniboss sozinho; no último do bloco, o que a tabela bigBosses disser, e a rotação
+// recomeça a cada lugar. `vesbend` diz se o chefe do lugar está na sala: o Vesbend no navio, a Fênix na ilha.
 export function floorBoss(floor, A) {
-  if (!isBigFloor(floor, A)) return { vesbend: false, minis: 1 };
-  const b = A.bigBosses[Math.min(blockOf(floor, A), A.bigBosses.length) - 1];
-  return { vesbend: !!b.vesbend, minis: b.minis };
+  const place = placeOfFloor(floor, A);
+  if (!isBigFloor(floor, A)) return { vesbend: false, minis: 1, place };
+  const b = A.bigBosses[Math.min(localBlock(floor, A), A.bigBosses.length - 1)];
+  return { vesbend: !!b.vesbend, minis: b.minis, place };
 }
 
 // Força dos minibosses no andar: `f` é o ponto da tabela (0 = começo, 1 = fim) e `extra`, os blocos além do fim dela.
+// Cada lugar usa a tabela dos seus minibosses do começo: as XABLAU!! da ilha entram no andar 21 com o começo da tabela delas.
 export function miniStrength(floor, A, M) {
-  const done = blockOf(floor, A) - 1;
+  const done = placeBlocks(floor, A);
   return { f: Math.min(1, done / M.arcadeFullBlock), extra: Math.max(0, done - M.arcadeFullBlock) };
 }
 
@@ -26,8 +37,13 @@ export function miniStrength(floor, A, M) {
 // Vale para todas as salas do andar.
 export const floorLook = (floor, A) => ((floor - 1) % A.blockFloors) / (A.blockFloors - 1);
 
-// Vida e dano a mais do Vesbend no andar: ele cresce a cada bloco, não a cada andar.
+// Vida e dano a mais do chefe do lugar no andar: ele cresce a cada bloco, não a cada andar.
 export function bossGrowth(floor, A) {
-  const done = blockOf(floor, A) - 1;
+  const done = placeBlocks(floor, A);
   return { hp: done * A.bossHpPerBlock, atk: Math.floor(done / A.bossAtkEveryBlocks) };
+}
+// O mesmo para a Fênix, que tem os seus números.
+export function fenixGrowth(floor, A) {
+  const done = placeBlocks(floor, A);
+  return { hp: done * A.fenixHpPerBlock, atk: Math.floor(done / A.fenixAtkEveryBlocks) };
 }

@@ -3,7 +3,7 @@ import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
-import { ejectHero, fenixGate } from './fenix.js';
+import { clearFootprint, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
@@ -100,7 +100,8 @@ function takeoff(e){const spot=landSpot(e);if(!spot)return false;
  e.land=spot;e.area={k:'land',cells:blockCells(spot[0],spot[1],e.size)};e.x=e.y=e.vx=e.vy=-99;e.under=true;e.air=true;return true}
 async function touchdown(e){const[x,y]=e.land,h=G.h,cells=e.area?e.area.cells:blockCells(x,y,e.size);
  e.area=null;e.under=false;e.air=false;e.x=e.vx=x;e.y=e.vy=y;e.sinceLand=0;L(`${e.n} pousa!`);fx({k:'quake',cells,d:700});fx({k:'screen',d:320});await sleep(260);
- if(covers(e,h.x,h.y)){foeSkillHit(e,e.atk*CONFIG_FENIX.landMult,'Pouso');if(h.hp>0)ejectHero(e,'ARREMESSADO')}}
+ if(covers(e,h.x,h.y))foeSkillHit(e,e.atk*CONFIG_FENIX.landMult,'Pouso');
+ clearFootprint(e,'ARREMESSADO')} // quem ficou na sombra sai de baixo dela; só o herói toma o golpe
 async function flame(e){const h=G.h,F=CONFIG_FENIX;L(`${e.n} sopra uma labareda!`);fx({k:'boom',x:h.x,y:h.y,d:420});await sleep(200);
  foeSkillHit(e,Math.ceil(e.atk/F.flameDiv),'Labareda');
  if(h.hp>0){G.burn=F.burnRounds;fl(h,'QUEIMANDO','#ff9a4a',260);L(`Você está queimando: −${F.burn} de vida por rodada, por ${F.burnRounds} rodadas.`)}}

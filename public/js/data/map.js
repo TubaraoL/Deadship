@@ -8,6 +8,6 @@ export const SECN=['Proa','Meio','Popa'];
 export const RN={start:'Entrada',fight:'Combate',double:'Sala dupla',shop:'Loja',rest:'Redes',boss:'Cabine do Capitão',mini:'Guardião'};
 // Nomes e falas que mudam com o lugar: 1 = o navio, 2 = a ilha.
 export const PLACE_TEXT={
- 1:{sec:SECN,rooms:RN,gate:'A porta da popa se destrancou!',goal:'o caminho até o CAPITÃO!! Vesbend está aberto',shop:'Loja da Lojista Espectral',seller:'A lojista',rest:'Redes',rested:'Você descansa nas redes: +60% de vida.',restUsed:'As redes já foram usadas.',fall:'foi arrastado para o fundo do mar',whole:'o navio inteiro'},
- 2:{sec:['Praia','Mata','Santuário'],rooms:{...RN,rest:'Fogueira',boss:'Santuário'},gate:'O caminho do santuário se abriu!',goal:'o caminho até o santuário está aberto',shop:'Loja do Mascate da Mata',seller:'O mascate',rest:'Fogueira',rested:'Você descansa junto à fogueira: +60% de vida.',restUsed:'A fogueira já se apagou.',fall:'caiu entre as chamas da ilha',whole:'a ilha inteira'}
+ 1:{sec:SECN,rooms:RN,gate:'A porta da popa se destrancou!',goal:'o caminho até o CAPITÃO!! Vesbend está aberto',shop:'Loja da Lojista Espectral',seller:'A lojista',rest:'Redes',rested:'Você descansa nas redes: +60% de vida.',restUsed:'As redes já foram usadas.',fall:'foi arrastado para o fundo do mar',whole:'o navio inteiro',renew:'o navio se refaz'},
+ 2:{sec:['Praia','Mata','Santuário'],rooms:{...RN,rest:'Fogueira',boss:'Santuário'},gate:'O caminho do santuário se abriu!',goal:'o caminho até o santuário está aberto',shop:'Loja do Mascate da Mata',seller:'O mascate',rest:'Fogueira',rested:'Você descansa junto à fogueira: +60% de vida.',restUsed:'A fogueira já se apagou.',fall:'caiu entre as chamas da ilha',whole:'a ilha inteira',renew:'a mata volta a arder'}
 };

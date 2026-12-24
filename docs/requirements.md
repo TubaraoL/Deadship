@@ -41,6 +41,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Arcade por andares
 - A viagem do Arcade é contada em andares. Cada andar é um mapa novo de 6×3, com entrada, loja, descanso, sala dupla e a sala do chefe do andar.
+- O lugar muda a cada 20 andares: do 1 ao 20 a viagem é no navio; do 21 ao 40, na ilha, com os inimigos e o cenário dela, as minibosses XABLAU!! como chefes de andar e a Fênix no lugar do Vesbend (sozinha no 24, com uma XABLAU!! no 28, o trio no 32, com duas no 36 e as quatro no 40); do 41 em diante volta ao navio, mais forte, e segue alternando. A chegada ao andar 21 toca a cena de transição.
 - Os andares vêm em blocos de quatro. Nos três primeiros de cada bloco, o chefe do andar é um miniboss, em rodízio sorteado sem repetir dentro do bloco. O quarto é o do chefe grande:
 
   | Andar | Chefe |

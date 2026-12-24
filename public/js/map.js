@@ -1,9 +1,9 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
-import { blockOf, bossGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
+import { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_FENIX, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
-import { FOES, ISLE_FOE, MINI_IDS } from './data/foes.js';
+import { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } from './data/foes.js';
 import { DIRS, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
 import { fl, fx, setFX } from './render.js';
@@ -20,22 +20,23 @@ export let W=16;
 export let H=12;
 export let T=40;
 // Miniboss do andar no Arcade, em rodízio: um diferente a cada andar, até os três terem aparecido; então a ordem recomeça.
-function nextMini(){let seen=G.miniSeq||[];if(seen.length>=MINI_IDS.length)seen=[];
- const pool=MINI_IDS.filter(id=>!seen.includes(id)),id=pool[rnd(pool.length)];G.miniSeq=[...seen,id];return id}
+function nextMini(){const ids=placeOf()==2?XABLAU_IDS:MINI_IDS;let seen=(G.miniSeq||[]).filter(id=>ids.includes(id));if(seen.length>=ids.length)seen=[];
+ const pool=ids.filter(id=>!seen.includes(id)),id=pool[rnd(pool.length)];G.miniSeq=[...seen,id];return id} // na ilha, as XABLAU!!
 // Quem espera na sala do chefe do andar (ver arcade-floors.js): um miniboss do rodízio nos andares comuns;
 // no último andar do bloco, o Vesbend e/ou um grupo de minibosses sorteados sem repetir.
 function floorPlan(){const b=floorBoss(G.cy+1,CONFIG_ARCADE);if(!b.vesbend&&b.minis==1)return[nextMini()];
- const ids=[...MINI_IDS];for(let i=ids.length-1;i>0;i--){const j=rnd(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
- return[...(b.vesbend?['capitao']:[]),...ids.slice(0,b.minis)]}
+ const ids=[...(b.place==2?XABLAU_IDS:MINI_IDS)];for(let i=ids.length-1;i>0;i--){const j=rnd(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ return[...(b.vesbend?[b.place==2?'fenix':'capitao']:[]),...ids.slice(0,b.minis)]} // o chefe do lugar: o Vesbend no navio, a Fênix na ilha
 // Mapa do Arcade: o sorteio em si está em arcade-map.js (função pura). O chefe do andar já fica decidido aqui.
 export function genMap(){const m=genArcadeMap(rnd,CONFIG_MAP);m.rooms[m.boss].plan=floorPlan();G.rooms=m.rooms;G.cur=m.start}
 // O Vesbend está entre os inimigos da sala do chefe? (No História e nas viagens salvas antes dos andares, sempre.)
 export const hasVesbend=r=>!r.plan||r.plan.includes('capitao');
 // Nome da sala para o painel e para as mensagens: a do miniboss leva o nome dele, e a do chefe do andar também.
-export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):placeText().rooms[r.t];
+export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&isFenixRoom(r)?FOES.fenix.n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):placeText().rooms[r.t];
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
- if(FOES[key].kind=='fenix')return{...FOES[key],max:FOES[key].hp,x,y,stolen:0}; // números fixos, aprovados pela simulação
+ if(FOES[key].kind=='fenix'){const f=FOES[key],g=G.mode=='historia'?{hp:0,atk:0}:fenixGrowth(G.cy+1,CONFIG_ARCADE),hp=f.hp+g.hp; // no História, os números aprovados; no Arcade ela cresce a cada bloco
+  return{...f,hp,max:hp,atk:f.atk+g.atk,x,y,stolen:0}}
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
   const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M);
   return{...miniFoe(key,FOES[key],s.f,M,s.extra),x,y,stolen:0}}

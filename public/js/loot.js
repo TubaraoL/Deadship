@@ -60,7 +60,9 @@ const bossPile = () => CONFIG_LOOT.bossGold + CONFIG_LOOT.bossGoldPerBlock * (bl
 export function grantBossReward(plan) {
   const reward = { item: null, gold: 0 };
   const give = (it) => { if (it) { G.inv.push(it); reward.item = it.n; } return it; };
-  if (G.mode === 'historia' || !plan || plan.includes('capitao')) {
+  if (G.mode !== 'historia' && plan && plan.includes('fenix')) {
+    reward.gold = bossPile(); // a Fênix do Arcade deixa só o tesouro do andar: a Pena vem do Selo
+  } else if (G.mode === 'historia' || !plan || plan.includes('capitao')) {
     const taken = takenItems();
     if (!give(ITEMS.find((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
   } else {

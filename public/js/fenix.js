@@ -13,12 +13,14 @@ import { G, L, free } from './state.js';
 import { covers, mid } from './util.js';
 
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
-// Tira o herói de dentro das casas da Fênix: ele vai para a casa livre mais próxima em volta dela.
-export function ejectHero(e,text){const h=G.h,seen=new Set([h.x+','+h.y]),q=[[h.x,h.y]];
+// Tira de dentro das casas da Fênix quem estiver nelas (o herói e, no Arcade, as minibosses): cada um vai para a casa livre
+// mais próxima em volta dela. `text` é o aviso que sobe sobre o herói.
+function moveOut(e,u,text){const seen=new Set([u.x+','+u.y]),q=[[u.x,u.y]];
  while(q.length){const[x,y]=q.shift();for(const s of D4){const nx=x+s[0],ny=y+s[1],k=nx+','+ny;if(seen.has(k)||nx<0||ny<0||nx>=W||ny>=H)continue;seen.add(k);
-  if(free(nx,ny)){h.x=nx;h.y=ny;if(text)fl(h,text,'#ffd27a',200);hazardHit(h);return true}
+  if(free(nx,ny)){u.x=nx;u.y=ny;if(text)fl(u,text,'#ffd27a',200);hazardHit(u);return true}
   if(covers(e,nx,ny))q.push([nx,ny])}}
  return false}
+export function clearFootprint(e,text){for(const u of[G.h,...G.es])if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)}
 const hasPena=()=>[...G.inv,...Object.values(G.h.eq)].some(it=>it&&it.n==PENA);
 
 // Chamado sempre que o controle volta ao jogador (fim de um ataque, de uma carta e da fase inimiga). Abre o Selo ou o final da
@@ -33,7 +35,7 @@ export function fenixGate(){if(!G||G.over)return false;if(G.seal)return true;con
 // O Selo: ela vai para o centro da sala (se estava no ar, o pouso é cancelado) e o console dá lugar ao enigma.
 function openSeal(e){const first=!(e.seals>0),z=e.size||1;e.seals=(e.seals||0)+1;e.sealArmed=false;G.turn='s';G.skillPreview=false;
  e.area=null;e.under=false;e.air=false;e.sinceLand=0;e.x=e.vx=Math.floor((W-z)/2);e.y=e.vy=Math.floor((H-z)/2);
- if(covers(e,G.h.x,G.h.y))ejectHero(e); // herói no centro: só é afastado, sem dano
+ clearFootprint(e); // quem estava no centro só é afastado, sem dano
  G.seal={state:'open'};L('O Selo da Fênix se fecha em volta dela.');R();
  openSealPanel(first,state=>{if(G.seal)G.seal.state=state},broken=>closeSeal(e,first,broken))}
 function closeSeal(e,first,broken){if(!G||G.over)return;G.seal=null;const S=CONFIG_SEAL;

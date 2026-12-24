@@ -35,7 +35,7 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - Fase 4, a maldição do navio: implementada e commitada.
 - Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
 
-**Onde paramos (23/12/2026): Fase 5A concluída e commitada. A 5B está nos desenhos.** A Feiticeira Minsay, a Pena da Fênix e o retrato do Capitão foram aprovados e estão em `sprites.js`, ainda sem uso. O autor decidiu que a Fênix é maior que os outros (32×32, 4 casas, voando em vez de andar; ver "A luta da Fênix"). O desenho dela foi aprovado e está em `sprites.js` (`SP.fenix`). As regras e os números da luta estão fechados (ver "A luta da Fênix"). O Selo (com dados D12 e rolagem) e as quatro cenas da Fênix foram aprovados. **A luta da Fênix no História está implementada (23/12/2026) e espera o autor jogar.** Falta, da 5B, só a ilha no Arcade (andares 21 a 40), que ainda tem decisões em aberto.
+**Onde paramos (23/12/2026): a Fase 5 inteira (5A e 5B) está implementada; falta o autor jogar.** A próxima é a Fase 6.5 (cartas por classe), que ainda não foi revisada e começa por rodada de perguntas. *Histórico da 5B:* A Feiticeira Minsay, a Pena da Fênix e o retrato do Capitão foram aprovados e estão em `sprites.js`, ainda sem uso. O autor decidiu que a Fênix é maior que os outros (32×32, 4 casas, voando em vez de andar; ver "A luta da Fênix"). O desenho dela foi aprovado e está em `sprites.js` (`SP.fenix`). As regras e os números da luta estão fechados (ver "A luta da Fênix"). O Selo (com dados D12 e rolagem) e as quatro cenas da Fênix foram aprovados. **A luta da Fênix no História está implementada (23/12/2026) e espera o autor jogar.** Falta, da 5B, só a ilha no Arcade (andares 21 a 40), que ainda tem decisões em aberto.
 - **Passos 1, 2 e 3:** aprovados. A árvore e as chamas da borda foram aprovadas em 23/12/2026, e a cena de transição também, com os textos.
 - **Passo 4, o código do Arco 2: feito em 23/12/2026.** O arco é jogável da praia até a porta do santuário:
   - "Seguir para a ilha" na janela "Arco 1 concluído" e na tela inicial; a cena de transição toca só na primeira chegada (`arrived` na gaveta do História).
@@ -48,10 +48,10 @@ Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no pr
 - **Conferido:** 37 testes sem banco, o arco no navegador (passagem, sala comum, os três golpes parado e saindo, santuário, derrota, loja, fogueira e mapa) e uma sala de miniboss no simulador de iPhone.
 
 **Ao retomar, nesta ordem:**
-1. O autor joga o Arco 2 e diz se a dificuldade das minibosses XABLAU!! está certa (os números saíram acima da tabela da rodada).
-2. A 5B (a Fênix, o Selo, a Pena, o final, o retrato e a ilha no Arcade), que começa por rodada de perguntas e pelos desenhos; depois a Fase 6.5 (cartas por classe, ainda sem revisão), a 7 e o prólogo jogável.
+1. O autor joga o Arco 2 e a Fênix e diz se a dificuldade está certa.
+2. Fase 6.5 (dez cartas de habilidade por classe e trinta cartas de equipamento por faixa): revisar com rodada de perguntas antes de qualquer código. Depois a Fase 7 e o prólogo jogável.
 
-**Pendências do autor:** jogar a luta da Fênix e dizer se a dificuldade está certa. O nome "Minsay, a Fênix" e a leitura de "primeira vez" do Selo foram confirmados em 23/12/2026. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
+**Pendências do autor:** jogar o Arco 2 inteiro e a luta da Fênix e dizer se a dificuldade está certa (XABLAU!! e Fênix têm números tirados só da simulação). O nome "Minsay, a Fênix" e a leitura de "primeira vez" do Selo foram confirmados em 23/12/2026. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
 
 **Ainda não conferido por ninguém do desenvolvimento:** o jogo num celular de verdade, a instalação como aplicativo e a preferência "reduzir movimento".
 
@@ -964,7 +964,13 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
      - **Final** (`screens/finale.js`): aos 25% da vida dela, com os textos do autor; grava o Arco 2 como concluído e a resposta escolhida. A tela inicial mostra "Arco 2 concluído · Arco 3 em breve".
      - **Retrato do Capitão:** objeto na sala dela; andar contra ele ou atacá-lo mostra a mensagem.
    - **Conferido:** 39 testes sem banco; a luta no navegador (voo, pouso, Bicada, Labareda, queimadura, Selo rompido e resistindo, Pena revivendo, final e retrato), as telas do ateliê sem erro e o Selo no simulador de iPhone. **Não conferido:** uma luta inteira jogada do começo ao fim por uma pessoa.
-   - **Falta:** a ilha no Arcade. Decisões em aberto: a força das minibosses XABLAU!! e da Fênix nos andares 21 a 40, o que a Fênix entrega ao cair e como o Selo se comporta com minibosses na sala.
+   - **A ilha no Arcade, feita em 23/12/2026** (decisões da última rodada):
+     - O lugar muda a cada 20 andares (`placeOfFloor` em `arcade-floors.js`): 1 a 20 no navio, 21 a 40 na ilha, 41 a 60 de volta ao navio. A rotação dos chefes grandes recomeça a cada lugar: na ilha, a Fênix sozinha no 24, com uma XABLAU!! no 28, o trio no 32, com duas no 36 e as quatro no 40.
+     - As XABLAU!! usam a tabela delas do começo ao fim entre os andares 21 e 32 e depois crescem a cada bloco. A Fênix tem 420 de vida no 24 e ganha 60 por bloco e +1 de ATQ a cada dois (660 de vida e ATQ 7 no andar 40). Lá ela cai até 0, se desfaz em chamas e deixa o tesouro do andar; a Pena continua vindo só do Selo.
+     - Inimigos comuns da ilha com a força do andar, como já era. O cenário queima do primeiro ao quarto andar de cada bloco.
+     - Durante o Selo as minibosses não agem (o enigma não gasta turno). Quem estiver nas casas da Fênix quando ela pousa ou vai para o centro é afastado; só o herói toma o golpe do pouso.
+     - Ao chegar ao andar 21 toca a cena de transição para a ilha.
+     - Conferido no navegador: andares 21, 24, 28 e 40, a vitória sobre a Fênix e a passagem do 20 para o 21. O equilíbrio desses andares não foi medido: é muito depois do ponto em que os testers chegaram.
 - Antes do código, o autor confirma o nome na tela ("Minsay, a Fênix") e a leitura de "primeira vez" do Selo.
 
 **Riscos:** é a maior fase em conteúdo (sprites, cenário, inimigos, chefe, enigma e cenas).

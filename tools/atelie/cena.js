@@ -88,6 +88,13 @@ const CENAS = {
   'chefe-andar-8': () => { noAndar(8); Mp.enter(sala('boss'), 'w'); },
   'chefe-andar-12': () => { noAndar(12); Mp.enter(sala('boss'), 'w'); },
   'chefe-andar-20': () => { noAndar(20); Mp.enter(sala('boss'), 'w'); },
+  // A ilha no Arcade: andares 21 a 40.
+  'andar-21': () => { noAndar(21); Mp.enter(sala('fight'), 'w'); },
+  'chefe-andar-21': () => { noAndar(21); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-24': () => { noAndar(24); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-28': () => { noAndar(28); Mp.enter(sala('boss'), 'w'); },
+  'chefe-andar-40': () => { noAndar(40); Mp.enter(sala('boss'), 'w'); },
+  'ciclo-fenix': () => { noAndar(24); venceChefe(); },
   'midna-jato': () => { comMini('midna').warn = 'jet'; Hud.R(); },
   'luna-terra': () => { const e = comMini('luna'); e.ux = e.x; e.uy = e.y; e.x = e.y = e.vx = e.vy = -99; e.under = true; Hud.R(); },
   'bloqueado': () => { const e = comMini('nayru'); e.x = e.vx = G().h.x + 1; G().blocked = true; G().mvLeft = 0; Hud.R(); },

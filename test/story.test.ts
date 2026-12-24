@@ -111,15 +111,20 @@ test('o mapa de um andar do Arcade tem entrada, chefe, loja, descanso e sala dup
 });
 
 test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o chefe grande no último de cada bloco', async () => {
-  const { blockOf, bossGrowth, floorBoss, floorLook, isBigFloor, miniStrength } = await load('arcade-floors.js');
+  const { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, isBigFloor, miniStrength, placeOfFloor } = await load('arcade-floors.js');
   const { CONFIG_ARCADE: A, CONFIG_MINI: M } = await load('config.js');
-  const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? 'V' : ''}${b.minis}`; };
+  // V = o Vesbend na sala (navio); F = a Fênix (ilha); o número é quantos minibosses
+  const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? (b.place === 2 ? 'F' : 'V') : ''}${b.minis}`; };
 
   assert.deepEqual([1, 4, 5, 8, 9, 12, 13, 20, 21].map((f) => blockOf(f, A)), [1, 1, 2, 2, 3, 3, 4, 5, 6]);
   // andares comuns: um miniboss sozinho
   for (const floor of [1, 2, 3, 5, 6, 7, 9, 13, 17, 21, 23]) { assert.equal(isBigFloor(floor, A), false); assert.equal(boss(floor), '1', `andar ${floor}`); }
   // último andar de cada bloco: Vesbend sozinho, com um, o trio sem ele, com dois e, do 20 em diante, os quatro
-  assert.deepEqual([4, 8, 12, 16, 20, 24, 40].map(boss), ['V0', 'V1', '3', 'V2', 'V3', 'V3', 'V3']);
+  assert.deepEqual([4, 8, 12, 16, 20].map(boss), ['V0', 'V1', '3', 'V2', 'V3']);
+  // o lugar muda a cada 20 andares: navio, ilha, navio... e a rotação dos chefes grandes recomeça a cada lugar
+  assert.deepEqual([1, 20, 21, 40, 41, 60, 61].map((f) => placeOfFloor(f, A)), [1, 1, 2, 2, 1, 1, 2]);
+  assert.deepEqual([24, 28, 32, 36, 40, 44, 60, 64].map(boss), ['F0', 'F1', '3', 'F2', 'F3', 'V0', 'V3', 'F0']);
+  for (const floor of [21, 22, 23, 25, 39]) assert.deepEqual(floorBoss(floor, A), { vesbend: false, minis: 1, place: 2 }, `andar ${floor}`);
 
   // minibosses: começo da tabela no bloco 1, meio no 2, fim no 3; depois crescem a cada bloco
   assert.deepEqual(miniStrength(1, A, M), { f: 0, extra: 0 });
@@ -128,6 +133,9 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   assert.deepEqual(miniStrength(12, A, M), { f: 1, extra: 0 });
   assert.deepEqual(miniStrength(13, A, M), { f: 1, extra: 1 });
   assert.deepEqual(miniStrength(20, A, M), { f: 1, extra: 2 });
+  // na ilha as XABLAU!! entram com o começo da tabela delas e seguem o mesmo ritmo; de volta ao navio, os de lá seguem de onde pararam
+  assert.deepEqual([21, 25, 32, 33, 40].map((f) => miniStrength(f, A, M)), [{ f: 0, extra: 0 }, { f: 0.5, extra: 0 }, { f: 1, extra: 0 }, { f: 1, extra: 1 }, { f: 1, extra: 2 }]);
+  assert.deepEqual(miniStrength(41, A, M), { f: 1, extra: 3 });
 
   // maldição do navio: limpa no primeiro andar do bloco e no máximo no andar do chefe grande
   assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 12].map((f) => Math.round(floorLook(f, A) * 100)), [0, 33, 67, 100, 0, 100, 0, 100]);
@@ -136,6 +144,9 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   assert.deepEqual(bossGrowth(4, A), { hp: 0, atk: 0 });
   assert.deepEqual(bossGrowth(8, A), { hp: A.bossHpPerBlock, atk: Math.floor(1 / A.bossAtkEveryBlocks) });
   assert.deepEqual(bossGrowth(16, A), { hp: 3 * A.bossHpPerBlock, atk: Math.floor(3 / A.bossAtkEveryBlocks) });
+  assert.deepEqual(bossGrowth(44, A), { hp: 5 * A.bossHpPerBlock, atk: Math.floor(5 / A.bossAtkEveryBlocks) });
+  // a Fênix: os números aprovados no andar 24 e crescendo a cada bloco da ilha
+  assert.deepEqual([24, 28, 40].map((f) => fenixGrowth(f, A)), [{ hp: 0, atk: 0 }, { hp: A.fenixHpPerBlock, atk: 0 }, { hp: 4 * A.fenixHpPerBlock, atk: 2 }]);
 });
 
 test('a dificuldade do História começa como o início do Arcade e termina como o fim do 2º ciclo', async () => {
