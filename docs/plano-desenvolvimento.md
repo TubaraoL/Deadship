@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada e revisada com o autor. A 7 está em andamento, com o escopo decidido em 24/12/2026; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada e revisada com o autor. Da 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, que só vai para a `main` no fim de todas as fases. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -9,16 +9,24 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O balanceamento foi aplicado e aceito pelo autor em 24/12/2026. Faltam a conferência curta e a documentação. Depois da fase vem o **prólogo jogável**.
+A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a conferência geral, os itens por classe, as cenas de subclasse e o balanceamento. A HUD amaldiçoada, feita em outra sessão, também está no jogo. **Falta, nesta ordem:**
+
+1. **Conferência curta:** jogar pelos botões, no navegador, o que entrou depois da conferência geral: itens por classe, cenas de subclasse, dificuldade nova e a HUD com os botões X, Y, L e R. Mais um bloco rápido no simulador de iPhone. **Começar pela tela baixa (375×553, iPhone SE com as barras do Safari), que ainda não cabe:** medido com a HUD nova em 24/12/2026, EQUIP e ESPERAR agora aparecem, mas a gaveta CARTAS (que começa em 507 px) cobre parte do A (vai até 532), do B (538) e do ▼ (546), e é preciso rolar 65 px. Em 320×568 cabe tudo. Caminhos a perguntar ao autor: encurtar o tabuleiro só nessas telas ou recolher a gaveta.
+2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
+3. **Lista de passos para o autor testar no celular de verdade**, prometida para o fim da fase.
+
+Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada de perguntas: nada foi decidido.
+
+**A conferência curta só começa com o sim do autor.** O trabalho parou por hoje, a pedido dele.
 
 ### O que está sem commit
-A HUD amaldiçoada. Confira o `git status` ao retomar.
+Só este registro do ponto de parada. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
-- **Na branch `feat/beta0.1`, tudo commitado e enviado** (último commit: `b92dd86`, "ilha nos andares 21 a 40"): os Ajustes da Beta 0.1, a Fase 4 e a Fase 5 inteira. **Nada disso está em produção.**
+- **Na branch `feat/beta0.1`, tudo commitado e enviado** (último commit: `424b488`, a HUD): os Ajustes da Beta 0.1, as fases 4, 5 e 6.5, a Fase 7 até o balanceamento e a HUD. **Nada disso está em produção.**
 - **Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase nem PR intermediário.
-- **Nenhuma tarefa em andamento.** A árvore de trabalho está limpa.
+- **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
 
 ### O que foi feito depois da Beta 0.1
@@ -41,37 +49,40 @@ A HUD amaldiçoada. Confira o `git status` ao retomar.
 
 Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", inclusive as duas ordens de trabalho (5A e 5B).
 
+**Em 24/12/2026**
+1. Fase 6.5, com a revisão conjunta de Guerreiro, Arqueiro, Mago e cartas de equipamento.
+2. Fase 7: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
+3. HUD amaldiçoada (ver a seção dela).
+
 ### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
 - **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +17 a +27 de vida e de +2 a +4 de ATQ; sempre 5 por sala (números da Fase 7).
 - **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
 - **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 390 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
 - **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
 - **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 60 de vida por bloco e +1 de ATQ a cada dois.
-- Todos esses números saíram de simulação de duelos, não de partidas. As simulações eram roteiros temporários e não ficaram no repositório.
-
-### Ao retomar, nesta ordem
-1. **Fase 6.5: revisada inteira com o autor** (ver a seção da fase). Falta só o retorno de quem jogar.
-2. **Dificuldade e números:** ficam para a fase de balanceamento (Fase 7). Os testers estão jogando e o autor passa o retorno deles no fim do plano. O teste jogado do Caçador mostrou que o começo do Arco 2 é fácil para um herói de nível 10.
-3. **Fase 7 (fechamento)** e, depois, o **prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson).
+- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Balanceamento", na Fase 7.
+- Os números dos inimigos comuns e da Fênix saíram da viagem inteira no simulador (`npm run balancear -- viagem historia`). Os das XABLAU!! e do Selo ainda são os das simulações de duelo da Fase 5. Nenhum foi confirmado por uma pessoa jogando.
 
 ### Pendências do autor
-- Jogar o Arco 2 inteiro e a luta da Fênix e dizer se a dificuldade está certa.
+- Jogar os dois arcos com os números novos e dizer se a dificuldade está certa.
+- Testar num celular de verdade, com a lista de passos que será entregue no fim da Fase 7.
+- **Pergunta sem resposta:** o nome do jogo saiu do topo e não aparece mais em nenhuma tela; ele quer o nome na tela inicial, acima das abas? (A HUD nova não resolveu: conferido em 24/12/2026, a tela inicial continua sem o nome.)
 - Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
 
 ### O que não foi conferido
-- **Da Fase 6.5:** nenhuma partida jogada por uma pessoa; o equilíbrio de nenhum número; celular de verdade. O simulador de iPhone foi usado antes dos ajustes do Guerreiro e do lobo, não depois.
-- Uma luta inteira da Fênix, ou o Arco 2 inteiro, jogados do começo ao fim por uma pessoa: cada parte foi testada separada, forçando o estado.
-- O equilíbrio dos andares 21 a 40 do Arcade.
-- O jogo num celular de verdade, no Android, instalado como aplicativo e com a preferência "reduzir movimento".
-- Os testes com banco (`npm test`): só rodam os testes sem banco, e os 39 passam.
+- Nenhuma partida inteira jogada por uma pessoa desde a Fase 5: subclasses, itens por classe e dificuldade nova só foram jogados pelo jogador automático.
+- Os botões da HUD nova junto com os itens e as cenas (é a conferência curta).
+- O jogo num celular de verdade, no Android e instalado como aplicativo.
+- Os testes com banco (`npm test`): só rodam os testes sem banco. Hoje 60 passam e 1 é pulado.
 
 ### Como rodar
 - Testes sem banco: `node --import tsx --test "test/**/*.test.ts"`. O `npm test` grava na branch de desenvolvimento da Neon e só roda com autorização do autor.
-- Balanceamento: `npm run balancear -- classe todas` (guia em `docs/guias/1-balanceamento-de-classes.md`).
+- Balanceamento: `npm run balancear -- classe todas` para comparar classes e `npm run balancear -- viagem historia` para a dificuldade (guia em `docs/guias/1-balanceamento-de-classes.md`).
 - Ateliê: `npm run atelie` (porta 3131). "Em validação" está vazio. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
-- Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 42, contando a Pena da Fênix.
+- Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 72, contando a Pena da Fênix.
 - Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
-- Arquivo novo em `public/js` ou em `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v22`).
+- HUD: os desenhos saem de `tools/hud/hud.mjs` (`node tools/hud/hud.mjs --previa` gera também a folha para conferir), que precisa da skill codixel instalada.
+- Arquivo novo em `public/js`, `public/css` ou `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v23`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -92,7 +103,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
 | 13 | Fase 6.5 — Subclasses e cartas por classe (implementada e revisada em 24/12/2026) | `feat/beta0.1` | Fase 5B |
 | 14 | Fase 7 — Fechamento (em andamento) | `feat/beta0.1` | Fase 6.5 |
-| — | Controle do jogo: mudança anunciada pelo autor em 24/12/2026, ainda sem desenho nem data. Inclui o encaixe em telas baixas | `feat/beta0.1` | a definir |
+| — | Controle do jogo: veio com a HUD amaldiçoada, em 24/12/2026. Falta medir o encaixe em telas baixas e confirmar com o autor se ainda quer mudar algo no controle | `feat/beta0.1` | — |
 
 ### Estrutura em módulos (feita em 22/12/2026)
 - O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
