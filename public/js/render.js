@@ -74,13 +74,24 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
-function adjustZoom(d){ZOOM=Math.max(.85,Math.min(2.2,Math.round((ZOOM+d)*100)/100));kick()}
+// Sala inteira: a câmera deixa de seguir o herói e enquadra o tabuleiro todo, em qualquer tamanho de sala, até o jogador centralizar no
+// personagem, arrastar ou mexer no zoom. O zoom de antes volta ao centralizar.
+let FIT=false;
+const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
+const fitZoom=()=>Math.min(FIT_MAX,cv.width/(W*T+2*FIT_EDGE),cv.height/(H*T+2*FIT_EDGE));
+const camera=h=>{if(FIT){const z=fitZoom();return{z,x:(cv.width-W*T*z)/2,y:(cv.height-H*T*z)/2}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
+function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
+// Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
+function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-cv.height/2+(h.vy*T+T/2)*c.z;setFit(false)}
+let zoomBefore=ZOOM;
+$('#zoomFit').addEventListener('click',()=>{if(FIT)return centerCamera();zoomBefore=ZOOM;setFit(true)});
+function adjustZoom(d){freeCamera();ZOOM=Math.max(Math.min(.85,fitZoom()),Math.min(2.2,Math.round((ZOOM+d)*100)/100));kick()}
 $('#zoomOut').addEventListener('click',()=>adjustZoom(-.15));
 $('#zoomIn').addEventListener('click',()=>adjustZoom(.15));
-function centerCamera(){CAM_X=0;CAM_Y=0;kick()}
+function centerCamera(){CAM_X=0;CAM_Y=0;if(FIT){ZOOM=zoomBefore;setFit(false)}kick()}
 $('#zoomCenter').addEventListener('click',centerCamera);
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!panState||panState.id!==e.pointerId)return;const r=cv.getBoundingClientRect();CAM_X+=(e.clientX-panState.x)*cv.width/r.width;CAM_Y+=(e.clientY-panState.y)*cv.height/r.height;panState.x=e.clientX;panState.y=e.clientY;kick()});
+cv.addEventListener('pointermove',e=>{if(!panState||panState.id!==e.pointerId)return;freeCamera();const r=cv.getBoundingClientRect();CAM_X+=(e.clientX-panState.x)*cv.width/r.width;CAM_Y+=(e.clientY-panState.y)*cv.height/r.height;panState.x=e.clientX;panState.y=e.clientY;kick()});
 const endPan=e=>{if(panState&&panState.id===e.pointerId)panState=null};
 cv.addEventListener('pointerup',endPan);
 cv.addEventListener('pointercancel',endPan);
@@ -163,6 +174,7 @@ for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
 const hero=u===G.h,sprite=hero?heroSprite(u):CV[u.s];if(hero&&G.stealth>0)cx.globalAlpha=.42;cx.drawImage(sprite,X,Y,S,S);cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;cx.drawImage(hero?heroSprite(u,fc=='r'?'r':'w'):(fc=='r'?RD:WH)[u.s],X,Y,S,S);cx.globalAlpha=1}
 return[X,Y]}
+const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
 export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
 useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
@@ -170,7 +182,7 @@ const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[])]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
 if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
  cx.fillStyle=hs(x,y,0)%2?fl0[0]:fl0[1];cx.fillRect(X,Y,T,T);
@@ -191,9 +203,9 @@ for(const e of G.es)if(e.rng>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,
 for(const e of G.es)if(e.warn=='jet')for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=1;i<=CONFIG_MINI.midna.jetRange;i++){const x=e.x+dx*i,y=e.y+dy*i;if(x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y))break;
  cx.fillStyle='rgba(90,210,234,.16)';cx.fillRect(x*T+1,y*T+1,T-2,T-2);cx.strokeStyle='rgba(90,210,234,.55)';cx.lineWidth=1;cx.strokeRect(x*T+1.5,y*T+1.5,T-3,T-3)}
 for(const e of G.es)if(e.area)drawArea(e.area,n);
-// Azul/ciano = ataque, com transparência maior. Verde é movimento e fica por cima.
+// Azul/ciano = ataque, com transparência maior. Verde-água é movimento e fica por cima.
 if(G.turn=='p'){const ar=attackCells();for(const key of ar){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(90,210,234,.045)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(90,210,234,.58)';cx.lineWidth=Math.max(1,T/24);cx.strokeRect(X+3,Y+3,T-6,T-6)}
-const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle='rgba(95,209,110,.13)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle='rgba(95,209,110,.88)';cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
+const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle=`rgba(${MOVE_RGB},.15)`;cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle=`rgba(${MOVE_RGB},.92)`;cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
 }
 for(const d of G.doors){const X=d.x*T,Y=d.y*T;cx.fillStyle='#000';cx.fillRect(X+2,Y+2,T-4,T-3);
 if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadeado dourado, até os três minibosses caírem

@@ -5,7 +5,7 @@
 <title>O Navio Amaldiçoado do CAPITÃO!! Vesbend</title>
 <meta name="description" content="Dungeon crawler tático por turnos num navio pirata amaldiçoado. Escolha entre seis classes, explore sala a sala, monte seu baralho e enfrente o CAPITÃO!! Vesbend. Pixel art, jogável offline.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f1a22">
+<meta name="theme-color" content="#0b0618">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Vesbend">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/game.css">
+<link rel="stylesheet" href="/css/hud.css">
 </head>
 <body>
 <main>
@@ -28,15 +29,20 @@
 </div>
 <div id="play"><canvas id="b" width="640" height="480" aria-label="Tabuleiro. Arraste para mover a câmera"></canvas><div id="fxs" aria-live="polite" aria-label="Efeitos ativos"></div>
 <div id="cut" hidden role="dialog" aria-label="Cena"><canvas id="cutCv" width="160" height="120"></canvas><div id="cutTitle" hidden><b></b><small></small></div><div id="cutBox" hidden><b id="cutWho" hidden></b><p id="cutText" aria-live="polite"></p><span id="cutNext" hidden aria-hidden="true">▼</span></div><button id="cutSkip" type="button">Pular ▶▶</button></div></div>
-<div id="tools"><button id="menuBtn" type="button" aria-label="Abrir menu">☰ MENU</button><div id="quickItems"><button class="quick-slot" data-k="itemHP" aria-label="Usar poção de vida: 0"><img class="pot" id="potHp" alt=""><strong id="hpPotCount">0</strong></button><button class="quick-slot" data-k="itemMP" aria-label="Usar poção de mana: 0"><img class="pot" id="potMp" alt=""><strong id="mpPotCount">0</strong></button><span id="coin" aria-label="Dobrões"><i class="coin"></i><b id="gold">0</b></span></div><div id="zoomCtl" aria-label="Controles de câmera"><button id="zoomCenter" type="button" aria-label="Centralizar câmera no personagem" title="Centralizar câmera">◎</button><button id="zoomOut" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button id="zoomIn" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button></div></div>
-<div id="gb">
-<div id="gbr">
-<div id="pad"><i class="z"></i><button class="u" data-k="up" aria-label="Cima">▲</button><i class="z"></i><button class="l" data-k="left" aria-label="Esquerda">◀</button><button class="d" data-k="down" aria-label="Baixo">▼</button><button class="r" data-k="right" aria-label="Direita">▶</button></div>
-<div id="art" class="off" role="img" aria-label="Fora de combate"><div class="half mov" id="artMov"><span class="fill"></span><span class="ticks"></span><b></b></div><div class="half atk" id="artAtk"><span class="fill"></span><span class="ticks"></span><b></b></div><svg class="rotulo" viewBox="0 0 100 100" aria-hidden="true"><path id="arcoMov" d="M9.43 39.13 A42 42 0 0 1 46.34 8.16" fill="none"/><path id="arcoAtq" d="M53.66 8.16 A42 42 0 0 1 90.57 39.13" fill="none"/><text class="tm"><textPath href="#arcoMov" startOffset="50%" text-anchor="middle">MOV</textPath></text><text class="ta"><textPath href="#arcoAtq" startOffset="50%" text-anchor="middle">ATQ</textPath></text></svg></div>
-<div id="ab"><div id="cardBox"><button id="skillButton" class="rb" data-k="B" aria-label="Carta de ação: pressione uma vez para prévia e novamente para usar">B</button><span class="lbl">CARTA</span></div><div id="atkBox"><button id="atkButton" class="rb" data-k="A" aria-label="Atacar">A</button><span class="lbl">ATACAR</span></div></div>
-</div>
-<div id="ss"><button class="pill" data-k="sel">EQUIP</button><button class="pill" data-k="start">ESPERAR</button></div>
-</div>
+<div id="tools"><button id="menuBtn" type="button" aria-label="Abrir menu">☰ MENU</button><div id="quickItems"><button class="quick-slot" data-k="itemHP" aria-label="Usar poção de vida: 0"><img class="pot" id="potHp" alt=""><strong id="hpPotCount">0</strong></button><button class="quick-slot" data-k="itemMP" aria-label="Usar poção de mana: 0"><img class="pot" id="potMp" alt=""><strong id="mpPotCount">0</strong></button><span id="coin" aria-label="Dobrões"><i class="coin"></i><b id="gold">0</b></span></div><div id="zoomCtl" aria-label="Controles de câmera"><button id="zoomCenter" type="button" aria-label="Centralizar câmera no personagem" title="Centralizar câmera">◎</button><button id="zoomFit" type="button" aria-label="Mostrar a sala inteira" aria-pressed="false" title="Mostrar a sala inteira"><svg viewBox="0 0 11 11" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h4v2H2v2H0zM7 0h4v4H9V2H7zM0 7h2v2h2v2H0zM9 7h2v4H7V9h2zM4 4h3v3H4z"/></svg></button><button id="zoomOut" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button id="zoomIn" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button></div></div>
+<!-- Console: o desenho fica no canvas; os botões, transparentes, ficam por cima (screens/console.js). -->
+<div id="gb"><canvas id="ctl" width="180" height="110" role="img" aria-label="Fora de combate"></canvas><div id="gbr">
+<button type="button" data-k="up" aria-label="Cima"></button>
+<button type="button" data-k="left" aria-label="Esquerda"></button>
+<button type="button" data-k="down" aria-label="Baixo"></button>
+<button type="button" data-k="right" aria-label="Direita"></button>
+<button type="button" data-k="sel" aria-label="Equipamentos (L)"></button>
+<button type="button" data-k="start" aria-label="Esperar: encerra o turno (R)"></button>
+<button type="button" data-k="X" aria-label="Trocar a carta escolhida"></button>
+<button type="button" data-k="Y" aria-label="Poção: pressione uma vez para escolher e novamente para beber"></button>
+<button type="button" data-k="B" aria-label="Carta de ação: pressione uma vez para prévia e novamente para usar"></button>
+<button type="button" data-k="A" aria-label="Atacar"></button>
+</div></div>
 </main>
 <div id="deckShade" hidden></div>
 <div id="deck"><div id="deckHandle" aria-expanded="false"><button id="deckClose" type="button" aria-label="Fechar as cartas">X</button><span class="dkl">▲ CARTAS</span><span id="deckMini"></span></div><div id="deckBody"></div></div>

@@ -12,7 +12,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **A revisão conjunta da Fase 6.5 terminou em 24/12/2026:** Guerreiro, Arqueiro, Mago e cartas de equipamento, todos ajustados com o autor. A **Fase 7** está em andamento: a conferência geral foi feita em 24/12/2026 (ver "Conferência geral", na seção da fase) os itens por classe e as seis cenas de subclasse estão no jogo. O balanceamento foi aplicado e aceito pelo autor em 24/12/2026. Faltam a conferência curta e a documentação. Depois da fase vem o **prólogo jogável**.
 
 ### O que está sem commit
-O balanceamento da Fase 7 (números do História e do Arcade, régua nova e a viagem inteira no simulador). O último commit do autor é `7658f9a` (cenas de subclasse). Confira o `git status` ao retomar.
+A HUD amaldiçoada. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
@@ -1492,6 +1492,16 @@ Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
 **Cenas da escolha de subclasse** (pedido do autor em 24/12/2026)
 - Uma cena curta para cada uma das seis, sem fala, de cerca de 3 segundos, depois de confirmar a escolha: o herói do jogador à direita e o poder dele à esquerda, com o nome da subclasse.
 - **Aprovadas em 24/12/2026, com os textos dos títulos, e já no jogo:** sequências `sub-*` em `data/cutscenes.js`, chamadas por `confirmSub` (`screens/subclass.js`). A escolha é gravada antes da cena; o aviso da passiva e a janela seguinte (fim de arco ou de andar) esperam ela acabar.
+
+### HUD amaldiçoada (24/12/2026, pedida e aprovada pelo autor)
+
+O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo foi levado à HUD inteira: barras, minimapa, barra de ferramentas, cartas, janelas, avisos, tela inicial e painel do Selo.
+
+- **Decisões do autor:** grade de 180×96, cada pixel com 2 na tela; X e Y acima do B e do A; EQUIP e ESPERAR nas pontas, como L e R; X troca a carta e Y é a poção em dois toques; movimento em verde-água; o fantasminha reage ao jogo; tudo de uma vez.
+- **Ajustes pedidos depois de ver:** a chama não passa por trás da barra; botão novo que enquadra a sala inteira (`camera` e `FIT`, em `render.js`).
+- **Código:** ver `docs/architecture.md` (`hud.css`, `screens/console.js`, `art/hud-atlas.js`, `tools/hud/`) e a seção de HUD do guia 5. O console antigo e o orbe em CSS saíram.
+- **Conferido:** navegador em 320, 375, 390, 402 e 1000 px, com as telas principais, cenas, Selo e ranking; Safari do simulador (iPhone 17 Pro, iOS 26), com toques em X, Y, L e no botão da sala inteira.
+- **Não conferido:** celular de verdade e Android.
 
 ---
 

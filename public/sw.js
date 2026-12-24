@@ -2,16 +2,33 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v22';
+const VERSION = 'v23';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
   '/css/game.css',
+  '/css/hud.css',
+  '/css/hud/borda.png',
+  '/css/hud/campo.png',
+  '/css/hud/carta0.png',
+  '/css/hud/carta1.png',
+  '/css/hud/carta2.png',
+  '/css/hud/carta3.png',
+  '/css/hud/carta4.png',
+  '/css/hud/console.png',
+  '/css/hud/escuro.png',
+  '/css/hud/magia.png',
+  '/css/hud/moeda.png',
+  '/css/hud/painel.png',
+  '/css/hud/tecla.png',
+  '/css/hud/teclaBaixa.png',
+  '/css/hud/vaga.png',
   '/js/ai.js',
-  '/js/areas.js',
   '/js/arcade-floors.js',
   '/js/arcade-map.js',
+  '/js/areas.js',
   '/js/art/canvas.js',
+  '/js/art/hud-atlas.js',
   '/js/art/sprites.js',
   '/js/cards.js',
   '/js/cards/archer.js',
@@ -41,9 +58,8 @@ const GAME_FILES = [
   '/js/pwa.js',
   '/js/ranking.js',
   '/js/render.js',
-  '/js/theme.js',
   '/js/save.js',
-  '/js/seal.js',
+  '/js/screens/console.js',
   '/js/screens/cutscene.js',
   '/js/screens/deck.js',
   '/js/screens/finale.js',
@@ -55,6 +71,7 @@ const GAME_FILES = [
   '/js/screens/shop.js',
   '/js/screens/subclass.js',
   '/js/screens/title.js',
+  '/js/seal.js',
   '/js/skills.js',
   '/js/state.js',
   '/js/status.js',
@@ -62,6 +79,7 @@ const GAME_FILES = [
   '/js/story/loot.js',
   '/js/story/map.js',
   '/js/story/run.js',
+  '/js/theme.js',
   '/js/util.js',
 ];
 // Folhas de quadros das cenas (geradas por tools/cenas). O teste test/game-files.test.ts acusa a que faltar aqui.

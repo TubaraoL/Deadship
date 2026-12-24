@@ -78,6 +78,15 @@ npm run cenas:jogo
 - O herói não entra na folha: o jogo desenha por cima o da classe do jogador.
 - Arquivo novo em `public/cenas` entra em `public/sw.js`, e a `VERSION` sobe.
 
+## HUD: console, molduras e janelas
+
+A HUD é um portátil fantasma: roxo, azul claro forte, branco. O autor escolheu verde-água para o movimento e recusou o azul, que já é da mana.
+
+- Os desenhos saem de `tools/hud/hud.mjs`, que usa a biblioteca da skill `codixel`. A paleta está no começo do arquivo. Mudou algo, rode `node tools/hud/hud.mjs --previa` e olhe `tools/hud/previa.png`.
+- Console: 180×96 pixels de arte (160×96 em telas estreitas), cada um com 2 na tela. O que se mexe é montado em `public/js/screens/console.js`.
+- Janela, botão ou carta nova usa uma das molduras de `public/css/hud/` com `border-image` (há exemplos em `hud.css`), nunca borda arredondada nem degradê liso.
+- Nada pode cobrir os botões do console: avisos ficam sobre o tabuleiro.
+
 ## Entrega
 
 Prévia aprovada, onde o desenho ficou no código, telas conferidas, o que não foi visto num celular de verdade e os comandos de commit.

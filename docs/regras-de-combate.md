@@ -8,18 +8,18 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 
 | Onde aparece | Recurso | Quanto |
 |---|---|---|
-| Metade esquerda do orbe (MOV, verde) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
-| Metade direita do orbe (ATQ, laranja) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
-| Botão B | Carta de ação | 1 por turno, a de classe ou outra da mão |
+| Metade esquerda do orbe (MOV, verde-água) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
+| Metade direita do orbe (ATQ, roxo) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
+| Botão B (e X, para trocar de carta) | Carta de ação | 1 por turno, a de classe ou outra da mão |
 
 - O orbe enche e esvazia conforme o que resta, com o número em cima; bloqueado, o lado do movimento fica vermelho com um ×. Fora de combate ele apaga.
-- Ataque gasto: o botão A fica cinza, com "JÁ ATACOU". Carta gasta: o botão B fica cinza, com "JÁ USOU".
+- Ataque gasto: o botão A fica cinza, com "ATACOU". Carta gasta: o botão B fica cinza, com "USADA".
 
 - Um recurso não gasta o outro. O jogador pode andar, atacar e usar a carta em qualquer ordem.
 - Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.
 - O turno só termina sozinho quando não sobra nada utilizável: nem movimento, nem ataque com alvo, nem carta que possa ser usada (com mana e, se pedir alvo, com alvo).
 - Ação sem alvo válido ou sem mana fica indisponível e não gasta mana nem a ação.
-- Usar poção em combate continua encerrando o turno.
+- Usar poção em combate continua encerrando o turno. Pelo console, é o botão Y, em dois toques.
 
 ## Dados
 

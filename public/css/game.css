@@ -47,53 +47,6 @@ h2,button{font-family:'Press Start 2P',ui-monospace,monospace}
 #zoomCtl button{width:34px;height:34px;padding:0;background:linear-gradient(145deg,#d9b459,#8c6a24);border:2px solid #4a3410;border-radius:6px;box-shadow:0 2px 0 #1a110a,inset 0 0 0 2px #b8861f;color:#2a1c08;font:13px 'Press Start 2P',monospace;touch-action:manipulation}
 #zoomCtl button:active{transform:translateY(2px);box-shadow:0 0 0 #1a110a,inset 0 0 0 2px #b8861f}
 #msg{min-height:24px;font-size:12px;margin:4px 0 0;color:var(--tx)}
-#gb{position:relative;margin-top:5px;padding:20px 16px 20px;background:repeating-linear-gradient(180deg,#4a3422 0 14px,#3b2a1b 14px 15px,#523a28 15px 29px,#3b2a1b 29px 30px);border:3px solid #1a110a;border-radius:14px 14px 90px 90px/14px 14px 44px 44px;box-shadow:inset 0 0 0 3px #7a5a38,inset 0 0 34px #000a,0 0 0 2px #000;touch-action:none}
-#gb::before{content:"";position:absolute;inset:8px;border:2px dashed #b99a62;border-radius:inherit;opacity:.3;pointer-events:none}
-/* Tamanhos do console que acompanham a largura da tela: tecla das setas (--k), botões A e B (--b) e o orbe (--o).
-   Cores do orbe: movimento em verde e ataque em laranja (azul é mana). */
-#gb{--k:clamp(36px,11.4vw,48px);--b:clamp(42px,13.6vw,56px);--o:clamp(48px,16vw,64px);--mov1:#b6ff9c;--mov2:#2f9a3a;--atk1:#ffd08a;--atk2:#e8731c}
-@media(max-width:340px){#gb{padding-left:10px;padding-right:10px}}
-#gbr{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 2px}
-/* Setas no desenho do teclado: ▲ em cima, ◀ ▼ ▶ numa fileira embaixo. */
-#pad{display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(2,var(--k))}
-#pad button,#pad i{background:linear-gradient(145deg,#d9b459,#8c6a24);border:0;border-radius:0;box-shadow:none;padding:0;color:#2a1c08;font-size:16px;font-family:system-ui,sans-serif;touch-action:none}
-#pad button{box-shadow:inset 0 -3px 0 #6a4e18}
-#pad button:active{background:linear-gradient(145deg,#a98a3e,#6a4e18)}
-#pad .u{border-radius:10px 10px 0 0}#pad .l{border-radius:10px 0 0 10px}#pad .r{border-radius:0 10px 10px 0}
-#pad .z{background:none}
-#ab{display:flex;gap:clamp(6px,2.4vw,16px);transform:rotate(-12deg);align-items:flex-end}
-#ab div{text-align:center;color:#cfe8e0;font:6px 'Press Start 2P',monospace;text-shadow:0 0 5px #5ad2ea;line-height:2}
-#ab div:first-child{margin-bottom:-14px}
-#ab .lbl{display:block;white-space:nowrap}
-.rb{width:var(--b);height:var(--b);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#d6a732 55%,#7a5518);border:3px solid #4a3410;box-shadow:0 4px 0 #2a1c08,inset 0 0 0 4px #b8861f;color:#3a2808;font:14px 'Press Start 2P',monospace;padding:0;touch-action:none}
-.rb:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1c08,inset 0 0 0 4px #b8861f}
-/* Ataque ou carta do turno já usados: o botão fica cinza e o rótulo avisa. */
-.rb.spent{filter:grayscale(1) brightness(.62);box-shadow:0 2px 0 #2a1c08,inset 0 0 0 4px #777}
-#ab div.spent{color:#9aa3a6;text-shadow:none}#ab div.spent .lbl{font-size:5px}
-/* O orbe do turno: dois meios círculos. Cada metade é um reservatório: .fill sobe conforme o que resta e os riscos
-   marcam os pontos. Esquerda, movimento; direita, ataques. Fora de combate ele apaga. */
-#art{flex:none;position:relative;display:flex;gap:5px;height:var(--o);font:7px/1 'Press Start 2P',monospace;color:#fff}
-#art .half{position:relative;overflow:hidden;background:#0b1116;--n:1;width:calc(var(--o)/2);height:var(--o);box-sizing:border-box;border:3px solid #4a3410;box-shadow:0 0 0 2px #b8861f,0 3px 0 2px #1a110a}
-#art .mov{border-radius:var(--o) 0 0 var(--o)}#art .atk{border-radius:0 var(--o) var(--o) 0}
-#art .fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .18s steps(4)}
-#art .mov .fill{background:linear-gradient(90deg,var(--mov2),var(--mov1) 45%,var(--mov2))}
-#art .atk .fill{background:linear-gradient(90deg,var(--atk2),var(--atk1) 45%,var(--atk2))}
-#art .fill::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ffffffb0}
-#art .ticks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0009 0 2px,transparent 2px calc(100%/var(--n)));pointer-events:none}
-#art .half.one .ticks{display:none}
-#art .mov.blk{background:#4a1714}
-#art .half b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:9px;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;pointer-events:none;z-index:2}
-#art .mov b{left:4px}#art .atk b{right:4px}
-#art .mov::after{content:"";position:absolute;left:18%;top:10%;width:22%;height:20%;border-radius:50%;background:#ffffff40;z-index:1}
-#art.off .fill{height:0!important}#art.off .half b{visibility:hidden}#art.off .half{opacity:.6}
-/* MOV e ATQ em arco sobre o orbe: um quadrado maior que ele, centrado; o texto fica uns 8 px fora da moldura. */
-#art .rotulo{position:absolute;left:50%;top:50%;width:calc(var(--o) + 30px);height:calc(var(--o) + 30px);transform:translate(-50%,-50%);overflow:visible;pointer-events:none;z-index:3}
-#art .rotulo text{font:8px 'Press Start 2P',monospace;letter-spacing:1px;paint-order:stroke;stroke:#1a110a;stroke-width:3px;stroke-linejoin:round}
-#art .rotulo .tm{fill:var(--mov1)}#art .rotulo .ta{fill:var(--atk1)}
-@media(prefers-reduced-motion:reduce){#art .fill{transition:none}}
-#ss{display:flex;gap:16px;justify-content:center;margin-top:16px}
-.pill{width:86px;height:24px;border-radius:5px;background:linear-gradient(#6b4a2a,#4a3220);border:2px solid #b8861f;box-shadow:0 3px 0 #1a110a;font:7px 'Press Start 2P',monospace;color:#e8dcb8;padding:0;touch-action:none}
-.pill:active{transform:translateY(2px);box-shadow:0 1px 0 #1a110a}
 button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(--bd);border-radius:0;padding:10px 12px;cursor:pointer;box-shadow:2px 2px 0 #000}
 #m{position:fixed;inset:0;background:#000c;display:flex;padding:14px;z-index:5;overflow:auto}
 #m[hidden]{display:none}
@@ -113,8 +66,6 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 #classInfo b{color:#f2d230}
 .nickForm{display:grid;gap:8px;margin:12px 0}.nickForm input{box-sizing:border-box;width:100%;padding:12px;background:#080f15;border:2px solid #7a5a38;color:#e8f4f2;font:16px ui-monospace,monospace;user-select:text;-webkit-user-select:text}.nickForm button{width:100%}
 .rank-preview{border-top:2px dashed #7a5a38;margin-top:10px;padding-top:5px;text-align:left}.rank-preview h2{text-align:center}.rank-preview>button{display:block;width:100%;margin:8px 0}.rankClassStats{margin:8px 0;text-align:left}.rankClassStats h3{font:8px 'Press Start 2P',monospace;color:#5ad2ea;margin:8px 0}.classChartLegend{margin:4px 0 7px;color:#8fb0b0;font-size:8px;line-height:1.45}.class-chart{display:grid;gap:5px;margin:6px 0 10px}.class-chart-row{display:grid;grid-template-columns:22px minmax(76px,1fr) minmax(60px,1.3fr) 30px;gap:5px;align-items:center;padding:4px 5px;border:1px solid #3d6670;background:#0b141a}.class-chart-avatar{width:20px;height:20px;image-rendering:pixelated;background:#081018;border:1px solid #3d6670}.class-chart-label b{display:block;color:#f2d230;font:6px 'Press Start 2P',monospace;line-height:1.5}.class-chart-label small{display:block;color:#b8c9c6;font-size:7px;line-height:1.35}.class-chart-track{position:relative;height:9px;background:#070b0f;border:1px solid #46545b;overflow:visible}.class-chart-track i{display:block;height:100%;background:var(--bar-color);background-image:repeating-linear-gradient(90deg,transparent 0 6px,#ffffff30 6px 8px);image-rendering:pixelated}.class-chart-average{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 0 1px #081018}.class-chart-best{color:#f2d230;font:7px 'Press Start 2P',monospace;text-align:right}.rankRows{max-height:54vh;overflow:auto;text-align:left;margin:10px 0}.rank-preview .rankRows{max-height:190px;margin:6px 0}.rank-preview .rank-row{grid-template-columns:18px 34px minmax(0,1fr) auto;font-size:9px}.rank-row{display:grid;grid-template-columns:24px 36px 1fr auto;gap:4px 8px;align-items:center;padding:8px 4px;border-bottom:1px solid #3d6670;font-size:10px}.rank-row>span:first-child{color:#f2d230;font:9px 'Press Start 2P',monospace}.rank-avatar{width:32px;height:32px;image-rendering:pixelated;background:#081018;border:1px solid #3d6670}.rank-row b{display:block;color:#e8f4f2}.rank-row small{display:block;color:#8fb0b0}.rank-row strong{color:#f2d230;font:8px 'Press Start 2P',monospace}.rank-row>small{grid-column:3/5;color:#8fb0b0}
-.skill-ready{animation:skillPulse .85s ease-in-out infinite alternate;box-shadow:0 0 0 3px #5ad2ea,0 0 18px 7px rgba(90,210,234,.8),inset 0 0 0 4px #b8861f!important}
-@keyframes skillPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 @media(max-width:390px){.classCard canvas{width:48px;height:48px}.classCard small{font-size:7px}.carouselNav{width:26px}#hud{gap:6px}#mm{width:90px;height:45px}}
 .card button:hover:not(:disabled),.card button:focus-visible{border-color:var(--ac);outline:none}
 .card button:disabled{opacity:.5;cursor:not-allowed}
@@ -128,6 +79,7 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 #menuBtn:active,#zoomCtl button:active{transform:translateY(2px);box-shadow:0 0 0 #1a110a,inset 0 0 0 2px #b8861f}
 #zoomCtl button{width:36px;padding:0;font-size:13px}
 @media(max-width:380px){#zoomCtl{gap:4px}#zoomCtl button{width:30px}#menuBtn{padding:0 6px;font-size:8px}.quick-slot{min-width:38px;padding:2px 4px}#tools{gap:4px}}
+@media(max-width:340px){#menuBtn{width:32px;overflow:hidden;text-align:left}} /* só o símbolo do menu: a barra tem quatro botões de câmera */
 .tabs{display:flex;gap:6px;margin:6px 0}.tabs button{flex:1;margin:0}.tabs button.on{border-color:var(--ac);color:var(--ac)}
 .stl{text-align:left;font-size:12px;line-height:1.9;margin:6px 0}.stl b{color:var(--ac)}
 .logv{text-align:left;font-size:11px;max-height:46vh;overflow:auto;padding:6px;border:2px solid var(--bd);margin:6px 0}.logv div{margin:3px 0;color:var(--mu)}.logv div:first-child{color:var(--tx)}
@@ -187,7 +139,7 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 .gbBox{box-sizing:border-box;background:#0b1218;border:3px solid #f4f4f4;box-shadow:inset 0 0 0 2px #0b1218,inset 0 0 0 4px #5a6a78,0 0 0 2px #000;padding:12px 14px;text-align:left}
 .gbBox p{margin:0;font:clamp(8px,2.6vw,10px)/1.9 'Press Start 2P',monospace;color:#f4f4f4}
 /* Selo da Fênix: o painel ocupa o lugar do console. Os dados são D12 desenhados em SVG e entram rolando. */
-#gb.sealOn>#gbr,#gb.sealOn>#ss{display:none}
+#gb.sealOn>#gbr{display:none}
 #seal{display:grid;gap:9px;justify-items:center;font-family:'Press Start 2P',ui-monospace,monospace;color:#f4e6c4}
 #sealTop{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;padding:0 4px;box-sizing:border-box}
 #sealInfo{text-align:left;font-size:7px;line-height:1.8;min-height:52px}

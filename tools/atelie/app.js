@@ -328,7 +328,7 @@ const TELAS = [
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
   ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
-  ['Em jogo', 'console-atacou', 'Console · já atacou e já usou a carta', 'screens/hud.js', 'turnOrb'],
+  ['Em jogo', 'console-atacou', 'Console · já atacou e já usou a carta', 'screens/console.js', 'draw'],
   ['Em jogo', 'menu-status', 'Menu · Status', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mensagens', 'Menu · Mensagens', 'screens/menu.js', 'menu'],
   ['Em jogo', 'menu-mapa', 'Menu · Mapa', 'screens/menu.js e render.js', 'menu e fullMapHTML'],
