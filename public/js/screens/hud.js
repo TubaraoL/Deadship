@@ -3,6 +3,7 @@ import { autoEnd } from '../combat.js';
 import { spriteURL } from '../art/canvas.js';
 import { CONFIG_CLASSES } from '../config.js';
 import { CLASSES } from '../data/classes.js';
+import { heroEffects } from '../effects.js';
 import { roomName } from '../map.js';
 import { draw, mmap } from '../render.js';
 import { renderDeck } from './deck.js';
@@ -31,5 +32,7 @@ $('#lvlt').textContent=`NV ${h.level} · D${h.die}`;$('#xpf').style.width=Math.m
 $('#hpPotCount').textContent=G.pots.hp;$('#mpPotCount').textContent=G.pots.mp;$('#quickItems [data-k="itemHP"]').setAttribute('aria-label',`Usar poção de vida: ${G.pots.hp}`);$('#quickItems [data-k="itemMP"]').setAttribute('aria-label',`Usar poção de mana: ${G.pots.mp}`);
 $('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTotal()?` <b title="Guardiões derrotados">☠${minisDown()}/${minisTotal()}</b>`:''):'AND '+(G.cy+1),el=$('#cyc');if(el.dataset.s!==cyc){el.innerHTML=cyc;el.dataset.s=cyc}} // no História, o contador de minibosses derrotados
 $('#skillButton').classList.toggle('skill-ready',!!G.skillPreview);renderDeck();turnOrb();
+{const fxs=heroEffects().map(([t,c])=>`<span style="color:${c}">${t}</span>`).join(''),el=$('#fxs');if(el.dataset.s!==fxs){el.innerHTML=fxs;el.dataset.s=fxs}} // efeitos de carta e passivas valendo agora, sobre o tabuleiro
+
 $('#mml').textContent=`${placeText().sec[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;
 $('#m').innerHTML=G.modal?`<div class="card">${G.modal}</div>`:'';$('#m').hidden=!G.modal}

@@ -17,10 +17,25 @@ export const CONFIG_MAP={CELLS_PER_ENEMY:12,MIN_W:6,MAX_W:14,MIN_H:5,MAX_H:11,  
  ENEMY_BASE:3,ENEMY_MAX:8,QUIET:{start:[6,4],shop:[8,6],rest:[8,6]},OBS_PER_CELL:[.047,.073],SPIKE_PER_CELL:[.03,.06]}; // BALANCE
 export const CONFIG_HAZARD={spikeDmg:2}; // BALANCE  dano do chão de espinhos (ignora armadura)
 // Nível: a escolha agora só aparece no FIM da sala (não interrompe o combate). A cada 'milestone' níveis surgem opções extras.
-export const CONFIG_LEVEL={xpBase:50,xpStep:25,xpPerKill:20,hp:8,dmg:1,milestone:10,attacksUp:1,movUp:1}; // BALANCE
+export const CONFIG_LEVEL={xpBase:50,xpStep:25,xpPerKill:20,hp:8,dmg:1,milestone:10,attacksUp:1,movUp:1,subLevel:9}; // BALANCE
 // Dificuldade dinâmica ("heat"): sala limpa sem sofrer dano -> sobe; sala sofrida -> desce. Afeta quantidade, vida e dano dos inimigos.
 export const CONFIG_DIFF={easyLossPct:10,hardLossPct:55,hardHpPct:30,step:1,min:-3,max:10,countPerHeat:.5,baseHpPct:10,hpPctPerHeat:10,atkHeatStep:3}; // BALANCE
-export const CONFIG_CARDS={manaPerRoom:2,cardEvery:2,rarity:{1:60,2:30,3:10}}; // BALANCE  mana recuperada ao limpar uma sala; no Arcade, uma carta a cada cardEvery salas comuns (a sala dupla dá sempre uma)
+// Estados das cartas (Fase 6.5): dano por rodada da queimadura e do sangramento, o calor que o Mago de Fogo passa ao vizinho, o lento padrão,
+// quantas armadilhas cabem na sala, a chance de o Templário aparar e o chão marcado (rodadas de queimadura de quem pisa no fogo; dano e cura do chão consagrado).
+export const CONFIG_STATES={burn:2,bleed:2,burnSpread:1,slowPct:50,trapMax:3,parry:25,parryUp:60,zoneBurnTurns:2,holyDmg:3,holyHeal:2,
+ markBonus:2,ambush:2,eagleRange:2,eagleTurns:3,frost:3,vulnPct:50,furyStep:25,furyMax:3}; // BALANCE  bônus do alvo marcado, da Emboscada e do Frio Cortante; alcance e rodadas do Olho de Águia; dano a mais no vulnerável; Fúria do Bárbaro (+1 ATQ a cada furyStep% de vida que falta)
+// Lobo do Caçador: ATQ e vida próprios (não seguem mais os do herói), movimento, % de vida com que volta na sala seguinte,
+// % que a carta Cuidar do Lobo cura (e com que ele volta por ela) e o bônus da Fera Alfa.
+// `ups` são as quatro melhorias de nível do Caçador: cada uma dá a maior parte a um dos dois e um pouco ao outro, para a classe
+// não ficar para trás por ter de dividir os pontos. Em cada par, [para o herói, para o lobo]. Meio ponto de ATQ só conta quando
+// fecha um ponto inteiro. `shareAtk` e `shareHp` dizem quanto das melhorias que o herói já tinha, ao escolher a subclasse, o lobo
+// recebe na chegada (as mesmas proporções de `ups.atk` e `ups.hp`).
+export const CONFIG_PET={atk:5,hp:20,mov:3,backPct:50,healPct:35,roomHeal:8,alphaAtk:3,alphaAttacks:2, // roomHeal: vida que o lobo recupera a cada sala limpa, como o herói
+ ups:{atk:[1,.5],hp:[8,2],petAtk:[.5,1],petHp:[3,6]},shareAtk:.5,shareHp:.25}; // BALANCE
+// Armadilhas do Patrulheiro: multiplicador do ATQ e duração do estado que cada uma deixa.
+export const CONFIG_TRAPS={caca:{mult:1,slowTurns:2},espinhos:{mult:2,bleedTurns:3},rede:{rootTurns:2},fumaca:{blindTurns:2}}; // BALANCE
+export const CONFIG_CARDS={manaPerRoom:2,cardEvery:2,rarity:{1:60,2:30,3:10},
+ equipTiers:[[70,30,0,0],[30,50,20,0],[10,35,40,15]]}; // chance de cada faixa de equipamento (inicial, intermediário, forte, épico) por terço do andar ou do arco
 // die = dado de ataque e de defesa do inimigo (ver CONFIG_COMBAT). attacks = ataques básicos por turno (padrão 1).
 export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:1,die:6,bounty:1,role:'tank'},canh:{mov:1,die:4,bounty:2,role:'ranged'},capitao:{mov:1,die:12,bounty:8,role:'tank'},
  midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}, // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala

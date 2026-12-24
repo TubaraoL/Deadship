@@ -217,24 +217,24 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
   }
 });
 
-test('a cadência do História entrega nada, carta, item e nada a cada quatro salas comuns; a do Arcade, uma carta a cada duas', async () => {
+test('a cadência do História entrega nada, habilidade, item e equipamento a cada quatro salas comuns; a do Arcade alterna habilidade e equipamento', async () => {
   const { arcadeLoot, storyLoot, interChance, rollItem } = await load('story/loot.js');
+  const what = (l: any) => (l.skill ? 'habilidade' : l.item ? 'item' : l.equip ? 'equipamento' : '-');
   const cycle = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => storyLoot('fight', i));
-  assert.deepEqual(cycle.map((l) => (l.card ? 'carta' : l.item ? 'item' : '-')), ['-', 'carta', 'item', '-', '-', 'carta', 'item', '-']);
+  assert.deepEqual(cycle.map(what), ['-', 'habilidade', 'item', 'equipamento', '-', 'habilidade', 'item', 'equipamento']);
   assert.ok(cycle.every((l) => l.counts));
-  assert.equal(cycle.filter((l) => l.card).length, 2);
-  assert.equal(cycle.filter((l) => l.item).length, 2);
-  // sala dupla: carta e item, sem mexer na contagem; chefe e salas neutras não deixam nada no chão
-  assert.deepEqual(storyLoot('double', 5), { card: true, item: true, counts: false });
-  for (const type of ['boss', 'shop', 'rest', 'start']) assert.deepEqual(storyLoot(type, 2), { card: false, item: false, counts: false });
+  // sala dupla: habilidade e item, sem mexer na contagem; chefe e salas neutras não deixam nada no chão
+  assert.deepEqual(storyLoot('double', 5), { skill: true, item: true, equip: false, counts: false });
+  for (const type of ['boss', 'shop', 'rest', 'start']) assert.deepEqual(storyLoot(type, 2), { skill: false, item: false, equip: false, counts: false });
 
-  // Arcade: a primeira sala comum não dá carta, a segunda dá; a sala dupla dá sempre uma e não entra na contagem
+  // Arcade: a primeira sala comum não dá carta, a segunda dá; as cartas alternam, a começar pela habilidade.
+  // A sala dupla dá sempre uma habilidade e não entra na contagem.
   const { CONFIG_CARDS } = await load('config.js');
-  const arcade = [0, 1, 2, 3, 4, 5].map((i) => arcadeLoot('fight', i, CONFIG_CARDS.cardEvery));
-  assert.deepEqual(arcade.map((l) => (l.card ? 'carta' : '-')), ['-', 'carta', '-', 'carta', '-', 'carta']);
+  const arcade = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => arcadeLoot('fight', i, CONFIG_CARDS.cardEvery));
+  assert.deepEqual(arcade.map(what), ['-', 'habilidade', '-', 'equipamento', '-', 'habilidade', '-', 'equipamento']);
   assert.ok(arcade.every((l) => l.counts));
-  assert.deepEqual(arcadeLoot('double', 0, CONFIG_CARDS.cardEvery), { card: true, counts: false });
-  for (const type of ['boss', 'shop', 'rest', 'start', 'mini']) assert.deepEqual(arcadeLoot(type, 1, CONFIG_CARDS.cardEvery), { card: false, counts: false });
+  assert.deepEqual(arcadeLoot('double', 0, CONFIG_CARDS.cardEvery), { skill: true, equip: false, counts: false });
+  for (const type of ['boss', 'shop', 'rest', 'start', 'mini']) assert.deepEqual(arcadeLoot(type, 1, CONFIG_CARDS.cardEvery), { skill: false, equip: false, counts: false });
 
   assert.deepEqual([interChance(0), interChance(0.4), interChance(0.9)], [0.2, 0.5, 0.8]);
 

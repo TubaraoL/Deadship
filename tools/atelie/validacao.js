@@ -8,6 +8,9 @@
 // Fase 5B, aprovados em 23/12/2026 e já em sprites.js: a Feiticeira Minsay, a Pena da Fênix, o retrato do Capitão e a Fênix.
 // A Fênix de 16×16 foi recusada duas vezes (de frente parecia um pintinho; de perfil, uma galinha); a aprovada é em 32×32 e ocupa 4 casas.
 // O formato aceita desenhos maiores: basta ter mais linhas (32 textos de 32 letras para 32×32).
+// Fase 6.5 (subclasses), aprovados em 24/12/2026 e já em sprites.js: o lobo do Caçador, os emblemas das seis subclasses, o cadeado
+// e as quatro armadilhas do Patrulheiro. A Armadilha de Espinhos foi refeita duas vezes: primeiro estava vista de lado, depois virou
+// uma placa quadrada; a aprovada é oval como a de caça, com três espinhos em triângulo no centro e sem vermelho.
 window.VALIDACAO = {
   titulo: '',
   desenhos: [],

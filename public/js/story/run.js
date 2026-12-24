@@ -5,8 +5,9 @@
 //   arrived    = último arco em que o jogador já chegou (a cena de chegada toca só na primeira vez);
 //   checkpoint = o que o jogador leva de um arco concluído para o próximo: cartas de habilidade, itens, dobrões, poções e o dado.
 import { CONFIG_ARCS, CONFIG_MAP, CONFIG_STORY } from '../config.js';
-import { CARDS } from '../data/cards.js';
+import { CARDS, cardFits } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
+import { SUBS } from '../data/subclasses.js';
 import { DICE } from '../dice.js';
 import { MINI_IDS, XABLAU_IDS } from '../data/foes.js';
 import { levelThen } from '../level.js';
@@ -36,7 +37,7 @@ export const needsArrival = (data) => { const arc = nextArc(data); return arc > 
 
 function statusOf(g) {
   const h = g.h;
-  return { classId: h.classId, level: h.level, xp: h.xp, xpNext: h.xpNext, ups: { ...h.ups }, pendingUps: g.pendingUps, pendingLv: [...g.pendingLv] };
+  return { classId: h.classId, sub: h.sub || null, level: h.level, xp: h.xp, xpNext: h.xpNext, ups: { ...h.ups }, pendingUps: g.pendingUps, pendingLv: [...g.pendingLv] };
 }
 function applyStatus(g, s) {
   const h = g.h, ups = { atk: 0, max: 0, attacks: 0, mov: 0, ...(s.ups || {}) };
@@ -44,16 +45,17 @@ function applyStatus(g, s) {
   h.atk += ups.atk; h.max += ups.max; h.hp = h.max; h.attacks = 1 + ups.attacks; h.mov += ups.mov;
   g.attacksLeft = h.attacks; g.mvLeft = h.mov;
   g.pendingUps = s.pendingUps || 0; g.pendingLv = [...(s.pendingLv || [])];
+  if (SUBS[s.sub] && SUBS[s.sub].cls === h.classId) { h.sub = s.sub; g.hand.skills[0] = SUBS[s.sub].main; } // a principal da subclasse fica no lugar da de classe
 }
 function checkpointOf(g) {
   return { arc: g.arc, skills: g.own.filter((id) => CARDS[id] && CARDS[id].t === 'skill'), hand: [...g.hand.skills],
     inv: [...g.inv], eq: { ...g.h.eq }, gold: g.gold, pots: { ...g.pots }, die: g.h.die };
 }
 function applyCheckpoint(g, cp) {
-  const h = g.h, known = (id) => id && CARDS[id] && CARDS[id].t === 'skill';
+  const h = g.h, known = (id) => id && CARDS[id] && CARDS[id].t === 'skill' && !CARDS[id].cls && !CARDS[id].main && cardFits(id, h);
   g.own = (cp.skills || []).filter(known);
-  const hand = (cp.hand || []).filter((id, i) => i > 0 && known(id) && g.own.includes(id)).slice(0, 2);
-  g.hand.skills = [g.hand.skills[0], hand[0] || null, hand[1] || null]; // a carta de classe fica sempre na primeira posição
+  const hand = (cp.hand || []).filter((id, i) => i > 0 && known(id) && g.own.includes(id)).slice(0, h.sub ? 3 : 2);
+  g.hand.skills = [g.hand.skills[0], hand[0] || null, hand[1] || null, hand[2] || null]; // a carta principal fica sempre na primeira posição; o quarto espaço só existe com a subclasse
   g.inv = [...(cp.inv || [])];
   for (const [slot, item] of Object.entries(cp.eq || {})) if (item && item.m) { app(h, item.m, 1); h.eq[slot] = item; }
   h.hp = h.max;

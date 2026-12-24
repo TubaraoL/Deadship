@@ -69,6 +69,7 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 - Se causa dano, o defensor rola o dado e reduz metade do que tirar, arredondado para baixo, mais a armadura. O dano não fica abaixo de 0.
 - Skills sem dano não pedem rolagem.
 - **Provocar (Guerreiro):** os inimigos atacam com desvantagem e o Guerreiro ganha armadura, por um turno.
+- As cartas de cada classe e subclasse, os estados, as armadilhas e o lobo estão em "Classes, subclasses e cartas (Fase 6.5)", mais abaixo.
 
 ## Bloqueio e Esquiva
 
@@ -127,6 +128,109 @@ Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 420 de v
 
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.
+
+## Classes, subclasses e cartas (Fase 6.5)
+
+Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CONFIG_PET`, `CONFIG_CARDS`) e os textos das cartas, em `public/js/data/cards.js`. Todos são ponto de partida: nenhum foi confirmado em partida.
+
+### Classes e subclasses
+
+- Só **Guerreiro, Arqueiro e Mago** podem ser escolhidos. Assassino, Bardo e Ladino aparecem com cadeado; o desbloqueio ainda será definido. Viagem já em andamento com uma classe bloqueada segue até acabar.
+- A classe base tem **5 habilidades**: a principal, sempre na mão, e 4 cartas que se acham no chão.
+- No **nível 9**, ao fim da sala, o jogador escolhe uma de duas subclasses. A escolha vale até o fim da viagem (Arcade) ou da história (História).
+- A subclasse dá uma **passiva**, uma **habilidade principal** nova (que toma o lugar da principal da classe) e abre o **quarto espaço da mão**. As 10 cartas da subclasse só vêm por achado.
+
+| Classe | Subclasse | Passiva | Principal |
+|---|---|---|---|
+| Guerreiro | Bárbaro | Fúria: +1 de ATQ para cada 25% de vida que falta, até +3 | Arremesso de Machado |
+| Guerreiro | Templário | Aparar: 25% de chance de aparar um ataque básico inimigo e não sofrer dano | Golpe de Escudo |
+| Arqueiro | Caçador | Companheiro: ganha o lobo | Marcar a Presa |
+| Arqueiro | Patrulheiro | Emboscada: +2 de dano em inimigo com estado negativo | Armadilha de Caça |
+| Mago | Fogo | Combustão: inimigo que termina o turno ao lado de um queimando leva 1 de dano | Bola de Fogo |
+| Mago | Gelo | Frio Cortante: as cartas causam +3 de dano em alvo lento | Lança de Gelo |
+
+- A principal do Mago base é o **Míssil Arcano**; a Lança de Gelo, com o lento, passou a ser a principal do Mago de Gelo.
+- O **Aparar** é a única rolagem em porcentagem do jogo. O nome evita confusão com "Bloqueado", o estado de quem falha a Esquiva.
+
+### Cartas de habilidade
+
+- A mão tem 3 espaços (a principal e dois livres) e, com a subclasse, 4. Continua valendo **uma carta de ação por turno**.
+- As cartas genéricas deixaram de existir. Cada carta pertence a uma classe ou a uma subclasse e só cai para o herói certo.
+- **Sorteio:** antes da subclasse, cai uma carta base que o herói ainda não tem; depois, as base que faltam e as da subclasse, juntas, com peso por raridade (comum 60, incomum 30, rara 10). Sem carta nova, cai uma pilha de dobrões.
+- **Cadência:** carta de habilidade e carta de equipamento saem de sorteios separados. No História, o ciclo de 4 salas comuns é nada, habilidade, item, equipamento; a sala dupla dá habilidade e item. No Arcade, cai uma carta a cada duas salas comuns, alternando habilidade e equipamento.
+- **Como a carta acha o alvo:** o jogo é comandado só pelos botões do console. A carta escolhe sozinha o inimigo encostado, ou o que está em linha reta, a começar pelo lado para onde o herói está virado.
+- **Dano das cartas:** "N× ATQ" é o ATQ atual do herói multiplicado por N, com a regra das skills: acerta sempre, e o alvo reduz metade do dado de defesa.
+- Efeitos "neste turno" acabam quando o turno do herói termina. Efeitos "até o fim da fase inimiga" (armadura das cartas, Represália, Pele Grossa, Manto de Chamas, Escudo Arcano) acabam quando os inimigos terminam de agir.
+
+### Estados nos inimigos
+
+| Estado | O que faz | Chefes e minibosses |
+|---|---|---|
+| Queimadura | Perde 2 de vida no fim de cada fase inimiga | Vale (ninguém é imune, nem a Fênix) |
+| Sangramento | Perde 2 de vida no fim de cada fase inimiga | Vale |
+| Lento | Movimento reduzido (metade) | Vale |
+| Cego | Ataca com desvantagem; quem luta à distância só alcança a casa ao lado | Imunes |
+| Preso | Ataca, mas não anda | Ficam lentos |
+| Atordoado | Perde o turno | Imunes (levam só o dano da carta) |
+| Congelado | Perde o turno, como o atordoado | Ficam lentos |
+| Marcado | Os ataques do Caçador e do lobo contra ele causam +2 de dano; o lobo o persegue | Vale |
+| Vulnerável | Leva +50% de dano de tudo | Vale |
+| Acuado | Ataca com desvantagem (Uivo do lobo) | Vale |
+
+- Repetir um estado **renova a duração**, sem somar o dano. Uma carta mais forte sobe o dano (a Chama Viva leva a queimadura a 4).
+- O dano da queimadura e do sangramento acontece no fim da fase inimiga, sem dado e sem armadura. Quem cai assim é abatido normalmente: dá XP e, se era o último, a sala é dada como limpa.
+- Estado posto durante a fase inimiga (por uma armadilha) começa a contar na rodada seguinte: "lento por 2 turnos" vale dois turnos do inimigo.
+
+### Armadilhas e chão marcado
+
+- A **armadilha** arma na casa à frente do Patrulheiro, e a prévia mostra onde. Com essa casa ocupada, ela fica na casa dele e só pega alguém depois que ele sai. Cabem **3 por sala**; a quarta apaga a mais antiga. Todas somem ao sair da sala.
+- Dispara o primeiro inimigo que entrar na casa, andando ou empurrado. Os inimigos não enxergam as armadilhas e não desviam. Quem pisa não anda mais naquele turno. O herói e o lobo não disparam.
+
+| Armadilha | Efeito em quem pisa |
+|---|---|
+| De Caça | 1× ATQ e lento por 2 turnos |
+| De Espinhos | 2× ATQ e sangramento por 3 rodadas |
+| De Fumaça | Cego por 2 turnos; os inimigos ao lado também |
+| Rede | Preso por 2 turnos |
+
+- **Chão em chamas** (Mago de Fogo): o inimigo que entra na casa, ou termina o turno nela, fica queimando por 2 rodadas.
+- **Chão consagrado** (Templário): o inimigo que termina o turno nele perde 3 de vida; o herói recupera 2 por rodada enquanto estiver ali.
+
+### O lobo do Caçador
+
+- **Números:** o lobo tem ATQ e vida próprios. Começa com ATQ 5 e 20 de vida, tem 3 de movimento e usa o dado do Caçador. Ao chegar, recebe a parte dele das melhorias que o Caçador já tinha escolhido (metade do ATQ e um quarto da vida).
+- **Melhorias de nível do Caçador:** em vez de duas opções, são quatro, e cada uma dá a maior parte a um dos dois e um pouco ao outro, para a classe não ficar para trás por dividir os pontos. Meio ponto de ATQ só conta quando fecha um inteiro. Nos níveis múltiplos de 10 aparecem também as duas melhorias especiais do herói.
+
+| Opção | Caçador | Lobo |
+|---|---|---|
+| Caçador +1 ATQ | +1 ATQ | +½ ATQ |
+| Caçador +8 PV | +8 de vida | +2 de vida |
+| Lobo +1 ATQ | +½ ATQ | +1 ATQ |
+| Lobo +6 PV | +3 de vida | +6 de vida |
+
+- **Turno:** age sozinho, logo depois do Caçador e antes dos inimigos. Vai até o inimigo marcado, ou o mais próximo, e morde. Não há botão para comandá-lo; o jogador o dirige com Marcar a Presa e com as cartas.
+- **Inimigos:** vão atrás de quem estiver mais perto, o Caçador ou o lobo. No empate, o Caçador.
+- **Prende:** inimigo encostado no lobo faz teste de Esquiva para sair, como faz com o herói.
+- **Passagem:** andar para a casa do lobo troca os dois de lugar. Fora de combate, o lobo segue o Caçador.
+- **Dano em área:** Maré, Rajada, Tremor e o pouso da Fênix acertam o lobo. Ele não pisa em espinhos nem dispara armadilhas.
+- **Sala limpa:** o lobo de pé recupera 8 de vida, como o herói.
+- **Queda:** se cair, volta na sala de combate seguinte com metade da vida. O descanso cura tudo. Com a carta Cuidar do Lobo, ele volta na rodada seguinte, com 35% da vida.
+- Abate do lobo dá XP ao Caçador.
+
+### Cartas de equipamento
+
+- São 30, em quatro faixas: inicial (10), intermediário (9), forte (7) e épico (4). Valem para todas as classes.
+- Cada uma tem um bônus e uma penitência. **A penitência cresce junto com o bônus**, pesando um pouco menos que ele a cada faixa: no inicial os dois lados se equivalem; no épico o bônus é enorme e a penitência é cara.
+- A penitência de vida é sempre em porcentagem da vida máxima, e nenhuma carta usa "−1 alcance" como penitência, porque isso não tira nada de quem já tem alcance 1.
+- "−50% do movimento" arredonda para baixo, com mínimo 1.
+- A mão tem 2 espaços de equipamento. A carta dura até o fim do andar (Arcade) ou do arco (História).
+- **Faixa sorteada pelo trecho do andar ou do arco:**
+
+| Trecho | Inicial | Intermediário | Forte | Épico |
+|---|---|---|---|---|
+| Primeiro terço | 70% | 30% | — | — |
+| Segundo terço | 30% | 50% | 20% | — |
+| Último terço | 10% | 35% | 40% | 15% |
 
 ## Resolução e apresentação
 

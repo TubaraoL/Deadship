@@ -1,5 +1,6 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
 import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
+import { P } from './art/sprites.js';
 import { attackCells, tgt } from './combat.js';
 import { CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
@@ -87,7 +88,7 @@ cv.addEventListener('lostpointercapture',endPan);
 function drawSpike(X,Y,active){cx.fillStyle=active?'rgba(0,0,0,.5)':'rgba(0,0,0,.25)';cx.fillRect(X+4,Y+4,T-8,T-8);
  if(active){cx.fillStyle=TH.spike;for(const[px,py]of[[12,27],[28,27],[20,15]]){cx.beginPath();cx.moveTo(X+px-6,Y+py+7);cx.lineTo(X+px,Y+py-8);cx.lineTo(X+px+6,Y+py+7);cx.closePath();cx.fill()}cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6)}
  else{cx.fillStyle=TH.spikeIdle;for(const[px,py]of[[12,27],[28,27],[20,15]])cx.fillRect(X+px-2,Y+py-2,4,4)}}
-const RARC={0:'#ffd36b',1:'#9fb4c8',2:'#b27aff',3:'#f2d230'};
+const RARC={0:'#ffd36b',1:'#9fb4c8',2:'#b27aff',3:'#f2d230',4:'#ff6a3a'}; // 4 = equipamento épico
 function drawCardAt(X,Y,c,pop){cx.save();cx.translate(X+T/2,Y+T/2);cx.scale(pop,pop);const rc=RARC[c.rar||0];
  const gl=cx.createRadialGradient(0,0,2,0,0,26);gl.addColorStop(0,'rgba(255,235,150,.55)');gl.addColorStop(1,'rgba(255,235,150,0)');cx.fillStyle=gl;cx.fillRect(-28,-28,56,56);
  cx.fillStyle='#1a1522';cx.fillRect(-11,-15,22,30);cx.strokeStyle=rc;cx.lineWidth=3;cx.strokeRect(-11,-15,22,30);
@@ -129,8 +130,34 @@ function drawSealRing(e,n){const S=T*(e.size||1),mx=e.vx*T+S/2,my=e.vy*T+S/2,R=S
 function statusIcons(e){const X=e.vx*T,Y=e.vy*T,n=now();
  if(e.area){cx.fillStyle=AREA_RGB[e.area.k].replace(/^(.*)$/,'rgb($1)');cx.strokeStyle='#000';cx.lineWidth=3;cx.font='bold 19px monospace';cx.textAlign='center';const y=Y+3+Math.sin(n/110)*2;cx.strokeText('‼',X+T/2,y);cx.fillText('‼',X+T/2,y)}
  if(e.warn){const jet=e.warn=='jet';cx.fillStyle=jet?'#5ad2ea':'#ee8a22';cx.strokeStyle='#000';cx.lineWidth=3;cx.font='bold 17px monospace';cx.textAlign='center';const y=Y+2+Math.sin(n/140)*2;cx.strokeText(jet?'≈':'▼',X+T/2,y);cx.fillText(jet?'≈':'▼',X+T/2,y)}
- if(e.stun>0){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
+ if(e.stun>0&&!e.stunK){cx.fillStyle='#ffd2ff';cx.font='bold 16px monospace';cx.textAlign='left';cx.fillText('♪',X+2,Y+12+Math.sin(n/120)*3)}
  if(e.slow){cx.strokeStyle='#9fe8ff';cx.lineWidth=2;const sx=X+T-10,sy=Y+10;for(let a=0;a<3;a++){const g=a*Math.PI/3;cx.beginPath();cx.moveTo(sx-Math.cos(g)*6,sy-Math.sin(g)*6);cx.lineTo(sx+Math.cos(g)*6,sy+Math.sin(g)*6);cx.stroke()}}}
+// Estados das cartas (Fase 6.5): ícones de 7×7 em fila, no canto de cima da unidade. Cada letra é uma cor da paleta.
+const STATE_ICON={
+ burn:['...r...','..rr...','..ror.r','.rooorr','.royyor','.royyor','..rrrr.'],
+ bleed:['...r...','...r...','..rrr..','.rrRrr.','.rwrRr.','.rrrRr.','..rrr..'],
+ blind:['p.....p','.pwwwp.','wwpkpww','wwkpkww','wwpkpww','.pwwwp.','p.....p'],
+ root:['TTTTTTT','T..T..T','T..T..T','TTTTTTT','T..T..T','T..T..T','TTTTTTT'],
+ stun:['.y...y.','yyy.yyy','.y...y.','...y...','..yyy..','...y...','.......']};
+// Quais estados a unidade tem agora, na ordem em que aparecem. A dança do Bardo continua com a nota musical.
+export const statesOf=e=>[e.burn&&'burn',e.bleed&&'bleed',e.blind>0&&'blind',e.root>0&&'root',e.stun>0&&e.stunK=='stun'&&'stun'].filter(Boolean);
+function stateRow(e,X,Y){const list=statesOf(e),U=2,step=list.length>2?13:16;list.forEach((k,i)=>{const x0=X+i*step,y0=Y-3;cx.fillStyle='rgba(0,0,0,.72)';cx.fillRect(x0-1,y0-1,7*U+2,7*U+2);
+  STATE_ICON[k].forEach((row,j)=>[...row].forEach((ch,c)=>{if(P[ch]){cx.fillStyle=P[ch];cx.fillRect(x0+c*U,y0+j*U,U,U)}}))})}
+// Congelado: bloco de gelo por cima da unidade. Marcado (Caçador): mira vermelha nos cantos.
+function stateOverlay(e,X,Y,S,n){
+ if(e.stun>0&&e.stunK=='ice'){cx.fillStyle='rgba(120,215,245,.42)';cx.fillRect(X+2,Y+2,S-4,S-4);cx.strokeStyle='#d8f6ff';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,S-6,S-6);cx.fillStyle='#fff';cx.fillRect(X+7,Y+7,5,2);cx.fillRect(X+7,Y+7,2,5);cx.fillRect(X+S-13,Y+S-15,4,2)}
+ if(e.mark>0){const p=calm()?0:Math.sin(n/160)*2,a=3-p,b=S-3+p,q=8;cx.strokeStyle='#ff3b30';cx.lineWidth=3;cx.beginPath();
+  for(const[x,y,dx,dy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){cx.moveTo(X+x+dx*q,Y+y);cx.lineTo(X+x,Y+y);cx.lineTo(X+x,Y+y+dy*q)}cx.stroke();cx.fillStyle='#ff3b30';cx.fillRect(X+S/2-2,Y+S/2-2,4,4)}}
+// Armadilhas do Patrulheiro e chão marcado (em chamas ou consagrado), desenhados no chão, por baixo das unidades.
+const TRAP_SPRITE={caca:'armCaca',fumaca:'armFumaca',espinhos:'armEspinhos',rede:'armRede'};
+function drawGroundMarks(n){
+ for(const z of G.zones||[]){const X=z.x*T,Y=z.y*T;
+  if(z.k=='fire'){cx.fillStyle='rgba(255,90,20,.38)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,170,50,.9)';cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
+   for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+20),fx0=X+3+i*6-(i%2),k=calm()?1:(Math.floor(n/120)+i*3)%4,hh=9+k*3+(q>>3)%5,fy=Y+T-3-((q>>5)%3)*7;
+    cx.fillStyle='#d93a32';cx.fillRect(fx0,fy-hh,6,hh);cx.fillStyle='#ee8a22';cx.fillRect(fx0+1,fy-hh+3,4,hh-3);cx.fillStyle='#f2d230';cx.fillRect(fx0+2,fy-Math.max(2,hh-6),2,Math.max(2,hh-6))}}
+  else{const p=calm()?.5:.5+.5*Math.sin(n/260+z.x+z.y);cx.fillStyle=`rgba(255,228,120,${.16+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(255,228,120,${.55+.3*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
+   cx.fillStyle=`rgba(255,244,190,${.5+.4*p})`;cx.fillRect(X+18,Y+11,4,18);cx.fillRect(X+12,Y+16,16,4)}}
+ for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4)}}
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
@@ -140,7 +167,7 @@ export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.e
 useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
-for(const u of[h,...G.es]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
+for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[])]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
 cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);cx.setTransform(ZOOM,0,0,ZOOM,cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X+sx,cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y+sy);cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
@@ -175,6 +202,7 @@ if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadea
 else if(lk){cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
 else{cx.fillStyle=TH.doorOpen;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle=TH.doorArrow;cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
 if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(rm.used?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
+drawGroundMarks(n);
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
@@ -184,9 +212,10 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.2+.1*p})`;cx.fillRect(X+3,Y+14,T-6,T-17);cx.fillRect(X+7,Y+8,T-14,6);          // halo atrás do corpo
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
-for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);
+for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);
 if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)}
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
+if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
 {const[X,Y]=drawU(h);cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
 if(G.def||G.armorTmp>0){cx.fillStyle='rgba(90,210,234,.28)';cx.fillRect(h.vx*T,h.vy*T,T,T);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+1,h.vy*T+1,T-2,T-2)}if(G.shield>0){cx.fillStyle='rgba(90,210,234,.1)';cx.fillRect(h.vx*T+1,h.vy*T+1,T-2,T-2);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+2,h.vy*T+2,T-4,T-4);cx.fillStyle='#07121b';cx.fillRect(h.vx*T+20,h.vy*T-2,20,12);cx.fillStyle='#8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText('+'+G.shield,h.vx*T+30,h.vy*T+7)}
 const bx=h.vx*T,by=h.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#3fb04a';cx.fillRect(bx+5,by+36,Math.max(0,30*h.hp/h.max),3);

@@ -67,6 +67,10 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `screens/finale.js` | Final da história: a tela preta, a pergunta de Dorma e o "Continua marujo....". |
 | `dice.js` | Regras de dados do combate, como funções puras: rolagem de ataque, defesa, dano, contra-ataque, redução de skill e Esquiva |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
+| `status.js`, `effects.js` | Estados das cartas nos inimigos, armadilhas e chão marcado (Fase 6.5). `status.js` tem as regras puras, com testes; `effects.js` as aplica ao estado, à tela e ao registro. |
+| `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
+| `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
+| `screens/subclass.js`, `data/subclasses.js` | A janela de escolha da subclasse e os dados das seis subclasses. |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
 | `story/` | Modo História: sorteio do mapa do arco, com os minibosses e a popa fixa (`map.js`), dificuldade por tier e força dos minibosses (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
@@ -124,6 +128,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 | `npm run dev` | Jogo e API em http://localhost:3000 (sem `DATABASE_URL`, o ranking responde 503). Os arquivos saem sem cache, para toda edição aparecer ao recarregar |
 | `npm test` | Testes; o de integração só roda com `DATABASE_URL` e grava Nicks de teste nesse banco |
 | `npm run typecheck` | Verificação de tipos |
+| `npm run balancear -- classe todas` | Notas de balanceamento, jogando o jogo de verdade sem navegador (`tools/balanceamento/`, guias em `docs/guias/`) |
 | `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |
 | `npm run atelie:itens` | Leva a lista de itens do Ateliê para o jogo: gera `public/js/data/item-list.js` |
 

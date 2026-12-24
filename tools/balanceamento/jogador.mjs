@@ -1,0 +1,128 @@
+// Jogador automático: joga uma sala inteira usando as funções que os botões do jogo chamam (step, atkA, tapCard, wait, usePotion).
+// É razoável, não ótimo: anda para ter alvo e apanhar pouco, usa a carta que mais rende pelo custo e bebe a poção quando aperta.
+// Todas as classes são jogadas pela mesma cabeça; por isso a nota compara classes entre si melhor do que mede a dificuldade para gente.
+import { espera } from './jogo.mjs';
+import { VALOR } from './cartas.mjs';
+
+const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+export const semValor = new Set(); // cartas da mão sem linha em cartas.mjs: o simulador avisa no fim
+
+export function criaJogador(M, opcoes = {}) {
+  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos } = M, usos = {};
+  const G = () => S.G, vivos = () => G().es.filter((e) => !e.under);
+  const livre = () => { const g = G(); return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
+  let parado = 0; // turnos seguidos em que ninguém se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
+  const media = (d) => (d + 1) / 2;
+  // dano esperado de um inimigo no herói, num turno em que ele ataca
+  const golpe = (e) => { const h = G().h, v = e.atk + media(e.die || 4) * 1.3 - media(h.die || 6) - C.heroArmor(); return Math.max(0.6, v) * 0.85 * (e.attacks || 1); };
+  const podeAtacar = (e, onde) => !(e.stun > 0) && U.man(e, onde) <= (e.root > 0 ? 0 : e.mov) + e.rng;
+
+  function contexto() {
+    const g = G(), h = g.h, es = vivos(), atq = S.atkNow(), basico = atq + media(h.die || 6) * 0.6, alvoBasico = g.attacksLeft > 0 ? C.tgt() : null;
+    const amea = es.filter((e) => podeAtacar(e, h) && Pet.petTargetFor(e) === h);
+    return {
+      g, h, atq, basico, alvoBasico, pet: S.petUp(), golpe, dist: U.man, faltas: S.missingSteps(),
+      perto: es.filter((e) => U.man(e, h) === 1), golpes: amea.length, ameaca: amea.reduce((a, e) => a + golpe(e), 0),
+      ataques: alvoBasico ? g.attacksLeft : 0, fracos: es.filter((e) => e.hp <= basico && U.man(e, h) <= S.heroRange()).length, vida: es.reduce((a, e) => a + e.hp, 0),
+      preso: (e) => !!(e.slow || e.blind || e.root || e.bleed || e.burn),
+      bate: (e, mult) => { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * mult) + Efeitos.bonusVs(e, true) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
+    };
+  }
+  // melhor carta da mão neste momento, com o valor dela; `quando` filtra as de antes ou as de depois dos ataques básicos
+  function melhorCarta(quando) {
+    const g = G(); if (g.cardLeft <= 0) return null;
+    const x = contexto(), aperto = g.h.mp >= g.h.maxMp ? 0.55 : 1; let best = null;
+    g.hand.skills.forEach((id, i) => {
+      if (!id) return; const V = VALOR[id]; if (!V) { semValor.add(id); return; }
+      if (V.quando !== quando || !Sk.cardUsable(id)) return;
+      g.cardSel = i; g.skillPreview = true;
+      const casas = Sk.previewCells(), alvo = Sk.previewTarget();
+      g.cardSel = null; g.skillPreview = false;
+      const atingidos = vivos().filter((e) => [...casas].some((k) => { const [a, b] = k.split(',').map(Number); return U.covers(e, a, b); }));
+      let v = 0; try { v = V.v({ ...x, alvo, casas: atingidos }); } catch { v = 0; }
+      const custo = Sk.cardCost(id), minimo = custo * x.atq * (g.h.classId === 'mage' ? 0.35 : 0.55) * aperto;
+      if (v > 0.5 && v >= minimo && (!best || v - custo > best.v - best.custo)) best = { i, id, v, custo };
+    });
+    return best;
+  }
+  async function usaCarta(quando) {
+    const c = melhorCarta(quando); if (!c) return false;
+    usos[c.id] = (usos[c.id] || 0) + 1; Sk.tapCard(c.i); Sk.tapCard(c.i); await espera(livre); return true;
+  }
+
+  // ---------- movimento ----------
+  const emLinha = (x, y, alcance) => { // inimigos que o herói acertaria desta casa
+    const g = G(), out = [];
+    for (const [dx, dy] of D4) for (let n = 1; n <= alcance; n++) { const a = x + dx * n, b = y + dy * n; if (a < 0 || b < 0 || a >= Mapa.W || b >= Mapa.H || g.obs.has(a + ',' + b) || g.doors.some((d) => d.x === a && d.y === b)) break; const e = S.foeAt(a, b); if (e) { out.push(e); break; } }
+    return out;
+  };
+  function passos(x0, y0) { // distância pelo caminho, contornando obstáculos
+    const g = G(), m = { [x0 + ',' + y0]: 0 }, q = [[x0, y0]];
+    while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of D4) { const a = x + dx, b = y + dy, k = a + ',' + b; if (a < 0 || b < 0 || a >= Mapa.W || b >= Mapa.H || k in m || g.obs.has(k) || g.doors.some((d) => d.x === a && d.y === b)) continue; m[k] = m[x + ',' + y] + 1; q.push([a, b]); } }
+    return m;
+  }
+  function casaBoa(querAlvo) {
+    const g = G(), h = g.h, alc = S.heroRange(), longe = alc > 1, es = vivos(); if (!es.length) return null;
+    const marcadas = new Set(g.es.flatMap((e) => (e.area ? e.area.cells : [])));
+    const alvo = [...es].sort((a, b) => U.man(a, h) - U.man(b, h))[0], cam = passos(alvo.x, alvo.y); let best = null, bs = -1e9;
+    for (const [x, y, custo] of Object.values(S.reach(h, g.mvLeft))) {
+      const aqui = { x, y }, mira = emLinha(x, y, alc), nota0 = mira.length ? Math.max(...mira.map((e) => 6 + (e.hp <= S.atkNow() * 1.4 ? 3 : 0))) : 0;
+      const dor = es.filter((e) => podeAtacar(e, aqui)).reduce((a, e) => a + golpe(e), 0), colados = es.filter((e) => U.man(e, aqui) === 1).length;
+      const medo = parado >= 2 ? 0.05 : 1; let nota = -dor * (longe ? 0.7 : 0.35) * medo - custo * 0.05 - (longe ? colados * 2.5 : 0);
+      if (querAlvo) nota += nota0; // com ataque ou carta para usar, ter alvo vale mais que apanhar menos
+      if (querAlvo && !mira.length) nota -= (cam[x + ',' + y] ?? 30) * (parado >= 2 ? 4 : 1.2); // sem alvo: aproxima
+      if (Mapa.spikeAt(x, y) && custo) nota -= 6 * medo;
+      if (marcadas.has(x + ',' + y)) nota -= 40;
+      if (nota > bs) { bs = nota; best = [x, y]; }
+    }
+    return best;
+  }
+  async function vaiPara(c) {
+    if (!c) return;
+    for (let n = 0; n < 12; n++) {
+      const g = G(), h = g.h; if (g.over || g.turn !== 'p' || g.blocked || g.mvLeft <= 0 || (h.x === c[0] && h.y === c[1])) return;
+      if (U.man(h, { x: c[0], y: c[1] }) === 1 && S.free(c[0], c[1])) { C.step(c[0] - h.x, c[1] - h.y); await espera(livre); return; }
+      // próximo passo do caminho mais curto por casas livres, evitando espinhos quando dá
+      const cust = { [h.x + ',' + h.y]: 0 }, de = {}, q = [[h.x, h.y]];
+      while (q.length) { q.sort((a, b) => cust[a] - cust[b]); const p = q.shift(); for (const [dx, dy] of D4) { const a = p[0] + dx, b = p[1] + dy, k = a + ',' + b, v = cust[p] + 1 + (Mapa.spikeAt(a, b) ? 3 : 0); if (!S.free(a, b) || (k in cust && cust[k] <= v)) continue; cust[k] = v; de[k] = p; q.push([a, b]); } }
+      let p = c; if (!(c[0] + ',' + c[1] in de)) return;
+      while (de[p] && !(de[p][0] === h.x && de[p][1] === h.y)) p = de[p];
+      const ox = h.x, oy = h.y; C.step(p[0] - h.x, p[1] - h.y); await espera(livre);
+      if (G().over || !G().es.length || (G().h.x === ox && G().h.y === oy)) return;
+    }
+  }
+
+  // ---------- um turno e a sala ----------
+  async function turno() {
+    const g = G(), acabou = () => g.over || !g.es.length, t = g.t, meu = () => !acabou() && g.turn === 'p' && g.t === t;
+    if (g.h.hp < g.h.max * 0.35 && g.pots.hp > 0) { C.usePotion('hp'); await espera(livre); return; }
+    if (g.h.mp < 1 && g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && g.h.hp > g.h.max * 0.6) { C.usePotion('mp'); await espera(livre); return; }
+    await vaiPara(casaBoa(true)); if (!meu()) return;
+    await usaCarta('antes'); if (!meu()) return;
+    for (let i = 0; i < 8 && meu() && g.attacksLeft > 0; i++) {
+      if (!C.tgt()) { if (g.mvLeft <= 0 || g.blocked) break; const n = g.mvLeft; await vaiPara(casaBoa(true)); if (!meu() || !C.tgt() || g.mvLeft === n) { if (!meu() || !C.tgt()) break; } }
+      C.atkA(); await espera(livre);
+    }
+    if (!meu()) return;
+    await usaCarta('antes'); if (!meu()) return;
+    await usaCarta('fim'); if (!meu()) return;
+    if (S.heroRange() > 1 && g.mvLeft > 0 && !g.blocked && parado < 2) await vaiPara(casaBoa(false)); // quem atira recua com o que sobrou
+    if (!meu()) return;
+    C.wait(); await espera(livre);
+  }
+  // Joga a sala em que o herói está. Devolve o que aconteceu.
+  async function sala(maxTurnos = 60) {
+    const g = G(), pv0 = g.h.hp; parado = 0; let turnos = 0, sofrido = 0, antes = 0;
+    // no História a Fênix não cai: a luta acaba aos 25% da vida dela
+    const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
+    while (!g.over && g.es.length && !caiu() && turnos < maxTurnos) {
+      const total = () => g.h.hp + g.es.reduce((a, e) => a + e.hp, 0) + g.es.length, antesDoTurno = total();
+      turnos++; await turno(); if (!livre()) await espera(livre); sofrido += Math.max(0, (g.roomDmg || 0) - antes); antes = g.roomDmg || 0;
+      parado = total() === antesDoTurno ? parado + 1 : 0;
+      if (opcoes.ver) console.log(`  turno ${turnos}: PV ${g.h.hp}/${g.h.max} · MP ${g.h.mp} · ${g.es.map((e) => `${e.n} ${e.hp}`).join(', ')}`);
+    }
+    const fim = caiu();
+    return { venceu: fim || (g.h.hp > 0 && !g.es.length), empate: !fim && !g.over && g.es.length > 0, turnos, sofrido, pv: Math.max(0, g.h.hp), pvMax: g.h.max, pvAntes: pv0 };
+  }
+  return { sala, usos };
+}

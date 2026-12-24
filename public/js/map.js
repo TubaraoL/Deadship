@@ -2,6 +2,8 @@
 import { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
+import { groundHit } from './effects.js';
+import { petEnter } from './pet.js';
 import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_DIFF, CONFIG_FENIX, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } from './data/foes.js';
 import { DIRS, SIDE } from './data/map.js';
@@ -11,8 +13,9 @@ import { saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
-import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, placeOf, placeText, secOf } from './state.js';
+import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, objAt, placeOf, placeText, secOf } from './state.js';
 import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
+import { openCells } from './status.js';
 import { storyPlan } from './story/run.js';
 import { clamp, rnd } from './util.js';
 
@@ -65,9 +68,11 @@ function roomDims(r){const C=CONFIG_MAP;
  if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}
  if(r.t=='fight'||r.t=='double'||r.t=='mini'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=(r.t=='mini'?CONFIG_MINI.roomWeight:Math.max(1,r.plan.length))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);return[w,clamp(Math.round(w*.75),C.MIN_H,mxh)]}
  return C.QUIET[r.t]||C.QUIET.start}
-function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3));
+// Os inimigos só nascem em casas com caminho até o herói. As portas ficam fechadas durante a luta: um canto cercado por elas e por
+// obstáculos deixaria um inimigo fora do alcance de quem luta corpo a corpo, e a sala não acabaria.
+function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3)),open=openCells(a,(x,y)=>G.obs.has(x+','+y)||!!objAt(x,y)||G.doors.some(d=>d.x==x&&d.y==y),W,H);
  for(const k of r.plan){const z=FOES[k].size||1;if(z>1){G.es.push(mk(k,Math.floor((W-z)/2),Math.floor((H-z)/2)));continue} // a Fênix começa no centro
-  let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
+  let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&open.has(x+','+y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
 const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 // Nível de maldição da sala (Fase 4), de 0 a 1, guardado na primeira visita: é ele que escolhe as cores e os efeitos do tabuleiro.
 // História: o ponto do arco em que a sala foi descoberta (o tier dela; em loja, redes e entrada, o tier em que o jogador está).
@@ -75,7 +80,7 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
@@ -89,12 +94,15 @@ for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push
 const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
 if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
+petEnter(); // o lobo do Caçador entra junto
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
 L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
 if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:isFenixRoom(r)?'fenix':hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
-export function hazardHit(u){if(!spikeAt(u.x,u.y))return false;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
+// O que o chão faz a quem acabou de pisar: armadilha e chão em chamas (só inimigos) e espinhos. Devolve true se algo aconteceu.
+export function hazardHit(u){if(u===G.pet)return false; // o lobo não dispara armadilhas nem pisa em espinhos
+ const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
  if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
  else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}
 // Porta: leva à sala vizinha. A porta trancada do História só abre com todos os minibosses derrotados;

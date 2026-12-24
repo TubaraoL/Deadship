@@ -39,6 +39,18 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Quem está encostado num oponente e tenta se afastar testa a Esquiva, uma vez por turno; se falhar, fica Bloqueado.
 - Durante a rolagem e a animação o jogo não aceita comandos. Os dados rolados e o dano sobem sobre os combatentes, e a aba Mensagens guarda a conta de cada golpe.
 
+## Classes, subclasses e cartas
+
+- Três classes podem ser escolhidas: Guerreiro, Arqueiro e Mago. As outras três aparecem com cadeado, com o texto "Em breve", e não podem ser escolhidas.
+- Cada classe tem uma habilidade principal, sempre na mão, e quatro cartas base, que se acham no chão.
+- No nível 9, ao fim da sala, o jogador escolhe uma de duas subclasses: Bárbaro ou Templário (Guerreiro), Caçador ou Patrulheiro (Arqueiro), Fogo ou Gelo (Mago). A escolha vale até o fim da viagem ou da história.
+- A subclasse dá uma passiva, troca a habilidade principal e abre o quarto espaço da mão. Antes dela, o quarto espaço aparece com cadeado e o texto "SUB".
+- Cada subclasse tem dez cartas próprias, que só caem para quem a escolheu.
+- O Caçador luta ao lado de um lobo, que age sozinho. O Patrulheiro arma armadilhas na casa à frente dele. O Mago de Fogo põe fogo nos inimigos e no chão. O Mago de Gelo deixa os inimigos lentos e bate mais forte neles.
+- As cartas de equipamento são 30, em quatro faixas, cada uma com um bônus e uma penitência. As mais fortes aparecem perto do chefe.
+- Uma partida salva antes desta versão continua jogável: as cartas que deixaram de existir saem da mão e da coleção.
+- As regras completas estão em [regras-de-combate.md](regras-de-combate.md).
+
 ## Arcade por andares
 - A viagem do Arcade é contada em andares. Cada andar é um mapa novo de 6×3, com entrada, loja, descanso, sala dupla e a sala do chefe do andar.
 - O lugar muda a cada 20 andares: do 1 ao 20 a viagem é no navio; do 21 ao 40, na ilha, com os inimigos e o cenário dela, as minibosses XABLAU!! como chefes de andar e a Fênix no lugar do Vesbend (sozinha no 24, com uma XABLAU!! no 28, o trio no 32, com duas no 36 e as quatro no 40); do 41 em diante volta ao navio, mais forte, e segue alternando. A chegada ao andar 21 toca a cena de transição.

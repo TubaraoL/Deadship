@@ -10,10 +10,10 @@ for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage
 if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
 
 await import('/js/main.js');
-const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut] = await Promise.all([
+const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.all([
   import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
   import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
-  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'), import('/js/screens/cutscene.js'),
+  import('/js/cards.js'), import('/js/data/items.js'), import('/js/screens/hud.js'), import('/js/screens/cutscene.js'), import('/js/data/cards.js'),
 ]);
 
 const G = () => S.G;
@@ -32,10 +32,22 @@ function exemplo() {
   g.back = fechaJanela;
   for (let i = 0; i < 4; i++) Sh.eqp(0);
   fechaJanela();
-  g.own.push('golpe_pesado', 'curativo', 'ancora');
-  g.hand.skills[1] = 'golpe_pesado';
+  const base = Cs.skillPool(g.h); // cartas base da classe do herói (as genéricas deixaram de existir na Fase 6.5)
+  g.own.push(...base.slice(0, 2), 'ancora');
+  g.hand.skills[1] = base[0] || null;
   Cd.equipCard('ancora', 0);
   g.gold = 64;
+}
+// Herói já com a primeira subclasse da classe escolhida (Fase 6.5).
+function comSub(qual = 0) { G().h.level = 9; Lv.levelThen(null); document.querySelectorAll('#m .subOpt')[qual].click(); botao('Seguir como').click(); }
+// Enche a coleção com as cartas da subclasse do herói e põe três na mão (Fase 6.5).
+function cartasDaSub() { const g = G(), pool = Cs.skillPool(g.h).filter((id) => Cs.CARDS[id].sub); g.own = [...new Set([...g.own, ...pool])]; g.hand.skills[1] = pool[0]; g.hand.skills[2] = pool[4]; g.hand.skills[3] = pool[8]; g.h.mp = g.h.maxMp; }
+// Luta com uma carta da subclasse selecionada e a prévia dela acesa; três inimigos juntos à direita do herói.
+function previa(cls, qual, carta) {
+  S.newGame(cls); exemplo(); comSub(qual); const g = G(), h = g.h; g.own.push(carta); g.hand.skills[2] = carta; h.mp = h.maxMp;
+  Mp.enter(sala('fight'), 'w'); g.es.length = 0; g.obs.clear(); g.spk.clear(); h.x = h.vx = 1; h.y = h.vy = 2; g.face = [1, 0];
+  for (const [id, x, y] of [['marujo', 4, 2], ['craca', 5, 1], ['marujo', 4, 3]]) { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; g.es.push(e); }
+  g.cardSel = 2; g.skillPreview = true; Hud.R();
 }
 // Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
 function avanca(quantas) {
@@ -108,6 +120,39 @@ const CENAS = {
   'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
   'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); Sh.sellList(); },
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
+  // Fase 6.5: subclasses. A escolha abre no nível 9; depois dela, a mão ganha o quarto espaço.
+  // Marcas no tabuleiro e estados (Fase 6.5). Dados de exemplo: as regras ainda não estão no jogo.
+  'estados': () => {
+    S.newGame('archer'); exemplo(); comSub(); Mp.enter(sala('fight'), 'w');
+    const g = G(), h = g.h, poe = (id, x, y, extra) => { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; Object.assign(e, extra); g.es.push(e); };
+    g.es.length = 0; g.obs.clear(); g.spk.clear(); h.x = h.vx = 1; h.y = h.vy = 2;
+    poe('marujo', 3, 0, { burn: { dmg: 2, turns: 3 } }); poe('craca', 4, 0, { bleed: { dmg: 2, turns: 3 } }); poe('canh', 5, 0, { blind: 2 });
+    poe('marujo', 3, 2, { root: 2 }); poe('craca', 4, 2, { stun: 1, stunK: 'stun' }); poe('marujo', 5, 2, { stun: 1, stunK: 'ice' });
+    poe('craca', 3, 4, { mark: 3, slow: { pct: 50, turns: 2 } }); poe('marujo', 5, 4, { burn: { dmg: 2, turns: 2 }, bleed: { dmg: 2, turns: 1 }, blind: 1 });
+    g.pet = { n: 'Lobo', s: 'lobo', x: 2, y: 3, vx: 2, vy: 3, hp: 11, max: 15 };
+    g.traps = [{ k: 'caca', x: 0, y: 0 }, { k: 'fumaca', x: 1, y: 0 }, { k: 'espinhos', x: 0, y: 1 }, { k: 'rede', x: 1, y: 1 }];
+    g.zones = [{ k: 'fire', x: 0, y: 3, t: 2 }, { k: 'fire', x: 0, y: 4, t: 2 }, { k: 'fire', x: 1, y: 4, t: 2 }, { k: 'holy', x: 4, y: 3, t: 3 }, { k: 'holy', x: 4, y: 4, t: 3 }, { k: 'holy', x: 3, y: 3, t: 3 }];
+    Hud.R();
+  },
+  'carrossel': () => aba('arcade'),
+  'carrossel-bloqueada': () => { aba('arcade'); window.shiftClass(3); },
+  'subclasse': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); },
+  'subclasse-escolhida': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); document.querySelector('#m .subOpt').click(); },
+  'mao-sub': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
+  'mao-sub-aberta': () => { S.newGame(classe); exemplo(); comSub(); Mp.enter(sala('fight'), 'w'); },
+  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); Dk.toggleDeck(); },
+  'menu-status-sub': () => { S.newGame(classe); exemplo(); comSub(); Mn.openMenu(); },
+  // Herói com a subclasse e a mão cheia de cartas dela, numa luta (o Caçador entra com o lobo).
+  'luta-sub': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); },
+  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Dk.toggleDeck(); },
+  // Efeitos de carta valendo agora, em etiquetas sobre o tabuleiro (aqui, um Bárbaro ferido com várias cartas usadas).
+  'efeitos-ativos': () => { S.newGame('warrior'); exemplo(); comSub(0); Mp.enter(sala('fight'), 'w'); const g = G(); g.h.hp = Math.ceil(g.h.max * 0.4); g.tb.leech = 0.5; g.tb.atk = 3; g.tb.pierce = true; g.pb.takeMore = 2; g.pb.thick = 1; g.cardArmor = 2; Hud.R(); },
+  // Prévia de uma carta em área: o Golpe Circular do Templário acende as 8 casas em volta antes de confirmar.
+  'previa-area': () => { S.newGame('warrior'); exemplo(); comSub(1); const g = G(); g.own.push('golpe_circular'); g.hand.skills[2] = 'golpe_circular'; Mp.enter(sala('fight'), 'w'); g.cardSel = 2; g.skillPreview = true; Hud.R(); },
+  'previa-area-arqueiro': () => previa('archer', 1, 'chuva_flechas'),
+  'previa-area-mago': () => previa('mage', 0, 'parede_fogo'),
+  // Cartas de equipamento das faixas mais altas na mão.
+  'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'couraca', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('couraca', 1); Dk.toggleDeck(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },

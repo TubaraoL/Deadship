@@ -9,7 +9,7 @@ import { toast } from './screens/deck.js';
 import { openFinale } from './screens/finale.js';
 import { R } from './screens/hud.js';
 import { openSealPanel } from './screens/seal.js';
-import { G, L, free } from './state.js';
+import { G, L, free, petUp } from './state.js';
 import { covers, mid } from './util.js';
 
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -20,7 +20,7 @@ function moveOut(e,u,text){const seen=new Set([u.x+','+u.y]),q=[[u.x,u.y]];
   if(free(nx,ny)){u.x=nx;u.y=ny;if(text)fl(u,text,'#ffd27a',200);hazardHit(u);return true}
   if(covers(e,nx,ny))q.push([nx,ny])}}
  return false}
-export function clearFootprint(e,text){for(const u of[G.h,...G.es])if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)}
+export function clearFootprint(e,text){for(const u of[G.h,...G.es,...(petUp()?[G.pet]:[])])if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)}
 const hasPena=()=>[...G.inv,...Object.values(G.h.eq)].some(it=>it&&it.n==PENA);
 
 // Chamado sempre que o controle volta ao jogador (fim de um ataque, de uma carta e da fase inimiga). Abre o Selo ou o final da
@@ -29,8 +29,10 @@ export function fenixGate(){if(!G||G.over)return false;if(G.seal)return true;con
  const S=CONFIG_SEAL,half=e.max*S.at/100;
  if(e.hp>half)e.sealArmed=true; // voltou a ficar acima da metade (depois de um selo que resistiu): o enigma pode voltar
  if(e.sealArmed!==false&&e.hp<=half&&(e.seals||0)<S.max){openSeal(e);return true}
- if(G.mode=='historia'&&e.hp<=e.max*CONFIG_FENIX.endPct/100){openFinale();return true}
- return false}
+ return fenixFinale()}
+// Só o final do História, sem abrir o Selo. O fim do turno do herói confere isto depois do lobo agir: derrotada, ela não age mais.
+export function fenixFinale(){if(!G||G.over||G.mode!='historia')return false;const e=G.es.find(x=>x.kind=='fenix');
+ if(!e||e.hp>e.max*CONFIG_FENIX.endPct/100)return false;openFinale();return true}
 
 // O Selo: ela vai para o centro da sala (se estava no ar, o pouso é cancelado) e o console dá lugar ao enigma.
 function openSeal(e){const first=!(e.seals>0),z=e.size||1;e.seals=(e.seals||0)+1;e.sealArmed=false;G.turn='s';G.skillPreview=false;

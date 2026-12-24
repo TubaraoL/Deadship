@@ -3,18 +3,23 @@ import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
+import { endOfEnemyPhase, springTrap } from './effects.js';
 import { clearFootprint, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
+import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
 import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
-import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, reach } from './state.js';
+import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, petUp, reach } from './state.js';
+import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
 
 async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
 fx({k:'proj',x0:e.x,y0:e.y,x1:h.x,y1:h.y,s:e.shot,d:340});await sleep(340)}
 // ---- IA: movimento com orçamento por inimigo (antes e depois do ataque) ----
-function hasLine(c){let x0=c[0],y0=c[1];const x1=G.h.x,y1=G.h.y,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx-dy;
+// Alvo do movimento do inimigo da vez: o lobo do Caçador, quando ele está mais perto, ou o herói.
+let TG=null;const tg=()=>TG||G.h;
+function hasLine(c){let x0=c[0],y0=c[1];const x1=tg().x,y1=tg().y,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx-dy;
  while(x0!=x1||y0!=y1){const e2=2*err;if(e2>-dy){err-=dy;x0+=sx}if(e2<dx){err+=dx;y0+=sy}if((x0!=x1||y0!=y1)&&G.obs.has(x0+','+y0))return false}return true} // linha livre = sem obstáculo no caminho
 function enemyBudget(e){if(!e.slow)return e.mov;e.mvCarry=(e.mvCarry||0)+e.mov*(1-e.slow.pct/100);const s=Math.floor(e.mvCarry+1e-9);e.mvCarry-=s;return s} // slow acumula frações: nunca trava para sempre
 // ---- IA em grupo: cada inimigo tem um PAPEL (e.role) ----
@@ -25,25 +30,30 @@ const ROLEP={tank:0,flank:1,ranged:2};
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 function staticBlocked(x,y){return x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y)||!!objAt(x,y)||G.doors.some(d=>d.x==x&&d.y==y)}
 function distMap(tx,ty){const m={[tx+','+ty]:0},q=[[tx,ty]];while(q.length){const[x,y]=q.shift(),d=m[x+','+y];for(const s of D4){const nx=x+s[0],ny=y+s[1],k=nx+','+ny;if(m[k]!=null||staticBlocked(nx,ny))continue;m[k]=d+1;q.push([nx,ny])}}return m}
-function pickSlot(e){const slots=D4.map(s=>[G.h.x+s[0],G.h.y+s[1]]).filter(c=>!staticBlocked(c[0],c[1]));if(!slots.length)return null;
- const dm=distMap(e.x,e.y),taken=G.taken||new Set();let ax=0,ay=0;for(const o of G.es)if(o!==e&&!o.under){ax+=Math.sign(o.x-G.h.x);ay+=Math.sign(o.y-G.h.y)}
+function pickSlot(e){const slots=D4.map(s=>[tg().x+s[0],tg().y+s[1]]).filter(c=>!staticBlocked(c[0],c[1]));if(!slots.length)return null;
+ const dm=distMap(e.x,e.y),taken=G.taken||new Set();let ax=0,ay=0;for(const o of G.es)if(o!==e&&!o.under){ax+=Math.sign(o.x-tg().x);ay+=Math.sign(o.y-tg().y)}
  let best=null,bs=1e9;for(const c of slots){const k=c[0]+','+c[1];if(taken.has(k)&&!(c[0]==e.x&&c[1]==e.y))continue;const d=dm[k];if(d==null)continue;
-  let s=d;if(e.role=='flank')s+=((c[0]-G.h.x)*ax+(c[1]-G.h.y)*ay)*1.2; // lado oposto aos aliados = cerco
+  let s=d;if(e.role=='flank')s+=((c[0]-tg().x)*ax+(c[1]-tg().y)*ay)*1.2; // lado oposto aos aliados = cerco
   if(spikeAt(c[0],c[1]))s+=4;if(s<bs){bs=s;best=c}}return best}
 function chooseMove(e,budget,after){const cells=Object.values(reach(e,budget)).filter(c=>after?c[2]>0:true);if(!cells.length)return null;
- const dmH=distMap(G.h.x,G.h.y);G.taken=G.taken||new Set();let slot=null,dmS=null;
+ const dmH=distMap(tg().x,tg().y);G.taken=G.taken||new Set();let slot=null,dmS=null;
  if(!after&&e.role!='ranged'){slot=pickSlot(e);if(slot){dmS=distMap(slot[0],slot[1]);G.taken.add(slot[0]+','+slot[1])}}
  let best=null,bs=-1e9;
- for(const c of cells){const k=c[0]+','+c[1],d=Math.abs(c[0]-G.h.x)+Math.abs(c[1]-G.h.y);let s=0;
+ for(const c of cells){const k=c[0]+','+c[1],d=Math.abs(c[0]-tg().x)+Math.abs(c[1]-tg().y);let s=0;
   if(e.role=='ranged'){if(d>=1&&d<=e.rng){s=100-(e.rng-d)*18;if(hasLine(c))s+=15}else if(d>e.rng)s=-(dmH[k]==null?d:dmH[k])*3;else s=-500}
   else{if(d==1){s=100;if(slot&&c[0]==slot[0]&&c[1]==slot[1])s+=30}else s-=((dmS&&dmS[k]!=null)?dmS[k]:(dmH[k]==null?d:dmH[k]))*4}
   if(spikeAt(c[0],c[1]))s-=80; // evita terminar em espinhos
   s+=after?c[2]*.5:-c[2]*.1;s+=Math.random()*.3;if(s>bs){bs=s;best=c}}
  return best&&(best[0]!=e.x||best[1]!=e.y)?best:null}
+// Armadilhas do Patrulheiro: os inimigos não as enxergam. Se o caminho até a casa escolhida passa por uma, o inimigo para nela
+// e não anda mais neste turno (ela dispara no hazardHit que vem depois do movimento). Devolve a casa em que ele de fato para.
+function trapStop(e,c){if(!G.traps.length)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps);
+ return i<0?c:[path[i][0],path[i][1],e.mvLeft]} // pisou: gasta todo o movimento do turno, mesmo que a armadilha esteja na casa de chegada
 // ---- Bloqueio/Esquiva dos inimigos: encostado no herói e indo para uma casa longe dele, o inimigo testa (uma vez por turno).
 // Falhou: não se move neste turno. O herói invisível não bloqueia.
-function dodgeAway(e,c){if(e.dodged||G.stealth>0||man(e,G.h)!=1||Math.abs(c[0]-G.h.x)+Math.abs(c[1]-G.h.y)==1)return true;
- const mode=dodgeMode(e.rng>1,[heroRange()>1]),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
+function dodgeAway(e,c){const hold=[...(G.stealth>0?[]:[G.h]),...(petUp()?[G.pet]:[])].filter(u=>man(e,u)==1),to={x:c[0],y:c[1]}; // quem segura o inimigo: o herói (se visível) e o lobo
+ if(e.dodged||!hold.length||hold.some(u=>man(to,u)==1)||(petUp()&&man(to,G.pet)==1)||(!(G.stealth>0)&&man(to,G.h)==1))return true;
+ const mode=dodgeMode(e.rng>1,hold.map(u=>u===G.h&&heroRange()>1)),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
  fx({k:'dice',d:520});fd(e,r.rolls.map((v,i)=>({v,on:i==r.pick,bad:i==r.pick&&!r.ok})));
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}`;
  if(r.ok){fl(e,'ESQUIVOU','#9fe8a0',200);L(`${e.n} tenta se afastar: ${dice}. Esquivou.`);return true}
@@ -75,16 +85,16 @@ function setArea(e){if(!e.xablau||e.kind=='luna'||G.stealth>0||e.area||areaCd(e)
 const inArea=cells=>cells.includes(G.h.x+','+G.h.y);
 const areaHit=(e,label)=>{fx({k:'screen',d:320});return foeSkillHit(e,e.atk*CONFIG_XABLAU.mult,label)};
 async function tide(e,cells){const h=G.h,dir=Math.sign(h.x-e.x)||(h.x<W/2?1:-1);L(`${e.n}: a maré cobre o chão!`);fx({k:'tide',cells,dir,d:900});await sleep(380);
- if(!inArea(cells))return;areaHit(e,'Maré');
+ petArea(e,cells,e.atk*CONFIG_XABLAU.mult,'Maré');if(!inArea(cells))return;areaHit(e,'Maré');
  if(h.hp>0&&slideUnit(h,dir,0,CONFIG_XABLAU.tidePush)){fl(h,'ARRASTADO','#9fe8ff',200);L('A maré arrasta você.');hazardHit(h)}}
 async function gust(e,cells){const list=cells.map(c=>c.split(',').map(Number)),own=c=>c[0]==e.x&&c[1]==e.y,hit=inArea(cells);
  L(`${e.n} atravessa a sala num rasante!`);fx({k:'gust',cells,d:620});
  const back=[...list].reverse(),end=back.find(c=>(free(c[0],c[1])||own(c))&&!spikeAt(c[0],c[1]))||back.find(c=>free(c[0],c[1])||own(c)); // para na última casa livre da linha
  if(end){[e.vx,e.vy]=list[0];[e.x,e.y]=end}
- await sleep(260);if(hit)areaHit(e,'Rajada')}
+ await sleep(260);petArea(e,cells,e.atk*CONFIG_XABLAU.mult,'Rajada');if(hit)areaHit(e,'Rajada')}
 async function tremor(e,cells){const c=cells[0].split(',').map(Number),hit=inArea(cells),to=free(c[0],c[1])?c:emergeCell(e);
  L(`${e.n} racha o chão!`);fx({k:'quake',cells,d:900});if(to){e.x=e.vx=to[0];e.y=e.vy=to[1];e.under=false;e.tick=0;fl(e,'EMERGIU','#d8b48a')}
- await sleep(300);if(hit)areaHit(e,'Tremor');if(to)hazardHit(e)}
+ await sleep(300);petArea(e,cells,e.atk*CONFIG_XABLAU.mult,'Tremor');if(hit)areaHit(e,'Tremor');if(to)hazardHit(e)}
 // ---- A Fênix (Fase 5B): ocupa 4 casas e não anda. Com o herói encostado, ataca: Bicada (ataque básico) e, a cada flameEvery
 // Bicadas, uma Labareda, que quase não fere no contato mas deixa o herói queimando. Com o herói fora de alcance, ou a cada
 // flyEvery turnos, levanta voo: some do tabuleiro por um turno (ninguém a atinge) e a sombra do pouso fica marcada no chão,
@@ -100,8 +110,8 @@ function takeoff(e){const spot=landSpot(e);if(!spot)return false;
  e.land=spot;e.area={k:'land',cells:blockCells(spot[0],spot[1],e.size)};e.x=e.y=e.vx=e.vy=-99;e.under=true;e.air=true;return true}
 async function touchdown(e){const[x,y]=e.land,h=G.h,cells=e.area?e.area.cells:blockCells(x,y,e.size);
  e.area=null;e.under=false;e.air=false;e.x=e.vx=x;e.y=e.vy=y;e.sinceLand=0;L(`${e.n} pousa!`);fx({k:'quake',cells,d:700});fx({k:'screen',d:320});await sleep(260);
- if(covers(e,h.x,h.y))foeSkillHit(e,e.atk*CONFIG_FENIX.landMult,'Pouso');
- clearFootprint(e,'ARREMESSADO')} // quem ficou na sombra sai de baixo dela; só o herói toma o golpe
+ petArea(e,cells,e.atk*CONFIG_FENIX.landMult,'Pouso');if(covers(e,h.x,h.y))foeSkillHit(e,e.atk*CONFIG_FENIX.landMult,'Pouso');
+ clearFootprint(e,'ARREMESSADO');springTrap(e)} // quem ficou na sombra sai de baixo dela; só o herói toma o golpe
 async function flame(e){const h=G.h,F=CONFIG_FENIX;L(`${e.n} sopra uma labareda!`);fx({k:'boom',x:h.x,y:h.y,d:420});await sleep(200);
  foeSkillHit(e,Math.ceil(e.atk/F.flameDiv),'Labareda');
  if(h.hp>0){G.burn=F.burnRounds;fl(h,'QUEIMANDO','#ff9a4a',260);L(`Você está queimando: −${F.burn} de vida por rodada, por ${F.burnRounds} rodadas.`)}}
@@ -120,7 +130,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  const b=G.es.find(e=>e.boss&&e.kind!='fenix'); // só o Capitão convoca Marujos: a Fênix luta sozinha
  if(b&&G.t%4==0&&G.es.filter(e=>e.s=='marujo').length<2)for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(free(b.x+dx,b.y+dy)){const m=mk('marujo',b.x+dx,b.y+dy);m.vx=b.x;m.vy=b.y;G.es.push(m);L('O Capitão convoca um Marujo!');break}
  const act=[...G.es].sort((a,b)=>ROLEP[a.role||'tank']-ROLEP[b.role||'tank']),invis=G.stealth>0;
- for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;e.stun--;fl(e,'♪','#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=enemyBudget(e)} // dança/invisível: pula o turno inteiro
+ for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;e.stun--;fl(e,e.stunK=='ice'?'CONGELADO':e.stunK?'ATORDOADO':'♪',e.stunK=='ice'?'#9fe8ff':e.stunK?'#ffe45a':'#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=e.root>0?0:enemyBudget(e)} // dança/invisível: pula o turno inteiro
  const endNow=()=>{G.attacksLeft=attacksPerTurn();G.cardLeft=CONFIG_COMBAT.cardsPerTurn;G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov()};
  // fase 0: mecânicas dos minibosses. A Luna debaixo da terra emerge e ataca; na vez de mergulhar, mergulha. Nos dois casos, o turno dela acaba aí.
  // A Fênix resolve o turno inteiro dela aqui (pouso, voo, Bicada ou Labareda).
@@ -137,8 +147,8 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  if(!G.es.length){endNow();return win()}
  // fase 1: aproximação / reposicionamento (corpo a corpo: cercar; à distância: ir ao alcance máximo)
  G.taken=new Set(G.es.filter(e=>man(e,G.h)==1).map(e=>e.x+','+e.y));let mv=false;
- for(const e of act){if(!G.es.includes(e)||e.skip||e.mvLeft<=0)continue;const d=man(e,G.h);if(e.role=='ranged'?d==e.rng:d<=e.rng)continue;const c=chooseMove(e,e.mvLeft,false);if(c&&dodgeAway(e,c)){e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv=true}}
- if(mv)await sleep(240);
+ for(const e of act){if(!G.es.includes(e)||e.skip||e.mvLeft<=0)continue;TG=petTargetFor(e);const d=man(e,tg());if(e.role=='ranged'?d==e.rng:d<=e.rng)continue;let c=chooseMove(e,e.mvLeft,false);if(c&&dodgeAway(e,c)){c=trapStop(e,c);e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv=true}}
+ TG=null;if(mv)await sleep(240);
  for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e)}
  if(!G.es.length){endNow();return win()}
  // fase 2: ataques. Um ataque básico por inimigo (a Nayru faz dois); cada um pode receber o contra-ataque do herói.
@@ -146,19 +156,24 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0)continue;
   const dir=e.kind=='midna'&&(e.jetCd||0)>=CONFIG_MINI.midna.jetEvery?jetDir(e):null;
   if(dir){await jet(e,dir);R();if(await heroDown())return;await sleep(160);continue}
-  for(let i=0;i<(e.attacks||1);i++){if(!G.es.includes(e)||G.stealth>0||man(e,G.h)>e.rng)break;
+  for(let i=0;i<(e.attacks||1);i++){if(!G.es.includes(e)||G.stealth>0)break;
+   const t=petTargetFor(e),wolf=t!==G.h&&man(e,t)<=e.rng; // ataca quem está mais perto; sem alcance no lobo, tenta o herói
+   if(!wolf&&man(e,G.h)>e.rng)break;
+   if(wolf){await sleep(120);await foeHitsPet(e);await sleep(120);continue}
    if(e.rng>1)await shoot(e);else await sleep(120);
    await enemyBasic(e);R();if(await heroDown())return;await sleep(e.rng>1?220:80)}}
  if(!G.es.length){endNow();return win()}
  // fase 3: o movimento que sobrou é gasto depois do ataque (nunca ataca/invoca de novo)
  G.taken=new Set(G.es.filter(e=>man(e,G.h)==1).map(e=>e.x+','+e.y));let mv2=false;
- for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0||e.mvLeft<=0)continue;const c=chooseMove(e,e.mvLeft,true);if(c&&dodgeAway(e,c)){e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv2=true}}
- if(mv2)await sleep(240);
+ for(const e of act){if(!G.es.includes(e)||e.skip||G.stealth>0||e.mvLeft<=0)continue;TG=petTargetFor(e);let c=chooseMove(e,e.mvLeft,true);if(c&&dodgeAway(e,c)){c=trapStop(e,c);e.x=c[0];e.y=c[1];e.mvLeft-=c[2];e.moved=true;mv2=true}}
+ TG=null;if(mv2)await sleep(240);
  for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e)}
  // fim da fase inimiga: status expiram, armadura/provocação zeram, regeneração do Mago
- for(const e of G.es){if(e.slow&&--e.slow.turns<=0){delete e.slow;e.mvCarry=0}setWarn(e)}
+ for(const e of G.es){if(e.slow&&--e.slow.turns<=0){delete e.slow;delete e.frost;e.mvCarry=0}setWarn(e)}
+ endOfEnemyPhase();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
+ if(!G.es.length){endNow();return win()}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
- G.cardArmor=0;if(G.stealth>0)G.stealth--;
+ G.cardArmor=0;G.parryUp=0;if(G.pb.ward)G.shield=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam
  if(G.burn>0&&G.h.hp>0){burnTick();R();if(await heroDown())return} // queimadura da Labareda: tira vida no fim da fase inimiga
  if(G.h.classId=='mage'&&G.h.mp<G.h.maxMp){const add=Math.min(CONFIG_CLASSES.mage.manaRegen,G.h.maxMp-G.h.mp);G.h.mp+=add;fl(G.h,'+'+add+' MP','#7fd8ff')}
  endNow();if(!G.es.length)return win();if(fenixGate())return;R()}

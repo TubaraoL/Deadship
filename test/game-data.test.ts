@@ -26,6 +26,7 @@ test('cartas e inimigos têm os campos que as regras usam', async () => {
   for (const [id, card] of Object.entries<any>(CARDS)) {
     assert.ok(card.t === 'skill' || card.t === 'equip', id);
     if (card.t === 'equip') assert.ok(card.mods && card.pro && card.con, id);
+    else assert.equal([card.cls, card.of, card.sub].filter(Boolean).length, 1, `${id} tem um dono só`); // carta de classe, base da classe ou da subclasse
   }
   for (const [id, foe] of Object.entries<any>(FOES)) {
     for (const key of ['hp', 'atk', 'rng']) assert.ok(foe[key] > 0, `${id}.${key}`);
@@ -88,4 +89,39 @@ test('os itens seguem as regras de faixa e todos têm ícone', async () => {
   const count = (tier: string, slot?: string) => ITEMS.filter((i: any) => i.tier === tier && (!slot || i.sl === slot)).length;
   assert.deepEqual([count('inicial'), count('intermediario'), count('forte'), count('epico')], [12, 16, 12, 2]); // o Sabre do Vesbend e a Pena da Fênix
   for (const slot of ['w', 'a', 't', 'b']) assert.deepEqual([count('inicial', slot), count('intermediario', slot), count('forte', slot)], [3, 4, 3], `tipo ${slot}`);
+});
+
+test('só três classes ficam abertas, cada uma com duas subclasses, e a carta achada é sempre da classe ou da subclasse do herói', async () => {
+  const { CLASSES, OPEN_CLASSES, classOpen } = await load('data/classes.js');
+  const { SUBS, subsOf } = await load('data/subclasses.js');
+  const { CARDS, cardFits, skillPool } = await load('data/cards.js');
+  const { CONFIG_LEVEL } = await load('config.js');
+  assert.deepEqual(OPEN_CLASSES, ['warrior', 'archer', 'mage']);
+  assert.ok(!classOpen('bard') && !classOpen('assassin') && !classOpen('ladino'));
+  assert.equal(CONFIG_LEVEL.subLevel, 9);
+  for (const cls of OPEN_CLASSES) {
+    assert.ok(CLASSES[cls]);
+    assert.equal(subsOf(cls).length, 2, cls);
+  }
+  assert.equal(Object.keys(SUBS).length, 6);
+  for (const [id, sub] of Object.entries<any>(SUBS)) {
+    const main = CARDS[sub.main];
+    assert.ok(main && main.main === 1 && main.sub === id && main.cost > 0, `${id} tem carta principal`);
+    assert.ok(sub.passive.n && sub.passive.desc && sub.style, id);
+  }
+  // antes da subclasse, só cartas base da classe; nunca a carta de classe nem a principal de uma subclasse
+  for (const cls of OPEN_CLASSES) {
+    for (const id of skillPool({ classId: cls })) assert.equal(CARDS[id].of, cls, id);
+    for (const sub of subsOf(cls)) {
+      const pool = skillPool({ classId: cls, sub });
+      assert.ok(pool.every((id: string) => CARDS[id].of === cls || CARDS[id].sub === sub), sub);
+      assert.ok(pool.every((id: string) => !CARDS[id].main && !CARDS[id].cls), sub);
+    }
+  }
+  // as genéricas deixaram de existir: carta de uma classe não serve para outra, e o Curativo saiu do jogo
+  assert.ok(cardFits('golpe_pesado', { classId: 'warrior' }) && !cardFits('golpe_pesado', { classId: 'mage' }));
+  assert.ok(cardFits('bola_fogo', { classId: 'mage', sub: 'fogo' }) && !cardFits('bola_fogo', { classId: 'mage', sub: 'gelo' }) && !cardFits('bola_fogo', { classId: 'mage' }));
+  assert.ok(cardFits('ancora', { classId: 'mage' }));
+  assert.equal(CARDS.curativo, undefined);
+  assert.ok(!cardFits('curativo', { classId: 'warrior' }));
 });

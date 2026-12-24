@@ -1,61 +1,77 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status: fases 1 e 0 implementadas e jogo reorganizado em módulos, tudo na branch `feat/beta0.1`; arte em 16×16 no jogo; fases 2A (Modo História) e 2B (recompensas e itens) implementadas; Fase 3 revisada e dividida em 3A, 3C e 3B, todas com as regras fechadas, e desenhos dos minibosses aprovados; a próxima é implementar a 3A; fases 4 a 7 em rascunho. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a versão Beta 0.1 está no ar (fases 1, 0, 2A, 2B, 3A, 3C, 3B e 3D). Depois dela, na branch `feat/beta0.1`, estão implementados e commitados os Ajustes da Beta 0.1, a Fase 4 (maldição do navio) e a Fase 5 inteira (Arco 2, a ilha, com a Fênix e a ilha no Arcade). A 6.5 (subclasses e cartas por classe) está implementada, aguardando a revisão conjunta com o autor e o commit dele. Depois vêm a 7 e o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
-Cada fase é uma entrega jogável, numa branch e num PR próprios, testada no preview da Vercel antes do merge. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
+Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, que só vai para a `main` no fim de todas as fases. As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 23/12/2026.** Quem retomar o trabalho começa por aqui.
-
-### Onde estamos
-- **A versão Beta 0.1 está no ar** em https://deadship.vercel.app desde 22/12/2026, para os testers. Ela entrou pelo PR #3 (`feat/beta0.1` para a `main`), e o deploy de produção funcionou.
-- O que essa versão tem: novo nome, progresso salvo, jogo em módulos, arte em 16×16, Modo História (Arco 1), 41 itens, os três minibosses com mecânica própria, combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
-- As regras do combate estão em `docs/regras-de-combate.md` e a lore, na seção "História do jogo (lore)" deste arquivo.
-- A **Fase 4** (maldição do navio) foi revisada e implementada em 22/12/2026. A **Fase 5** (a ilha) foi revisada e está em andamento, na 5A. A **Fase 6** foi absorvida pela 5B; a **6.5** (cartas por classe) e a **7** ainda não foram revisadas.
-- O **Ateliê do Vesbend** (`tools/atelie/`) roda só na máquina de quem desenvolve. Tem os 41 itens, a seção "Cenas" e a seção "Telas e menus", com o jogo de verdade em 41 telas.
-
-### O que foi feito em 22/12/2026, em ordem
-1. Fase 1 (novo nome) e Fase 0 (progresso salvo, Nick lembrado, abas de modo).
-2. Divisão do jogo em módulos ES, sem framework e sem build.
-3. Arte em 16×16, com lote piloto aprovado no ateliê.
-4. Fase 2A (Modo História) e Fase 2B (itens e recompensas).
-5. Revisão da Fase 3, dividida em 3A, 3C e 3B; a 3C nasceu do documento de regras de combate do autor.
-6. Ateliê: seção "Telas e menus" e os desenhos dos minibosses, aprovados depois de três rodadas de ajuste.
-7. Fase 3A (minibosses nos dois modos, porta trancada, portal, item forte).
-8. Fase 3C (combate com dados, nas quatro etapas) e Fase 3B (mecânica de cada miniboss), feitas em sequência.
-9. Fase 3D (cenas com a skill codixel): piloto aprovado, depois as cinco cenas ligadas ao jogo.
-10. PR #3 mesclado na `main` e deploy de produção conferido pelo dono do repositório.
+**Atualizado em 24/12/2026, no fim do dia.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase.
+**Seguir a revisão conjunta da Fase 6.5 com o autor:** o Mago (Fogo e Gelo) e as cartas de equipamento. O Arqueiro foi revisado e ajustado em 24/12/2026. A prévia de área das cartas do Arqueiro e do Mago, que ele tinha pedido, foi aplicada em 24/12/2026 (ver a seção da fase).
 
-**Já feito nesta branch depois do PR #3:**
-- Ajustes da Beta 0.1 (retorno dos testers), nas três levas: usabilidade, balanceamento com Arcade por andares, e console novo com o orbe do turno.
-- Fase 4, a maldição do navio: implementada e commitada.
-- Fase 5, revisada em duas rodadas e dividida em 5A e 5B (ver a seção da Fase 5).
+### O que está sem commit
+Tudo da Fase 6.5: o último commit do autor é `b92dd86` (a ilha no Arcade). Comando sugerido: `git add -A`, depois `git commit -m 'feat(subclasses): Fase 6.5 com subclasses, cartas por classe, lobo do Caçador, armadilhas, estados e equipamentos por faixa'` e `git push`. Os guias e o simulador podem ir num commit próprio (`docs/guias`, `tools/balanceamento`, `test/balanceamento.test.ts` e `package.json`).
 
-**Onde paramos (23/12/2026): a Fase 5 inteira (5A e 5B) está implementada; falta o autor jogar.** A próxima é a Fase 6.5 (cartas por classe), que ainda não foi revisada e começa por rodada de perguntas. *Histórico da 5B:* A Feiticeira Minsay, a Pena da Fênix e o retrato do Capitão foram aprovados e estão em `sprites.js`, ainda sem uso. O autor decidiu que a Fênix é maior que os outros (32×32, 4 casas, voando em vez de andar; ver "A luta da Fênix"). O desenho dela foi aprovado e está em `sprites.js` (`SP.fenix`). As regras e os números da luta estão fechados (ver "A luta da Fênix"). O Selo (com dados D12 e rolagem) e as quatro cenas da Fênix foram aprovados. **A luta da Fênix no História está implementada (23/12/2026) e espera o autor jogar.** Falta, da 5B, só a ilha no Arcade (andares 21 a 40), que ainda tem decisões em aberto.
-- **Passos 1, 2 e 3:** aprovados. A árvore e as chamas da borda foram aprovadas em 23/12/2026, e a cena de transição também, com os textos.
-- **Passo 4, o código do Arco 2: feito em 23/12/2026.** O arco é jogável da praia até a porta do santuário:
-  - "Seguir para a ilha" na janela "Arco 1 concluído" e na tela inicial; a cena de transição toca só na primeira chegada (`arrived` na gaveta do História).
-  - Inimigos da ilha em `data/foes.js` (`ISLE_FOE`), números do arco em `CONFIG_ARCS` e nomes e falas do lugar em `PLACE_TEXT` (`data/map.js`).
-  - Minibosses XABLAU!! (`XABLAU_IDS`): mecânica da original, 1 de redução e o ataque em área (`areas.js`, `ai.js`, `CONFIG_XABLAU`).
-  - Porta do santuário: abre com as três derrotadas e mostra "em preparo"; a viagem continua salva.
-- **Números das minibosses, mudados duas vezes em 23/12/2026.** Valem hoje: Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; golpe em área com ATQ × 3. *Histórico:* Com 64 a 88 de vida e ATQ 4 a 5, a simulação deu 100% de vitória em dois ou três turnos, antes de o golpe em área aparecer. Ficou: Midna 104 a 144 de vida e ATQ 7 a 8; Nayru 80 a 110 e 6 a 7; Luna 86 a 118 e 7 a 8; golpe em área com ATQ × 3 (era × 2), no 2º turno e depois a cada 4. Na simulação, o herói bem equipado ainda vence quase sempre; o mal equipado e o Mago ficam entre 35% e 95%, e bem abaixo disso se não saírem das áreas. A confirmar jogando.
-- **Inimigos comuns:** com os valores aprovados (+10 de vida, +2 de ATQ, 5 por sala), sem mudança.
-- **Cenas de entrada das minibosses na mata: aprovadas em 23/12/2026 e ligadas ao jogo** (`entrada-midna-xablau`, `entrada-nayru-xablau` e `entrada-luna-xablau` em `public/cenas/`; sequências `mini-midnaX`, `mini-nayruX` e `mini-lunaX` em `cutscenes.js`). Tocam ao entrar na sala de cada miniboss da ilha.
-- **Conferido:** 37 testes sem banco, o arco no navegador (passagem, sala comum, os três golpes parado e saindo, santuário, derrota, loja, fogueira e mapa) e uma sala de miniboss no simulador de iPhone.
+### Onde estamos
+- **Em produção:** a versão Beta 0.1, em https://deadship.vercel.app, desde 22/12/2026 (PR #3). Tem o novo nome, o progresso salvo, o jogo em módulos, a arte em 16×16, o Modo História com o Arco 1, 41 itens, os três minibosses, o combate com dados e as cenas de introdução. São as fases **1, 0, 2A, 2B, 3A, 3C, 3B e 3D**.
+- **Na branch `feat/beta0.1`, tudo commitado e enviado** (último commit: `b92dd86`, "ilha nos andares 21 a 40"): os Ajustes da Beta 0.1, a Fase 4 e a Fase 5 inteira. **Nada disso está em produção.**
+- **Branch:** todo o trabalho segue na `feat/beta0.1`, com um commit por assunto. Ela só vai para a `main`, num PR, no fim de todas as fases do plano (decisão do autor em 22/12/2026). Não abrir branch nova por fase nem PR intermediário.
+- **Nenhuma tarefa em andamento.** A árvore de trabalho está limpa.
+- Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
 
-**Ao retomar, nesta ordem:**
-1. O autor joga o Arco 2 e a Fênix e diz se a dificuldade está certa.
-2. Fase 6.5 (dez cartas de habilidade por classe e trinta cartas de equipamento por faixa): revisar com rodada de perguntas antes de qualquer código. Depois a Fase 7 e o prólogo jogável.
+### O que foi feito depois da Beta 0.1
+**Em 22/12/2026**
+1. Ajustes da Beta 0.1 (retorno dos testers), em três levas: usabilidade no iPhone, balanceamento com o Arcade por andares, e o console novo com o orbe do turno.
+2. Fase 4, a maldição do navio: o tabuleiro muda de cor e ganha efeitos conforme o jogador avança (`theme.js`).
+3. Fase 5 revisada em duas rodadas e dividida em 5A e 5B; desenhos da ilha e o cenário com a queimada aprovados.
 
-**Pendências do autor:** jogar o Arco 2 inteiro e a luta da Fênix e dizer se a dificuldade está certa (XABLAU!! e Fênix têm números tirados só da simulação). O nome "Minsay, a Fênix" e a leitura de "primeira vez" do Selo foram confirmados em 23/12/2026. Os textos das cenas (`public/js/data/cutscenes.js`) continuam rascunho.
+**Em 23/12/2026**
+1. Ajustes do cenário da ilha: a árvore que queima no lugar do toco e as chamas da borda maiores.
+2. Cena de transição para a ilha (quatro quadros), aprovada com os textos.
+3. **Fase 5A, o Arco 2 jogável:** "Seguir para a ilha", os três inimigos da ilha, o Mascate da Mata, a fogueira e as minibosses XABLAU!! com o golpe em área avisado (Maré, Rajada e Tremor). Cenas de entrada das três na mata.
+4. **Fase 5B, a chefe:**
+   - Desenhos: a Feiticeira Minsay, a Pena e o retrato aprovados; a Fênix em 16×16 foi recusada duas vezes e passou a ser em **32×32, ocupando 4 casas**.
+   - A luta: ela voa em vez de andar, pousa com dano em área avisado, ataca com Bicada e com a Labareda (que deixa o herói queimando).
+   - O Selo: enigma de seis dados D12 que rolam na entrada, sem nenhuma dica direta de como resolver. Protótipo aprovado no ateliê e depois levado ao jogo.
+   - A Pena da Fênix (épico que revive), o final da história com os textos do autor e o retrato do Capitão.
+   - Quatro cenas novas: a Feiticeira, a transformação, o selo rompido e o selo que resiste.
+5. **A ilha no Arcade:** andares 21 a 40, alternando com o navio a cada 20 andares.
 
-**Ainda não conferido por ninguém do desenvolvimento:** o jogo num celular de verdade, a instalação como aplicativo e a preferência "reduzir movimento".
+Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", inclusive as duas ordens de trabalho (5A e 5B).
 
-A arte em 16×16 está em `public/js/art/sprites.js`. Os 41 itens e seus ícones são editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. As cenas são geradas com `npm run cenas:jogo`, que precisa da skill codixel instalada.
+### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
+- **Arco 2, inimigos comuns** (`CONFIG_ARCS`): começam onde o Arco 1 termina e chegam a +10 de vida e +2 de ATQ; sempre 5 por sala.
+- **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 150 a 200 de vida e ATQ 6 a 7; Nayru 120 a 165 e 5 a 6; Luna 130 a 175 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
+- **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 420 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
+- **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
+- **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 60 de vida por bloco e +1 de ATQ a cada dois.
+- Todos esses números saíram de simulação de duelos, não de partidas. As simulações eram roteiros temporários e não ficaram no repositório.
+
+### Ao retomar, nesta ordem
+1. **Revisão conjunta da Fase 6.5 com o autor.** Ela está implementada inteira (oito etapas; ver a seção da fase). Já revisados com ele em 24/12/2026: o Guerreiro (cinco defeitos corrigidos; os números ficaram para o balanceamento), o lobo do Caçador (ATQ e vida próprios, quatro melhorias divididas, cura por sala limpa) e a carta de equipamento achada, que passou a ir para a coleção. A prévia de área vale para as três classes. O Arqueiro também foi revisado. Faltam o Mago e as cartas de equipamento.
+2. **Dificuldade e números:** ficam para a fase de balanceamento (Fase 7). Os testers estão jogando e o autor passa o retorno deles no fim do plano. O teste jogado do Caçador mostrou que o começo do Arco 2 é fácil para um herói de nível 10.
+3. **Fase 7 (fechamento)** e, depois, o **prólogo jogável** (vila, lojas, tutorial e Floresta de Xarompson).
+
+### Pendências do autor
+- Jogar o Arco 2 inteiro e a luta da Fênix e dizer se a dificuldade está certa.
+- Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
+
+### O que não foi conferido
+- **Da Fase 6.5:** nenhuma partida jogada por uma pessoa; o equilíbrio de nenhum número; celular de verdade. O simulador de iPhone foi usado antes dos ajustes do Guerreiro e do lobo, não depois.
+- Uma luta inteira da Fênix, ou o Arco 2 inteiro, jogados do começo ao fim por uma pessoa: cada parte foi testada separada, forçando o estado.
+- O equilíbrio dos andares 21 a 40 do Arcade.
+- O jogo num celular de verdade, no Android, instalado como aplicativo e com a preferência "reduzir movimento".
+- Os testes com banco (`npm test`): só rodam os testes sem banco, e os 39 passam.
+
+### Como rodar
+- Testes sem banco: `node --import tsx --test "test/**/*.test.ts"`. O `npm test` grava na branch de desenvolvimento da Neon e só roda com autorização do autor.
+- Balanceamento: `npm run balancear -- classe todas` (guia em `docs/guias/1-balanceamento-de-classes.md`).
+- Ateliê: `npm run atelie` (porta 3131). "Em validação" está vazio. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
+- Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 42, contando a Pena da Fênix.
+- Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
+- Arquivo novo em `public/js` ou em `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v17`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -70,6 +86,12 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 6 | Fase 3C — Regras de combate com dados (implementada) | `feat/beta0.1` | Fase 3A |
 | 7 | Fase 3B — Mecânica de cada miniboss (implementada) | `feat/beta0.1` | Fase 3C |
 | 8 | Fase 3D — Cenas de introdução e de transição (implementada) | `feat/beta0.1` | Fase 3A |
+| 9 | Ajustes da Beta 0.1 (implementados) | `feat/beta0.1` | Beta 0.1 no ar |
+| 10 | Fase 4 — Maldição do navio (implementada) | `feat/beta0.1` | Fase 2A |
+| 11 | Fase 5A — Arco 2, a ilha (implementada) | `feat/beta0.1` | Fases 3 e 4 |
+| 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
+| 13 | Fase 6.5 — Subclasses e cartas por classe (implementada em 24/12/2026; falta a revisão conjunta) | `feat/beta0.1` | Fase 5B |
+| 14 | Fase 7 — Fechamento (a revisar) | `feat/beta0.1` | Fase 6.5 |
 
 ### Estrutura em módulos (feita em 22/12/2026)
 - O arquivo único foi dividido em 29 módulos ES em `public/js/` (hoje são 40, com os do Modo História, o sorteio do mapa do Arcade, as regras de dados e as cenas), com o estilo em `public/css/game.css`. Não há framework nem etapa de build; o deploy continua estático.
@@ -148,7 +170,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 4 | Estética progressiva do Arco 1 (normal → cursed) | M | 2A |
 | 5A | Arco 2, a ilha: transição, cenário, estética de fogo, inimigos e minibosses "xablau" | G | 3, 4 |
 | 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
-| 6.5 | Cartas de habilidade por classe (10 por classe) e 30 cartas de equipamento por faixa | G | 5B |
+| 6.5 | Subclasses (3 classes, 2 subclasses cada), cartas de habilidade por classe e 30 cartas de equipamento por faixa | G | 5B |
 | 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
 | 8 | Prólogo jogável: vila, lojas, tutorial e Floresta de Xarompson (futura) | G | 7 |
 
@@ -1002,17 +1024,353 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 
 ---
 
-## Fase 6.5 — Cartas por classe e equipamentos por faixa
+## Fase 6.5 — Subclasses, cartas por classe e equipamentos por faixa
 
-**Pedida pelo autor em 22/12/2026. Ainda não revisada:** passa por rodada de perguntas quando chegar a vez dela, depois da 5B.
+**Revisada em 23/12/2026, em duas rodadas de perguntas.** O pedido original (dez cartas por classe, para as seis classes) foi trocado pelo autor por um sistema de subclasses. Falta aprovar a lista de cartas de cada classe, uma classe por vez, e as regras das mecânicas novas, que vêm junto de cada lista.
 
-**Objetivo:** um sistema novo de cartas de habilidade e de equipamento.
+**Objetivo:** três classes jogáveis, cada uma com duas subclasses, e um conjunto próprio de cartas de habilidade; depois, as cartas de equipamento por faixa.
 
-**O que o autor definiu**
-- **Cartas de habilidade por classe.** Cada classe ganha 10 cartas de habilidade diferentes e próprias, compatíveis com o seu estilo de jogo. Não faz sentido, por exemplo, um Assassino que cura. São seis classes, logo 60 cartas.
-- **Cartas de equipamento para todas as classes.** Seguem as faixas dos itens: inicial, intermediário, forte e épico. Pelo menos 30 opções, diversificando os bônus e as penitências. Quanto maior a faixa, maior o bônus e menor a penitência.
+### Decisões
 
-**Ponto de partida no código:** hoje são 6 cartas de habilidade genéricas, a carta de classe de cada herói e 8 cartas de equipamento com pró e contra, em três raridades.
+- **Classes abertas:** Guerreiro, Arqueiro e Mago. Assassino, Bardo e Ladino aparecem no carrossel com cadeado e "Em breve", sem poder ser escolhidos, e ficam sem subclasse nesta fase. O desbloqueio será definido depois. Viagem ou história já em andamento com uma delas segue até acabar; o ranking continua mostrando os resultados antigos.
+- **Classe base:** 5 habilidades, a principal (fixa na mão, como hoje) e 4 que são achadas no chão. A ideia do autor é forçar o jogador a limpar o máximo de salas para montar a build inicial.
+- **Subclasses:**
+
+| Classe | Subclasse | Estilo definido pelo autor |
+|---|---|---|
+| Guerreiro | Bárbaro | Dano, bônus com menos vida, um alvo só, arremessa o machado |
+| Guerreiro | Templário | Tanque, % de bloqueio, cura, dano em área, atordoamento |
+| Arqueiro | Caçador | Lobo invocado, habilidades de um alvo só |
+| Arqueiro | Patrulheiro | Dano em área, armadilhas no chão com estado negativo em quem pisa (menos movimento, cego) |
+| Mago | Fogo | Queimadura com dano por turno; inimigo que termina o turno ao lado de um queimando também toma dano |
+| Mago | Gelo | Dano alto, um alvo só, deixa lento |
+
+- **Quando se escolhe:** no nível 9, ao fim da sala, entre as duas subclasses da classe. A escolha é definitiva até o fim da viagem (Arcade) ou da história (História). Medido em 4.000 mapas do Arco 1: quem limpa tudo faz 68 abates em média (56 a 80) e chega ao nível 9 (55 abates) nas últimas salas, antes do Vesbend; quem deixa umas quatro salas para trás escolhe no começo do Arco 2; quem só corre pelo caminho obrigatório (32 abates, nível 6) escolhe lá pela 5ª sala do Arco 2. No Arcade, o nível 9 chega no meio do 2º andar para quem limpa tudo.
+- **O que a subclasse entrega:** uma passiva de identidade e uma habilidade principal, que entra fixa na mão no lugar da principal da classe (a antiga sai do jogo naquela viagem). As 10 cartas da subclasse só vêm por achado.
+- **A mão:** antes da subclasse, a principal da classe, dois espaços livres e um quarto espaço com cadeado e o texto "SUB". Com a subclasse, o quarto espaço abre: principal da subclasse e três espaços livres. Continua valendo uma carta de ação por turno.
+- **Cartas genéricas:** deixam de cair. As que combinam com uma classe viram carta dela; as que não combinam com nenhuma (a cura, por exemplo) ficam fora do jogo por enquanto e podem voltar com classes futuras.
+- **Mago:** a Lança de Gelo vira carta da subclasse Gelo e o Mago base ganha uma principal neutra.
+- **Cadência das cartas:** carta de habilidade e carta de equipamento deixam de sair do mesmo sorteio. No História, o ciclo de 4 salas comuns passa a ser nada, habilidade, item, carta de equipamento; a sala dupla dá habilidade e item. Quem limpa o Arco 1 acha as 4 cartas base; quem corre acha 2. No Arcade, as cartas alternam entre habilidade e equipamento.
+- **O que a carta de habilidade sorteia:** antes da subclasse, uma carta base que o herói ainda não tem; depois, as base que faltam e as 10 da subclasse, juntas, com peso por raridade. Sem carta nova, cai uma pilha de dobrões.
+- **Chefes e minibosses:** imunes a atordoamento e a cego; lento e queimadura valem contra eles.
+- **Modos:** o sistema vale igual no Arcade e no História.
+- **Visual:** o herói não ganha desenho novo por subclasse nesta fase, só o nome e um emblema na tela.
+- **Equipamentos por faixa:** continuam nesta fase, depois das habilidades. Seguem as faixas dos itens (inicial, intermediário, forte e épico), com pelo menos 30 opções; quanto maior a faixa, maior o bônus e menor a penitência.
+- **Dificuldade:** fica para a fase de balanceamento (Fase 7), com o retorno dos testers. Os números das cartas são ponto de partida.
+
+### Como a fase anda
+
+- **Revisão passo a passo:** a lista de cartas de cada classe (nome, custo, efeito e raridade), com a passiva e a principal de cada subclasse e as regras das mecânicas novas, é aprovada pelo autor uma classe por vez: Guerreiro, Arqueiro, Mago. Depois, as cartas de equipamento.
+- **Uma entrega só, no fim:** o código da fase inteira é entregue de uma vez, depois de todas as listas aprovadas.
+- **Mecânicas que ainda não existem:** o lobo (primeiro aliado do jogo, o item mais caro), armadilhas e zonas no chão, queimadura e sangramento em inimigos, queimadura que se espalha, cego e a chance de aparar golpes.
+
+**Ponto de partida no código:** 5 cartas de habilidade genéricas, a carta de classe de cada herói e 8 cartas de equipamento com pró e contra, em três raridades. A mão tem 3 espaços de habilidade (o primeiro fixo) e 2 de equipamento.
+
+**Andamento:** todas as listas aprovadas em 24/12/2026: Guerreiro, Arqueiro, Mago e cartas de equipamento. A implementação segue as oito etapas abaixo, com revisão do autor no ateliê e um commit dele ao fim de cada uma.
+
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 1 | O que é visual: lobo, emblemas, cadeado, armadilhas, carrossel com cadeado, quarto espaço da mão, escolha da subclasse, marcas no tabuleiro e ícones de estado | Aprovada em 24/12/2026 (a Armadilha de Espinhos foi refeita duas vezes até ficar oval, com três triângulos e sem vermelho) |
+| 2 | Estrutura: sorteio novo de cartas, cadência e o que é salvo | Aprovada em 24/12/2026 |
+| 3 | Motor dos estados e do chão: sangramento, queimadura em inimigos, cego, preso, congelado, Aparar, armadilhas e zonas | Feita em 24/12/2026 |
+| 4 | Guerreiro: as 25 cartas, com o Bárbaro e o Templário | Feita em 24/12/2026 |
+| 5 | Arqueiro: as 25 cartas e o lobo | Feita em 24/12/2026 |
+| 6 | Mago: as 25 cartas, com o Fogo e o Gelo | Feita em 24/12/2026 |
+| 7 | Cartas de equipamento: as 30, com as faixas e o sorteio por trecho | Feita em 24/12/2026 |
+| 8 | Fechamento: catálogo do ateliê, documentação, testes e conferência no navegador e no simulador | Feita em 24/12/2026 |
+
+**As etapas 3 a 8 foram feitas de uma vez, a pedido do autor ("siga fazendo todas as fases até finalizar, revisaremos tudo em conjunto no final"). Falta a revisão conjunta.**
+
+**O que a etapa 1 já deixou no código** (em `public/js`): `data/subclasses.js` (as seis subclasses, com passiva e principal), as seis cartas principais em `data/cards.js` (só os dados; os efeitos entram com cada classe), `OPEN_CLASSES` em `data/classes.js`, `screens/subclass.js` (a janela de escolha, chamada por `levelThen` no nível `CONFIG_LEVEL.subLevel`), o quarto espaço da mão (`skillSlots` em `state.js`), a subclasse no status e no checkpoint do História, e o desenho no tabuleiro de `G.traps`, `G.zones`, `G.pet` e dos estados dos inimigos (`burn`, `bleed`, `blind`, `root`, `stun` com `stunK`, `mark`). As regras desses estados ainda não existem: por enquanto só o ateliê os coloca na tela. Partida salva com cartas genéricas na mão perde essas cartas, sem compensação (decisão do autor).
+
+**O que a etapa 2 deixou no código:**
+- **Dono das cartas:** toda carta de ação tem um dono só: `cls` (a carta de classe), `of` (carta base da classe) ou `sub` (carta da subclasse, com `main:1` na principal). `cardFits` e `skillPool`, em `data/cards.js`, dizem o que serve e o que pode cair para cada herói.
+- **Fim das cartas genéricas:** Golpe Pesado, Escudo de Madeira e Ação Dupla são base do Guerreiro; Passo Rápido é base do Arqueiro; o Curativo saiu do jogo e volta como a Oração do Templário.
+- **Sorteios separados:** `rollSkill` e `rollEquip`, em `cards.js`. A cadência nova está em `story/loot.js`: no História, nada, habilidade, item e equipamento a cada quatro salas comuns; no Arcade, uma carta a cada duas salas, alternando habilidade e equipamento.
+- **Partida salva:** ao retomar, `cleanCards` tira da coleção e da mão o que não serve mais para o herói.
+- **Carta só com os dados:** as seis principais das subclasses ainda não têm efeito. Usar uma delas não quebra o jogo: o registro avisa que a carta ainda não tem efeito.
+- **Enquanto as etapas 4 a 6 não chegam:** o Guerreiro acha três cartas base (falta a Investida), o Arqueiro acha uma e o Mago não acha nenhuma; no lugar da carta de habilidade cai uma pilha de dobrões.
+- **Catálogo do ateliê:** lê uma cópia dos dados feita quando o servidor liga. Depois de mudar cartas, `node tools/atelie/build.mjs` atualiza sem reiniciar.
+
+**O que a etapa 3 deixou no código:**
+- **`status.js` (regras puras, com testes em `test/status.test.ts`):** `applyState` põe um estado e resolve as imunidades; `tickStates` faz o dano por rodada, a Combustão e a contagem das durações; `pathCells` e `firstTrap` dizem em qual armadilha o inimigo pisa primeiro; `hindered` diz se ele tem estado negativo.
+- **`effects.js` (as regras em jogo):** `inflict` (estado com aviso na tela e no registro), `armTrap` e `springTrap`, `addZone`, `groundHit` e `endOfEnemyPhase`. Os números ficam em `CONFIG_STATES` e `CONFIG_TRAPS`.
+- **Onde encosta no resto:** `hazardHit` (em `map.js`) passou a ser "o que o chão faz a quem pisou" e dispara armadilha e chão em chamas além dos espinhos; o turno dos inimigos (`ai.js`) para o inimigo na primeira armadilha do caminho, não deixa o preso andar e chama `endOfEnemyPhase` no fim; o duelo (`combat.js`) dá desvantagem ao cego e roda o Aparar do Templário; `slideUnit` para o inimigo empurrado em cima da armadilha.
+- **Detalhes que saíram dos testes no navegador:** quem pisa numa armadilha não anda mais naquele turno; estado posto durante a fase inimiga ganha uma rodada a mais na conta, para a contagem do fim da mesma fase não comer uma rodada dele (queimadura, sangramento e atordoamento ficam fora desse ajuste).
+- **Uso no jogo:** as cartas das etapas 4 a 6 põem os estados, armam as armadilhas e marcam o chão.
+
+**O que as etapas 4 a 8 deixaram no código:**
+- **Dados:** as 78 cartas de ação (12 base, 6 principais e 60 de subclasse) e as 30 de equipamento estão em `data/cards.js`, num literal só (o ateliê copia esse trecho).
+- **Efeitos:** um arquivo por classe em `public/js/cards/` (`warrior.js`, `archer.js`, `mage.js`), mais `kit.js` com as ferramentas comuns. Cada carta é uma função que confere o alvo, paga a mana e faz o efeito; `CAN` diz se ela pode ser usada agora. `skills.js` junta os três e cuida do uso, da prévia de alcance e do fim automático do turno.
+- **Efeitos passageiros:** `G.tb` vale até o fim do turno do herói (Fúria Cega, Frenesi, Rastro de Chamas, os "próximo ataque básico") e `G.pb`, até o fim da fase inimiga (Pele Grossa, Represália, Manto de Chamas, Armadura de Gelo, Escudo Arcano).
+- **Lobo:** `pet.js`. O turno dos inimigos (`ai.js`) passou a ter um alvo por inimigo: o lobo, quando está mais perto, ou o herói. O lobo é salvo com a viagem (`pet` em `RUN_KEYS`).
+- **Equipamentos:** `cards.js` aplica os efeitos novos (vida em %, um dado só, dano a mais por golpe, poção pela metade, vida perdida ao atacar, mais dobrões, +1 no dado, ataque extra, MP por sala, movimento em %). `G.hand.life` guarda quanta vida máxima cada carta deu ou tirou, para devolver exatamente isso. O sorteio da faixa é `equipTier`, em `story/loot.js`.
+- **Partida salva antiga:** as cartas de equipamento de antes das faixas saem da mão devolvendo o que tinham dado de vida e de mana (`dropLegacy`).
+- **Ateliê:** o catálogo de cartas agrupa por classe, subclasse e faixa; há três telas novas no grupo "Subclasses (Fase 6.5)" (luta com a subclasse, baralho cheio e equipamentos épicos).
+- **Documentação:** `docs/regras-de-combate.md` ganhou a seção "Classes, subclasses e cartas (Fase 6.5)"; `docs/requirements.md` e `docs/architecture.md` foram atualizados.
+
+**Onde o que foi feito difere, em detalhe, das listas aprovadas** (para a revisão conjunta):
+- **Consagrar o Chão** marca também a casa do herói (9 casas), senão ele não se curaria parado ali.
+- **Represália** ficou como "os contra-ataques causam dano inteiro": o herói já contra-ataca todo golpe que o alcança, então a parte "contra-ataca todo golpe corpo a corpo" não mudava nada.
+- **Tiro em Leque** usa o alcance atual do herói (3, mais cartas e itens).
+- **Mordida Feroz** prende por 1 turno, como diz a carta ("não se move no próximo turno").
+- **O lobo fora de combate** segue o Caçador, para não ficar parado numa loja ou tapar uma porta. Ele não dispara armadilhas nem pisa em espinhos.
+- **O lobo tem números próprios (ajuste do autor em 24/12/2026).** A regra aprovada antes (metade da vida do Caçador, o ATQ dele menos 2) deixava a mordida quase sem dano. Agora ele começa com ATQ 5 e 20 de vida e cresce pelas melhorias de nível do Caçador, que passaram a ser quatro, cada uma dividida entre os dois (tabela do autor): Caçador +1 ATQ e lobo +½; Caçador +8 PV e lobo +2; lobo +1 ATQ e Caçador +½; lobo +6 PV e Caçador +3. Meio ponto de ATQ só conta quando fecha um inteiro. Ao chegar, o lobo recebe a parte dele das melhorias que o herói já tinha (metade do ATQ, um quarto da vida). A cada sala limpa ele recupera 8 de vida. Números em `CONFIG_PET`; as melhoras do lobo ficam em `h.ups.petAtk` e `h.ups.petHp`, junto das do herói.
+
+**Teste jogado do Caçador (24/12/2026).** Um jogador automático jogou pelos botões da tela (direcional, A, cartas e ESPERAR) as cinco primeiras salas de combate do Arco 2, com as esperas três vezes mais rápidas e as regras intactas. Herói: Arqueiro de nível 10 como chegaria ali (quatro melhorias de ATQ, quatro de vida e o ataque extra do nível 10; Arpão de Baleeiro, Capa de Névoa, Medalhão do Imediato e Botas de Convés; D8): 66 de vida, ATQ 10, alcance 4, dois ataques por turno. Lobo: ATQ 7 e 28 de vida. O roteiro era temporário e não ficou no repositório.
+
+| Partida (5 salas) | Dano do herói | Dano do lobo | Dano sofrido pelo herói | Dano sofrido pelo lobo | Quedas do lobo | Poções |
+|---|---|---|---|---|---|---|
+| Caçador, sem cura por sala (3 partidas) | 352 a 458 | 73 a 129 | 17 a 25 | 43 a 83 | 1 a 4 | 0 |
+| Caçador, com a cura por sala (3 partidas) | 349 a 503 | 120 | 3 a 7 | 59 a 79 | 1 a 3 | 0 |
+| Patrulheiro, mesmo herói sem lobo (2 partidas) | 420 a 509 | — | 18 a 34 | — | — | 0 |
+
+- O receio de a classe ficar fraca por dividir os pontos não apareceu: o herói do Caçador bate tanto quanto o mesmo Arqueiro sem lobo e sofre bem menos, porque os inimigos vão atrás do lobo. O risco é o contrário: ficar seguro demais.
+- O lobo responde por cerca de um quinto do dano e acerta a maior parte das mordidas (1 ou 2 sem dano em 7 a 11).
+- Depois de cair uma vez, o lobo volta com metade da vida e tende a cair de novo na sala seguinte.
+- Uma luta contra miniboss de cada lado (pouca amostra): o Caçador venceu a Luna XABLAU!! em 4 turnos sem sofrer dano; o Patrulheiro venceu a Nayru XABLAU!! em 4 turnos, sofreu 53 de dano e usou uma poção.
+- **Limites do teste:** o jogador automático sempre atira de longe, nunca troca as cartas da mão nem usa Cuidar do Lobo, e esse trecho do Arco 2 é fácil para um herói de nível 10 (inimigos de 10 a 17 de vida e ATQ 3; nenhuma partida usou poção nas salas comuns). Não substitui partida de gente.
+- **Achado fora do lobo, já resolvido:** carta de equipamento achada no chão era equipada na hora, se houvesse espaço. Com as penitências novas, isso tirava vida máxima do herói sem ele escolher (uma partida terminou com 49 de vida máxima, em vez de 66). Por decisão do autor, ela agora vai sempre para a coleção, e o jogador equipa pelo baralho.
+
+**Ajustes do Guerreiro (24/12/2026, a pedido do autor).** Cinco defeitos corrigidos:
+- **Prévia das cartas em área:** Golpe Circular, Onda Sagrada, Martelo da Justiça, Consagrar o Chão, Salto Selvagem e Investida acendem as casas que vão atingir (ou a casa em que o herói vai parar) e destacam o alvo. Cada arquivo de classe exporta `AREA` (casas) e `AIM` (alvo).
+- **Efeito ativo na tela:** etiquetas no canto do tabuleiro mostram o que está valendo (`heroEffects`, em `effects.js`): os efeitos de carta do turno, os que duram até o fim da fase inimiga e a Fúria do Bárbaro com o bônus atual. As etiquetas valem para todas as classes.
+- **Investida:** não gasta mais mana quando algo barra o caminho; nesse caso a carta fica indisponível.
+- **Nome repetido:** a carta de equipamento "Coração do Kraken" virou "Coração do Leviatã", porque um item forte já tinha esse nome. Há um teste que impede carta com nome de item.
+- **Não mexido:** os números do Guerreiro (valores fixos que não acompanham o nível, a Fúria que rende menos com ATQ alto, multiplicadores com equipamento de dano). Ficam para o balanceamento.
+
+**Prévia de área no Arqueiro e no Mago (24/12/2026, a pedido do autor).** Usa o mesmo mecanismo do Guerreiro:
+- **Arqueiro:** Flecha Perfurante, Uivo, Trocar de Lugar, Mordida Feroz, Chuva de Flechas, Flecha Explosiva, Flecha de Impacto (com a casa em que o empurrão deixa o alvo), Tiro em Leque, Bomba de Fumaça, Campo Minado e Tempestade de Flechas.
+- **Mago:** Piscar, Explosão Arcana, Atiçar, Explosão de Chamas, Propagar, Parede de Fogo, Detonar, Meteoro, Frio Profundo e Nevasca.
+- **Sem alvo:** a prévia volta para a linha de tiro ou para a casa do herói (`AREA` devolve `null`). As cartas que valem em volta do herói acendem a área mesmo sem ninguém nela.
+- **Conferido no navegador:** cada carta em 150 salas sorteadas, comparando as casas acesas com o que o efeito atingiu, sem diferença; a prévia não mexe em nada do jogo. Só com inimigos de uma casa. Telas novas no ateliê: `previa-area-arqueiro` e `previa-area-mago`.
+
+**Ajustes do Arqueiro (24/12/2026, aprovados pelo autor).**
+- **Defeitos corrigidos:** "Atacar!" só devolve o turno quando o lobo termina (antes, dava para vencer a sala duas vezes e ganhar tudo em dobro); no História, a Fênix levada a 25% pelo lobo não age mais; etiquetas "FERA ALFA" e "PASSO LIVRE" (Bomba de Fumaça); a prévia de Cuidar do Lobo acende a casa do lobo; várias armadilhas sob a Fênix disparam todas.
+- **Armadilhas à frente do herói.** Na casa dele, 21% a 35% disparavam em 6 rodadas; à frente, 38% a 51%.
+- **Números:** Espinhos 2 MP, Rede 1 MP, Mordida Feroz 3× o ATQ do lobo, Olho de Águia por 3 rodadas (`G.eagle`).
+- **Não mexido, por decisão dele:** o desenho da fumaça e o Arqueiro sem arco quando equipa outra arma. No futuro, os itens serão por classe: o Arqueiro só equipa arcos e armadura leve; o Mago, só cajados e robes.
+
+**Guias para sessões filhas e simulador (24/12/2026, a pedido do autor).** Em `docs/guias/`: contexto base, balanceamento de classes, itens, inimigos, cartas e subclasses, arte e cenas. O simulador (`tools/balanceamento/`, `npm run balancear`) roda o jogo de verdade sem navegador e dá notas de 0 a 100, com 45 a 55 como ideal. A nota 50 é a média das classes em 24/12/2026, não um alvo de dificuldade.
+- **Achado e corrigido, com o ok do autor:** cerca de 1 sala em 750 nascia impossível para quem luta corpo a corpo, com um inimigo num canto fechado por obstáculos e portas (que não abrem durante a luta). Agora os inimigos só nascem em casas com caminho até o herói (`openCells`, em `status.js`, usada por `spawn`, em `map.js`). Medido em cerca de 60 mil salas dos dois modos: nenhuma impossível e nenhum inimigo faltando.
+
+**O que foi conferido em 24/12/2026:**
+- Testes sem banco: 49 passam, 1 pulado (o de integração). `npm run typecheck` sem erros. Há testes novos para os estados (`test/status.test.ts`) e para as cartas (`test/cards.test.ts`).
+- No navegador, com o jogo de verdade: as 75 cartas de ação usadas uma a uma, sem erro; as 30 de equipamento entram e saem sem deixar resíduo; a faixa sorteada segue a tabela (300 sorteios por trecho); lutas inteiras jogadas sozinhas com as seis subclasses, contra salas comuns, miniboss, XABLAU!! e a Fênix, sem erro e sem travar.
+- **Não conferido:** nenhuma partida jogada por uma pessoa; o equilíbrio de nenhum número; celular de verdade.
+
+### Listas aprovadas
+
+Custo em MP. Raridade: comum, incomum ou rara (pesos 60, 30 e 10 no sorteio). "× ATQ" é o multiplicador do golpe, que segue a regra das skills (acerta sempre; o defensor reduz metade do dado). Os números são ponto de partida.
+
+**Regras aprovadas com a lista do Guerreiro**
+- **Aparar** (passiva do Templário): 25% de chance, a única rolagem em porcentagem do jogo. O nome evita confusão com "Bloqueado", o estado de quem falha a Esquiva. Aviso "APAROU" na tela.
+- **Sangramento:** dano por rodada, com a mesma regra da queimadura. Vale contra chefes e minibosses.
+- **Atordoamento:** o inimigo perde o turno; chefes e minibosses levam só o dano da carta.
+
+**Guerreiro base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Provocar (principal) | 2 | fixa | Como hoje: os inimigos atacam com desvantagem e ele ganha +3 de armadura por 1 turno. |
+| Golpe Pesado | 2 | comum | 2× ATQ num inimigo adjacente. Já existe. |
+| Escudo de Madeira | 1 | comum | +2 de armadura até o fim da fase inimiga. Já existe. |
+| Investida | 1 | comum | Avança até 3 casas em linha reta até um inimigo e causa 1× ATQ. |
+| Ação Dupla | 2 | rara | +1 ataque básico neste turno. Já existe. |
+
+**Bárbaro.** Passiva, Fúria: +1 de ATQ para cada 25% de vida que falta, até +3. Principal, Arremesso de Machado (2 MP): 1,5× ATQ num alvo a até 3 casas em linha reta.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Sede de Sangue | 1 | comum | O próximo ataque básico do turno cura metade do dano causado. |
+| Fúria Cega | 1 | comum | +3 de ATQ neste turno; até o próximo turno, ele sofre +2 de dano por golpe. |
+| Sacrifício | 0 | comum | Perde 5 de vida e recupera 2 MP. Não pode ser usada com 5 de vida ou menos. |
+| Rompante | 1 | comum | O próximo ataque básico ignora o dado de defesa do alvo e não sofre contra-ataque. |
+| Cravar o Machado | 2 | comum | 1,5× ATQ num adjacente; o alvo sangra 2 de vida por rodada, por 3 rodadas. |
+| Pele Grossa | 1 | incomum | Até o fim da fase inimiga, cada golpe causa −1 de dano para cada 25% de vida que falta, até −3. |
+| Salto Selvagem | 2 | incomum | Salta para uma casa livre ao lado de um inimigo a até 3 casas, passando por cima de tudo, e causa 1,5× ATQ. |
+| Decapitar | 2 | incomum | 2× ATQ num adjacente; 3× se o alvo estiver com metade da vida ou menos. |
+| Frenesi | 2 | rara | Neste turno, cada abate devolve 1 ataque básico. |
+| Tudo ou Nada | 3 | rara | 3× ATQ num adjacente; 4× se o Bárbaro estiver com 30% da vida ou menos. |
+
+**Templário.** Passiva, Aparar: 25% de chance de aparar um ataque básico inimigo e não sofrer dano. Principal, Golpe de Escudo (2 MP): 1× ATQ num adjacente e atordoa por 1 turno.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Oração | 2 | comum | Recupera 40% da vida máxima. É o Curativo de hoje. |
+| Golpe Circular | 2 | comum | 1× ATQ em todos os inimigos nas 8 casas em volta. |
+| Muralha | 1 | comum | +4 de armadura até o fim da fase inimiga, mas perde o movimento que resta no turno. |
+| Represália | 1 | comum | Até o próximo turno, contra-ataca todo golpe corpo a corpo com dano inteiro, não metade. |
+| Punição Divina | 2 | comum | 1,5× ATQ num adjacente e cura metade do dano causado. |
+| Escudo da Fé | 2 | incomum | Ganha 10 pontos de escudo, que absorvem dano até acabar ou até o fim da sala. |
+| Onda Sagrada | 2 | incomum | 1,5× ATQ nas 3 casas em linha à frente e empurra cada alvo 1 casa. |
+| Fé Inabalável | 2 | incomum | A chance de aparar sobe para 60% até o fim da fase inimiga. |
+| Consagrar o Chão | 2 | rara | Por 3 rodadas, as 8 casas em volta de onde ele está ficam consagradas: inimigo que termina o turno nelas perde 3 de vida, e ele recupera 2 por rodada enquanto estiver ali. |
+| Martelo da Justiça | 3 | rara | 1× ATQ em todos os adjacentes e atordoa por 1 turno. |
+
+Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
+
+**Regras aprovadas com a lista do Arqueiro**
+- **Controles:** o jogo é comandado só pelos botões do console, sem tocar em casas do tabuleiro; os alvos são escolhidos sozinhos, pelo lado para onde o herói está virado. As cartas foram desenhadas para funcionar assim, sem seletor de casa.
+- **Lobo (passiva do Caçador):** metade da vida máxima do Caçador, o ATQ dele menos 2, 3 de movimento e o mesmo dado. Age sozinho, logo depois do Caçador e antes dos inimigos: vai até o inimigo marcado, ou o mais próximo, e ataca. Não há botão para comandá-lo. Os inimigos atacam quem estiver mais perto, o Caçador ou o lobo (no empate, o Caçador). Inimigo encostado no lobo faz teste de Esquiva para sair. O Caçador troca de lugar com o lobo ao andar para a casa dele. Dano em área (Maré, Tremor, Labareda, pouso da Fênix, espinhos) acerta o lobo. Se cair, volta na sala de combate seguinte com metade da vida; o descanso cura tudo. Abate do lobo dá XP ao Caçador. O lobo como escudo é forte: mantido assim, a ajustar no balanceamento. O desenho do lobo passa pelo ateliê.
+- **Armadilhas (Patrulheiro):** armam na casa à frente do Patrulheiro (mudado em 24/12/2026; antes era na casa dele); com ela ocupada, na casa dele, e aí só pegam alguém quando ele sai. Dispara o primeiro inimigo que entrar na casa, andando ou empurrado; a armadilha some depois. O herói não dispara e os inimigos não desviam. Limite de 3 por vez (a quarta apaga a mais antiga); somem ao sair da sala.
+- **Cego:** o inimigo ataca com desvantagem e, se for de ataque à distância, só alcança a casa ao lado. Dura 2 turnos. Chefes e minibosses são imunes.
+- **Preso:** o inimigo ataca mas não anda. Chefes e minibosses ficam lentos no lugar de presos.
+
+**Arqueiro base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Flecha Empurrão (principal) | 2 | fixa | Como hoje: 1× ATQ a até 5 casas em linha, empurra o alvo 1 casa e ele recua 2. |
+| Passo Rápido | 1 | comum | +2 de movimento neste turno. Já existe. |
+| Tiro Certeiro | 2 | comum | 2× ATQ num alvo a até 4 casas em linha reta. |
+| Olho de Águia | 1 | comum | +2 de alcance nos ataques básicos por 3 rodadas. |
+| Flecha Perfurante | 2 | rara | 1× ATQ em todos os inimigos numa linha reta de 5 casas. |
+
+**Caçador.** Passiva, Companheiro: ganha o lobo. Principal, Marcar a Presa (1 MP): marca um alvo a até 5 casas em linha reta, por 3 rodadas; o lobo vai atrás dele, e os ataques do Caçador e do lobo contra o marcado causam +2 de dano.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Atacar! | 1 | comum | O lobo age agora, além do turno normal dele. |
+| Uivo | 1 | comum | Os inimigos ao lado do lobo atacam com desvantagem por 1 turno. |
+| Trocar de Lugar | 1 | comum | O Caçador e o lobo trocam de lugar, sem teste de Esquiva. |
+| Cuidar do Lobo | 1 | comum | Ajustada pelo autor: com o Caçador encostado no lobo, o lobo recupera 35% da vida. Com o lobo caído, ele volta na rodada seguinte. |
+| Mordida Feroz | 2 | comum | O lobo morde o inimigo ao lado dele com 3× o ATQ do lobo e o prende: o alvo não se move no próximo turno. |
+| Flecha Sangrenta | 2 | incomum | 1,5× ATQ à distância; o alvo sangra 2 por rodada, por 3 rodadas. |
+| Ataque Coordenado | 2 | incomum | O Caçador atira com 1,5× ATQ e, se o lobo estiver ao lado do alvo, o lobo morde em seguida. |
+| Tiro Incapacitante | 2 | incomum | 1× ATQ e deixa o alvo lento, com metade do movimento, por 2 turnos. |
+| Fera Alfa | 3 | rara | Até o fim da sala, o lobo ganha +3 de ATQ e +1 ataque por turno. |
+| Tiro Mortal | 3 | rara | 3× ATQ num alvo em linha reta; 4× se o alvo estiver marcado. |
+
+**Patrulheiro.** Passiva, Emboscada: os ataques dele causam +2 de dano em inimigo com estado negativo (lento, cego, preso ou sangrando). Principal, Armadilha de Caça (1 MP): arma uma armadilha; o inimigo que pisar leva 1× ATQ e fica lento por 2 turnos.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Armadilha de Fumaça | 1 | comum | Armadilha: quem pisar e os inimigos ao lado ficam cegos por 2 turnos. |
+| Armadilha de Espinhos | 2 | comum | Armadilha: quem pisar leva 2× ATQ e sangra 2 por rodada, por 3 rodadas. |
+| Flecha de Impacto | 1 | comum | 1× ATQ e empurra o alvo 2 casas. Empurrado para cima de uma armadilha, ele a dispara. |
+| Chuva de Flechas | 2 | comum | 1× ATQ no alvo e em todos os inimigos nas 8 casas em volta dele. |
+| Tiro em Leque | 2 | comum | 1× ATQ nos 3 inimigos mais próximos dentro do alcance. |
+| Rede | 1 | incomum | Armadilha: quem pisar fica preso e não se move por 2 turnos. |
+| Flecha Explosiva | 2 | incomum | 1,5× ATQ no alvo e 1× ATQ nos inimigos ao lado dele. |
+| Bomba de Fumaça | 2 | incomum | Os inimigos a até 2 casas ficam cegos por 1 turno, e ele anda sem teste de Esquiva neste turno. |
+| Campo Minado | 3 | rara | Arma 3 Armadilhas de Caça de uma vez, nas casas livres entre ele e os inimigos mais próximos. |
+| Tempestade de Flechas | 3 | rara | 1× ATQ em todos os inimigos da sala; 2× nos que tiverem estado negativo. |
+
+**Regras aprovadas com a lista do Mago**
+- **Cuidar do Lobo, confirmado:** com o lobo caído, a carta pode ser usada de qualquer lugar e ele reaparece ao lado do Caçador no começo da rodada seguinte, com 35% da vida. Sem a carta, ele só volta na sala seguinte.
+- **Queimadura em inimigos:** 2 de vida no fim de cada fase inimiga, pela duração que a carta disser. Queimar de novo renova a duração, sem somar o dano. Ninguém é imune, nem a Fênix nem os inimigos da ilha.
+- **Combustão (passiva do Fogo):** inimigo que termina o turno ao lado de um inimigo queimando leva 1 de dano por rodada, uma vez só, e não pega fogo.
+- **Chão em chamas:** inimigo que entra na casa ou termina o turno nela fica queimando.
+- **Congelado:** é o atordoamento com nome de gelo. Chefes e minibosses ficam lentos no lugar de congelados. Contra a Fênix, o lento não muda o movimento, mas conta como estado.
+- **Mana do Mago:** ele recupera 1 MP por turno, então os efeitos de defesa das cartas dele duram só até o fim da fase inimiga.
+
+**Mago base**
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Míssil Arcano (principal) | 2 | fixa | 1,5× ATQ num alvo a até 4 casas em linha reta. É a Lança de Gelo de hoje, sem o lento. |
+| Escudo Arcano | 1 | comum | Ganha 6 pontos de escudo até o fim da fase inimiga. |
+| Piscar | 1 | comum | Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva. |
+| Meditar | 0 | comum | Recupera 2 MP e perde o ataque básico deste turno. |
+| Explosão Arcana | 3 | rara | 1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa. |
+
+**Fogo.** Passiva, Combustão. Principal, Bola de Fogo (2 MP): 1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Faísca | 1 | comum | 1× ATQ a até 3 casas e queima por 2 rodadas. |
+| Rastro de Chamas | 1 | comum | As casas por onde ele andar neste turno ficam em chamas por 2 rodadas. |
+| Atiçar | 1 | comum | Todos os inimigos queimando levam o dano da queimadura agora, além do normal. |
+| Explosão de Chamas | 2 | comum | 1× ATQ no alvo e nos inimigos ao lado dele; todos ficam queimando por 2 rodadas. |
+| Propagar | 1 | incomum | A queimadura de um alvo passa para todos os inimigos ao lado dele. |
+| Parede de Fogo | 2 | incomum | As 3 casas atravessadas à frente dele ficam em chamas por 3 rodadas. |
+| Chama Viva | 2 | incomum | A queimadura do alvo passa a 4 por rodada e a duração se renova. |
+| Manto de Chamas | 2 | incomum | Até o fim da fase inimiga, quem o atacar corpo a corpo leva 2 de dano e fica queimando. |
+| Detonar | 2 | rara | Cada inimigo queimando leva 2× ATQ, e a queimadura dele acaba. |
+| Meteoro | 3 | rara | 2,5× ATQ no alvo e 1,5× nos inimigos ao lado; as 9 casas ficam em chamas por 2 rodadas. |
+
+**Gelo.** Passiva, Frio Cortante: as cartas dele causam +3 de dano em alvo lento. Principal, Lança de Gelo (2 MP): como hoje, 1,5× ATQ a até 4 casas em linha reta e lento, com metade do movimento, por 2 turnos.
+
+| Carta | Custo | Raridade | Efeito |
+|---|---|---|---|
+| Estilhaço de Gelo | 1 | comum | 1× ATQ a até 4 casas; 2× se o alvo estiver lento. |
+| Toque Gélido | 1 | comum | O próximo ataque básico do turno deixa o alvo lento por 2 turnos. |
+| Armadura de Gelo | 1 | comum | +3 de armadura até o fim da fase inimiga; quem o atacar corpo a corpo fica lento. |
+| Frio Profundo | 1 | comum | Dobra a duração do lento do alvo, e ele perde 1 de ATQ enquanto estiver lento. |
+| Prisão de Gelo | 2 | comum | Congela o alvo: ele não anda nem ataca por 1 turno. |
+| Lança Glacial | 3 | incomum | 2,5× ATQ num alvo a até 5 casas em linha reta. |
+| Nevasca | 2 | incomum | Todos os inimigos a até 3 casas ficam lentos por 2 turnos. Não causa dano. |
+| Estilhaçar | 2 | incomum | 2× ATQ num alvo lento; se ele morrer, os inimigos ao lado ficam lentos. |
+| Cristalizar | 2 | rara | O alvo lento fica vulnerável: leva +50% de dano de tudo por 2 turnos. |
+| Zero Absoluto | 4 | rara | 3× ATQ num alvo em linha reta; 4,5× se ele estiver lento. Custo subido de 3 para 4 pelo autor: gasta a mana inteira do Mago. |
+
+### Cartas de equipamento aprovadas (30)
+
+**Regras**
+- **A penitência cresce junto com o bônus,** mas pesa um pouco menos que ele a cada faixa. No inicial os dois lados se equivalem; no épico o bônus é enorme e a penitência é cara, só que menor que o ganho. A primeira versão da lista foi recusada pelo autor porque as penitências eram leves demais (a Carta do Pirata dobrava o dano por 4 de vida).
+- **Penitência tem de doer para toda classe:** vida em porcentagem da máxima (vida fixa some com as melhorias de nível) e nada de "−1 alcance, mínimo 1" em carta de dano, que não tira nada de quem já tem alcance 1.
+- **Movimento é a penitência mais dura:** o herói tem 2 ou 3. "−50% do movimento" arredonda para baixo, com mínimo 1.
+- **Duração e espaços, sem mudança:** dois espaços na mão; a carta dura até o fim do andar no Arcade e até o fim do arco no História. Valem para todas as classes.
+- **Sorteio da faixa pelo trecho do andar ou do arco:**
+
+| Trecho | Inicial | Intermediário | Forte | Épico |
+|---|---|---|---|---|
+| Primeiro terço | 70% | 30% | — | — |
+| Segundo terço | 30% | 50% | 20% | — |
+| Último terço | 10% | 35% | 40% | 15% |
+
+- **Efeitos novos, todos simples:** mais dobrões por sala, +1 no dado de ataque do herói, +1 ataque básico por turno, +1 MP por sala limpa, vida em porcentagem, ataque sem vantagem, dano a mais por golpe, poção pela metade e vida perdida ao atacar.
+
+**Inicial (10)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Chapéu Furado | +6 de vida máxima | −1 ATQ |
+| Bússola Torta | +1 movimento | −20% da vida máxima |
+| Luneta Partida | +1 alcance | −1 ATQ |
+| Faca Enferrujada | +1 ATQ | −15% da vida máxima |
+| Casco de Tartaruga | +2 de redução de dano | −1 movimento (mínimo 1) |
+| Cantil Furado | +1 MP máximo | −15% da vida máxima |
+| Tapa-Olho | +2 ATQ | Ataca com um dado só, sem a vantagem |
+| Moeda Amaldiçoada | +50% de dobrões das salas | Inimigos somam +1 ao dado de ataque |
+| Sanguessuga | Cura 1 de vida ao abater | −1 ATQ |
+| Bota Encharcada | +5 de vida máxima | −1 MP máximo |
+
+**Intermediário (9)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Âncora de Ferro | +3 de redução de dano | −1 movimento (mínimo 1) |
+| Barril de Rum | +2 ATQ | Inimigos somam +2 ao dado de ataque |
+| Coração de Corsário | Cura 2 de vida ao abater | −1 movimento (mínimo 1) |
+| Gancho de Abordagem | +1 movimento e +1 ATQ | −25% da vida máxima |
+| Luneta de Latão | +1 alcance | −15% da vida máxima |
+| Garrafa de Tempestade | +2 MP máximo | −25% da vida máxima |
+| Casaco de Contramestre | +10 de vida máxima | −1 ATQ |
+| Dado Viciado | O herói soma +1 ao dado de ataque | −20% da vida máxima |
+| Bandeira Negra | +3 ATQ | Sofre +2 de dano por golpe |
+
+**Forte (7)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Sabre do Imediato | +3 ATQ | −20% da vida máxima |
+| Couraça de Craca | +4 de redução de dano | −1 movimento e −1 ATQ |
+| Botas de Vento | +2 movimento | −30% da vida máxima |
+| Pérola Negra | +3 MP máximo | −25% da vida máxima |
+| Olho do Vigia | +2 alcance | −1 movimento (mínimo 1) |
+| Cálice de Sangue | Cura 4 de vida ao abater | Poções de vida curam metade |
+| Pólvora Seca | Dano ×1,5 | Perde 2 de vida a cada ataque básico |
+
+**Épico (4)**
+
+| Carta | Bônus | Penitência |
+|---|---|---|
+| Carta do Pirata | Dano ×2 | −50% do movimento (sugestão do autor) |
+| Coração do Leviatã (aprovada como "Coração do Kraken"; renomeada porque um item forte já tem esse nome) | +20 de vida máxima e +2 de redução de dano | −2 ATQ |
+| Bússola do Vesbend | +2 movimento e +1 ataque básico por turno | −35% da vida máxima |
+| Coroa do Afogado | +4 MP máximo e +1 MP por sala limpa | Sofre +3 de dano por golpe |
 
 ---
 

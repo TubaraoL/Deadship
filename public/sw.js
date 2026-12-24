@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v17';
+const VERSION = 'v21';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -14,6 +14,10 @@ const GAME_FILES = [
   '/js/art/canvas.js',
   '/js/art/sprites.js',
   '/js/cards.js',
+  '/js/cards/archer.js',
+  '/js/cards/kit.js',
+  '/js/cards/mage.js',
+  '/js/cards/warrior.js',
   '/js/combat.js',
   '/js/config.js',
   '/js/data/cards.js',
@@ -24,13 +28,16 @@ const GAME_FILES = [
   '/js/data/items.js',
   '/js/data/map.js',
   '/js/data/scene-list.js',
+  '/js/data/subclasses.js',
   '/js/dice.js',
+  '/js/effects.js',
   '/js/fenix.js',
   '/js/input.js',
   '/js/level.js',
   '/js/loot.js',
   '/js/main.js',
   '/js/map.js',
+  '/js/pet.js',
   '/js/pwa.js',
   '/js/ranking.js',
   '/js/render.js',
@@ -46,9 +53,11 @@ const GAME_FILES = [
   '/js/screens/ranking.js',
   '/js/screens/seal.js',
   '/js/screens/shop.js',
+  '/js/screens/subclass.js',
   '/js/screens/title.js',
   '/js/skills.js',
   '/js/state.js',
+  '/js/status.js',
   '/js/story/difficulty.js',
   '/js/story/loot.js',
   '/js/story/map.js',

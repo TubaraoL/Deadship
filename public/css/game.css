@@ -228,3 +228,25 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 #finLast{font-size:clamp(10px,3.4vw,14px);color:#f4f4f4}#finTap{font-size:7px;color:#8fb0b0;transition-duration:1s}
 #finLast.on,#finTap.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#sealRing.no,#sealRing.pop,#sealDice button.roll,#sealDice button.land{animation:none}#fin,#finLast,#finTap{transition:none}}
+
+/* Fase 6.5: classes bloqueadas no carrossel, quarto espaço da mão e escolha da subclasse. */
+.classCard{position:relative}.classCard.locked canvas{filter:grayscale(1) brightness(.45)}.classCard.locked b,.classCard.locked small{color:#8b979c}
+.classCard .lockIcon{position:absolute;top:14px;left:50%;width:32px;height:32px;margin-left:-16px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #000)}
+#startRun:disabled{opacity:.5}
+.mc.lock{border-style:dashed;border-color:#8a6a3a;background:#0006;box-shadow:none;gap:1px}.mc.lock img{width:16px;height:16px;image-rendering:pixelated;opacity:.85}.mc.lock b{font-size:6px;color:#d9b459;margin-top:1px}
+.cd.empty.lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.cd.empty.lock img{width:32px;height:32px;image-rendering:pixelated;opacity:.85}.cd.empty.lock b{font:8px 'Press Start 2P',monospace;color:#d9b459}.cd.empty.lock small{font-size:9px;color:#a99a7a}
+.dksub{display:flex;align-items:center;gap:7px;margin:0 0 4px;padding:5px 7px;border:1px solid #6b5a40;background:#0004;color:#e8dcb8;font-size:11px;line-height:1.3}.dksub img{flex:none;width:24px;height:24px;image-rendering:pixelated}.dksub b{color:#f2d230}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.card .subOpt{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;margin:0;padding:8px 6px;box-sizing:border-box;text-align:center;border:2px solid #6a5030;background:linear-gradient(#14232b,#0a1117);color:#cfd9d6;opacity:.8}
+.card .subOpt.on{border-color:#f2d230;background:linear-gradient(#3a2a16,#111820);opacity:1;box-shadow:0 0 10px #f2d23055}
+.subOpt img{width:48px;height:48px;image-rendering:pixelated}.subOpt b{font:8px/1.4 'Press Start 2P',monospace;color:#f2d230}
+.card .subOpt small{display:block;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#cfd9d6;text-align:left;width:100%}.card .subOpt small.sty{color:#8fdcff;text-align:center;min-height:45px}.subOpt small i{display:block;font-style:normal;font-weight:700;color:#ffd36b;margin-bottom:1px}
+.stl .emb{width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:5px}
+.row.four{display:grid;grid-template-columns:1fr 1fr}.row.four .cd{width:auto;min-height:104px}
+@media(max-width:350px){#deckMini{gap:3px}.mc{width:28px}}
+/* Fase 6.5: cartas de equipamento por faixa. */
+.cd.r4{border-color:#ff6a3a;box-shadow:0 3px 0 #000,0 0 12px #ff6a3a88}
+.cd .tier{display:block;font:6px 'Press Start 2P',monospace;color:#bfa874;margin:2px 0}.cd.r4 .tier{color:#ff9a6a}.cd.r3 .tier{color:#f2d230}
+/* Efeitos de carta e passivas valendo agora: etiquetas no canto do tabuleiro, sem tapar o toque. */
+#fxs{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;z-index:1}
+#fxs span{font:7px/1.2 'Press Start 2P',monospace;padding:3px 5px;background:#000c;border:1px solid currentColor;border-radius:3px;white-space:nowrap}

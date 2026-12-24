@@ -1,11 +1,13 @@
 // Baralho (gaveta de baixo) e avisos rápidos.
-import { equipCard, unequipCard } from '../cards.js';
-import { CONFIG_CARDS } from '../config.js';
+import { spriteURL } from '../art/canvas.js';
+import { equipCard, freeSkillSlot, unequipCard } from '../cards.js';
+import { CONFIG_CARDS, CONFIG_LEVEL } from '../config.js';
 import { CARDS } from '../data/cards.js';
+import { SUBS } from '../data/subclasses.js';
 import { saveRun } from '../save.js';
 import { R } from './hud.js';
 import { cardCost, tapCard } from '../skills.js';
-import { G } from '../state.js';
+import { G, skillSlots } from '../state.js';
 import { $ } from '../util.js';
 
 // ---- baralho (gaveta na parte de baixo) ----
@@ -18,16 +20,18 @@ const isOpen=()=>deckEl.classList.contains('open');
 export function setDeck(open){deckEl.classList.toggle('open',open);handle.setAttribute('aria-expanded',open);shade.hidden=!open;deckCache='';if(G)renderDeck()}
 export function toggleDeck(){setDeck(!isOpen())}
 function deckEquip(id){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');const c=CARDS[id];
- if(c.t=='skill'){const i=G.hand.skills.indexOf(null);if(i<1)return toast('Baralho','Sem espaço na mão: devolva uma carta de ação antes.');G.hand.skills[i]=id}
+ if(c.t=='skill'){const i=freeSkillSlot();if(i<1)return toast('Baralho','Sem espaço na mão: devolva uma carta de ação antes.');G.hand.skills[i]=id}
  else{const i=G.hand.equips.indexOf(null);if(i<0)return toast('Baralho','Sem espaço: devolva um equipamento antes.');equipCard(id,i)}saveRun();R()}
-function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');if(kind=='s'){if(i<1)return toast('Baralho','A carta de classe não pode ser removida.');G.hand.skills[i]=null}else unequipCard(i);saveRun();R()}
+function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');if(kind=='s'){if(i<1)return toast('Baralho','A carta principal não pode ser removida.');G.hand.skills[i]=null}else unequipCard(i);saveRun();R()}
 let deckCache='';
-function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>`+(c.t=='skill'?`<small class="cx">${c.desc}</small>`:`<small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}
+const TIER_NAME={inicial:'INICIAL',intermediario:'INTERMEDIÁRIO',forte:'FORTE',epico:'ÉPICO'};
+function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>`+(c.t=='skill'?`<small class="cx">${c.desc}</small>`:`<small class="tier">${TIER_NAME[c.tier]||''}</small><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}
 export function renderDeck(){const el=$('#deckMini'),body=$('#deckBody');if(!el)return;const combat=G.es.length>0,h=G.h;
- let mini='';for(let i=0;i<3;i++){const id=G.hand.skills[i];mini+=id?`<button class="mc${G.cardSel==i&&G.skillPreview?' sel':''}${h.mp<cardCost(id)||(combat&&G.cardLeft<=0)?' bad':''}" data-act="tap" data-i="${i}" aria-label="${CARDS[id].n}, custo ${cardCost(id)}"><em>${CARDS[id].ic}</em><b>${cardCost(id)}</b></button>`:'<span class="mc empty"></span>'}
+ const slots=skillSlots(),sub=SUBS[h.sub],lock=spriteURL('cadeado');
+ let mini='';for(let i=0;i<4;i++){if(i>=slots){mini+=`<span class="mc lock" title="Abre com a subclasse"><img src="${lock}" alt=""><b>SUB</b></span>`;continue}const id=G.hand.skills[i];mini+=id?`<button class="mc${G.cardSel==i&&G.skillPreview?' sel':''}${h.mp<cardCost(id)||(combat&&G.cardLeft<=0)?' bad':''}" data-act="tap" data-i="${i}" aria-label="${CARDS[id].n}, custo ${cardCost(id)}"><em>${CARDS[id].ic}</em><b>${cardCost(id)}</b></button>`:'<span class="mc empty"></span>'}
  for(let i=0;i<2;i++){const id=G.hand.equips[i];mini+=id?`<span class="mc eqm" title="${CARDS[id].n}"><em>${CARDS[id].ic}</em></span>`:'<span class="mc empty eq"></span>'}
  const coll=G.own.filter(id=>!G.hand.skills.includes(id)&&!G.hand.equips.includes(id));
- const html=mini+'|'+(isOpen()||peek?`<div class="dkh"><b>Baralho</b><small>MP ${h.mp}/${h.maxMp} · +${CONFIG_CARDS.manaPerRoom} MP por sala</small></div><div class="dks">Mão · ações (uma por turno, gastam mana)</div><div class="row">${[0,1,2].map(i=>G.hand.skills[i]?cardHTML(G.hand.skills[i],`data-act="${combat?'tap':'rm'}" data-k="s" data-i="${i}"`,G.cardSel==i&&G.skillPreview?' sel':''):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Mão · equipamentos (duram até o fim do andar)</div><div class="row">${[0,1].map(i=>G.hand.equips[i]?cardHTML(G.hand.equips[i],`data-act="rm" data-k="e" data-i="${i}"`):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Coleção</div><div class="row">${coll.length?coll.map(id=>cardHTML(id,`data-act="eq" data-id="${id}"`)).join(''):'<small class="dkn">Nenhuma carta guardada.</small>'}</div><small class="dkn">${combat?'Em combate: toque numa carta de ação para ver o alcance e de novo para usar.':'Toque numa carta da mão para devolvê-la, ou na coleção para equipar.'}</small>`:'');
+ const html=mini+'|'+(isOpen()||peek?`<div class="dkh"><b>Baralho</b><small>MP ${h.mp}/${h.maxMp} · +${CONFIG_CARDS.manaPerRoom} MP por sala</small></div>${sub?`<div class="dksub"><img src="${spriteURL(sub.emb)}" alt=""><span><b>${sub.n}</b> · ${sub.passive.n}: ${sub.passive.desc}</span></div>`:''}<div class="dks">Mão · ações (uma por turno, gastam mana)</div><div class="row${slots>3?' four':''}">${[0,1,2,3].map(i=>i>=slots?`<div class="cd empty lock"><img src="${lock}" alt=""><b>SUB</b><small>Abre com a subclasse, no nível ${CONFIG_LEVEL.subLevel}.</small></div>`:G.hand.skills[i]?cardHTML(G.hand.skills[i],`data-act="${combat?'tap':'rm'}" data-k="s" data-i="${i}"`,G.cardSel==i&&G.skillPreview?' sel':''):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Mão · equipamentos (duram até o fim do ${G.mode=='historia'?'arco':'andar'})</div><div class="row">${[0,1].map(i=>G.hand.equips[i]?cardHTML(G.hand.equips[i],`data-act="rm" data-k="e" data-i="${i}"`):'<div class="cd empty">vazio</div>').join('')}</div><div class="dks">Coleção</div><div class="row">${coll.length?coll.map(id=>cardHTML(id,`data-act="eq" data-id="${id}"`)).join(''):'<small class="dkn">Nenhuma carta guardada.</small>'}</div><small class="dkn">${combat?'Em combate: toque numa carta de ação para ver o alcance e de novo para usar.':'Toque numa carta da mão para devolvê-la, ou na coleção para equipar.'}</small>`:'');
  if(html===deckCache)return;deckCache=html;const parts=html.split('|');el.innerHTML=parts[0];body.innerHTML=parts.slice(1).join('|')}
 // Arrasto pela barra: a gaveta acompanha o dedo; ao soltar, abre se foi puxada para cima e fecha se foi para baixo.
 let drag=null,dragged=0;

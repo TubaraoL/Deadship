@@ -3,19 +3,139 @@ import { CLASSES, CLASS_IDS } from './classes.js';
 
 // ===================== CARTAS =====================
 // 'skill' = carta de ação: gasta mana, não encerra o turno e só pode ser usada uma por turno. 'equip' = passiva com pró/contra; dura só até o fim do andar.
+// Toda carta de ação tem dono: `cls` é a carta de classe (criada no fim do arquivo, sempre na mão); `of` é carta base da classe,
+// achada no chão; `sub` é carta da subclasse, e com `main:1` é a principal, que entra fixa na mão no lugar da carta de classe.
+// `kind` diz como a carta acha o alvo: 'adj' (inimigo encostado), 'line' (inimigo em linha reta, a até `range` casas) ou 'self'.
+// `rar`: 0 = principal, 1 = comum, 2 = incomum, 3 = rara. Os efeitos ficam em cards/warrior.js, cards/archer.js e cards/mage.js.
+// Cartas de equipamento: `tier` é a faixa (inicial, intermediario, forte, epico); quanto maior, maior o bônus, e a penitência
+// cresce junto, pesando um pouco menos que ele. `mods` é o que a carta muda no herói (ver cards.js).
 export const CARDS={
- golpe_pesado:{t:'skill',n:'Golpe Pesado',ic:'⚔',cost:2,rar:1,kind:'adj',desc:'Golpeia um inimigo adjacente com 2× ATQ.'},
- passo_rapido:{t:'skill',n:'Passo Rápido',ic:'»',cost:1,rar:1,kind:'self',desc:'+2 de movimento neste turno.'},
- escudo_madeira:{t:'skill',n:'Escudo de Madeira',ic:'▣',cost:1,rar:1,kind:'self',desc:'+2 de armadura até o fim da fase inimiga.'},
- curativo:{t:'skill',n:'Curativo',ic:'+',cost:2,rar:2,kind:'self',desc:'Recupera 40% da vida máxima.'},
- acao_dupla:{t:'skill',n:'Ação Dupla',ic:'✦',cost:2,rar:3,kind:'self',desc:'+1 ataque neste turno.'},
- pirata:{t:'equip',n:'Carta do Pirata',ic:'☠',rar:3,mods:{dmgMult:2,range:-1,hp:-4},pro:'Dano ×2',con:'−1 alcance (mín. 1) e −4 PV máx.'},
- ancora:{t:'equip',n:'Âncora de Ferro',ic:'⚓',rar:2,mods:{red:3,mov:-1},pro:'+3 de redução de dano',con:'−1 movimento (mín. 1)'},
- chapeu:{t:'equip',n:'Chapéu Furado',ic:'♛',rar:1,mods:{hp:8,atk:-1},pro:'+8 PV máx.',con:'−1 ATQ'},
- bussola:{t:'equip',n:'Bússola Torta',ic:'✧',rar:1,mods:{mov:1,hp:-3},pro:'+1 movimento',con:'−3 PV máx.'},
- rum:{t:'equip',n:'Barril de Rum',ic:'◍',rar:2,mods:{atk:2,enemyDie:1},pro:'+2 ATQ',con:'Inimigos somam +1 ao dado de ataque'},
- luneta:{t:'equip',n:'Luneta Partida',ic:'◎',rar:2,mods:{range:1,atk:-1},pro:'+1 alcance',con:'−1 ATQ'},
- coracao:{t:'equip',n:'Coração de Corsário',ic:'♥',rar:2,mods:{healKill:2,mov:-1},pro:'Cura 2 PV ao abater',con:'−1 movimento (mín. 1)'},
- perola:{t:'equip',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:2,hp:-4},pro:'+2 MP máx.',con:'−4 PV máx.'}
+ // ---- Guerreiro, base ----
+ golpe_pesado:{t:'skill',of:'warrior',n:'Golpe Pesado',ic:'⚔',cost:2,rar:1,kind:'adj',desc:'2× ATQ num inimigo adjacente.'},
+ escudo_madeira:{t:'skill',of:'warrior',n:'Escudo de Madeira',ic:'▣',cost:1,rar:1,kind:'self',desc:'+2 de armadura até o fim da fase inimiga.'},
+ investida:{t:'skill',of:'warrior',n:'Investida',ic:'➤',cost:1,rar:1,kind:'line',range:4,desc:'Avança até 3 casas em linha reta até um inimigo e causa 1× ATQ.'},
+ acao_dupla:{t:'skill',of:'warrior',n:'Ação Dupla',ic:'✦',cost:2,rar:3,kind:'self',desc:'+1 ataque básico neste turno.'},
+ // ---- Bárbaro ----
+ arremesso_machado:{t:'skill',sub:'barbaro',main:1,n:'Arremesso de Machado',ic:'★',cost:2,rar:0,kind:'line',range:3,desc:'1,5× ATQ num alvo a até 3 casas em linha reta.'},
+ sede_sangue:{t:'skill',sub:'barbaro',n:'Sede de Sangue',ic:'♥',cost:1,rar:1,kind:'self',desc:'O próximo ataque básico do turno cura metade do dano causado.'},
+ furia_cega:{t:'skill',sub:'barbaro',n:'Fúria Cega',ic:'☄',cost:1,rar:1,kind:'self',desc:'+3 de ATQ neste turno. Até o próximo turno, ele sofre +2 de dano por golpe.'},
+ sacrificio:{t:'skill',sub:'barbaro',n:'Sacrifício',ic:'✝',cost:0,rar:1,kind:'self',desc:'Perde 5 de vida e recupera 2 MP. Não pode ser usada com 5 de vida ou menos.'},
+ rompante:{t:'skill',sub:'barbaro',n:'Rompante',ic:'↯',cost:1,rar:1,kind:'self',desc:'O próximo ataque básico ignora o dado de defesa do alvo e não sofre contra-ataque.'},
+ cravar_machado:{t:'skill',sub:'barbaro',n:'Cravar o Machado',ic:'⚒',cost:2,rar:1,kind:'adj',desc:'1,5× ATQ num adjacente. O alvo sangra 2 de vida por rodada, por 3 rodadas.'},
+ pele_grossa:{t:'skill',sub:'barbaro',n:'Pele Grossa',ic:'◘',cost:1,rar:2,kind:'self',desc:'Até o fim da fase inimiga, cada golpe causa −1 de dano para cada 25% de vida que falta, até −3.'},
+ salto_selvagem:{t:'skill',sub:'barbaro',n:'Salto Selvagem',ic:'⤴',cost:2,rar:2,kind:'self',desc:'Salta para uma casa livre ao lado de um inimigo a até 3 casas, passando por cima de tudo, e causa 1,5× ATQ.'},
+ decapitar:{t:'skill',sub:'barbaro',n:'Decapitar',ic:'☠',cost:2,rar:2,kind:'adj',desc:'2× ATQ num adjacente. 3× se o alvo estiver com metade da vida ou menos.'},
+ frenesi:{t:'skill',sub:'barbaro',n:'Frenesi',ic:'∞',cost:2,rar:3,kind:'self',desc:'Neste turno, cada abate devolve 1 ataque básico.'},
+ tudo_ou_nada:{t:'skill',sub:'barbaro',n:'Tudo ou Nada',ic:'✹',cost:3,rar:3,kind:'adj',desc:'3× ATQ num adjacente. 4× se o Bárbaro estiver com 30% da vida ou menos.'},
+ // ---- Templário ----
+ golpe_escudo:{t:'skill',sub:'templario',main:1,n:'Golpe de Escudo',ic:'★',cost:2,rar:0,kind:'adj',desc:'1× ATQ num inimigo adjacente e atordoa por 1 turno. Chefes e guardiões levam só o dano.'},
+ oracao:{t:'skill',sub:'templario',n:'Oração',ic:'✚',cost:2,rar:1,kind:'self',desc:'Recupera 40% da vida máxima.'},
+ golpe_circular:{t:'skill',sub:'templario',n:'Golpe Circular',ic:'◯',cost:2,rar:1,kind:'self',desc:'1× ATQ em todos os inimigos nas 8 casas em volta.'},
+ muralha:{t:'skill',sub:'templario',n:'Muralha',ic:'▩',cost:1,rar:1,kind:'self',desc:'+4 de armadura até o fim da fase inimiga, mas perde o movimento que resta no turno.'},
+ represalia:{t:'skill',sub:'templario',n:'Represália',ic:'⇄',cost:1,rar:1,kind:'self',desc:'Até o próximo turno, os contra-ataques dele causam dano inteiro, não metade.'},
+ punicao_divina:{t:'skill',sub:'templario',n:'Punição Divina',ic:'☩',cost:2,rar:1,kind:'adj',desc:'1,5× ATQ num adjacente e cura metade do dano causado.'},
+ escudo_fe:{t:'skill',sub:'templario',n:'Escudo da Fé',ic:'⛊',cost:2,rar:2,kind:'self',desc:'Ganha 10 pontos de escudo, que absorvem dano até acabar ou até o fim da sala.'},
+ onda_sagrada:{t:'skill',sub:'templario',n:'Onda Sagrada',ic:'≋',cost:2,rar:2,kind:'self',desc:'1,5× ATQ nas 3 casas em linha à frente e empurra cada alvo 1 casa.'},
+ fe_inabalavel:{t:'skill',sub:'templario',n:'Fé Inabalável',ic:'✠',cost:2,rar:2,kind:'self',desc:'A chance de aparar sobe para 60% até o fim da fase inimiga.'},
+ consagrar_chao:{t:'skill',sub:'templario',n:'Consagrar o Chão',ic:'✜',cost:2,rar:3,kind:'self',desc:'Por 3 rodadas, a casa dele e as 8 em volta ficam consagradas: inimigo que termina o turno nelas perde 3 de vida, e ele recupera 2 por rodada enquanto estiver ali.'},
+ martelo_justica:{t:'skill',sub:'templario',n:'Martelo da Justiça',ic:'⚖',cost:3,rar:3,kind:'self',desc:'1× ATQ em todos os inimigos adjacentes e atordoa por 1 turno. Chefes e guardiões levam só o dano.'},
+ // ---- Arqueiro, base ----
+ passo_rapido:{t:'skill',of:'archer',n:'Passo Rápido',ic:'»',cost:1,rar:1,kind:'self',desc:'+2 de movimento neste turno.'},
+ tiro_certeiro:{t:'skill',of:'archer',n:'Tiro Certeiro',ic:'◎',cost:2,rar:1,kind:'line',range:4,desc:'2× ATQ num alvo a até 4 casas em linha reta.'},
+ olho_aguia:{t:'skill',of:'archer',n:'Olho de Águia',ic:'◉',cost:1,rar:1,kind:'self',desc:'+2 de alcance nos ataques básicos por 3 rodadas.'},
+ flecha_perfurante:{t:'skill',of:'archer',n:'Flecha Perfurante',ic:'⇶',cost:2,rar:3,kind:'self',desc:'1× ATQ em todos os inimigos numa linha reta de 5 casas.'},
+ // ---- Caçador ----
+ marcar_presa:{t:'skill',sub:'cacador',main:1,n:'Marcar a Presa',ic:'★',cost:1,rar:0,kind:'line',range:5,desc:'Marca um alvo a até 5 casas em linha reta por 3 rodadas: o lobo vai atrás dele, e os ataques contra o marcado causam +2 de dano.'},
+ atacar:{t:'skill',sub:'cacador',n:'Atacar!',ic:'❢',cost:1,rar:1,kind:'self',desc:'O lobo age agora, além do turno normal dele.'},
+ uivo:{t:'skill',sub:'cacador',n:'Uivo',ic:'♪',cost:1,rar:1,kind:'self',desc:'Os inimigos ao lado do lobo atacam com desvantagem por 1 turno.'},
+ trocar_lugar:{t:'skill',sub:'cacador',n:'Trocar de Lugar',ic:'⇆',cost:1,rar:1,kind:'self',desc:'O Caçador e o lobo trocam de lugar, sem teste de Esquiva.'},
+ cuidar_lobo:{t:'skill',sub:'cacador',n:'Cuidar do Lobo',ic:'❤',cost:1,rar:1,kind:'self',desc:'Encostado no lobo, cura 35% da vida dele. Com o lobo caído, ele volta ao lado do Caçador na rodada seguinte, com 35% da vida.'},
+ mordida_feroz:{t:'skill',sub:'cacador',n:'Mordida Feroz',ic:'▾',cost:2,rar:1,kind:'self',desc:'O lobo morde o inimigo ao lado dele com 3× o ATQ do lobo e o prende: o alvo não se move no próximo turno.'},
+ flecha_sangrenta:{t:'skill',sub:'cacador',n:'Flecha Sangrenta',ic:'➹',cost:2,rar:2,kind:'line',range:4,desc:'1,5× ATQ num alvo a até 4 casas em linha reta. O alvo sangra 2 por rodada, por 3 rodadas.'},
+ ataque_coordenado:{t:'skill',sub:'cacador',n:'Ataque Coordenado',ic:'⚑',cost:2,rar:2,kind:'line',range:4,desc:'O Caçador atira com 1,5× ATQ e, se o lobo estiver ao lado do alvo, o lobo morde em seguida.'},
+ tiro_incapacitante:{t:'skill',sub:'cacador',n:'Tiro Incapacitante',ic:'➴',cost:2,rar:2,kind:'line',range:4,desc:'1× ATQ num alvo a até 4 casas em linha reta e o deixa lento, com metade do movimento, por 2 turnos.'},
+ fera_alfa:{t:'skill',sub:'cacador',n:'Fera Alfa',ic:'♛',cost:3,rar:3,kind:'self',desc:'Até o fim da sala, o lobo ganha +3 de ATQ e +1 ataque por turno.'},
+ tiro_mortal:{t:'skill',sub:'cacador',n:'Tiro Mortal',ic:'⌖',cost:3,rar:3,kind:'line',range:5,desc:'3× ATQ num alvo a até 5 casas em linha reta. 4× se o alvo estiver marcado.'},
+ // ---- Patrulheiro ----
+ armadilha_caca:{t:'skill',sub:'patrulheiro',main:1,n:'Armadilha de Caça',ic:'★',cost:1,rar:0,kind:'self',desc:'Arma uma armadilha na casa à frente. O inimigo que pisar leva 1× ATQ e fica lento por 2 turnos.'},
+ armadilha_fumaca:{t:'skill',sub:'patrulheiro',n:'Armadilha de Fumaça',ic:'☁',cost:1,rar:1,kind:'self',desc:'Arma uma armadilha na casa à frente. Quem pisar e os inimigos ao lado ficam cegos por 2 turnos.'},
+ armadilha_espinhos:{t:'skill',sub:'patrulheiro',n:'Armadilha de Espinhos',ic:'▲',cost:2,rar:1,kind:'self',desc:'Arma uma armadilha na casa à frente. Quem pisar leva 2× ATQ e sangra 2 por rodada, por 3 rodadas.'},
+ flecha_impacto:{t:'skill',sub:'patrulheiro',n:'Flecha de Impacto',ic:'➵',cost:1,rar:1,kind:'line',range:4,desc:'1× ATQ num alvo a até 4 casas em linha reta e o empurra 2 casas. Empurrado para cima de uma armadilha, ele a dispara.'},
+ chuva_flechas:{t:'skill',sub:'patrulheiro',n:'Chuva de Flechas',ic:'⁂',cost:2,rar:1,kind:'line',range:4,desc:'1× ATQ no alvo e em todos os inimigos nas 8 casas em volta dele.'},
+ tiro_leque:{t:'skill',sub:'patrulheiro',n:'Tiro em Leque',ic:'⋔',cost:2,rar:1,kind:'self',desc:'1× ATQ nos 3 inimigos mais próximos dentro do alcance.'},
+ rede:{t:'skill',sub:'patrulheiro',n:'Rede',ic:'▦',cost:1,rar:2,kind:'self',desc:'Arma uma rede na casa à frente. Quem pisar fica preso e não se move por 2 turnos.'},
+ flecha_explosiva:{t:'skill',sub:'patrulheiro',n:'Flecha Explosiva',ic:'✸',cost:2,rar:2,kind:'line',range:4,desc:'1,5× ATQ no alvo e 1× ATQ nos inimigos ao lado dele.'},
+ bomba_fumaca:{t:'skill',sub:'patrulheiro',n:'Bomba de Fumaça',ic:'●',cost:2,rar:2,kind:'self',desc:'Os inimigos a até 2 casas ficam cegos por 1 turno, e ele anda sem teste de Esquiva neste turno.'},
+ campo_minado:{t:'skill',sub:'patrulheiro',n:'Campo Minado',ic:'⁙',cost:3,rar:3,kind:'self',desc:'Arma 3 Armadilhas de Caça de uma vez, nas casas livres entre ele e os inimigos mais próximos.'},
+ tempestade_flechas:{t:'skill',sub:'patrulheiro',n:'Tempestade de Flechas',ic:'⛆',cost:3,rar:3,kind:'self',desc:'1× ATQ em todos os inimigos da sala. 2× nos que tiverem estado negativo.'},
+ // ---- Mago, base ----
+ escudo_arcano:{t:'skill',of:'mage',n:'Escudo Arcano',ic:'◈',cost:1,rar:1,kind:'self',desc:'Ganha 6 pontos de escudo até o fim da fase inimiga.'},
+ piscar:{t:'skill',of:'mage',n:'Piscar',ic:'✧',cost:1,rar:1,kind:'self',desc:'Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva.'},
+ meditar:{t:'skill',of:'mage',n:'Meditar',ic:'☯',cost:0,rar:1,kind:'self',desc:'Recupera 2 MP e perde o ataque básico deste turno.'},
+ explosao_arcana:{t:'skill',of:'mage',n:'Explosão Arcana',ic:'✺',cost:3,rar:3,kind:'self',desc:'1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa.'},
+ // ---- Mago de Fogo ----
+ bola_fogo:{t:'skill',sub:'fogo',main:1,n:'Bola de Fogo',ic:'★',cost:2,rar:0,kind:'line',range:4,desc:'1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.'},
+ faisca:{t:'skill',sub:'fogo',n:'Faísca',ic:'✶',cost:1,rar:1,kind:'line',range:3,desc:'1× ATQ num alvo a até 3 casas em linha reta e o deixa queimando por 2 rodadas.'},
+ rastro_chamas:{t:'skill',sub:'fogo',n:'Rastro de Chamas',ic:'♨',cost:1,rar:1,kind:'self',desc:'As casas por onde ele andar neste turno ficam em chamas por 2 rodadas.'},
+ aticar:{t:'skill',sub:'fogo',n:'Atiçar',ic:'≈',cost:1,rar:1,kind:'self',desc:'Todos os inimigos queimando levam o dano da queimadura agora, além do normal.'},
+ explosao_chamas:{t:'skill',sub:'fogo',n:'Explosão de Chamas',ic:'❋',cost:2,rar:1,kind:'line',range:4,desc:'1× ATQ no alvo e nos inimigos ao lado dele. Todos ficam queimando por 2 rodadas.'},
+ propagar:{t:'skill',sub:'fogo',n:'Propagar',ic:'⁜',cost:1,rar:2,kind:'self',desc:'A queimadura de um inimigo passa para todos os inimigos ao lado dele.'},
+ parede_fogo:{t:'skill',sub:'fogo',n:'Parede de Fogo',ic:'▥',cost:2,rar:2,kind:'self',desc:'As 3 casas atravessadas à frente dele ficam em chamas por 3 rodadas.'},
+ chama_viva:{t:'skill',sub:'fogo',n:'Chama Viva',ic:'♆',cost:2,rar:2,kind:'line',range:4,desc:'A queimadura do alvo passa a 4 por rodada e a duração se renova.'},
+ manto_chamas:{t:'skill',sub:'fogo',n:'Manto de Chamas',ic:'❂',cost:2,rar:2,kind:'self',desc:'Até o fim da fase inimiga, quem o atacar corpo a corpo leva 2 de dano e fica queimando.'},
+ detonar:{t:'skill',sub:'fogo',n:'Detonar',ic:'✷',cost:2,rar:3,kind:'self',desc:'Cada inimigo queimando leva 2× ATQ, e a queimadura dele acaba.'},
+ meteoro:{t:'skill',sub:'fogo',n:'Meteoro',ic:'☼',cost:3,rar:3,kind:'line',range:4,desc:'2,5× ATQ no alvo e 1,5× nos inimigos ao lado. As 9 casas ficam em chamas por 2 rodadas.'},
+ // ---- Mago de Gelo ----
+ lanca_gelo:{t:'skill',sub:'gelo',main:1,n:'Lança de Gelo',ic:'★',cost:2,rar:0,kind:'line',range:4,desc:'1,5× ATQ num alvo a até 4 casas em linha reta e o deixa lento, com metade do movimento, por 2 turnos.'},
+ estilhaco_gelo:{t:'skill',sub:'gelo',n:'Estilhaço de Gelo',ic:'❖',cost:1,rar:1,kind:'line',range:4,desc:'1× ATQ num alvo a até 4 casas em linha reta. 2× se o alvo estiver lento.'},
+ toque_gelido:{t:'skill',sub:'gelo',n:'Toque Gélido',ic:'❅',cost:1,rar:1,kind:'self',desc:'O próximo ataque básico do turno deixa o alvo lento por 2 turnos.'},
+ armadura_gelo:{t:'skill',sub:'gelo',n:'Armadura de Gelo',ic:'⬡',cost:1,rar:1,kind:'self',desc:'+3 de armadura até o fim da fase inimiga. Quem o atacar corpo a corpo fica lento.'},
+ frio_profundo:{t:'skill',sub:'gelo',n:'Frio Profundo',ic:'❆',cost:1,rar:1,kind:'self',desc:'Dobra a duração do lento de um inimigo, e ele perde 1 de ATQ enquanto estiver lento.'},
+ prisao_gelo:{t:'skill',sub:'gelo',n:'Prisão de Gelo',ic:'▣',cost:2,rar:1,kind:'line',range:4,desc:'Congela o alvo: ele não anda nem ataca por 1 turno. Chefes e guardiões ficam lentos.'},
+ lanca_glacial:{t:'skill',sub:'gelo',n:'Lança Glacial',ic:'➷',cost:3,rar:2,kind:'line',range:5,desc:'2,5× ATQ num alvo a até 5 casas em linha reta.'},
+ nevasca:{t:'skill',sub:'gelo',n:'Nevasca',ic:'❄',cost:2,rar:2,kind:'self',desc:'Todos os inimigos a até 3 casas ficam lentos por 2 turnos. Não causa dano.'},
+ estilhacar:{t:'skill',sub:'gelo',n:'Estilhaçar',ic:'✖',cost:2,rar:2,kind:'line',range:4,desc:'2× ATQ num alvo lento. Se ele morrer, os inimigos ao lado ficam lentos.'},
+ cristalizar:{t:'skill',sub:'gelo',n:'Cristalizar',ic:'◇',cost:2,rar:3,kind:'line',range:4,desc:'O alvo lento fica vulnerável: leva +50% de dano de tudo por 2 turnos.'},
+ zero_absoluto:{t:'skill',sub:'gelo',n:'Zero Absoluto',ic:'✳',cost:4,rar:3,kind:'line',range:5,desc:'3× ATQ num alvo a até 5 casas em linha reta. 4,5× se ele estiver lento.'},
+ // ---- Equipamentos: inicial ----
+ chapeu:{t:'equip',tier:'inicial',n:'Chapéu Furado',ic:'♛',rar:1,mods:{hp:6,atk:-1},pro:'+6 de vida máxima',con:'−1 ATQ'},
+ bussola:{t:'equip',tier:'inicial',n:'Bússola Torta',ic:'✧',rar:1,mods:{mov:1,hpPct:-20},pro:'+1 movimento',con:'−20% da vida máxima'},
+ luneta:{t:'equip',tier:'inicial',n:'Luneta Partida',ic:'◎',rar:1,mods:{range:1,atk:-1},pro:'+1 alcance',con:'−1 ATQ'},
+ faca:{t:'equip',tier:'inicial',n:'Faca Enferrujada',ic:'†',rar:1,mods:{atk:1,hpPct:-15},pro:'+1 ATQ',con:'−15% da vida máxima'},
+ casco:{t:'equip',tier:'inicial',n:'Casco de Tartaruga',ic:'◓',rar:1,mods:{red:2,mov:-1},pro:'+2 de redução de dano',con:'−1 movimento (mín. 1)'},
+ cantil:{t:'equip',tier:'inicial',n:'Cantil Furado',ic:'◒',rar:1,mods:{maxMp:1,hpPct:-15},pro:'+1 MP máx.',con:'−15% da vida máxima'},
+ tapa_olho:{t:'equip',tier:'inicial',n:'Tapa-Olho',ic:'◐',rar:1,mods:{atk:2,oneDie:1},pro:'+2 ATQ',con:'Ataca com um dado só, sem a vantagem'},
+ moeda:{t:'equip',tier:'inicial',n:'Moeda Amaldiçoada',ic:'¤',rar:1,mods:{goldPct:50,enemyDie:1},pro:'+50% de dobrões das salas',con:'Inimigos somam +1 ao dado de ataque'},
+ sanguessuga:{t:'equip',tier:'inicial',n:'Sanguessuga',ic:'∽',rar:1,mods:{healKill:1,atk:-1},pro:'Cura 1 de vida ao abater',con:'−1 ATQ'},
+ bota:{t:'equip',tier:'inicial',n:'Bota Encharcada',ic:'⌐',rar:1,mods:{hp:5,maxMp:-1},pro:'+5 de vida máxima',con:'−1 MP máx.'},
+ // ---- Equipamentos: intermediário ----
+ ancora:{t:'equip',tier:'intermediario',n:'Âncora de Ferro',ic:'⚓',rar:2,mods:{red:3,mov:-1},pro:'+3 de redução de dano',con:'−1 movimento (mín. 1)'},
+ rum:{t:'equip',tier:'intermediario',n:'Barril de Rum',ic:'◍',rar:2,mods:{atk:2,enemyDie:2},pro:'+2 ATQ',con:'Inimigos somam +2 ao dado de ataque'},
+ coracao:{t:'equip',tier:'intermediario',n:'Coração de Corsário',ic:'♥',rar:2,mods:{healKill:2,mov:-1},pro:'Cura 2 de vida ao abater',con:'−1 movimento (mín. 1)'},
+ gancho:{t:'equip',tier:'intermediario',n:'Gancho de Abordagem',ic:'⚳',rar:2,mods:{mov:1,atk:1,hpPct:-25},pro:'+1 movimento e +1 ATQ',con:'−25% da vida máxima'},
+ luneta_latao:{t:'equip',tier:'intermediario',n:'Luneta de Latão',ic:'◉',rar:2,mods:{range:1,hpPct:-15},pro:'+1 alcance',con:'−15% da vida máxima'},
+ garrafa:{t:'equip',tier:'intermediario',n:'Garrafa de Tempestade',ic:'⚗',rar:2,mods:{maxMp:2,hpPct:-25},pro:'+2 MP máx.',con:'−25% da vida máxima'},
+ casaco:{t:'equip',tier:'intermediario',n:'Casaco de Contramestre',ic:'▤',rar:2,mods:{hp:10,atk:-1},pro:'+10 de vida máxima',con:'−1 ATQ'},
+ dado_viciado:{t:'equip',tier:'intermediario',n:'Dado Viciado',ic:'⚄',rar:2,mods:{heroDie:1,hpPct:-20},pro:'O herói soma +1 ao dado de ataque',con:'−20% da vida máxima'},
+ bandeira:{t:'equip',tier:'intermediario',n:'Bandeira Negra',ic:'⚑',rar:2,mods:{atk:3,takeMore:2},pro:'+3 ATQ',con:'Sofre +2 de dano por golpe'},
+ // ---- Equipamentos: forte ----
+ sabre:{t:'equip',tier:'forte',n:'Sabre do Imediato',ic:'⚔',rar:3,mods:{atk:3,hpPct:-20},pro:'+3 ATQ',con:'−20% da vida máxima'},
+ couraca:{t:'equip',tier:'forte',n:'Couraça de Craca',ic:'▩',rar:3,mods:{red:4,mov:-1,atk:-1},pro:'+4 de redução de dano',con:'−1 movimento (mín. 1) e −1 ATQ'},
+ botas_vento:{t:'equip',tier:'forte',n:'Botas de Vento',ic:'»',rar:3,mods:{mov:2,hpPct:-30},pro:'+2 movimento',con:'−30% da vida máxima'},
+ perola:{t:'equip',tier:'forte',n:'Pérola Negra',ic:'●',rar:3,mods:{maxMp:3,hpPct:-25},pro:'+3 MP máx.',con:'−25% da vida máxima'},
+ olho_vigia:{t:'equip',tier:'forte',n:'Olho do Vigia',ic:'◈',rar:3,mods:{range:2,mov:-1},pro:'+2 alcance',con:'−1 movimento (mín. 1)'},
+ calice:{t:'equip',tier:'forte',n:'Cálice de Sangue',ic:'♆',rar:3,mods:{healKill:4,potHalf:1},pro:'Cura 4 de vida ao abater',con:'Poções de vida curam metade'},
+ polvora:{t:'equip',tier:'forte',n:'Pólvora Seca',ic:'✸',rar:3,mods:{dmgMult:1.5,selfDmg:2},pro:'Dano ×1,5',con:'Perde 2 de vida a cada ataque básico'},
+ // ---- Equipamentos: épico ----
+ pirata:{t:'equip',tier:'epico',n:'Carta do Pirata',ic:'☠',rar:4,mods:{dmgMult:2,movPct:-50},pro:'Dano ×2',con:'−50% do movimento (mín. 1)'},
+ kraken:{t:'equip',tier:'epico',n:'Coração do Leviatã',ic:'❂',rar:4,mods:{hp:20,red:2,atk:-2},pro:'+20 de vida máxima e +2 de redução de dano',con:'−2 ATQ'},
+ bussola_vesbend:{t:'equip',tier:'epico',n:'Bússola do Vesbend',ic:'✪',rar:4,mods:{mov:2,attacks:1,hpPct:-35},pro:'+2 movimento e +1 ataque básico por turno',con:'−35% da vida máxima'},
+ coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{maxMp:4,manaRoom:1,takeMore:3},pro:'+4 MP máx. e +1 MP por sala limpa',con:'Sofre +3 de dano por golpe'}
 };
 for(const id of CLASS_IDS){const c=CLASSES[id];CARDS['skill_'+id]={t:'skill',cls:id,n:c.skill,ic:'★',cost:c.skillCost,rar:0,desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)}} // carta de classe: sempre na mão
+// A carta serve para este herói? Equipamento serve para todos; carta de ação, só para a classe ou a subclasse dona.
+export const cardFits=(id,h)=>{const c=CARDS[id];return !!c&&(c.t=='equip'||(c.cls?c.cls==h.classId:c.of?c.of==h.classId:!!h.sub&&c.sub==h.sub))};
+// Cartas de ação que este herói pode achar no chão: as base da classe e, com a subclasse, as dela (menos a principal).
+export const skillPool=h=>Object.keys(CARDS).filter(id=>{const c=CARDS[id];return c.t=='skill'&&!c.cls&&!c.main&&(c.of==h.classId||(!!h.sub&&c.sub==h.sub))});
+// Cartas de equipamento de uma faixa.
+export const equipsOf=tier=>Object.keys(CARDS).filter(id=>CARDS[id].t=='equip'&&CARDS[id].tier==tier);

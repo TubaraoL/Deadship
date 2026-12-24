@@ -37,7 +37,16 @@ import './screens/hud.js';
 import './screens/cutscene.js';
 import './screens/seal.js';
 import './screens/finale.js';
+import './screens/subclass.js';
+import './data/subclasses.js';
 import './fenix.js';
+import './status.js';
+import './effects.js';
+import './pet.js';
+import './cards/kit.js';
+import './cards/warrior.js';
+import './cards/archer.js';
+import './cards/mage.js';
 import './data/cutscenes.js';
 import './data/scene-list.js';
 import './story/difficulty.js';
@@ -50,13 +59,14 @@ import { R } from './screens/hud.js';
 import { exitToTitle, menu } from './screens/menu.js';
 import { closeRanking, openRanking } from './screens/ranking.js';
 import { buy, eq, eqp, sell, sellList, shop, unq } from './screens/shop.js';
+import { confirmSub, pickSub } from './screens/subclass.js';
 import { shiftClass, showTitle } from './screens/title.js';
 import { G } from './state.js';
 import { retryArc } from './story/run.js';
 
 // As janelas do jogo são montadas como texto HTML e seus botões usam onclick="...".
 // Dentro de módulos nada é global, então estas funções (e o estado G) precisam ser expostas em window.
-Object.assign(window, { R, applyUpgrade, buy, closeRanking, eq, eqp, exitToTitle, loop, menu, openRanking, retryArc, sell, sellList, shiftClass, shop, showTitle, unq });
+Object.assign(window, { R, applyUpgrade, buy, closeRanking, confirmSub, eq, eqp, exitToTitle, loop, menu, openRanking, pickSub, retryArc, sell, sellList, shiftClass, shop, showTitle, unq });
 Object.defineProperty(window, 'G', { get: () => G, configurable: true });
 
 showTitle();

@@ -163,14 +163,35 @@ function montaItens() {
 }
 
 function montaCartas() {
+  const FAIXA = { inicial: 'inicial', intermediario: 'intermediário', forte: 'forte', epico: 'épico' };
   const ficha = ([id, c]) => el('article', { class: 'ficha' },
     el('div', { class: 'topo' }, el('span', { class: 'mono', text: c.ic, style: 'font-size:26px;color:var(--ac)' }),
       el('div', {}, el('div', { class: 'nome', text: c.n }), el('small', { class: 'mono', text: id }))),
-    el('span', { class: 'selo f' + (c.rar || 1), text: RARIDADE[c.rar] + (c.cost != null ? ` · ${c.cost} MP` : '') + (c.cls ? ` · ${J.CLASSES[c.cls].n}` : '') }),
-    c.t === 'equip' ? el('p', {}, el('b', { text: 'Pró: ' }), c.pro, el('br'), el('b', { text: 'Contra: ' }), c.con) : el('p', { text: c.desc }));
-  const todas = Object.entries(J.CARDS);
-  $('#cartasHabilidade').replaceChildren(...todas.filter(([, c]) => c.t === 'skill' && !c.cls).map(ficha));
-  $('#cartasEquip').replaceChildren(...todas.filter(([, c]) => c.t === 'equip').map(ficha));
+    c.t === 'equip' ? el('span', { class: 'selo faixa-' + c.tier, text: FAIXA[c.tier] })
+      : el('span', { class: 'selo f' + (c.rar || 1), text: (c.main ? 'principal' : RARIDADE[c.rar]) + (c.cost != null ? ` · ${c.cost} MP` : '') + (c.cls ? ` · ${J.CLASSES[c.cls].n}` : '') }),
+    c.t === 'equip' ? el('p', {}, el('b', { text: 'Bônus: ' }), c.pro, el('br'), el('b', { text: 'Penitência: ' }), c.con) : el('p', { text: c.desc }));
+  // Um título que ocupa a largura toda da grade, com uma linha de explicação opcional.
+  const titulo = (texto, nota) => el('div', { style: 'grid-column:1/-1;margin-top:10px' }, el('h4', { text: texto, style: 'margin:0 0 2px;color:var(--ac)' }), nota ? el('small', { class: 'mu', text: nota }) : '');
+  const todas = Object.entries(J.CARDS), blocos = [];
+  // Habilidades: por classe aberta, as cartas base (a principal é a carta de classe) e depois cada subclasse.
+  for (const cls of J.OPEN_CLASSES) {
+    const C = J.CLASSES[cls];
+    blocos.push(titulo(`${C.n} · base`, `Principal: ${C.skill} (${C.skillCost} MP), sempre na mão. As outras são achadas no chão.`));
+    blocos.push(...todas.filter(([, c]) => c.of === cls).map(ficha));
+    for (const [sid, sub] of Object.entries(J.SUBS).filter(([, x]) => x.cls === cls)) {
+      blocos.push(titulo(`${C.n} · ${sub.n}`, `${sub.style} Passiva, ${sub.passive.n}: ${sub.passive.desc}`));
+      const dela = todas.filter(([, c]) => c.sub === sid);
+      blocos.push(...dela.filter(([, c]) => c.main).map(ficha), ...dela.filter(([, c]) => !c.main).sort((a, b) => a[1].rar - b[1].rar).map(ficha));
+    }
+  }
+  $('#cartasHabilidade').replaceChildren(...blocos);
+  // Equipamentos: por faixa.
+  const eq = [];
+  for (const [faixa, nome] of Object.entries(FAIXA)) {
+    const dela = todas.filter(([, c]) => c.t === 'equip' && c.tier === faixa);
+    eq.push(titulo(`Faixa ${nome} (${dela.length})`), ...dela.map(ficha));
+  }
+  $('#cartasEquip').replaceChildren(...eq);
   $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
 }
 
@@ -287,6 +308,22 @@ const TELAS = [
   ['Arcade · a ilha', 'chefe-andar-28', 'Andar 28 · a Fênix + 1', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'chefe-andar-40', 'Andar 40 · as quatro', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'ciclo-fenix', 'Andar concluído · a Fênix', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
+  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'mao-sub', 'Mão · quarto espaço com cadeado', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'subclasse', 'Escolha da subclasse', 'screens/subclass.js', 'openSubChoice'],
+  ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
+  ['Subclasses (Fase 6.5)', 'mao-sub-aberta', 'Mão · com a subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'baralho-sub', 'Baralho · com a subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'estados', 'Tabuleiro · lobo, armadilhas, chão marcado e estados', 'render.js', 'drawGroundMarks, stateRow e stateOverlay'],
+  ['Subclasses (Fase 6.5)', 'luta-sub', 'Luta · com a subclasse e as cartas dela', 'cards/*.js e pet.js', 'FX e petEnter'],
+  ['Subclasses (Fase 6.5)', 'baralho-cheio', 'Baralho · todas as cartas da subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Subclasses (Fase 6.5)', 'efeitos-ativos', 'Luta · etiquetas dos efeitos ativos', 'effects.js e screens/hud.js', 'heroEffects e R'],
+  ['Subclasses (Fase 6.5)', 'previa-area', 'Luta · prévia de carta em área (Guerreiro)', 'cards/warrior.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'previa-area-arqueiro', 'Luta · prévia de carta em área (Arqueiro)', 'cards/archer.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'previa-area-mago', 'Luta · prévia de carta em área (Mago)', 'cards/mage.js e skills.js', 'AREA e previewCells'],
+  ['Subclasses (Fase 6.5)', 'baralho-epico', 'Baralho · equipamentos épico e forte', 'screens/deck.js e cards.js', 'renderDeck e equipCard'],
+  ['Subclasses (Fase 6.5)', 'menu-status-sub', 'Menu · status com a subclasse', 'screens/menu.js', 'menu'],
   ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
