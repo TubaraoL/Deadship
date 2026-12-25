@@ -255,6 +255,7 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 ## Resolução e apresentação
 
 - Durante a rolagem e a animação, o jogo não aceita comandos.
+- Ataque ou carta a distância dispara um projétil próprio, e o dano só acontece quando ele chega.
 - Um dado em pixel art rola no canto de cima do tabuleiro a cada rolagem, só como sinal: ele não mostra o resultado.
 - Os valores sobem sobre cada combatente: os dados rolados em quadradinhos, com o usado em destaque, e o dano embaixo.
 - O 1 que custou caro aparece em vermelho e o crítico, em dourado.

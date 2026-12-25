@@ -12,6 +12,7 @@ import { hazardHit } from './map.js';
 import { fl, fx } from './render.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
+import { launch } from './shots.js';
 import { G, L, atkNow, free } from './state.js';
 import { toward } from './util.js';
 
@@ -68,12 +69,18 @@ export function previewTarget(){const c=selCard();if(c.cls)return skillTarget();
 export function cardUsable(id){const c=CARDS[id];if(!c||G.used[id]||G.h.mp<cardCost(id)||(!c.cls&&!CARD_FX[id]))return false;
  if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!((e.boss||e.mini)&&CONFIG_CLASSES.bard.bossImmune)&&!e.under&&!(e.noStun>0))}
  if(c.kind=='adj'&&!adjTarget())return false;if(lineOf(c)&&!rangedTarget(lineOf(c)))return false;return CAN[id]?!!CAN[id]():true}
+// Cartas com projétil: ele voa primeiro, e a carta só acontece quando chega. O caminho padrão vai do herói ao alvo da prévia; as que
+// disparam várias flechas ou atravessam a linha dizem o delas em FLIGHT (cards/archer.js). Devolve a duração, ou 0 se não há disparo.
+function cardFlight(idx,id,cd){const shot=cd.shot||(cd.cls&&CLASSES[cd.cls].shot);if(!shot)return 0;G.cardSel=idx;const to=ArcherCards.FLIGHT[id]?null:previewTarget();G.cardSel=null;
+ const list=ArcherCards.FLIGHT[id]?ArcherCards.FLIGHT[id]():to?[{to}]:null;return list&&list.length?launch(shot,G.h,list):0}
 function useCard(idx){const id=G.hand.skills[idx];G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id);
  if(G.used[id]){L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
  if(G.h.mp<cost){L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}
  if(!cd.cls&&!CARD_FX[id]){L(`${cd.n}: esta carta ainda não tem efeito nesta versão.`);return R()}
  if(!cd.cls&&CAN[id]&&!CAN[id]()){L(`${cd.n}: não pode ser usada agora.`);fl(G.h,'AGORA NÃO','#ff9a9a');return R()}
- const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id](cd);if(ok){G.used[id]=1;if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
+ const fly=cardFlight(idx,id,cd);if(!fly)return resolve(id,cd);
+ const g=G;G.turn='r';R();setTimeout(()=>{if(G!==g||G.over||G.turn!='r')return;G.turn='p';G.byShot=true;resolve(id,cd);G.byShot=false},fly)} // enquanto o projétil voa, o jogo não aceita comandos
+function resolve(id,cd){const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id](cd);if(ok){G.used[id]=1;if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
 function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();G.cardSel=idx;G.skillPreview=true;const c=CARDS[id];L(`${c.n}: custo ${cardCost(id)} MP · uma vez por turno (não encerra o turno) · toque de novo para usar.`);R()}
 export function skill(){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
  const idx=G.cardSel==null?nextCard():G.cardSel;if(!G.hand.skills[idx])return R();

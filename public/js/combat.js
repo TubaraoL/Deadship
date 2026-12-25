@@ -22,6 +22,7 @@ import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
+import { fly, hitAt, shotOf } from './shots.js';
 import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
 import { covers, man, mid, now, rnd, sizeOf, sleep, toward } from './util.js';
 
@@ -62,20 +63,22 @@ function hurtHero(v,hit=true){const h=G.h;if(hit){v+=pb('takeMore')+cmv('takeMor
 // Um ataque básico: o duelo. O atacante rola com vantagem (dois dados, vale o maior; 1 no dado principal é erro) e o defensor rola a defesa.
 // Variações: provocado pelo Guerreiro, o inimigo rola com desvantagem; contra-ataque usa um dado só e causa metade do dano;
 // quem luta à distância e ataca um alvo encostado rola um dado só, com −1. `o.bonus` soma ao ATQ.
-// Não decide contra-ataque nem derrota: quem chama cuida disso. Devolve o dano causado.
+// Não decide contra-ataque nem derrota: quem chama cuida disso, e também do voo do projétil, com strikeFrom. Devolve o dano causado.
+// Espera o projétil de quem ataca de longe chegar ao alvo. Devolve false se a viagem mudou no caminho. Encostado, é na hora.
+async function strikeFrom(a,d){if(!isRanged(a)||man(a,d)==1)return true;R();return fly(a,d)}
 function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=isRanged(a)&&man(a,d)==1;
  const mode=!hero&&(G.prov||a.blind>0||a.cow>0)?'dis':o.counter||close||(hero&&cmv('oneDie'))?'one':'adv',mod=(close?C.rangedMeleeMod:0)+(hero?cmv('heroDie'):cmv('enemyDie'));
  const first=hero&&!o.counter,pierce=first&&!!G.tb.pierce; // Rompante: o próximo ataque básico ignora o dado de defesa
  const base=(hero?atkNow()+bonusVs(d,false):a.atk-(a.slow&&a.frost?1:0))+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=rollAttack(dieOf(a),mode,rnd,mod),def=pierce?{die:dieOf(d),v:0,none:false}:rollDefense(dieOf(d),rnd);
  let v=basicDamage(base,atk,def,armor,C,d);const full=hero&&o.counter&&fullCounter();if(o.counter&&!full)v=counterDamage(v,C); // Guerreiro cercado ou Represália: contra-ataque com dano inteiro
  showRoll(a,atk);showDefense(d,def);
- if(isRanged(a)&&!close){if(hero)fx({k:'proj',x0:a.x,y0:a.y,x1:mid(d,'x'),y1:mid(d,'y'),d:300});else fx({k:'boom',x:d.x,y:d.y,d:380})}else lunge(a,d);
+ const far=isRanged(a)&&!close;if(!far)lunge(a,d);else if(!atk.miss)hitAt(shotOf(a),d); // de longe, o projétil já voou (fly): aqui é a chegada
  const who=`${a.n} → ${d.n}${o.counter?' (contra-ataque)':''}`,dice=`dado${atk.rolls.length>1?'s':''} ${atk.rolls.join(' e ')}${mode=='dis'?' (desvantagem)':''}${atk.mod?` (${atk.mod>0?'+':''}${atk.mod})`:''}`;
  if(atk.miss){fl(a,'ERROU','#c8d0d8',260);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);return 0}
  if(!hero&&v>0&&rnd(100)<parryChance()){fl(h,'APAROU','#ffe9a0',260);fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);return 0} // passiva do Templário
  const sum=`${base}+${atk.used}${def.none?`+${C.noDefBonus}`:`−${def.v}`}${armor?`−${armor}`:''}`,extra=`${atk.crit?' · CRÍTICO, dano em dobro':''}${o.counter?full?' · dano inteiro no contra-ataque':' · metade no contra-ataque':''}`;
  let absorbed=0;
- if(hero){v=hurtFoe(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260});fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}}
+ if(hero){v=hurtFoe(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){if(!far)fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260});fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}}
  else{const r=hurtHero(v);v=r.v;absorbed=r.absorbed}
  if(atk.crit)fl(d,'CRÍTICO','#f2d230',260);if(def.none)fl(d,'SEM DEFESA','#ff9a4a',260);
  L(`${who}: ${dice} · defesa ${def.v}${def.none?' (sem defesa)':''} · ${sum}${extra} = ${v} de dano${absorbed?` (${absorbed} absorvido pelo escudo)`:''}.`);
@@ -90,9 +93,9 @@ const foeCanCounter=e=>G.es.includes(e)&&!(e.stun>0)&&!(G.stealth>0)&&man(e,G.h)
 const heroCanCounter=e=>G.h.hp>0&&G.es.includes(e)&&rangedTargets(heroRange()).some(t=>t.e===e);
 // Ataque básico do herói e o contra-ataque do alvo. Gasta um ataque do turno; não gasta movimento nem a carta de ação.
 async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;breakStealth();G.hit=1;G.attacksLeft--;G.face=toward(h,e);
- const quiet=!!G.tb.pierce;duel(h,e);
+ const quiet=!!G.tb.pierce;if(!await strikeFrom(h,e))return;duel(h,e);
  if(cmv('selfDmg')&&h.hp>1){const d=Math.min(h.hp-1,cmv('selfDmg'));h.hp-=d;fl(h,'-'+d,'#ff9a4a');L(`O coice da pólvora custa ${d} de vida.`)}
- if(!quiet&&foeCanCounter(e)){R();await sleep(COUNTER_MS);if(G!==g||G.over)return;duel(e,h,{counter:true});
+ if(!quiet&&foeCanCounter(e)){R();await sleep(COUNTER_MS);if(G!==g||G.over||!await strikeFrom(e,h))return;duel(e,h,{counter:true});
   if(h.hp<=0){R();await sleep(300);if(G===g&&!G.over)lose();return}}
  if(!G.es.length)return win();
  R();await sleep(RESOLVE_MS);if(G!==g||G.over||G.turn!='r')return;if(fenixGate())return;G.turn='p';R()}
@@ -100,7 +103,7 @@ async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;brea
 export async function enemyBasic(e,o={}){const g=G;duel(e,G.h,o);
  if(G.es.includes(e)&&man(e,G.h)==1){if(pb('thorn')){foeLoses(e,2,'Manto de Chamas');inflict(e,'burn',{turns:2})}if(pb('chill'))inflict(e,'slow',{turns:2})}
  R();if(G.h.hp<=0||!G.es.includes(e))return;
- if(heroCanCounter(e)){await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e))return;duel(G.h,e,{counter:true});R()}}
+ if(heroCanCounter(e)){await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e)||!await strikeFrom(G.h,e))return;duel(G.h,e,{counter:true});R()}}
 // Skill de inimigo com dano (o jato da Midna e os ataques em área): acerta sempre; o herói rola o dado para reduzir. Não provoca contra-ataque.
 export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),armor=heroArmor(),v0=skillDamage(base,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(G.h,def);const r=hurtHero(v0);
@@ -129,10 +132,10 @@ export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
 // Skill do herói com dano: acerta sempre; o alvo rola o dado e reduz metade do que tirar. Não provoca contra-ataque.
 function skillDmg(e,v,label,color){const def=rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=skillDamage(v,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(e,def);
- dmg=hurtFoe(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(dmg>0){fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
+ dmg=hurtFoe(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(dmg>0){if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
  L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v}${armor?` − ${armor}`:''} = ${dmg} de dano.`);if(e.hp<=0)die(e);return dmg}
 export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;
- if(ranged)fx({k:'proj',x0:G.h.x,y0:G.h.y,x1:mid(e,'x'),y1:mid(e,'y'),d:340});else lunge(G.h,e);
+ if(!ranged)lunge(G.h,e); // de longe, o projétil da carta já chegou (useCard, em skills.js)
  return skillDmg(e,v+bonusVs(e,true),label,ranged?'#5ad2ea':'#d897ff')}
 // Carta que acerta vários de uma vez: o mesmo dano de skill, sem o herói investir em cada alvo.
 export function areaHit(e,v,label){breakStealth();G.hit=1;return skillDmg(e,v+bonusVs(e,true),label,'#d897ff')}

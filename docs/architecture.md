@@ -77,6 +77,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
 | `screens/console.js`, `art/hud-atlas.js` | O console: monta o desenho num canvas a partir da folha `css/hud/console.png`, com os botões transparentes por cima, e cuida do X, do Y e do fantasminha. O atlas é gerado e diz onde está cada peça |
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
+| `art/projectiles.js`, `art/shot-draw.js`, `shots.js` | Projéteis: os desenhos e os tempos; o desenho do voo e do choque num canvas, sem estado (o ateliê usa o mesmo); e o disparo em jogo. O dano só acontece quando o projétil chega |
 | `mana.js` | Contas da mana, sem estado: máximo por nível, itens e cartas, e o enfraquecimento de Oração e Escudo da Fé. Quem aplica é `state.js` (`syncMana`, `turnMana`). O máximo é sempre recalculado, então partidas salvas antigas se acertam ao entrar na sala |
 | `util.js` | Utilidades sem estado |
 

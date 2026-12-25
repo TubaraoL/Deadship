@@ -23,6 +23,8 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 - cartas, consumíveis e relíquias;
 - mapas: a grade do navio, as cores do minimapa, os pisos e as regras de tamanho.
 
+**Projéteis:** o que cada ataque e cada carta dispara, com o voo, o rastro e o choque desenhados pelo código do jogo, nos pisos do navio e da ilha e em câmera lenta. Projétil em validação aparece no fim da lista.
+
 **Em validação:** desenhos novos que ainda não estão no jogo, com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados. Aprovado, o desenho vai para `public/js/art/sprites.js` e sai de `validacao.js`; foi o caminho dos minibosses Midna, Nayru e Luna, que hoje estão em "Inimigos". Sem nada à espera, a seção mostra só um aviso.
 
 **Cenas:** as cenas de introdução e de transição, tocadas a partir das mesmas folhas de quadros que o jogo usa (`public/cenas`), sem os atores. A lista fica em `tools/cenas/cenas.json` e é gerada, junto com as folhas, por `npm run cenas:jogo` (roteiro em `tools/cenas/cenas.mjs`, que usa a skill codixel). Para ver a cena completa, com o herói e o texto, use "Telas e menus", grupo "Cenas".

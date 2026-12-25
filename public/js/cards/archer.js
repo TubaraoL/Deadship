@@ -6,6 +6,7 @@ import { armTrap, inflict, trapSpot } from '../effects.js';
 import { H, W } from '../map.js';
 import { petAct, petAdjFoe, petAlpha, petBasic, petBite, petCallBack, petHeal, petNear, petTrade } from '../pet.js';
 import { fl, fx } from '../render.js';
+import { hitAt } from '../shots.js';
 import { G, L, foeAt, free, heroRange, petUp } from '../state.js';
 import { hindered } from '../status.js';
 import { man, toward } from '../util.js';
@@ -54,8 +55,7 @@ export const FX = {
   olho_aguia(c) { pay(c); G.eagle = CONFIG_STATES.eagleTurns; fl(G.h, `+${CONFIG_STATES.eagleRange} ALCANCE`, '#9cf'); L(`${c.n}: +${CONFIG_STATES.eagleRange} de alcance por ${G.eagle} rodadas.`); return true; },
   flecha_perfurante(c) {
     const t = pierceLine(5); if (!t) return none(c, 'nenhum inimigo em linha reta a até 5 casas.');
-    pay(c); G.face = t.dir; const h = G.h;
-    fx({ k: 'proj', x0: h.x, y0: h.y, x1: h.x + t.dir[0] * 5, y1: h.y + t.dir[1] * 5, d: 340 });
+    pay(c); G.face = t.dir;
     sweep(t.list, 1, c.n); return true;
   },
   // ---- Caçador ----
@@ -86,13 +86,13 @@ export const FX = {
   armadilha_espinhos: trapCard('espinhos', 'Quem pisar leva dano e sangra.'),
   rede: trapCard('rede', 'Quem pisar fica preso.'),
   flecha_impacto(c) { const e = shot(c); if (!e) return false; const [dx, dy] = toward(G.h, e); pay(c); strike(e, 1, c.n, true); push(e, dx, dy, 2); return true; },
-  chuva_flechas(c) { const e = shot(c); if (!e) return false; pay(c); const list = [e, ...around8(e)]; fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); sweep(list, 1, c.n); return true; },
+  chuva_flechas(c) { const e = shot(c); if (!e) return false; pay(c); const list = [e, ...around8(e)]; sweep(list, 1, c.n); return true; },
   tiro_leque(c) {
-    const h = G.h, list = fanFoes();
+    const list = fanFoes();
     if (!list.length) return none(c, 'nenhum inimigo dentro do alcance.');
-    pay(c); for (const e of list) fx({ k: 'proj', x0: h.x, y0: h.y, x1: e.x, y1: e.y, d: 320 }); sweep(list, 1, c.n); return true;
+    pay(c); sweep(list, 1, c.n); return true;
   },
-  flecha_explosiva(c) { const e = shot(c); if (!e) return false; pay(c); const near = beside(e); fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); strike(e, 1.5, c.n, true); sweep(near, 1, c.n); return true; },
+  flecha_explosiva(c) { const e = shot(c); if (!e) return false; pay(c); const near = beside(e); for (const o of near) hitAt('flechaExplosiva', o); strike(e, 1.5, c.n, true); sweep(near, 1, c.n); return true; },
   bomba_fumaca(c) { pay(c); fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 }); for (const e of within(G.h, 2)) inflict(e, 'blind', { turns: 1 }); G.dodged = true; G.tb.free = 1; L(`${c.n}: neste turno você anda sem teste de Esquiva.`); return true; },
   campo_minado(c) {
     const cells = mineCells(); if (!cells.length) return none(c, 'sem casa livre ao redor.');
@@ -101,6 +101,16 @@ export const FX = {
     L(`${c.n}: ${cells.length} armadilha${cells.length > 1 ? 's' : ''} de caça armada${cells.length > 1 ? 's' : ''} ao redor.`); return true;
   },
   tempestade_flechas(c) { const list = foes(); if (!list.length) return none(c, 'nenhum inimigo à vista.'); pay(c); fx({ k: 'screen', d: 260 }); for (const e of list) sweep([e], hindered(e) ? 2 : 1, c.n); return true; },
+};
+
+// Caminho dos projéteis das cartas que não vão do herói a um alvo só (formato de `launch`, em shots.js). null se não há alvo.
+const rain = (list, extra) => [...list.map((e, i) => ({ to: e, fall: true, delay: (i % 6) * 45 })), ...extra.map(([x, y], i) => ({ to: { x, y }, fall: true, hit: false, delay: 20 + (i * 53) % 230 }))];
+const empty = ([x, y]) => !foeAt(x, y);
+export const FLIGHT = {
+  flecha_perfurante: () => { const t = pierceLine(5); if (!t) return null; const [x, y] = pierceCells(t.dir[0], t.dir[1], 5).pop(); return [{ to: { x, y }, hit: false, also: t.list }]; },
+  tiro_leque: () => fanFoes().map((e) => ({ to: e })),
+  chuva_flechas: () => { const e = lineTarget(4); return e ? rain([e, ...around8(e)], cells8(e).filter(empty)) : null; },
+  tempestade_flechas: () => rain(foes(), cellsNear(G.h, 99).filter((c) => empty(c) && (c[0] * 5 + c[1] * 3) % 6 === 0)),
 };
 
 // Casas que a prévia acende antes de confirmar. Sem alvo, null: a prévia volta para a de `kind` (a linha de tiro ou a casa do herói).

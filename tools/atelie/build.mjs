@@ -6,16 +6,17 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../../', import.meta.url);
 // Módulos de onde as declarações saem. Os "import" e "export" são retirados: aqui tudo vira um arquivo só.
-const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/subclasses.js', 'data/cards.js', 'arcade-map.js', 'theme.js'];
+const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/projectiles.js', 'art/shot-draw.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/subclasses.js', 'data/cards.js', 'arcade-map.js', 'theme.js'];
 const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 
 // Declarações copiadas, na ordem em que aparecem no jogo.
 // modo ';' = vai até o ponto e vírgula que fecha a declaração; modo '}' = até fechar o bloco.
 const TRECHOS = [
-  ['const CONFIG_CLASSES=', ';'], ['const CONFIG_MAP=', ';'], ['const CONFIG_HAZARD=', ';'],
+  ['const CONFIG_CLASSES=', ';'], ['const CONFIG_MANA=', ';'], ['const CONFIG_MAP=', ';'], ['const CONFIG_HAZARD=', ';'],
   ['const CONFIG_LEVEL=', ';'], ['const CONFIG_DIFF=', ';'], ['const CONFIG_CARDS=', ';'], ['const CONFIG_FOES=', ';'], ['const CONFIG_STORY=', ';'], ['const CONFIG_MINI=', ';'], ['const CONFIG_ARCADE=', ';'], ['const CONFIG_LOOT=', ';'], ['const CONFIG_COMBAT=', ';'],
   ['const P=', ';'], ['const SP=', ';'], ['SP.redeU=', ';'], ['SP.pocaoVida=', ';'], ['SP.pocaoMana=', ';'], ['SP.diabrete=', ';'], ['SP.casca=', ';'], ['SP.salamandra=', ';'], ['SP.bolaFogo=', ';'], ['SP.mascate=', ';'], ['SP.fogueira=', ';'], ['SP.fogueiraU=', ';'], ['SP.arvore=', ';'], ['SP.arvoreF1=', ';'], ['SP.arvoreF1b=', ';'], ['SP.arvoreF2=', ';'], ['SP.arvoreF2b=', ';'], ['SP.arvoreF3=', ';'], ['SP.arvoreF3b=', ';'], ['SP.minsay=', ';'], ['SP.pena=', ';'], ['SP.retrato=', ';'], ['SP.fenix=', ';'], ['SP.midnaX=', ';'], ['SP.nayruX=', ';'], ['SP.lunaX=', ';'],
+  ['const SHOTS =', ';'], ['const flightMs =', ';'], ['const SHOT_CELL =', ';'], ['function shotFrames(', '}'], ['function shotDot(', '}'], ['function drawShot(', '}'], ['function drawHit(', '}'],
   ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'], ['const HERO_GEAR=', ';'], ['const ITEM_LOOK=', ';'],
   ['const shade=', ';'], ['let heroCache=', ';'], ['function heroSprite(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'], ['const MINI_IDS=', ';'],
@@ -78,7 +79,7 @@ const saida = `// GERADO por tools/atelie/build.mjs a partir dos módulos em pub
 // altere o jogo e rode "node tools/atelie/build.mjs" de novo.
 (function(){
 ${partes.join('\n')}
-window.JOGO={CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,CONFIG_STORY,CONFIG_MINI,CONFIG_ARCADE,CONFIG_LOOT,CONFIG_COMBAT,
+window.JOGO={SHOTS,flightMs,drawShot,drawHit,CONFIG_CLASSES,CONFIG_MAP,CONFIG_HAZARD,CONFIG_LEVEL,CONFIG_DIFF,CONFIG_CARDS,CONFIG_FOES,CONFIG_STORY,CONFIG_MINI,CONFIG_ARCADE,CONFIG_LOOT,CONFIG_COMBAT,
  P,SP,HERO_BODY,HERO_BOOTS,HERO_ARMOR,HERO_SHIELD,HERO_HELMET,HERO_AMULET,HERO_WEAPONS,HERO_GEAR,heroSprite,
  FOES,MINI_IDS,RELICS,SLN,MK,ITEMS,ITEM_ART,RUM,HP_POTION,MP_POTION,TPL,DIRS,SECN,RN,mix,SANE,CURSED,CLASSES,CLASS_IDS,OPEN_CLASSES,SUBS,CARDS,
  mapaDeExemplo(){const m=genArcadeMap(rnd,CONFIG_MAP);return{rooms:m.rooms,inicio:m.start}}};

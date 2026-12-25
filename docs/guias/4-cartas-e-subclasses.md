@@ -10,6 +10,7 @@ Leia antes `0-contexto-base.md` e, em `docs/regras-de-combate.md`, "Classes, sub
 | `of` ou `sub` | dona: classe base ou subclasse. `main:1` marca a principal da subclasse |
 | `cost`, `rar` | mana; raridade 1 comum, 2 incomum, 3 rara (pesos 60, 30, 10); principal usa 0 |
 | `kind` | `adj` alvo encostado; `line` + `range` alvo em linha reta; `self` o resto |
+| `shot` | projétil da carta (`art/projectiles.js`). Obrigatório em golpe a distância: a carta só faz efeito quando ele chega |
 | `n`, `ic`, `desc` | nome único entre cartas **e** itens, símbolo de um caractere, texto |
 
 **O orçamento.** A mana volta cheia a cada turno (3 no nível 1, 5 no 9, 7 no 16) e **cada carta da mão sai uma vez por turno**. Uma carta divide a mana do turno com as outras da mão. Pergunte sempre: e se ela for usada em todos os turnos da luta?

@@ -9,6 +9,7 @@ import { CONFIG_COMBAT, CONFIG_PET, CONFIG_STATES } from './config.js';
 import { basicDamage, counterDamage, rollAttack, rollDefense, skillDamage } from './dice.js';
 import { H, W, spikeAt } from './map.js';
 import { fd, fl, fx } from './render.js';
+import { fly, hitAt, shotOf } from './shots.js';
 import { R } from './screens/hud.js';
 import { G, L, cmv, free, objAt, petUp, reach } from './state.js';
 import { man, rnd, sleep, toward } from './util.js';
@@ -91,10 +92,10 @@ function bite(e, o = {}) {
 }
 // Ataque básico de um inimigo no lobo, e o contra-ataque do lobo.
 export async function foeHitsPet(e, o = {}) {
-  const w = petUp(); if (!w) return;
+  const w = petUp(), far = !!w && e.rng > 1 && man(e, w) > 1; if (!w || (far && (!(await fly(e, w)) || !petUp()))) return;
   const mode = G.prov || e.blind > 0 || e.cow > 0 ? 'dis' : o.counter ? 'one' : 'adv';
   const atk = rollAttack(e.die || 4, mode, rnd, cmv('enemyDie')), def = rollDefense(w.die, rnd), [dx, dy] = toward(e, w);
-  if (e.rng > 1 && man(e, w) > 1) fx({ k: 'boom', x: w.x, y: w.y, d: 380 }); else fx({ k: 'lunge', u: e, dx, dy, d: 220 });
+  if (far) { if (!atk.miss) hitAt(shotOf(e), w); } else fx({ k: 'lunge', u: e, dx, dy, d: 220 });
   show(e, atk);
   if (atk.miss) { fl(e, 'ERROU', '#c8d0d8', 260); L(`${e.n} → Lobo: ${dice(atk, mode)} · ERROU.`); }
   else {

@@ -5,6 +5,7 @@ import { CONFIG_CLASSES } from '../config.js';
 import { addZone, inflict } from '../effects.js';
 import { hazardHit, H, W, spikeAt } from '../map.js';
 import { fl, fx } from '../render.js';
+import { hitAt } from '../shots.js';
 import { G, L, attacksPerTurn, free } from '../state.js';
 import { covers, man } from '../util.js';
 import { away, beside, body, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
@@ -62,16 +63,16 @@ export const FX = {
   faisca(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, 1, c.n, true); inflict(e, 'burn', { turns: 2 }); return true; },
   rastro_chamas(c) { pay(c); G.tb.trail = 2; fl(G.h, 'RASTRO', '#ff9a4a'); L(`${c.n}: as casas que você deixar neste turno ficam em chamas por 2 rodadas.`); return true; },
   aticar(c) { const list = burning(); if (!list.length) return none(c, 'nenhum inimigo queimando.'); pay(c); for (const e of list) foeLoses(e, e.burn.dmg * e.burn.turns, c.n, '#ff9a4a'); return true; },
-  explosao_chamas(c) { const e = shot(c); if (!e) return false; pay(c); const list = [e, ...beside(e)]; fx({ k: 'boom', x: e.x, y: e.y, d: 420 }); strike(e, 1, c.n, true); sweep(list.slice(1), 1, c.n); for (const o of list) inflict(o, 'burn', { turns: 2 }); return true; },
+  explosao_chamas(c) { const e = shot(c); if (!e) return false; pay(c); const list = [e, ...beside(e)]; for (const o of list.slice(1)) hitAt('explosaoChamas', o); strike(e, 1, c.n, true); sweep(list.slice(1), 1, c.n); for (const o of list) inflict(o, 'burn', { turns: 2 }); return true; },
   propagar(c) { const t = spreadFrom(); if (!t) return none(c, 'nenhum inimigo queimando com outro ao lado.'); pay(c); fx({ k: 'boom', x: t.e.x, y: t.e.y, d: 380 }); for (const o of t.near) inflict(o, 'burn', { turns: t.e.burn.turns, dmg: t.e.burn.dmg }); return true; },
   parede_fogo(c) { const cells = wallCells(); if (!cells.length) return none(c, 'sem espaço à frente.'); pay(c); ignite(cells, 3); L(`${c.n}: as casas à frente ficam em chamas por 3 rodadas.`); return true; },
-  chama_viva(c) { const e = shot(c); if (!e) return false; pay(c); fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); strike(e, 1, c.n, true); inflict(e, 'burn', { turns: 3, dmg: 4 }); return true; },
+  chama_viva(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, 1, c.n, true); inflict(e, 'burn', { turns: 3, dmg: 4 }); return true; },
   manto_chamas(c) { pay(c); G.pb.thorn = 1; fl(G.h, 'MANTO', '#ff9a4a'); L(`${c.n}: até o fim da fase inimiga, quem atacar você corpo a corpo leva 2 de dano e fica queimando.`); return true; },
   detonar(c) { const list = burning(); if (!list.length) return none(c, 'nenhum inimigo queimando.'); pay(c); fx({ k: 'screen', d: 260 }); for (const e of list) { fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); delete e.burn; sweep([e], 2, c.n); } return true; },
   meteoro(c) {
     const e = shot(c); if (!e) return false;
     pay(c); const near = beside(e), cells = meteorCells(e);
-    fx({ k: 'screen', d: 320 }); fx({ k: 'boom', x: e.x, y: e.y, d: 480 });
+    fx({ k: 'screen', d: 320 }); for (const o of near) hitAt('fogoBola', o);
     strike(e, 2.5, c.n, true); sweep(near, 1.5, c.n); ignite(cells, 2); return true;
   },
   // ---- Gelo ----
@@ -80,7 +81,7 @@ export const FX = {
   toque_gelido(c) { pay(c); G.tb.chillHit = 2; fl(G.h, 'GÉLIDO', '#9fe8ff'); L(`${c.n}: o próximo ataque básico deixa o alvo lento por 2 turnos.`); return true; },
   armadura_gelo(c) { pay(c); G.cardArmor = (G.cardArmor || 0) + 3; G.pb.chill = 1; fx({ k: 'guard', d: 500 }); L(`${c.n}: +3 de armadura até o fim da fase inimiga; quem atacar você corpo a corpo fica lento.`); return true; },
   frio_profundo(c) { const list = slowed(); if (!list.length) return none(c, 'nenhum inimigo lento.'); pay(c); for (const e of list) { e.slow.turns *= 2; e.frost = 1; fl(e, 'FRIO', '#9fe8ff'); } L(`${c.n}: quem está lento fica assim pelo dobro do tempo e perde 1 de ATQ enquanto isso.`); return true; },
-  prisao_gelo(c) { const e = shot(c); if (!e) return false; pay(c); fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); inflict(e, 'ice', { turns: 1 }); return true; },
+  prisao_gelo(c) { const e = shot(c); if (!e) return false; pay(c); inflict(e, 'ice', { turns: 1 }); return true; },
   lanca_glacial(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, 3, c.n, true); return true; },
   nevasca(c) { const list = within(G.h, 3); if (!list.length) return none(c, 'nenhum inimigo a até 3 casas.'); pay(c); fx({ k: 'screen', d: 260 }); for (const e of list) inflict(e, 'slow', { turns: 2 }); return true; },
   estilhacar(c) {
@@ -89,7 +90,7 @@ export const FX = {
     if (!G.es.includes(e)) for (const o of near) inflict(o, 'slow', { turns: 2 });
     return true;
   },
-  cristalizar(c) { const e = shot(c); if (!e) return false; if (!e.slow) return none(c, 'o alvo precisa estar lento.'); pay(c); fx({ k: 'boom', x: e.x, y: e.y, d: 380 }); inflict(e, 'vuln', { turns: 2 }); return true; },
+  cristalizar(c) { const e = shot(c); if (!e) return false; if (!e.slow) return none(c, 'o alvo precisa estar lento.'); pay(c); inflict(e, 'vuln', { turns: 2 }); return true; },
   zero_absoluto(c) { const e = shot(c); if (!e) return false; pay(c); fx({ k: 'screen', d: 260 }); strike(e, e.slow ? 4.5 : 3, c.n, true); return true; },
 };
 

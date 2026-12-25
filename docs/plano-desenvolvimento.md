@@ -1,6 +1,6 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 24/12/2026: a `main` recebeu tudo o que estava pronto (PR #4): as fases até a 6.5, a Fase 7 até o balanceamento e a HUD amaldiçoada. Depois disso, na branch `feat/beta0.1`, entrou a **mana nova**, com rebalanceamento. Da Fase 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 24/12/2026: a `main` recebeu tudo o que estava pronto (PR #4 e PR #5): as fases até a 6.5, a Fase 7 até o balanceamento, a HUD amaldiçoada e a **mana nova**, com rebalanceamento. Na branch `feat/beta0.1` estão também os **projéteis** novos. Da Fase 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
@@ -23,8 +23,8 @@ Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada 
 Confira o `git status` ao retomar.
 
 ### Onde estamos
-- **Na `main`:** tudo até o commit `79a2deb` (PR #4, 24/12/2026): fases 0 a 6.5, a Fase 7 até o balanceamento e a HUD. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** a mana nova e o rebalanceamento.
+- **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a Fase 7 até o balanceamento, a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
+- **Só na branch `feat/beta0.1`:** os projéteis (ver a seção deles, na Fase 7).
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
@@ -54,6 +54,9 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 2. Fase 7: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
 3. HUD amaldiçoada (ver a seção dela).
 4. Mana nova, com rebalanceamento das classes e dos inimigos (ver a seção dela, na Fase 7).
+
+**Em 25/12/2026**
+1. Projéteis: 28 desenhos novos, com voo, rastro e choque (ver a seção deles, na Fase 7).
 
 ### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
 - **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +31 a +49 de vida e de +4 a +7 de ATQ; sempre 5 por sala (números da mana nova).
@@ -1576,6 +1579,16 @@ O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo 
 - Nada disso foi jogado por uma pessoa.
 
 **No código:** `mana.js` (contas), `syncMana` e `turnMana` (`state.js`), `G.used` (cartas do turno), `G.uses` (usos na sala), `noStun` nos inimigos (`status.js`). Testes em `test/mana.test.ts`, que joga lutas de verdade por `test/mana-em-jogo.mjs`.
+
+### Projéteis (25/12/2026, pedidos e aprovados pelo autor)
+
+Quase todo tiro era a mesma bala de canhão: três ataques básicos e 22 cartas. Agora são 28 projéteis novos, mais a bola de fogo da Salamandra, que já existia. **Só mudou o visual:** o balanceamento medido antes e depois é idêntico.
+
+- **Quem usa o quê** está na seção "Projéteis" do ateliê, montada a partir do próprio jogo: a carta e a classe dizem no campo `shot`; o ataque básico sai de `basicShot`, por classe e subclasse. O Guerreiro que ganha alcance atira o Arpão, com o Arpão de Baleeiro, ou o Corte Fantasma, com qualquer outra coisa.
+- **O dano espera o projétil chegar**, nas cartas, no ataque básico e no contra-ataque, dos dois lados. O voo dura de 180 a 360 ms, pela distância, e o jogo não aceita comandos enquanto isso. Quem erra não mostra o choque.
+- O Meteoro cai do alto; Chuva e Tempestade mostram flechas caindo; Prisão de Gelo e Cristalizar têm choque de gelo no lugar da explosão laranja; o contra-ataque do Canhoneiro e da Salamandra tem projétil.
+- **No código:** `art/projectiles.js` (desenhos e tempos), `art/shot-draw.js` (desenha o voo e o choque; o ateliê usa o mesmo), `shots.js` (`launch`, `fly`, `hitAt`), `cardFlight` em `skills.js` e `FLIGHT` em `cards/archer.js`. Teste: `test/projeteis.test.ts`.
+- **Conferido** no navegador: as 24 cartas com projétil, os ataques básicos e os tiros e o contra-ataque dos inimigos. Não fotografado: o tiro no lobo a distância. Não visto num celular de verdade.
 
 ## História do jogo (lore)
 

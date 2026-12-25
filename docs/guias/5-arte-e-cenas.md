@@ -42,6 +42,7 @@ window.VALIDACAO = {
 };
 ```
 
+   **Projétil:** aponta sempre para a direita e vai no campo `projetil` (o comentário de `validacao.js` explica). Ele aparece no fim da seção "Projéteis", voando nas quatro direções. Aprovado, entra em `public/js/art/projectiles.js`.
 3. Olhar em "Em validação": o ateliê mostra ao lado do herói, sobre o piso e com os clarões de dano. Conferir você mesmo antes de chamar o autor.
 4. Mostrar, dizendo o que ele deve observar. Ajustar **só** o que ele apontar.
 5. Aprovado: mover para `public/js/art/sprites.js`, esvaziar `validacao.js` e deixar uma linha no histórico do comentário. Desenho declarado como `SP.nome=` fora do bloco principal também entra em `TRECHOS`, no `tools/atelie/build.mjs`.

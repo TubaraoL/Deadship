@@ -1,5 +1,6 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
 import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
+import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
 import { attackCells, tgt } from './combat.js';
 import { CONFIG_MINI, CONFIG_STORY } from './config.js';
@@ -19,7 +20,7 @@ let panState=null;
 let FL=[];
 let FX=[];
 let anim=0;
-export const fx=o=>{o.t=now();FX.push(o);kick()};
+export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
 // Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
 // Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
 export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>!f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
@@ -237,9 +238,8 @@ for(const f of FX){const p=(n-f.t)/f.d;
 if(f.k=='slash'){const X=f.x*T,Y=f.y*T,q=Math.min(1,p*2);cx.strokeStyle=`rgba(255,255,255,${1-p})`;cx.lineWidth=4;for(let i=0;i<3;i++){const o=i*8-8;cx.beginPath();cx.moveTo(X+6+o,Y+4);cx.lineTo(X+6+o+q*26,Y+4+q*30);cx.stroke()}}
 if(f.k=='aim'){const a=f.a,x0=a.vx*T+20,y0=a.vy*T+20,x1=h.vx*T+20,y1=h.vy*T+20;cx.save();cx.setLineDash([8,6]);cx.strokeStyle=`rgba(255,80,60,${.45+.5*Math.pow(Math.sin(p*18),2)})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore();
 const r=14+(1-p)*12;cx.strokeStyle='#ff5a3a';cx.lineWidth=3;cx.strokeRect(x1-r,y1-r,r*2,r*2);cx.strokeStyle='#f2d230';cx.lineWidth=2;cx.strokeRect(a.vx*T+1,a.vy*T+1,T-2,T-2)}
-if(f.k=='proj'){const pos=q=>[(f.x0+(f.x1-f.x0)*q)*T+20,(f.y0+(f.y1-f.y0)*q)*T+20-Math.sin(Math.PI*q)*16];
-for(let i=3;i>=1;i--){const pp=pos(Math.max(0,p-i*.07));cx.globalAlpha=.28*(4-i)/3;cx.fillStyle='#ffb04a';cx.beginPath();cx.arc(pp[0],pp[1],6,0,7);cx.fill()}
-cx.globalAlpha=1;const pp=pos(p);if(f.s&&CV[f.s]){cx.drawImage(CV[f.s],pp[0]-13,pp[1]-13,26,26);continue}cx.fillStyle='#1a1a22';cx.beginPath();cx.arc(pp[0],pp[1],8,0,7);cx.fill();cx.fillStyle='#9a9aaa';cx.beginPath();cx.arc(pp[0]-2,pp[1]-2,2.5,0,7);cx.fill()}
+if(f.k=='proj')drawShot(cx,f.id,[f.x0*T+20,f.y0*T+20],[f.x1*T+20,f.y1*T+20],p,n-f.t,f.fall);
+if(f.k=='hit')drawHit(cx,f.id,[f.x*T+20,f.y*T+20],p);
 if(f.k=='muzzle'){cx.fillStyle=`rgba(255,220,120,${1-p})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,24*(1-p*.4),0,7);cx.fill()}
 if(f.k=='boom'){cx.strokeStyle=`rgba(255,170,60,${1-p})`;cx.lineWidth=5;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*28,0,7);cx.stroke();cx.fillStyle=`rgba(255,230,140,${.8*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,15*(1-p),0,7);cx.fill()}
 if(f.k=='cardpop'){const X=f.x*T+20,Y=f.y*T+20;cx.strokeStyle=`rgba(255,226,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,8+p*30,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=10+p*28;cx.fillStyle=`rgba(255,240,170,${1-p})`;cx.fillRect(X+Math.cos(a)*rr-2,Y+Math.sin(a)*rr-2,4,4)}}

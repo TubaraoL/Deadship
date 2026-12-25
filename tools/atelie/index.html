@@ -100,6 +100,8 @@ td.ic{font-size:18px}
 .legenda li{display:flex;align-items:center;gap:6px}
 .legenda i{width:14px;height:14px;border:1px solid #000}
 .salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+#vooPainel{margin-bottom:18px}#vooPainel canvas{max-width:100%;height:auto}
+.voos{grid-template-columns:repeat(auto-fill,minmax(284px,1fr))}.voos h3{grid-column:1/-1;margin:10px 0 0}.voos .cena-voo{width:100%;height:auto}.voos dl{grid-template-columns:auto 1fr}.voos dd{font-family:inherit}
 .salas figure{margin:0;display:flex;flex-direction:column;gap:6px}
 .salas canvas{max-width:100%;height:auto}
 figcaption{font-size:13px;color:var(--mu)}
@@ -150,7 +152,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 
 <nav aria-label="Seções">
   <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#queimada">Queimada da ilha</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
-  <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
+  <a href="#projeteis">Projéteis</a><a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
 
@@ -193,6 +195,20 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 <section id="cenario">
   <h2>Cenário e personagens</h2>
   <div class="grade" id="cenarioLista"></div>
+</section>
+
+<section id="projeteis">
+  <h2>Projéteis</h2>
+  <p>O que cada ataque e cada carta dispara, com o voo, o rastro e o choque que o jogo desenha. Projétil novo, ainda em validação, aparece aqui no fim da lista.</p>
+  <div class="painel" id="vooPainel">
+    <div class="campos">
+      <label>Projétil<select id="vooQual"></select></label>
+      <label>Piso<select id="vooPiso"><option value="navio">Navio</option><option value="ilha">Ilha</option></select></label>
+      <label>Velocidade (vale para as fichas também)<select id="vooRitmo"><option value="1">A do jogo</option><option value="0.5" selected>Metade</option><option value="0.2">Câmera lenta</option></select></label>
+    </div>
+    <div class="palco" style="align-self:flex-start"><canvas id="vooCena" class="px" width="280" height="280" aria-label="O projétil escolhido, disparado nas quatro direções"></canvas></div>
+  </div>
+  <div class="grade voos" id="projeteisLista"></div>
 </section>
 
 <section id="itens">

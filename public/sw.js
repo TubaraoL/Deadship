@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v24';
+const VERSION = 'v25';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -29,6 +29,8 @@ const GAME_FILES = [
   '/js/areas.js',
   '/js/art/canvas.js',
   '/js/art/hud-atlas.js',
+  '/js/art/projectiles.js',
+  '/js/art/shot-draw.js',
   '/js/art/sprites.js',
   '/js/cards.js',
   '/js/cards/archer.js',
@@ -73,6 +75,7 @@ const GAME_FILES = [
   '/js/screens/subclass.js',
   '/js/screens/title.js',
   '/js/seal.js',
+  '/js/shots.js',
   '/js/skills.js',
   '/js/state.js',
   '/js/status.js',

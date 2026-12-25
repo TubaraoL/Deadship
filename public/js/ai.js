@@ -9,13 +9,14 @@ import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
 import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
+import { fly } from './shots.js';
 import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, petUp, reach, turnMana } from './state.js';
 import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
 
 async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
-fx({k:'proj',x0:e.x,y0:e.y,x1:h.x,y1:h.y,s:e.shot,d:340});await sleep(340)}
+await fly(e,h)}
 // ---- IA: movimento com orçamento por inimigo (antes e depois do ataque) ----
 // Alvo do movimento do inimigo da vez: o lobo do Caçador, quando ele está mais perto, ou o herói.
 let TG=null;const tg=()=>TG||G.h;

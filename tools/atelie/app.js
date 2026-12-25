@@ -198,8 +198,9 @@ function montaCartas() {
 // ---------- Em validação: desenhos novos, ainda fora do jogo ----------
 const V = window.VALIDACAO;
 function montaValidacao() {
+  const desenhos = V.desenhos.filter((d) => !d.projetil); // projétil em validação aparece na seção Projéteis
   // Sem desenho à espera de aprovação, a seção fica só com o aviso.
-  if (!V.desenhos.length) {
+  if (!desenhos.length) {
     $('#validacaoTitulo').textContent = 'Em validação';
     $('#validacaoLista').replaceChildren(el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
     $('#validacaoPalco').hidden = true;
@@ -207,13 +208,13 @@ function montaValidacao() {
   }
   $('#validacaoTitulo').textContent = 'Em validação: ' + V.titulo;
   const claroes = (linhas) => [tela(48, linhas, PAL, '#ffffff'), tela(48, linhas, PAL, '#ff4a3a')];
-  $('#validacaoLista').replaceChildren(...V.desenhos.map((d) => el('article', { class: 'ficha' },
+  $('#validacaoLista').replaceChildren(...desenhos.map((d) => el('article', { class: 'ficha' },
     el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
   // Palco: o Guerreiro, um Marujo e os desenhos em validação, sobre o piso, em fileiras de 7.
   const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = J.SANE.floor;
-  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
   const fileiras = Math.ceil(fila.length / POR_FILEIRA);
   cv.width = (POR_FILEIRA + 1) * C; cv.height = fileiras * 2 * C;
   cx.imageSmoothingEnabled = false;
@@ -223,6 +224,62 @@ function montaValidacao() {
   }
   fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; const s = 48 * img.width / 16; // desenho maior que 16×16 (a Fênix de 32×32) ocupa mais de uma casa
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, s - 20, 5); cx.drawImage(img, x, s > 48 ? y - 24 : y, s, s); });
+}
+
+// ---------- Projéteis: cada ficha mostra o desenho e o voo dele, do atirador ao alvo, com as funções de desenho do jogo ----------
+const CASA = 40, TOQUE_MS = 280, CICLO_MS = 1000; // casa e choque no tamanho e no tempo do jogo
+const PISOS = { navio: J.SANE.floor, ilha: ['#4f7a3a', '#456c33'] };
+// Quem usa além das cartas, que dizem o projétil delas no campo `shot`: [grupo, quem atira, texto].
+const BASICO = {
+  flecha: ['Arqueiro', 'archer', 'ataque básico'], arpao: ['Guerreiro', 'warrior', 'ataque básico a distância com o Arpão de Baleeiro'], corte: ['Guerreiro', 'warrior', 'ataque básico a distância com outro item ou carta que dê alcance'],
+  arcano: ['Mago', 'mage', 'ataque básico'], brasa: ['Mago de Fogo', 'mage', 'ataque básico'], cristal: ['Mago de Gelo', 'mage', 'ataque básico'], balaCanhao: ['Inimigos', 'canh', 'Canhoneiro'], bolaFogo: ['Inimigos', 'salamandra', 'Salamandra'],
+};
+function projeteis() {
+  for (const d of V.desenhos) if (d.projetil) J.SHOTS[d.id] = { n: d.nome, ...d.projetil };
+  return Object.entries(J.SHOTS).map(([id, s]) => {
+    const novo = V.desenhos.find((d) => d.id === id && d.projetil), cartas = Object.values(J.CARDS).filter((c) => (c.shot || (c.cls && J.CLASSES[c.cls].shot)) === id), c = cartas[0], cls = c && (c.cls || c.of || J.SUBS[c.sub].cls);
+    const [grupo, quem] = novo ? ['Em validação', novo.quem || 'archer'] : BASICO[id] || [cls === 'mage' && c.sub ? J.SUBS[c.sub].n : J.CLASSES[cls].n, cls];
+    return { id, s, grupo, quem, usa: novo ? novo.nota : [BASICO[id] && BASICO[id][2], ...cartas.map((o) => o.n)].filter(Boolean).join(', ') };
+  }).sort((a, b) => ORDEM_TIRO.indexOf(a.grupo) - ORDEM_TIRO.indexOf(b.grupo));
+}
+const ORDEM_TIRO = ['Arqueiro', 'Guerreiro', 'Mago', 'Mago de Fogo', 'Mago de Gelo', 'Inimigos', 'Em validação'];
+function piso(cx, cores) {
+  const { width: w, height: h } = cx.canvas, [m1, m2] = cores;
+  for (let y = -1; y < h / CASA; y++) for (let x = 0; x < w / CASA; x++) for (let r = 0; r < 2; r++) {
+    const Y = h - (y + 1) * CASA + r * 20; cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * CASA, Y, CASA, 20); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * CASA, Y + 18, CASA, 2);
+  }
+}
+function montaProjeteis() {
+  const imagem = (linhas) => pinta(document.createElement('canvas'), linhas), corpo = (quem) => (J.CLASSES[quem] ? copiaDe(40, J.heroSprite({ classId: quem, eq: {} })) : imagem(J.SP[quem]));
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches, vivos = [], marujo = corpo('marujo'), guerreiro = corpo('warrior'), visto = new Set(), olho = new IntersectionObserver((l) => l.forEach((e) => (e.isIntersecting ? visto.add(e.target) : visto.delete(e.target))));
+  // Um disparo de `a` a `b`, `ms` depois do começo: o alvo treme quando o projétil chega.
+  function cena(cx, d, a, b, ms, alvos) {
+    const dur = J.flightMs(Math.hypot(b[0] - a[0], b[1] - a[1]) / CASA, d.s.fall), t = ms - dur;
+    piso(cx, PISOS[$('#vooPiso').value]); cx.drawImage(d.atirador, a[0] - 20, a[1] - 20, 40, 40);
+    for (const o of alvos) cx.drawImage(d.alvo, o[0] - 20 + (o === b && t > 0 && t < 220 ? Math.sin(t / 12) * 3 * (1 - t / 220) : 0), o[1] - 20, 40, 40);
+    J.drawShot(cx, d.id, a, b, ms / dur, ms); J.drawHit(cx, d.id, b, t / TOQUE_MS);
+  }
+  const lista = projeteis(), fichas = []; let grupo = '';
+  for (const d of lista) {
+    d.imgs = d.s.frames.map(imagem); d.atirador = corpo(d.quem); d.alvo = J.CLASSES[d.quem] ? marujo : guerreiro;
+    if (d.grupo !== grupo) { grupo = d.grupo; fichas.push(el('h3', { text: grupo })); }
+    const voo = el('canvas', { class: 'px cena-voo', width: 240, height: 100 }), lado = d.s.frames[0].length, grande = el('canvas', { class: 'px', width: lado, height: lado }); grande.style.width = grande.style.height = '128px';
+    const ver = el('button', { class: 'bt', text: 'Ver no tabuleiro' }); ver.addEventListener('click', () => { $('#vooQual').value = d.id; $('#projeteis').scrollIntoView({ behavior: parado ? 'auto' : 'smooth' }); });
+    fichas.push(el('article', { class: 'ficha' }, el('div', {}, el('div', { class: 'nome', text: d.s.n }), el('small', { class: 'mono', text: `${d.id} · ${lado}×${lado}${d.imgs.length > 1 ? ` · ${d.imgs.length} quadros` : ''}` })),
+      palco(grande, tela(CASA * lado / 16 * (d.s.size || 1), d.s.frames[0])), palco(voo), el('p', { text: d.usa }), ver));
+    olho.observe(voo);
+    vivos.push([voo, (cx, ms) => { const a = [CASA / 2 + 5, 78], b = [CASA * 5 + 15, 78]; cena(cx, d, a, b, ms, [b]); const g = grande.getContext('2d'); g.clearRect(0, 0, lado, lado); g.drawImage(d.imgs[Math.floor(relogio / 110) % d.imgs.length], 0, 0); }]);
+  }
+  $('#projeteisLista').replaceChildren(...fichas);
+  // Palco grande: o atirador no meio e um alvo de cada lado; atira nos quatro, um por vez.
+  $('#vooQual').replaceChildren(...lista.map((d) => el('option', { value: d.id, text: `${d.grupo}: ${d.s.n}` })));
+  const alvos = [[260, 140], [140, 260], [20, 140], [140, 20]]; olho.observe($('#vooCena'));
+  vivos.push([$('#vooCena'), (cx, ms, volta) => cena(cx, lista.find((d) => d.id === $('#vooQual').value), [140, 140], alvos[volta % 4], ms, alvos)]);
+  let relogio = 0, antes = 0;
+  const passo = (n) => { relogio += Math.min(60, n - antes) * Number($('#vooRitmo').value); antes = n;
+    for (const [c, f] of vivos) if (visto.has(c) || parado) { const cx = c.getContext('2d'); cx.imageSmoothingEnabled = false; f(cx, parado ? 190 : (relogio % CICLO_MS) - 100, Math.floor(relogio / CICLO_MS)); }
+    if (!parado) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
 }
 
 // ---------- Maldição do navio (Fase 4) e queimada da ilha (Fase 5A): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
@@ -564,7 +621,7 @@ function montaBancadaSprite() {
   $('#spTamanho').addEventListener('change', (e) => { const n = Number(e.target.value); if (n !== lado()) { guardaHistorico(); estado.sprite = VAZIO(n); estado.idSprite = null; atualizaSprite(); $('#spEstado').textContent = `Grade de ${n}×${n} em branco. "Desfazer" traz o desenho anterior de volta.`; } });
   const bases = { '': null };
   for (const [k, v] of Object.entries(J.SP)) bases['sprite: ' + k] = v;
-  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas;
+  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas || d.projetil.frames[0];
   bases['peça: bota'] = J.HERO_BOOTS; bases['peça: armadura'] = J.HERO_ARMOR; bases['peça: escudo'] = J.HERO_SHIELD; bases['peça: capacete'] = J.HERO_HELMET; bases['peça: amuleto'] = J.HERO_AMULET;
   for (const [k, v] of Object.entries(J.HERO_WEAPONS)) bases['arma: ' + k] = v;
   $('#spBase').replaceChildren(...Object.keys(bases).map((k) => el('option', { value: k, text: k || 'Escolha para copiar…' })));
@@ -760,7 +817,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaProjeteis(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }
