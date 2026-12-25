@@ -68,9 +68,9 @@ function roomDims(r){const C=CONFIG_MAP;
  if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}
  if(r.t=='fight'||r.t=='double'||r.t=='mini'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=(r.t=='mini'?CONFIG_MINI.roomWeight:Math.max(1,r.plan.length))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);return[w,clamp(Math.round(w*.75),C.MIN_H,mxh)]}
  return C.QUIET[r.t]||C.QUIET.start}
-// Os inimigos só nascem em casas com caminho até o herói. As portas ficam fechadas durante a luta: um canto cercado por elas e por
-// obstáculos deixaria um inimigo fora do alcance de quem luta corpo a corpo, e a sala não acabaria.
-function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3)),open=openCells(a,(x,y)=>G.obs.has(x+','+y)||!!objAt(x,y)||G.doors.some(d=>d.x==x&&d.y==y),W,H);
+// Os inimigos só nascem em casas com caminho até o herói: um canto cercado por obstáculos deixaria um inimigo fora do alcance
+// de quem luta corpo a corpo, e a sala não acabaria.
+function spawn(r,a){const minSp=Math.max(2,Math.min(8,Math.floor((W+H)/2)-3)),open=openCells(a,(x,y)=>G.obs.has(x+','+y)||!!objAt(x,y),W,H);
  for(const k of r.plan){const z=FOES[k].size||1;if(z>1){G.es.push(mk(k,Math.floor((W-z)/2),Math.floor((H-z)/2)));continue} // a Fênix começa no centro
   let placed=false;for(let ms=minSp;ms>=0&&!placed;ms--)for(let c=0;c<120&&!placed;c++){const x=1+rnd(W-2),y=1+rnd(H-2);if(free(x,y)&&open.has(x+','+y)&&!G.spk.has(x+','+y)&&Math.abs(x-a[0])+Math.abs(y-a[1])>=ms){G.es.push(mk(k,x,y));placed=true}}}}
 const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
@@ -90,7 +90,8 @@ if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*
   while(r.spikes.length<ns&&g++<400){const x=1+rnd(W-2),y=1+rnd(H-2),q=x+','+y;if(x!=midX&&y!=midY&&!r.obs.includes(q)&&!r.spikes.includes(q))r.spikes.push(q)}}
  if(r.t=='shop')r.o={k:'mer',x:ox,y:oy};if(r.t=='rest')r.o={k:'rede',x:ox,y:oy}}
 G.obs=new Set(r.obs);G.spk=new Set(r.spikes||[]);G.drops=r.drops||(r.drops=[]);const[c,rw]=k.split(',').map(Number);G.doors=[];
-for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push({x:d[0]<0?0:d[0]>0?W-1:midX,y:d[1]<0?0:d[1]>0?H-1:midY,dx:d[0],dy:d[1],g:d[4],to})}
+// A porta fica uma casa para fora do tabuleiro, na moldura: aberta, fechada ou trancada, nunca ocupa uma casa de jogo.
+for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push({x:d[0]<0?-1:d[0]>0?W:midX,y:d[1]<0?-1:d[1]>0?H:midY,dx:d[0],dy:d[1],g:d[4],to})}
 const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
 if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
@@ -107,7 +108,7 @@ export function hazardHit(u){if(u===G.pet)return false; // o lobo não dispara a
  if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
  else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}
 // Porta: leva à sala vizinha. A porta trancada do História só abre com todos os minibosses derrotados;
-// nesse caso devolve 'locked' e quem chamou põe o herói de volta onde estava.
-export function moved(){const h=G.h,d=G.doors.find(d=>d.x==h.x&&d.y==h.y);if(!d||G.es.length)return;
+// nesse caso devolve 'locked' e o herói fica onde está.
+export function useDoor(d){
  if(doorLocked(d.to)){const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
  enter(d.to,SIDE[d.dx+','+d.dy])}

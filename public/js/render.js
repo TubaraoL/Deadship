@@ -75,12 +75,16 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
+// Moldura da sala, que contorna também as portas: cada camada é pintada na sala e em todas as portas antes da seguinte.
+function drawHull(){[[18,DOOR_FRAME],[14,7],[8,3],[4,1]].forEach(([b,p],i)=>{cx.fillStyle=TH.hull[i];cx.fillRect(-b,-b,W*T+2*b,H*T+2*b);for(const d of G.doors)cx.fillRect(d.x*T-p,d.y*T-p,T+2*p,T+2*p)})}
 // Sala inteira: a câmera deixa de seguir o herói e enquadra o tabuleiro todo, em qualquer tamanho de sala, até o jogador centralizar no
 // personagem, arrastar ou mexer no zoom. O zoom de antes volta ao centralizar.
 let FIT=false;
 const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
-const fitZoom=()=>Math.min(FIT_MAX,cv.width/(W*T+2*FIT_EDGE),cv.height/(H*T+2*FIT_EDGE));
-const camera=h=>{if(FIT){const z=fitZoom();return{z,x:(cv.width-W*T*z)/2,y:(cv.height-H*T*z)/2}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
+const DOOR_FRAME=10; // moldura em volta de cada porta, que fica para fora do tabuleiro
+const fitBox=()=>{const e=(dx,dy)=>G.doors.some(d=>d.dx==dx&&d.dy==dy)?T+DOOR_FRAME+4:FIT_EDGE,l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
+const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,cv.height/b.h)};
+const camera=h=>{if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
 function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
 // Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
 function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-cv.height/2+(h.vy*T+T/2)*c.z;setFit(false)}
@@ -183,7 +187,7 @@ const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[])]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}drawHull();drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
 if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
  cx.fillStyle=hs(x,y,0)%2?fl0[0]:fl0[1];cx.fillRect(X,Y,T,T);

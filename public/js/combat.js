@@ -12,7 +12,7 @@ import { basicDamage, counterDamage, dodgeMode, nextDie, rollAttack, rollDefense
 import { fenixFinale, fenixGate } from './fenix.js';
 import { awardXP, levelThen } from './level.js';
 import { bossLootHTML, grantBossReward } from './loot.js';
-import { H, W, enter, genMap, hasVesbend, hazardHit, moved, updateHeat } from './map.js';
+import { H, W, enter, genMap, hasVesbend, hazardHit, useDoor, updateHeat } from './map.js';
 import { submitRunScore } from './ranking.js';
 import { fd, fl, fx } from './render.js';
 import { clearRun, saveRun } from './save.js';
@@ -27,9 +27,9 @@ import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDo
 import { covers, man, mid, now, rnd, sizeOf, sleep, toward } from './util.js';
 
 export const foesAdj=()=>G.es.filter(e=>man(G.h,e)==1);
-function rangedTargets(range){const h=G.h,found=[];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=range;n++){const x=h.x+dx*n,y=h.y+dy*n,k=x+','+y;if(x<0||y<0||x>=W||y>=H||G.obs.has(k)||G.doors.some(d=>d.x==x&&d.y==y))break;const e=foeAt(x,y);if(e){found.push({e,d:n,dx,dy});break}}return found}
+function rangedTargets(range){const h=G.h,found=[];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=range;n++){const x=h.x+dx*n,y=h.y+dy*n,k=x+','+y;if(x<0||y<0||x>=W||y>=H||G.obs.has(k))break;const e=foeAt(x,y);if(e){found.push({e,d:n,dx,dy});break}}return found}
 export function rangedTarget(range){const list=rangedTargets(range),aimed=list.find(t=>t.dx==G.face[0]&&t.dy==G.face[1]);if(aimed)return aimed.e;list.sort((a,b)=>a.d-b.d||a.e.hp-b.e.hp);return list.length?list[0].e:null}
-export function lineCells(range){const h=G.h,cells=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=range;n++){const x=h.x+dx*n,y=h.y+dy*n,k=x+','+y;if(x<0||y<0||x>=W||y>=H||G.obs.has(k)||G.doors.some(d=>d.x==x&&d.y==y))break;cells.add(k);if(foeAt(x,y))break}return cells}
+export function lineCells(range){const h=G.h,cells=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=range;n++){const x=h.x+dx*n,y=h.y+dy*n,k=x+','+y;if(x<0||y<0||x>=W||y>=H||G.obs.has(k))break;cells.add(k);if(foeAt(x,y))break}return cells}
 export function attackCells(){return lineCells(heroRange())}
 export function skillCells(){const id=G.h.classId||'warrior',c=CLASSES[id],cells=new Set();
  if(c.skillKind=='global'){cells.add(G.h.x+','+G.h.y);for(const e of G.es)cells.add(e.x+','+e.y);return cells}
@@ -151,7 +151,7 @@ export function stealthCheck(){const h=G.h;if(h.classId!='assassin'||h.hp<=0)ret
  if(h.hp>thr){G.stealthArmed=true;return}
  if(G.stealthArmed&&!(G.stealth>0)){G.stealthArmed=false;G.stealth=cf.stealthTurns+1; // +1: o restante da fase inimiga atual não conta
   L('As sombras te envolvem: invisível!');fl(h,'INVISÍVEL','#d8b4ff')}}
-export function slideUnit(u,dx,dy,n){let m=0;for(let i=0;i<n;i++){const x=u.x+dx,y=u.y+dy;if(!free(x,y)||G.doors.some(d=>d.x==x&&d.y==y))break;u.x=x;u.y=y;m++;if(u!==G.h&&G.traps.some(t=>t.x==x&&t.y==y))break}return m} // o inimigo empurrado para em cima da primeira armadilha, que dispara no hazardHit de quem chamou; // portas sempre bloqueiam empurrão/recuo, mesmo com a sala já limpa // anda até onde for legal (parede/obstáculo/unidade/porta/limite)
+export function slideUnit(u,dx,dy,n){let m=0;for(let i=0;i<n;i++){const x=u.x+dx,y=u.y+dy;if(!free(x,y))break;u.x=x;u.y=y;m++;if(u!==G.h&&G.traps.some(t=>t.x==x&&t.y==y))break}return m} // o inimigo empurrado para em cima da primeira armadilha, que dispara no hazardHit de quem chamou; // portas sempre bloqueiam empurrão/recuo, mesmo com a sala já limpa // anda até onde for legal (parede/obstáculo/unidade/porta/limite)
 export function wait(){if(!G||G.turn!='p'||G.modal||!G.es.length)return;G.skillPreview=false;L('Você encerra o turno.');endP()}
 // Bloqueio/Esquiva do herói: encostado num inimigo e indo para uma casa sem nenhum inimigo ao lado, ele testa a Esquiva
 // (uma vez por turno). Passou: segue livre até o fim do turno. Falhou: fica Bloqueado e perde o movimento que restava.
@@ -164,13 +164,15 @@ function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  G.blocked=true;G.mvLeft=0;fl(h,'BLOQUEADO','#ff9a4a',200);fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
 export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];const x=h.x+dx,y=h.y+dy,o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
+const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos
+if(door){if(useDoor(door)=='locked'){fx({k:'lunge',u:h,dx,dy,d:220});R()}return}
 const wolf=petUp()&&G.pet.x==x&&G.pet.y==y; // andar para a casa do lobo troca os dois de lugar
 if(!wolf&&!free(x,y))return R();
 if(G.es.length){
  if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou ESPERAR.');return R()}
  if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou ESPERAR.');return R()}
  if(!dodgeOut(x,y))return settle(260)}
-const before=G.cur,ox=h.x,oy=h.y;h.x=x;h.y=y;if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(moved()=='locked'){h.x=ox;h.y=oy;fx({k:'lunge',u:h,dx,dy,d:220});return R()}if(G.cur!==before)return;if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
+const ox=h.x,oy=h.y;h.x=x;h.y=y;if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
 if(G.es.length&&G.tb.trail)addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
 export function lose(){if(revive())return;if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking

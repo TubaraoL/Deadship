@@ -34,7 +34,7 @@ export const petUp=()=>G&&G.pet&&!G.pet.down?G.pet:null;
 const at=(x,y)=>[G.h,...G.es,...(petUp()?[G.pet]:[])].find(u=>covers(u,x,y));
 // Inimigo que ocupa a casa (a Fênix ocupa quatro).
 export const foeAt=(x,y)=>G.es.find(u=>covers(u,x,y));
-export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!objAt(x,y)&&!(G.es.length&&G.doors.some(d=>d.x==x&&d.y==y));
+export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!objAt(x,y);
 export const ex=()=>!G.es.length&&!G.modal;
 // Minibosses do mapa atual: quantos existem e quantos já caíram. A porta trancada (sala com `lock`) abre quando todos caem.
 const miniRooms=()=>Object.values(G.rooms).filter(r=>r.t=='mini');

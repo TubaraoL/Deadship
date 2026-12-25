@@ -29,7 +29,7 @@ function enemyBudget(e){if(!e.slow)return e.mov;e.mvCarry=(e.mvCarry||0)+e.mov*(
 //  ranged (Canhoneiro): tenta ficar sempre NO ALCANCE MÁXIMO (recua se o herói se aproxima), preferindo linha livre
 const ROLEP={tank:0,flank:1,ranged:2};
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
-function staticBlocked(x,y){return x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y)||!!objAt(x,y)||G.doors.some(d=>d.x==x&&d.y==y)}
+function staticBlocked(x,y){return x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y)||!!objAt(x,y)}
 function distMap(tx,ty){const m={[tx+','+ty]:0},q=[[tx,ty]];while(q.length){const[x,y]=q.shift(),d=m[x+','+y];for(const s of D4){const nx=x+s[0],ny=y+s[1],k=nx+','+ny;if(m[k]!=null||staticBlocked(nx,ny))continue;m[k]=d+1;q.push([nx,ny])}}return m}
 function pickSlot(e){const slots=D4.map(s=>[tg().x+s[0],tg().y+s[1]]).filter(c=>!staticBlocked(c[0],c[1]));if(!slots.length)return null;
  const dm=distMap(e.x,e.y),taken=G.taken||new Set();let ax=0,ay=0;for(const o of G.es)if(o!==e&&!o.under){ax+=Math.sign(o.x-tg().x);ay+=Math.sign(o.y-tg().y)}
@@ -103,7 +103,7 @@ async function tremor(e,cells){const c=cells[0].split(',').map(Number),hit=inAre
 // flyEvery turnos, levanta voo: some do tabuleiro por um turno (ninguém a atinge) e a sombra do pouso fica marcada no chão,
 // cobrindo a casa em que o herói estava. No turno seguinte ela pousa ali; quem ficou toma o golpe e é arremessado para fora.
 function landSpot(e){const h=G.h,z=e.size,clear=(x,y)=>{for(let j=0;j<z;j++)for(let i=0;i<z;i++){const a=x+i,b=y+j;
-   if(a<0||b<0||a>=W||b>=H||G.obs.has(a+','+b)||objAt(a,b)||G.doors.some(d=>d.x==a&&d.y==b)||G.es.some(o=>o!==e&&covers(o,a,b)))return false}return true};
+   if(a<0||b<0||a>=W||b>=H||G.obs.has(a+','+b)||objAt(a,b)||G.es.some(o=>o!==e&&covers(o,a,b)))return false}return true};
  const over=[];for(let j=0;j<z;j++)for(let i=0;i<z;i++)if(clear(h.x-i,h.y-j))over.push([h.x-i,h.y-j]);
  if(over.length)return over[rnd(over.length)];
  let best=null,bd=1e9;for(let y=0;y<=H-z;y++)for(let x=0;x<=W-z;x++)if(clear(x,y)){const d=man({x,y,size:z},h);if(d<bd){bd=d;best=[x,y]}}return best} // sem espaço em cima do herói: o lugar livre mais perto

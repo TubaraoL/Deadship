@@ -6,6 +6,8 @@ Manter uma versão jogável em português brasileiro de *O Navio Amaldiçoado do
 ## Jogo
 O jogador explora um navio pirata fantasma por salas conectadas, com portas, minimapa, obstáculos, encontros e uma sala de chefe. Preservar as regras e a geração definidas em `CONFIG_MAP`, as seis classes, combate, cartas, níveis, mana, poções, itens, loja e efeitos existentes. Aumentar moderadamente a dificuldade com PV base dos inimigos 10% maiores e escalonamento por calor de 10% por ponto, sem alterar mapa nem quantidade de salas.
 
+As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas pela luta ou trancadas, nunca ocupam uma casa de jogo.
+
 ## Nick e ranking
 - Antes de selecionar personagem e zarpar, o jogador precisa confirmar um Nick de 2 a 16 caracteres. O Nick fica lembrado neste navegador: com um Nick válido salvo, o jogo abre direto na tela inicial, e "Trocar Nick" permite mudá-lo.
 - O Nick aparece publicamente no placar; não solicitar nome real, e-mail ou outros dados pessoais.

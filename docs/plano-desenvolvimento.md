@@ -15,9 +15,7 @@ A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a confer
 2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
 3. **Lista de passos para o autor testar no celular de verdade**, prometida para o fim da fase.
 
-Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada de perguntas: nada foi decidido.
-
-**A conferência curta só começa com o sim do autor.**
+**Em 25/12/2026 o autor pausou esses três itens** e foi direto à Fase 8, porque prevê muitas mudanças de mecânica que refariam testes e balanceamento. A Fase 8 virou a **vila como base do jogo**: as decisões, a ordem de entrega e o próximo passo estão em `docs/fase-8-vila.md`. O que ficou para depois está em `docs/feats-pendentes.md`.
 
 ### O que está sem commit
 Confira o `git status` ao retomar.
@@ -188,7 +186,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
 | 6.5 | Subclasses (3 classes, 2 subclasses cada), cartas de habilidade por classe e 30 cartas de equipamento por faixa | G | 5B |
 | 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
-| 8 | Prólogo jogável: vila, lojas, tutorial e Floresta de Xarompson (futura) | G | 7 |
+| 8 | A vila como base do jogo, com o prólogo como primeira visita (ver `fase-8-vila.md`) | G | 7 |
 
 Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
 
