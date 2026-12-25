@@ -1,5 +1,11 @@
 [
   {
+    "id": "amuleto",
+    "nome": "O amuleto traz o herói de volta",
+    "nota": "Depois de cair na História: o herói afunda no escuro, o amuleto acende no peito e a luz roxa o envolve.",
+    "quadros": "36 quadros de 160×120, 100 ms cada; depois repete a partir do quadro 24. Embaixo fica a caixa de texto."
+  },
+  {
     "id": "entrada-midna",
     "nome": "Entrada na sala da Midna",
     "nota": "O porão alagado: os olhos acendem no escuro e a Midna aparece com a névoa da água e o reflexo.",

@@ -9,22 +9,29 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas pela luta ou trancadas, nunca ocupam uma casa de jogo.
 
 ## Nick e ranking
-- Antes de selecionar personagem e zarpar, o jogador precisa confirmar um Nick de 2 a 16 caracteres. O Nick fica lembrado neste navegador: com um Nick válido salvo, o jogo abre direto na tela inicial, e "Trocar Nick" permite mudá-lo.
+- Antes de jogar, é preciso confirmar um Nick de 2 a 16 caracteres. Ele fica lembrado neste navegador: com um Nick válido salvo, o jogo abre direto na tela inicial, e "Trocar Nick" (na tela inicial e no menu da vila) permite mudá-lo.
 - O Nick aparece publicamente no placar; não solicitar nome real, e-mail ou outros dados pessoais.
-- Abaixo da seleção de personagem, a tela inicial mostra o Top 10 geral (não separado por classe) e um botão para expandir e ver a lista completa. O ranking também fica acessível pelo menu in-game. Cada entrada mostra sprite da classe, Nick, andar, salas limpas e nível. Sem resultados, a lista fica vazia, sem mensagem ou linha artificial.
+- O ranking fica no mural da praça da vila, no menu da vila e no menu de uma viagem. Mostra a lista geral (não separada por classe): sprite da classe, Nick, andar, salas limpas e nível. Sem resultados, a lista fica vazia, sem mensagem ou linha artificial.
 - Abaixo do Top 10, uma comparação visual por classe mostra apenas classes com partidas: barra do melhor andar alcançado, marca da média de andares e quantidade de partidas. Não é um ranking separado por classe; sem partidas, o comparativo fica vazio.
 - Cada Nick normalizado mantém apenas seu melhor resultado. Critério de ordenação: andar mais alto (campo `cycle` no sistema); em empate, mais salas limpas; depois, nível mais alto. O resultado da viagem é enviado ao final da partida.
 - Cada partida tem um identificador único para deduplicar reenvios e manter corretas as estatísticas agregadas por classe.
 - É um placar por Nick, sem conta/autenticação. Como o jogo roda no navegador, dados de score enviados pelo cliente podem ser manipulados; validar formato e limites reduz erros, mas não torna o ranking antitrapaça. Um limite de envios por IP (firewall da Vercel) reduz abuso.
 
-## Tela inicial e modos de jogo
-- A tela inicial tem um bloco só, com uma aba por modo: História e Arcade. A aba aberta é a do último modo jogado (Arcade no primeiro acesso). As duas abas são jogáveis.
-- Sem viagem salva no modo, o bloco mostra o carrossel de classes e "Zarpar". Com viagem salva, mostra "Continuar viagem", o resumo (classe, andar, salas limpas) e "Nova viagem".
-- "Nova viagem" com viagem salva pede confirmação. Ao confirmar, a viagem abandonada envia o resultado ao ranking, como se tivesse terminado ali, e é apagada.
+## Tela inicial e vila (Fase 8)
+- A tela inicial mostra o nome do jogo e "Jogar", que abre a viagem em andamento se ela foi a última coisa jogada, ou a vila. Na primeira vez, o jogador escolhe o herói num carrossel (as classes bloqueadas aparecem com cadeado).
+- **A vila é a base do jogo e não dá para pular.** Sem turnos nem inimigos, o herói anda livre; o A usa ou conversa com o que está na frente, e andar contra uma pessoa ou objeto também funciona. Vida, mana e cartas ficam escondidas.
+- **Lugares:** casa do herói (cama e baú), praça (mural do ranking, mercador, os outros heróis e o boneco de treino), casa da maga (caldeirão) e porto (navio ou barquinho). A Floresta de Xarompson só é atravessada na primeira ida ao porto.
+- **Arcade:** começa na cama, como um pesadelo. Ao cair, o herói acorda em casa com pérolas negras, conforme salas limpas, andares e blocos concluídos.
+- **História:** o Arco 1 sai do navio, no porto; concluído, o navio some e o Arco 2 sai do barquinho. Ao cair, o amuleto da maga traz o herói de volta à casa dela.
+- **Personagens:** um por classe aberta. Cada um tem a própria história, a própria viagem do Arcade, as próprias pérolas e melhorias. Falar com outro herói na praça troca de personagem, sem apagar nada.
+- **Caldeirão da maga:** melhorias permanentes do personagem, compradas com pérolas (vida, ATQ, mana, poções, dobrões, cartas de ação e um Último Fôlego). **Valem só no Arcade.** O mercador troca pérolas por poções para o próximo pesadelo.
+- **Primeira visita,** uma vez por jogador: os sonhos, acordar em casa, o mercador (que ensina a comprar), a maga (que explica os dois caminhos e dá o amuleto). Os modos abrem depois da conversa com a maga. Uma seta e um texto no alto mostram o próximo passo. Na primeira ida ao porto, os amigos (Bardo, Assassino e Ladino) acompanham o herói e somem na névoa.
+- **Treino:** o boneco da praça abre uma luta de mentira com as regras de verdade, em seis passos. Não é salva, não rende pérolas e não vai para o ranking. É opcional; a cama e o navio lembram dela a quem ainda não treinou.
+- "Voltar à vila", no menu de uma viagem, a deixa salva. Começar outro pesadelo com um em andamento pede confirmação; o abandonado envia o resultado ao ranking e rende as pérolas dele.
 
 ## Modo História
-- A classe é escolhida ao começar a história e vale até o fim. "Recomeçar a história do zero" pede confirmação, apaga o progresso da história e libera a escolha de classe.
-- A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluí-lo, a aba mostra o arco concluído e o próximo como "em breve".
+- A história pertence ao personagem. "Recomeçar esta história do zero", no porto, pede confirmação e apaga só o progresso da história dele.
+- A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluir o último arco que existe, o porto mostra o próximo como "em breve".
 - O mapa do arco é um navio comprido, numa grade de 12×3 com 20 a 28 salas: entrada na proa, chefe na popa e, em cada metade, uma loja, um descanso e uma sala dupla. O mapa é sorteado a cada tentativa e revelado conforme o jogador explora.
 - A popa é fixa e em linha: porta trancada, Loja final e chefe. A Loja final e a sala do chefe aparecem no mapa desde o início.
 - O minimapa mostra 6 colunas e acompanha o jogador. Tocar nele abre o mapa completo, nos dois modos; o mesmo mapa fica na aba "Mapa" do menu. O mapa completo tem casas grandes com o símbolo de cada sala, legenda, e pode ser arrastado para os lados.
@@ -67,7 +74,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
   | 20 em diante, a cada quatro | Vesbend e os três minibosses |
 
 - Os inimigos comuns ficam mais fortes a cada andar: mais um por sala (até 12), mais vida e mais dano. O ritmo é leve até o andar 4 e bem maior do 5 em diante (`CONFIG_ARCADE.foes`). O Vesbend (60 de vida base) e os minibosses crescem por bloco.
-- Modo História, Arco 2 (a ilha): concluído o Arco 1, a janela de vitória e a tela inicial oferecem "Seguir para a ilha", que toca a cena de transição e começa o arco com o que o herói guardou. A ilha tem praia, mata e santuário, inimigos próprios, o Mascate da Mata no lugar da lojista, a fogueira no lugar das redes e as minibosses XABLAU!!, com ataque em área avisado. O cenário queima conforme o jogador avança. A porta do santuário abre com as três derrotadas e leva à chefe: Minsay, a Fênix, que ocupa 4 casas, voa em vez de andar e, na metade da vida, fecha-se no Selo, um enigma de dados. Quem rompe o primeiro Selo ganha a Pena da Fênix. Aos 25% da vida dela vem o final da história, com a pergunta de Dorma, e a tela inicial passa a mostrar o Arco 2 como concluído. Na sala há um retrato do Capitão que responde ao ataque com uma mensagem.
+- Modo História, Arco 2 (a ilha): concluído o Arco 1, a janela de vitória oferece "Seguir para a ilha", que toca a cena de transição e começa o arco com o que o herói guardou, e "Voltar à vila", de onde se vai à ilha no barquinho. A ilha tem praia, mata e santuário, inimigos próprios, o Mascate da Mata no lugar da lojista, a fogueira no lugar das redes e as minibosses XABLAU!!, com ataque em área avisado. O cenário queima conforme o jogador avança. A porta do santuário abre com as três derrotadas e leva à chefe: Minsay, a Fênix, que ocupa 4 casas, voa em vez de andar e, na metade da vida, fecha-se no Selo, um enigma de dados. Quem rompe o primeiro Selo ganha a Pena da Fênix. Aos 25% da vida dela vem o final da história, com a pergunta de Dorma, e a tela inicial passa a mostrar o Arco 2 como concluído. Na sala há um retrato do Capitão que responde ao ataque com uma mensagem.
 - Recompensa do chefe do andar, direto na mochila: o miniboss dá um item forte (sem item forte novo, 12 dobrões); o trio do andar 12 dá um item forte e uma pilha de dobrões; o Vesbend dá o item épico e, se o jogador já o tem, uma pilha de dobrões.
 - O dado do herói sobe a cada vitória sobre o Vesbend: D8 no andar 4, D12 no andar 8 e D20 no andar 16.
 - Entre um andar e outro: cura de 50% da vida, e as cartas de equipamento expiram.
@@ -93,7 +100,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - No História, o Vesbend também some pelo portal no fim do arco. No Arcade, ele continua se desfazendo em névoa.
 
 ## Cenas de introdução e de transição
-- O Modo História abre com uma sequência de cinco quadros que conta a história até a subida no navio: a visão do navio, o pirata chamando o Nick do jogador, a vila, a maga e o porto. Ela toca ao começar a história pela primeira vez e depois de "Recomeçar a história do zero".
+- A abertura foi dividida pela primeira visita à vila: os sonhos (o navio e o pirata chamando o Nick) tocam antes de o herói acordar; a da maga, na casa dela; a do porto, na primeira chegada. Cair na História toca a cena do amuleto.
 - A entrada na sala de um miniboss mostra uma cena curta, com o nome e o título dele, e segue sozinha. A entrada na sala do Vesbend tem dois quadros com fala. As duas tocam sempre que a luta começa, nos dois modos.
 - A cena ocupa o lugar do tabuleiro. As falas aparecem numa caixa de texto, letra por letra; um toque completa a fala e o seguinte avança. O botão "Pular" encerra a sequência.
 - O herói que aparece nas cenas é o do jogador, com a classe e o equipamento dele.

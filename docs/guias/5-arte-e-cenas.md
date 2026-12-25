@@ -79,6 +79,22 @@ npm run cenas:jogo
 - O herói não entra na folha: o jogo desenha por cima o da classe do jogador.
 - Arquivo novo em `public/cenas` entra em `public/sw.js`, e a `VERSION` sobe.
 
+## Cenários da vila
+
+A praça, o porto, as casas e a floresta saem de `tools/vila/vila.mjs`, com a skill `codixel`: 16×12 casas de 16 pixels (o tabuleiro inteiro, a 40 px por casa), 24 quadros de 120 ms. O anoitecer e a luz das lanternas são somados por cima das cores de dia, em `ilumina()`.
+
+```bash
+node tools/vila/vila.mjs --atelie
+```
+
+Gera as prévias em `tools/vila/previa/` e grava os cenários no fim de `validacao.js`, onde o ateliê os mostra animados, com o mapa de casas (`#` não passa, `.` é livre, letra é interação).
+
+```bash
+node tools/vila/vila.mjs --jogo
+```
+
+Gera os arquivos do jogo: `public/vila/*.png` e `public/js/data/vila-places.js`. Imagem nova entra em `VILA_FILES`, no `public/sw.js`. As falas ficam em `public/js/data/vila.js`.
+
 ## HUD: console, molduras e janelas
 
 A HUD é um portátil fantasma: roxo, azul claro forte, branco. O autor escolheu verde-água para o movimento e recusou o azul, que já é da mana.

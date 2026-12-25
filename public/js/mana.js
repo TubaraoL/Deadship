@@ -7,7 +7,7 @@ export const levelMana = (level, C = CONFIG_MANA) => Math.min(C.top, C.base + Ma
 // Máximo do herói: nível, mais os itens equipados e as cartas de equipamento da mão, sem passar de `cap`. É sempre recalculado, nunca
 // somado aos poucos: por isso as partidas salvas de antes desta regra se acertam sozinhas.
 export function maxMana(h, equips, CARDS, C = CONFIG_MANA) {
-  let v = levelMana(h.level, C);
+  let v = levelMana(h.level, C) + (h.manaUp || 0); // manaUp: melhoria da vila, só no Arcade
   for (const it of Object.values(h.eq || {})) v += (it && it.m && it.m.maxMp) || 0;
   for (const id of equips || []) if (id && CARDS[id]) v += CARDS[id].mods.maxMp || 0;
   return Math.max(1, Math.min(C.cap, v));

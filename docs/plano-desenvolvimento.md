@@ -15,7 +15,7 @@ A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a confer
 2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
 3. **Lista de passos para o autor testar no celular de verdade**, prometida para o fim da fase.
 
-**Em 25/12/2026 o autor pausou esses três itens** e foi direto à Fase 8, porque prevê muitas mudanças de mecânica que refariam testes e balanceamento. A Fase 8 virou a **vila como base do jogo**: as decisões, a ordem de entrega e o próximo passo estão em `docs/fase-8-vila.md`. O que ficou para depois está em `docs/feats-pendentes.md`.
+**Em 25/12/2026 o autor pausou esses três itens** e foi direto à Fase 8, porque prevê muitas mudanças de mecânica que refariam testes e balanceamento. A Fase 8 virou a **vila como base do jogo** e foi implementada no mesmo dia, à espera dos ajustes do autor: o que foi decidido, o que foi escolhido sem ele e o que falta estão em `docs/fase-8-vila.md`. **É por ali que se retoma.** Com isso, a conferência curta e a lista de testes no celular passam a valer para o jogo com a vila. O que ficou para depois está em `docs/feats-pendentes.md`.
 
 ### O que está sem commit
 Confira o `git status` ao retomar.
@@ -68,7 +68,7 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 ### Pendências do autor
 - Jogar os dois arcos com os números novos e dizer se a dificuldade está certa.
 - Testar num celular de verdade, com a lista de passos que será entregue no fim da Fase 7.
-- **Pergunta sem resposta:** o nome do jogo saiu do topo e não aparece mais em nenhuma tela; ele quer o nome na tela inicial, acima das abas? (A HUD nova não resolveu: conferido em 24/12/2026, a tela inicial continua sem o nome.)
+- **Respondida em 25/12/2026** (o nome está na tela inicial nova): o nome do jogo saiu do topo e não aparece mais em nenhuma tela; ele quer o nome na tela inicial, acima das abas? (A HUD nova não resolveu: conferido em 24/12/2026, a tela inicial continua sem o nome.)
 - Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
 
 ### O que não foi conferido

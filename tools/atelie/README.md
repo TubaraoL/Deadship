@@ -42,7 +42,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | Arquivo | Papel |
 |---|---|
 | `index.html`, `app.js` | A página |
-| `servidor.mjs` | Servidor local: serve a página, grava `rascunhos.json` e entrega o jogo (`public/`) e um ranking de exemplo para o preview das telas |
+| `servidor.mjs` | Servidor local: serve a página, grava `rascunhos.json` e entrega o jogo (`public/`, com as cenas e a vila) e um ranking de exemplo para o preview das telas |
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
 | `validacao.js` | Desenhos em validação, ainda fora do jogo |
 | `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida |

@@ -2,12 +2,13 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v25';
+const VERSION = 'v26';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
   '/css/game.css',
   '/css/hud.css',
+  '/css/vila.css',
   '/css/hud/borda.png',
   '/css/hud/campo.png',
   '/css/hud/carta0.png',
@@ -37,6 +38,7 @@ const GAME_FILES = [
   '/js/cards/kit.js',
   '/js/cards/mage.js',
   '/js/cards/warrior.js',
+  '/js/chars.js',
   '/js/combat.js',
   '/js/config.js',
   '/js/data/cards.js',
@@ -48,6 +50,8 @@ const GAME_FILES = [
   '/js/data/map.js',
   '/js/data/scene-list.js',
   '/js/data/subclasses.js',
+  '/js/data/vila-places.js',
+  '/js/data/vila.js',
   '/js/dice.js',
   '/js/effects.js',
   '/js/fenix.js',
@@ -74,6 +78,7 @@ const GAME_FILES = [
   '/js/screens/shop.js',
   '/js/screens/subclass.js',
   '/js/screens/title.js',
+  '/js/screens/vila.js',
   '/js/seal.js',
   '/js/shots.js',
   '/js/skills.js',
@@ -84,7 +89,10 @@ const GAME_FILES = [
   '/js/story/map.js',
   '/js/story/run.js',
   '/js/theme.js',
+  '/js/training.js',
+  '/js/upgrades.js',
   '/js/util.js',
+  '/js/vila.js',
 ];
 // Folhas de quadros das cenas (geradas por tools/cenas). O teste test/game-files.test.ts acusa a que faltar aqui.
 const SCENE_FILES = [
@@ -93,6 +101,7 @@ const SCENE_FILES = [
   '/cenas/abertura-3.png',
   '/cenas/abertura-4.png',
   '/cenas/abertura-5.png',
+  '/cenas/amuleto.png',
   '/cenas/entrada-luna-xablau.png',
   '/cenas/entrada-luna.png',
   '/cenas/entrada-midna-xablau.png',
@@ -116,7 +125,24 @@ const SCENE_FILES = [
   '/cenas/vesbend-1.png',
   '/cenas/vesbend-2.png',
 ];
-const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES];
+// Cenários da vila (gerados por tools/vila). O mesmo teste acusa o que faltar.
+const VILA_FILES = [
+  '/vila/casa-mov.png',
+  '/vila/casa.png',
+  '/vila/floresta-frente.png',
+  '/vila/floresta-mov.png',
+  '/vila/floresta.png',
+  '/vila/maga-mov.png',
+  '/vila/maga.png',
+  '/vila/porto-barquinho-mov.png',
+  '/vila/porto-barquinho.png',
+  '/vila/porto-navio-mov.png',
+  '/vila/porto-navio.png',
+  '/vila/praca-frente.png',
+  '/vila/praca-mov.png',
+  '/vila/praca.png',
+];
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES, ...VILA_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
 

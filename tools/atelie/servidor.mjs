@@ -116,7 +116,7 @@ const servidor = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' });
       return res.end(req.method === 'HEAD' ? undefined : pagina.replace(entrada, '<script type="module" src="/cena.js"></script>'));
     }
-    if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || /^\/cenas\/[a-z0-9-]+\.png$/.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
+    if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || /^\/(cenas|vila)\/[a-z0-9-]+\.png$/.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
       const alvo = path.normalize(path.join(PUBLICO, decodeURIComponent(url.pathname)));
       const tipo = TIPOS[path.extname(alvo)];
       if (!alvo.startsWith(PUBLICO + path.sep) || !tipo) return json(res, 404, { erro: 'não encontrado' });

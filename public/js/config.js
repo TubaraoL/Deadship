@@ -5,7 +5,7 @@
 export const CONFIG_CLASSES={
  warrior:{hp:36,atk:5,mov:2,skillCost:2,provArmor:1,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses)
  mage:{hp:30,atk:4,mov:2,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2},  // BALANCE
- archer:{hp:30,atk:4,mov:2,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:2,firstTurnShots:2}, // BALANCE
+ archer:{hp:30,atk:4,mov:2,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:1,firstTurnShots:2}, // BALANCE
  assassin:{hp:28,atk:5,mov:3,skillCost:2,tpRange:4,backMult:2,manaBackPct:50,stealthHpPct:50,stealthTurns:2}, // BALANCE
  bard:{hp:32,atk:4,mov:2,skillCost:2,stunTurns:1,bossImmune:true},                               // BALANCE  bossImmune: o Vesbend e os minibosses não dançam
  ladino:{hp:30,atk:4,mov:3,skillCost:1,stealDmgDiv:2,stealPct:25}                                // BALANCE  stats do Ladino são placeholders
@@ -105,3 +105,10 @@ export const CONFIG_LOOT={roomGold:2,roomGoldPerBlock:1,bountyPerBlock:1,pileGol
 // critBossCapPct = teto do golpe crítico contra chefe, em % da vida máxima dele; rangedMeleeMod = ajuste no dado de quem
 // luta à distância e ataca um alvo encostado (rola um dado só).
 export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,dodgeNeed:3,critBossCapPct:40,rangedMeleeMod:-1}; // BALANCE
+// A vila (Fase 8). As melhorias valem só no Arcade e são compradas no caldeirão da maga com pérolas negras, ganhas ao acordar do pesadelo.
+// pearls = pérolas por sala limpa, por andar concluído e a mais a cada bloco de andares concluído.
+// ups = as melhorias: `cost` tem o preço de cada nível (o tamanho da lista é o nível máximo) e `step`, quanto cada nível dá.
+// kit = provisões do mercador para o próximo pesadelo: preço de cada poção e quantas cabem na bolsa. lesson = a compra ensinada na primeira visita.
+export const CONFIG_VILA={pearls:{room:1,floor:4,block:12}, // BALANCE
+ ups:{vida:{step:4,cost:[25,45,70,105,150]},forca:{step:1,cost:[110,240]},mente:{step:1,cost:[200]},bolsos:{step:1,cost:[35,80]},bolsa:{step:6,cost:[15,30,50]},baralho:{step:1,cost:[70,150]},folego:{step:30,cost:[260]}}, // BALANCE
+ kit:{hp:10,mp:6,max:3},lesson:{gold:10,price:5}}; // BALANCE

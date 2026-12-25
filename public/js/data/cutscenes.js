@@ -3,13 +3,15 @@
 // `who` é o nome de quem fala, mostrado numa etiqueta sobre a caixa.
 // Sem `text`, a cena toca uma vez, espera SCENE_HOLD e segue sozinha.
 export const SEQUENCES={
+ // Primeira visita à vila (Fase 8): os sonhos, a conversa com a maga e a chegada ao porto com os amigos.
  abertura:[
   {scene:'abertura-1',text:['Cem anos se passaram.','Então vieram os sonhos: um navio na névoa, noite após noite...']},
-  {scene:'abertura-2',text:['...e um pirata chamando o seu nome.','«{nick}...»']},
-  {scene:'abertura-3',text:['Você acorda na vila, mas a visão não vai embora.','Alguém há de saber o que ela quer dizer.']},
-  {scene:'abertura-4',text:['A maga da vila sabia do que se tratava.','«Um navio fantasma foi visto perto do porto.»']},
-  {scene:'abertura-5',text:['Você reúne os amigos, cruza a Floresta de Xarompson e chega ao porto.','O navio está lá. Esperando por você.']}
+  {scene:'abertura-2',text:['...e um pirata chamando o seu nome.','«{nick}...»']}
  ],
+ maga:[{scene:'abertura-4',who:'Maga',text:['«Um navio fantasma foi visto perto do porto. O mesmo dos seus sonhos.»','«Há cem anos ele procura quem responda ao chamado.»']}],
+ porto:[{scene:'abertura-5',text:['Vocês cruzam a Floresta de Xarompson e chegam ao porto.','O navio está lá. Esperando por você.']}],
+ // Caiu na História: o amuleto da maga traz o herói de volta.
+ amuleto:[{scene:'amuleto',text:['O escuro se fecha...','...e o amuleto da maga acende.']}],
  'mini-midna':[{scene:'entrada-midna'}],
  'mini-nayru':[{scene:'entrada-nayru'}],
  'mini-luna':[{scene:'entrada-luna'}],
@@ -40,6 +42,16 @@ export const SEQUENCES={
   {scene:'ilha-1',text:['Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final.']},
   {scene:'ilha-2',text:['Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum.']},
   {scene:'ilha-3',text:['Você desce à praia. A mata está verde, e quieta demais.']},
+  {scene:'ilha-4',text:['Então, lá no fundo, alguma coisa acende.']}
+ ],
+ // Quem escolhe voltar à vila no fim do Arco 1, e depois a primeira ida à ilha no barquinho.
+ volta:[
+  {scene:'ilha-1',text:['Um portal se abre sob o CAPITÃO!! e o leva antes do golpe final.']},
+  {scene:'ilha-2',text:['Sem ninguém no leme, o navio encalha numa ilha que não está em mapa nenhum.']},
+  {scene:'amuleto',text:['O amuleto acende: a vila chama.']}
+ ],
+ barquinho:[
+  {scene:'ilha-3',text:['O barquinho rema sozinho, contra a maré.','Você desce à praia. A mata está verde, e quieta demais.']},
   {scene:'ilha-4',text:['Então, lá no fundo, alguma coisa acende.']}
  ]
 };

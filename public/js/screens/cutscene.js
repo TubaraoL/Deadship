@@ -1,14 +1,14 @@
 // Cenas de introdução e de transição: a animação em pixel art no lugar do tabuleiro, o título e a caixa de texto.
 // As imagens são folhas de quadros geradas por tools/cenas (em /cenas); os atores (o herói e os amigos) são desenhados
 // aqui, por cima, com a classe e o equipamento do jogador. Enquanto a cena toca, G.turn fica em 'c' e o jogo não aceita comandos.
-import { heroSprite } from '../art/canvas.js';
-import { CLASS_IDS } from '../data/classes.js';
+import { CV, heroSprite } from '../art/canvas.js';
 import { SCENE_HOLD, SEQUENCES, TYPE_SPEED } from '../data/cutscenes.js';
 import { SCENES, SCENE_DELAY, SCENE_H, SCENE_W } from '../data/scene-list.js';
 import { R } from './hud.js';
 import { PLAYER_NICK } from './nick.js';
 import { G } from '../state.js';
 import { $ } from '../util.js';
+import { V } from '../vila.js';
 
 const box=$('#cut'),cv=$('#cutCv'),cx=cv.getContext('2d');
 cx.imageSmoothingEnabled=false;
@@ -19,11 +19,11 @@ const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motio
 let cur=null; // a sequência que está tocando: {steps,i,scene,sc,frame,ended,line,shown,actors,done,g,timer,typer,hold}
 export const cutActive=()=>!!cur;
 
-// Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois amigos de outras classes e a maga da vila.
+// Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois dos amigos e a maga da vila.
 // Cada um é copiado para uma imagem própria, porque heroSprite reaproveita a mesma a cada chamada.
 function cast(){const copy=h=>{const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(heroSprite(h),0,0);return c};
- const others=CLASS_IDS.filter(id=>id!=G.h.classId&&id!='mage'),bare=id=>copy({classId:id,eq:{}});
- return{heroi:copy(G.h),amigo1:bare(others[0]),amigo2:bare(others[1]),maga:bare('mage')}}
+ const bare=id=>copy({classId:id,eq:{}}),me=G?copy(G.h):bare(V.char); // na vila não há viagem: vale o personagem em uso
+ return{heroi:me,amigo1:bare('bard'),amigo2:bare('assassin'),maga:CV.maga}}
 function paint(){const c=cur,sc=c.sc,im=image(c.scene),f=c.frame;cx.fillStyle='#05070d';cx.fillRect(0,0,SCENE_W,SCENE_H);
  if(im.complete&&im.naturalWidth)cx.drawImage(im,(f%sc.cols)*SCENE_W,Math.floor(f/sc.cols)*SCENE_H,SCENE_W,SCENE_H,0,0,SCENE_W,SCENE_H);
  for(const a of sc.atores){const spr=c.actors[a.quem];if(!spr)continue;
@@ -48,10 +48,10 @@ function advance(){const c=cur;if(!c)return;if(!c.text)return next();
  if(c.line<c.text.length-1){c.line++;return say()}next()}
 function finish(){const c=cur;if(!c)return;clearInterval(c.timer);clearTimeout(c.hold);clearInterval(c.typer);cur=null;box.hidden=true;
  if(G&&G===c.g&&G.turn=='c'){G.turn='p';R()}if(c.done)c.done()}
-// Toca uma sequência de data/cutscenes.js. Sem viagem em andamento ou sem a sequência, só chama `done`.
-export function playCutscene(id,done){const steps=SEQUENCES[id];if(!G||!steps||!steps.every(s=>SCENES[s.scene])){if(done)done();return}
+// Toca uma sequência de data/cutscenes.js, numa viagem ou na vila. Sem nenhuma das duas ou sem a sequência, só chama `done`.
+export function playCutscene(id,done){const steps=SEQUENCES[id];if((!G&&!V)||!steps||!steps.every(s=>SCENES[s.scene])){if(done)done();return}
  if(cur)finish();for(const s of steps)image(s.scene);
- cur={steps,done:done||null,g:G,actors:cast()};G.turn='c';box.hidden=false;step(0);R()}
+ cur={steps,done:done||null,g:G,actors:cast()};if(G)G.turn='c';box.hidden=false;step(0);R()}
 export function skipCutscene(){finish()}
 box.addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.closest('#cutSkip'))finish();else advance()});
 addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();if(k=='escape'){e.preventDefault();finish()}else if(k=='enter'||k==' '||k=='z'||k=='x'){e.preventDefault();if(!e.repeat)advance()}});

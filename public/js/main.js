@@ -55,21 +55,29 @@ import './story/difficulty.js';
 import './story/loot.js';
 import './story/map.js';
 import './story/run.js';
+import './chars.js';
+import './upgrades.js';
+import './data/vila.js';
+import './data/vila-places.js';
+import './vila.js';
+import './training.js';
+import './screens/vila.js';
 import { loop } from './combat.js';
 import { applyUpgrade } from './level.js';
 import { mountConsole } from './screens/console.js';
 import { R } from './screens/hud.js';
-import { exitToTitle, menu } from './screens/menu.js';
+import { exitRun, menu } from './screens/menu.js';
 import { closeRanking, openRanking } from './screens/ranking.js';
 import { buy, eq, eqp, sell, sellList, shop, unq } from './screens/shop.js';
 import { confirmSub, pickSub } from './screens/subclass.js';
 import { shiftClass, showTitle } from './screens/title.js';
 import { G } from './state.js';
-import { retryArc } from './story/run.js';
+import { leaveShip, retryArc } from './story/run.js';
+import { amuletHome, wakeUp } from './screens/vila.js';
 
 // As janelas do jogo são montadas como texto HTML e seus botões usam onclick="...".
 // Dentro de módulos nada é global, então estas funções (e o estado G) precisam ser expostas em window.
-Object.assign(window, { R, applyUpgrade, buy, closeRanking, confirmSub, eq, eqp, exitToTitle, loop, menu, openRanking, pickSub, retryArc, sell, sellList, shiftClass, shop, showTitle, unq });
+Object.assign(window, { R, amuletHome, applyUpgrade, buy, closeRanking, confirmSub, eq, eqp, exitRun, leaveShip, loop, menu, openRanking, pickSub, retryArc, sell, sellList, shiftClass, shop, unq, wakeUp });
 Object.defineProperty(window, 'G', { get: () => G, configurable: true });
 
 mountConsole();

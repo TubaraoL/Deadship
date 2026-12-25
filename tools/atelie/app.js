@@ -197,12 +197,38 @@ function montaCartas() {
 
 // ---------- Em validação: desenhos novos, ainda fora do jogo ----------
 const V = window.VALIDACAO;
+// Cenário em validação (16×12 casas): animado, com os personagens nos lugares, em tamanho grande e no do celular.
+function cartaoCenario(c) {
+  const LARG = 256, ALT = 192, imagem = (src) => { if (!src) return null; const i = new Image(); i.src = src; return i; }, fundo = imagem(c.fundo), mov = imagem(c.mov), frente = imagem(c.frente);
+  const atores = c.atores.map((a) => [a, J.SP[a.quem] ? pinta(document.createElement('canvas'), J.SP[a.quem]) : copiaDe(16, J.heroSprite({ classId: a.quem, eq: {} }))]);
+  const cv = el('canvas', { class: 'px grande', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome }), mini = el('canvas', { class: 'px celular', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome + ', no tamanho do celular' });
+  const casas = el('button', { class: 'bt', type: 'button', text: 'Mostrar por onde anda', 'aria-pressed': 'false' });
+  casas.addEventListener('click', () => { casas.setAttribute('aria-pressed', String(casas.getAttribute('aria-pressed') !== 'true')); desenha(); });
+  const legenda = el('ul', { class: 'legenda' }, ...Object.entries(c.legenda).map(([k, t]) => el('li', { text: `${k}: ${t}` })));
+  let f = 0;
+  function desenha() {
+    if (!fundo.complete || !mov.complete || (frente && !frente.complete)) return;
+    const cx = cv.getContext('2d'); cx.setTransform(3, 0, 0, 3, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(fundo, 0, 0);
+    if (f) cx.drawImage(mov, ((f - 1) % c.colunas) * LARG, Math.floor((f - 1) / c.colunas) * ALT, LARG, ALT, 0, 0, LARG, ALT);
+    for (const [a, img] of atores) { if (a.quem !== 'mercador') { cx.fillStyle = 'rgba(18,12,34,.5)'; cx.beginPath(); cx.ellipse(a.x + 8, a.y + 15, 7, 2.6, 0, 0, 7); cx.fill(); } cx.drawImage(img, a.x, a.y, 16, 16); }
+    if (frente) cx.drawImage(frente, 0, 0);
+    mini.getContext('2d').drawImage(cv, 0, 0);
+    if (casas.getAttribute('aria-pressed') === 'true') c.mapa.forEach((linha, y) => [...linha].forEach((ch, x) => { if (ch === '#') return; const letra = ch !== '.';
+      cx.fillStyle = letra ? 'rgba(242,210,48,.4)' : 'rgba(90,240,180,.22)'; cx.fillRect(x * 16 + 1, y * 16 + 1, 14, 14); if (letra) { cx.fillStyle = '#0b0b0f'; cx.font = 'bold 10px monospace'; cx.textAlign = 'center'; cx.fillText(ch, x * 16 + 8, y * 16 + 12); } }));
+  }
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const i of [fundo, mov, frente]) if (i) i.addEventListener('load', desenha);
+  if (!parado) setInterval(() => { f = (f + 1) % c.quadros; desenha(); }, c.ms);
+  desenha();
+  return el('article', { class: 'cenario' }, el('h3', { text: c.nome }), el('p', { text: c.nota }), cv, el('div', { class: 'linha' }, casas), legenda, el('small', { text: 'No tamanho de um celular:' }), mini);
+}
 function montaValidacao() {
+  $('#validacaoCenarios').replaceChildren(...(V.cenarios || []).map(cartaoCenario));
   const desenhos = V.desenhos.filter((d) => !d.projetil); // projétil em validação aparece na seção Projéteis
   // Sem desenho à espera de aprovação, a seção fica só com o aviso.
   if (!desenhos.length) {
-    $('#validacaoTitulo').textContent = 'Em validação';
-    $('#validacaoLista').replaceChildren(el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
+    $('#validacaoTitulo').textContent = 'Em validação' + ((V.cenarios || []).length ? ': ' + V.titulo : '');
+    $('#validacaoLista').replaceChildren((V.cenarios || []).length ? '' : el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
     $('#validacaoPalco').hidden = true;
     return;
   }
@@ -346,13 +372,28 @@ async function montaCenas() {
 // ---------- Telas e menus: o jogo de verdade numa moldura, colocado na tela escolhida por tools/atelie/cena.js ----------
 const TELAS = [
   ['Abertura', 'nick', 'Nick', 'screens/nick.js', 'showNickPrompt'],
-  ['Abertura', 'titulo-arcade', 'Inicial · Arcade', 'screens/title.js', 'showTitle e renderModeBlock'],
-  ['Abertura', 'titulo-arcade-viagem', 'Inicial · Arcade com viagem', 'screens/title.js', 'renderModeBlock'],
-  ['Abertura', 'titulo-historia', 'Inicial · História', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-andamento', 'Inicial · História em andamento', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-caiu', 'Inicial · depois de cair', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-concluido', 'Inicial · arco concluído', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
+  ['Abertura', 'titulo', 'Tela inicial', 'screens/title.js', 'showTitle'],
+  ['Abertura', 'titulo-viagem', 'Tela inicial · com viagem', 'screens/title.js', 'showTitle'],
+  ['A vila', 'vila-casa', 'Casa do herói', 'vila.js', 'paint'],
+  ['A vila', 'vila-praca', 'Praça', 'vila.js', 'paint e actors'],
+  ['A vila', 'vila-praca-primeira', 'Praça · primeira visita', 'vila.js', 'goal'],
+  ['A vila', 'vila-maga', 'Casa da maga', 'vila.js', 'paint'],
+  ['A vila', 'vila-floresta', 'Floresta de Xarompson', 'vila.js', 'escort'],
+  ['A vila', 'vila-porto', 'Porto', 'vila.js', 'paint'],
+  ['A vila', 'vila-porto-barquinho', 'Porto · depois do Arco 1', 'vila.js', 'mapId'],
+  ['A vila', 'vila-fala', 'Conversa', 'vila.js', 'talk'],
+  ['A vila', 'vila-licao', 'Mercador · primeira compra', 'screens/vila.js', 'lesson'],
+  ['A vila', 'vila-provisoes', 'Mercador · provisões', 'screens/vila.js', 'provisions'],
+  ['A vila', 'vila-caldeirao', 'Caldeirão da maga', 'screens/vila.js', 'cauldron'],
+  ['A vila', 'vila-cama', 'Cama · dormir', 'screens/vila.js', 'bed'],
+  ['A vila', 'vila-cama-viagem', 'Cama · pesadelo em andamento', 'screens/vila.js', 'bed'],
+  ['A vila', 'vila-navio', 'Navio', 'screens/vila.js', 'ship'],
+  ['A vila', 'vila-barquinho', 'Barquinho', 'screens/vila.js', 'ship'],
+  ['A vila', 'vila-troca', 'Trocar de personagem', 'screens/vila.js', 'heroWindow'],
+  ['A vila', 'vila-bau', 'Baú do personagem', 'screens/vila.js', 'chest'],
+  ['A vila', 'vila-menu', 'Menu da vila', 'screens/vila.js', 'vilaMenu'],
+  ['A vila', 'ranking', 'Mural do ranking', 'screens/ranking.js', 'openRanking'],
+  ['A vila', 'treino', 'Treino', 'training.js', 'coach'],
   ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
   ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
   ['Em jogo', 'miniboss-arcade', 'Arcade · chefe do andar (miniboss)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
@@ -365,8 +406,8 @@ const TELAS = [
   ['Arcade · a ilha', 'chefe-andar-28', 'Andar 28 · a Fênix + 1', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'chefe-andar-40', 'Andar 40 · as quatro', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'ciclo-fenix', 'Andar concluído · a Fênix', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
-  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'renderClassCarousel e classInfo'],
-  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'chooseHero e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'chooseHero e classInfo'],
   ['Subclasses (Fase 6.5)', 'mao-sub', 'Mão · quarto espaço com cadeado', 'screens/deck.js', 'renderDeck'],
   ['Subclasses (Fase 6.5)', 'subclasse', 'Escolha da subclasse', 'screens/subclass.js', 'openSubChoice'],
   ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
@@ -381,7 +422,7 @@ const TELAS = [
   ['Subclasses (Fase 6.5)', 'previa-area-mago', 'Luta · prévia de carta em área (Mago)', 'cards/mage.js e skills.js', 'AREA e previewCells'],
   ['Subclasses (Fase 6.5)', 'baralho-epico', 'Baralho · equipamentos épico e forte', 'screens/deck.js e cards.js', 'renderDeck e equipCard'],
   ['Subclasses (Fase 6.5)', 'menu-status-sub', 'Menu · status com a subclasse', 'screens/menu.js', 'menu'],
-  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
+  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'useDoor e draw'],
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
   ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
@@ -395,8 +436,12 @@ const TELAS = [
   ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
   ['Em jogo', 'loja-venda', 'Loja · vender itens', 'screens/shop.js', 'sellList e sell'],
   ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
-  ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
-  ['Cenas', 'cena-abertura', 'Abertura do História', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Em jogo', 'sair', 'Voltar à vila no meio da luta', 'screens/menu.js', 'exitRun'],
+  ['Cenas', 'cena-abertura', 'Abertura · os sonhos', 'screens/vila.js e data/cutscenes.js', 'enterVila'],
+  ['Cenas', 'cena-maga', 'A maga conta do navio', 'screens/vila.js e data/cutscenes.js', 'meetMage'],
+  ['Cenas', 'cena-porto', 'Chegada ao porto', 'screens/vila.js e data/cutscenes.js', 'firstPort'],
+  ['Cenas', 'cena-amuleto', 'O amuleto traz o herói', 'screens/vila.js e data/cutscenes.js', 'amuletHome'],
+  ['Cenas', 'cena-barquinho', 'A ida à ilha no barquinho', 'screens/vila.js e data/cutscenes.js', 'startArc'],
   ['Cenas', 'cena-midna', 'Entrada da Midna', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
@@ -412,7 +457,6 @@ const TELAS = [
   ['Cenas', 'cena-midna-xablau', 'Entrada da Midna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-nayru-xablau', 'Entrada da Nayru XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna-xablau', 'Entrada da Luna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
-  ['Arco 2 · a ilha', 'ilha-titulo', 'Inicial · seguir para a ilha', 'screens/title.js e story/run.js', 'renderStoryBlock e needsArrival'],
   ['Arco 2 · a ilha', 'ilha-combate', 'Sala de combate', 'map.js e story/difficulty.js', 'mk e arcConf'],
   ['Arco 2 · a ilha', 'xablau-mare', 'Midna XABLAU!! · Maré', 'ai.js e areas.js', 'setArea e tideCells'],
   ['Arco 2 · a ilha', 'xablau-rajada', 'Nayru XABLAU!! · Rajada', 'ai.js e areas.js', 'setArea e gustCells'],
@@ -434,7 +478,7 @@ const TELAS = [
   ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
 ].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
-let telaAtual = 'titulo-arcade';
+let telaAtual = 'titulo';
 function abreTela(id) {
   telaAtual = id;
   const t = TELAS.find((x) => x.id === id), largura = Number($('#telaLargura').value);

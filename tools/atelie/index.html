@@ -136,7 +136,8 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 .aviso{font-size:13px;color:var(--no)}
 .estado{font-size:13px;color:var(--mu);min-height:1.4em}
 .rasc{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
-#cenasLista{display:grid;gap:18px}
+#cenasLista,#validacaoCenarios{display:grid;gap:18px}
+.cenario{display:grid;gap:10px;border:1px solid var(--bd);padding:12px}.cenario canvas{image-rendering:pixelated;border:3px solid #000;max-width:100%;height:auto}.cenario .grande{width:774px}.cenario .celular{width:380px}
 .cena{display:grid;gap:10px;border:1px solid var(--bd);padding:12px}
 .cena .anim{width:480px;max-width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;border:3px solid #000}
 .cena .folha{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--bd)}
@@ -267,6 +268,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 <section id="validacao">
   <h2 id="validacaoTitulo">Em validação</h2>
   <p>Desenhos novos que ainda não estão no jogo. Aprovados, vão para o arquivo de arte do jogo; até lá, podem ser retocados na bancada, em "Começar de um sprite do jogo".</p>
+  <div id="validacaoCenarios"></div>
   <div class="grade" id="validacaoLista"></div>
   <div id="validacaoPalco">
   <h3>No tabuleiro, no tamanho do jogo</h3>

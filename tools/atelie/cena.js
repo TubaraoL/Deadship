@@ -2,7 +2,7 @@
 // Este arquivo roda DENTRO do jogo de verdade (os módulos de public/js), servido pelo servidor do Ateliê em /cena.
 // Nada aqui vai para o site: só monta um estado de exemplo e chama as funções que o jogo já tem.
 const params = new URLSearchParams(location.search);
-const cena = params.get('cena') || 'titulo-arcade';
+const cena = params.get('cena') || 'titulo';
 const classe = params.get('classe') || 'warrior';
 
 // Cada preview começa do zero. O armazenamento é o do endereço do Ateliê, separado do jogo publicado.
@@ -10,6 +10,7 @@ for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage
 if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
 
 await import('/js/main.js');
+const [Vl, Vs, Sv, Ti, Tr] = await Promise.all(['vila', 'screens/vila', 'save', 'screens/title', 'training'].map((f) => import(`/js/${f}.js`)));
 const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.all([
   import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
   import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
@@ -18,11 +19,15 @@ const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.al
 
 const G = () => S.G;
 const botao = (texto) => [...document.querySelectorAll('#m button')].find((b) => b.textContent.includes(texto));
-const aba = (modo) => document.querySelector(`.modeTabs [data-mode="${modo}"]`).click();
+// A vila com a primeira visita já feita (ou no passo pedido), num lugar dela.
+function naVila(lugar, de, vila = { step: 'livre', porto: true, treinou: true, perolas: true, barco: true }, perolas = 180) {
+  Sv.useChar(classe); Sv.change((s) => { s.vila = vila; s.me.pearls = perolas; s.me.best = 7; }); Ti.showTitle(); Vl.openVila(lugar, de); Vl.V.fade = null;
+}
+const usa = (coisa) => Vs.useThing(coisa);
 const sala = (tipo) => Object.keys(G().rooms).find((k) => G().rooms[k].t === tipo);
 const item = (nome) => I.ITEM_BY_NAME[nome];
 // Toda tela do História começa de uma história zerada: várias molduras do Ateliê abrem ao mesmo tempo e dividem o mesmo armazenamento.
-const comeca = () => { St.resetStory(); St.startArc(classe); };
+const comeca = () => { Sv.useChar(classe); St.resetStory(); St.startArc(classe); };
 const fechaJanela = () => { G().modal = null; Hud.R(); };
 
 // Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
@@ -89,12 +94,28 @@ function antessala() { const [c, r] = sala('boss').split(',').map(Number); retur
 
 const CENAS = {
   'nick': () => {},
-  'titulo-arcade': () => aba('arcade'),
-  'titulo-arcade-viagem': () => { S.newGame(classe); exemplo(); avanca(3); Mn.exitToTitle(); },
-  'titulo-historia': () => aba('historia'),
-  'titulo-historia-andamento': () => { comeca(); exemplo(); avanca(4); Mn.exitToTitle(); },
-  'titulo-historia-caiu': () => { comeca(); avanca(2); C.lose(); botao('Tela inicial').click(); },
-  'titulo-historia-concluido': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
+  'titulo': () => {},
+  'titulo-viagem': () => { S.newGame(classe); exemplo(); G().cy = 2; Sv.saveRun(true); Ti.showTitle(); },
+  // A vila (Fase 8).
+  'vila-casa': () => naVila('casa', 'cama'),
+  'vila-praca': () => naVila('praca', 'casa'),
+  'vila-praca-primeira': () => naVila('praca', 'casa', { step: 'mercador' }),
+  'vila-maga': () => naVila('maga', 'porta'),
+  'vila-floresta': () => { naVila('floresta', 'praca', { step: 'livre' }); Vl.V.escort = true; for (const x of [2, 3, 4, 5]) { Vl.V.trail.unshift([x - 1, 8]); Vl.V.x = x; } Vl.V.px = 80; },
+  'vila-porto': () => naVila('porto', 'praca'),
+  'vila-porto-barquinho': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); naVila('porto', 'praca'); },
+  'vila-fala': () => { naVila('maga', 'amuleto'); Vl.say('magaVolta'); },
+  'vila-cama': () => { naVila('casa', 'cama'); usa('casa:B'); },
+  'vila-cama-viagem': () => { S.newGame(classe); G().cy = 4; G().cleared = 31; Sv.saveRun(true); naVila('casa', 'cama'); usa('casa:B'); },
+  'vila-navio': () => { naVila('porto', 'praca'); usa('porto:N'); },
+  'vila-barquinho': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); naVila('porto', 'praca'); usa('porto:N'); },
+  'vila-licao': () => { naVila('praca', 'casa', { step: 'mercador', dobroes: 10, compras: [] }); usa('mercador'); },
+  'vila-provisoes': () => { naVila('praca', 'casa'); usa('mercador'); },
+  'vila-caldeirao': () => { naVila('maga', 'porta'); usa('maga:C'); },
+  'vila-troca': () => { naVila('praca', 'casa'); usa(classe === 'archer' ? 'warrior' : 'archer'); for (let i = 0; i < 6; i++) Vl.vilaPress('A'); },
+  'vila-bau': () => { naVila('casa', 'cama'); usa('casa:D'); },
+  'vila-menu': () => { naVila('praca', 'casa'); Vs.vilaMenu(); },
+  'treino': () => { naVila('praca', 'casa'); Vl.closeVila(); Tr.startTraining(classe); },
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'miniboss': () => { comeca(); exemplo(); avanca(3); derrotaMinis(1); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'mini' && !G().rooms[k].cleared), 'w'); },
   'miniboss-arcade': () => { S.newGame(classe); exemplo(); Mp.enter(sala('boss'), 'w'); },
@@ -135,8 +156,8 @@ const CENAS = {
     g.zones = [{ k: 'fire', x: 0, y: 3, t: 2 }, { k: 'fire', x: 0, y: 4, t: 2 }, { k: 'fire', x: 1, y: 4, t: 2 }, { k: 'holy', x: 4, y: 3, t: 3 }, { k: 'holy', x: 4, y: 4, t: 3 }, { k: 'holy', x: 3, y: 3, t: 3 }];
     Hud.R();
   },
-  'carrossel': () => aba('arcade'),
-  'carrossel-bloqueada': () => { aba('arcade'); window.shiftClass(3); },
+  'carrossel': () => Ti.play(),
+  'carrossel-bloqueada': () => { Ti.play(); window.shiftClass(3); },
   'subclasse': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); },
   'subclasse-escolhida': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); document.querySelector('#m .subOpt').click(); },
   'mao-sub': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
@@ -161,8 +182,12 @@ const CENAS = {
   'ciclo-dobroes': () => { noAndar(8); G().inv.push(I.ITEMS.find((i) => i.tier === 'epico')); venceChefe(); },
   'caiu': () => { comeca(); avanca(2); C.lose(); },
   'arco': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); },
-  'ranking': () => { aba('arcade'); Rk.openRanking(); },
-  'cena-abertura': () => { comeca(); },
+  'ranking': () => { naVila('praca', 'casa'); Rk.openRanking(); },
+  'cena-abertura': () => { naVila('casa', 'cama', {}); Cut.playCutscene('abertura'); },
+  'cena-maga': () => { naVila('maga', 'porta'); Cut.playCutscene('maga'); },
+  'cena-porto': () => { naVila('porto', 'praca'); Cut.playCutscene('porto'); },
+  'cena-amuleto': () => { naVila('maga', 'amuleto'); Cut.playCutscene('amuleto'); },
+  'cena-barquinho': () => { naVila('porto', 'praca'); Cut.playCutscene('barquinho'); },
   'cena-midna': () => { comMini('midna'); Cut.playCutscene('mini-midna'); },
   'cena-nayru': () => { comMini('nayru'); Cut.playCutscene('mini-nayru'); },
   'cena-luna': () => { comMini('luna'); Cut.playCutscene('mini-luna'); },
@@ -182,7 +207,6 @@ const CENAS = {
   'ilha-descanso': () => { naIlha(); Mp.enter(sala('rest'), 'w'); },
   'ilha-livre': () => { naIlha(); avanca(1); },
   'ilha-mapa': () => { naIlha(); avanca(5); derrotaMinis(1); Mn.openMap(); },
-  'ilha-titulo': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); botao('Tela inicial').click(); },
   'ilha-caiu': () => { naIlha(); avanca(2); C.lose(); },
   // A Fênix (Fase 5B): a sala da chefe de verdade, com as três minibosses derrotadas.
   'cena-fenix': () => { naFenix(); },
@@ -201,12 +225,12 @@ const CENAS = {
   'xablau-rajada': () => comXablau('nayruX'),
   'xablau-tremor': () => comXablau('lunaX'),
   'console-atacou': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); const g = G(); g.attacksLeft = 0; for (const id of g.hand.skills) if (id) g.used[id] = 1; g.mvLeft = 1; Hud.R(); },
-  'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitToTitle(); },
+  'sair': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); Mn.exitRun(); },
 };
 
 let erro = null;
 try {
-  await (CENAS[cena] || CENAS['titulo-arcade'])();
+  await (CENAS[cena] || CENAS.titulo)();
   // Só as telas "cena-..." mostram a cena de introdução; nas outras ela é pulada, para a tela pedida aparecer.
   if (!cena.startsWith('cena-')) Cut.skipCutscene();
 } catch (e) { erro = e.message; console.error(e); }
@@ -222,6 +246,7 @@ if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')), l
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {
   const g = G();
+  if (Vl.V) { const e = Sv.readStore(); return { 'Lugar': Vl.V.place, 'Personagem': Vl.V.char, 'Passo da primeira visita': Vl.V.vila.step || 'começo', 'Pérolas': e.me.pearls }; }
   if (!g) return { 'Nick': localStorage.getItem('shipdeadNick') || '(nenhum)', 'Viagem': 'nenhuma em andamento na tela' };
   const h = g.h, nomes = (lista) => lista.map((x) => x.n).join(', ') || 'nada';
   return {

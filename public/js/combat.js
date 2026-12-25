@@ -20,6 +20,8 @@ import { playCutscene } from './screens/cutscene.js';
 import { R } from './screens/hud.js';
 import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
+import { payDream, pearlText } from './screens/vila.js';
+import { endTraining } from './training.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
 import { fly, hitAt, shotOf } from './shots.js';
@@ -112,9 +114,11 @@ export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),
 export function burnTick(){const r=hurtHero(CONFIG_FENIX.burn,false);G.burn--;
  L(`Queimadura: −${r.v} de vida${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}${G.burn>0?` · ainda ${G.burn} rodada${G.burn>1?'s':''}`:' · o fogo apagou'}.`);stealthCheck()}
 // Pena da Fênix: equipada e carregada, faz o herói renascer uma vez em vez de cair. O turno volta para ele na hora.
-function revive(){const h=G.h;if(!(h.revive>0)||G.penaSpent||G.over)return false;G.penaSpent=true;h.hp=Math.max(1,Math.ceil(h.max*h.revive/100));G.burn=0;
- fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');toast('🪶 Pena da Fênix',`Você renasce com ${h.hp} de vida. A pena só volta a arder depois de um descanso ou de um andar novo.`);
- L(`A Pena da Fênix arde: você renasce com ${h.hp} de vida.`);
+function revive(){const h=G.h;if(G.over)return false;const pena=h.revive>0&&!G.penaSpent;if(!pena&&!(G.breath>0))return false;
+ h.hp=Math.max(1,Math.ceil(h.max*(pena?h.revive:G.breath)/100));G.burn=0;fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');
+ if(pena){G.penaSpent=true;toast('🪶 Pena da Fênix',`Você renasce com ${h.hp} de vida. A pena só volta a arder depois de um descanso ou de um andar novo.`);L(`A Pena da Fênix arde: você renasce com ${h.hp} de vida.`)}
+ else{G.breath=0;toast('☠ Último Fôlego',`Você se levanta com ${h.hp} de vida. Não haverá outra vez neste pesadelo.`);L(`Último Fôlego: você se levanta com ${h.hp} de vida.`)} // melhoria da vila
+
  G.turn='p';G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();R();return true}
 // Trava curta de comandos enquanto uma skill se resolve na tela.
 function settle(ms){const g=G;G.turn='r';R();setTimeout(()=>{if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}},ms)}
@@ -175,12 +179,13 @@ if(G.es.length){
 const ox=h.x,oy=h.y;h.x=x;h.y=y;if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
 if(G.es.length&&G.tb.trail)addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
-export function lose(){if(revive())return;if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
-G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();
-G.modal=`<h2>Fim da viagem</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="showTitle()">Nova viagem</button>`;R();submitRunScore()}
+export function lose(){if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
+G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);
+G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
  const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ if(G.mode=='treino')return endTraining(true);
  const story=G.mode=='historia';
  if(!story)updateHeat();
  if(r.t=='boss'){if(!story){M.best=Math.max(M.best,G.cy+1);save()}

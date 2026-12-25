@@ -354,6 +354,43 @@ SP.bolaFogo=[
  "................",
  "................"
 ];
+// Moradores da vila (Fase 8): o mercador da praça e a maga.
+SP.mercador=[
+ "................",
+ ".....kkkkkk.....",
+ "....kyyyyyYk....",
+ "...kyyyyyyyYk...",
+ "..kkkkkkkkkkkk..",
+ "....kssssssk....",
+ "....kskssksk....",
+ "....kssssssk....",
+ "...kNnnssnnNk...",
+ "...knnnkknnNk...",
+ "..kknnnnnnnNkk..",
+ ".kggknnnnnNkGGk.",
+ ".kggwknnnNkwGGk.",
+ ".ksskwwwwwwkSSk.",
+ "..kkkwwwwwlkkk..",
+ "...kkkkkkkkkk..."
+];
+SP.maga=[
+ ".......kkk......",
+ "......kppPk.....",
+ ".....kpppPPk....",
+ "....kpyypppPk...",
+ "..kkkpppppPPkkk.",
+ ".kPPPPPPPPPPPPPk",
+ "..kkwsssssSwkk..",
+ "..kwwsgssgSwwk..",
+ "..kwwsssssSwwk..",
+ "..kwwssmmsSwwk..",
+ "..kwwkssSSkwwk..",
+ "..kwkppyyppkwk..",
+ ".kskpppyypPPksk.",
+ ".kkpppppppPPPkk.",
+ "..kppppppppPPk..",
+ "..kkkkkkkkkkkk.."
+];
 SP.mascate=[
  "......kgk.......",
  ".....kkgkkk.....",

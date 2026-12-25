@@ -4,6 +4,7 @@
 //   npm run balancear -- item "Cutelo do Capitão"                       nota de um item (do jogo ou rascunho do ateliê)
 //   npm run balancear -- inimigo diabrete                               nota de um inimigo, miniboss ou chefe
 //   npm run balancear -- viagem historia | arcade                       a viagem inteira: em quantas se passa cada arco, ou até que andar se chega
+//                                                                       com --melhorias, o Arcade começa com o caldeirão da vila completo
 //   npm run balancear -- ver cacador --etapa ilha --prova chefe         uma luta, turno a turno
 //   npm run balancear -- referencia classes | itens | inimigos          mede a régua; só grava com --gravar
 // Opções: --etapa, --prova, --passos N (lutas por medida), --semente N, --mao a,b, --equip carta, --ajuste "CONFIG_PET.atk=6" (repetível)
@@ -38,7 +39,7 @@ async function trabalha(t) {
     }
     return r;
   }
-  if (t.tipo === 'viagem') { const joga = viajante ||= await (await import('./viagem.mjs')).criaViajante(M, J), l = []; for (let k = 0; k < t.passos; k++) l.push(await joga(t.semente * 1009 + t.parte * 101 + k, t.modo, t.id, { ate: t.ate })); return { l, semValor: [...semValor] }; }
+  if (t.tipo === 'viagem') { const joga = viajante ||= await (await import('./viagem.mjs')).criaViajante(M, J), l = []; for (let k = 0; k < t.passos; k++) l.push(await joga(t.semente * 1009 + t.parte * 101 + k, t.modo, t.id, { ate: t.ate, melhorias: t.melhorias })); return { l, semValor: [...semValor] }; }
   if (t.tipo === 'forca') { // escada: venceu, os inimigos ficam mais fortes; perdeu, mais fracos. Converge para a força em que metade das viagens dá certo
     let x = t.x0 ?? 0.8; const pontos = [];
     for (let k = 0; k < t.passos; k++) { const r = await viagem(t.semente * 100003 + k, 2 ** x); x += ((r.venceu ? 1 : -1) * 0.9) / (k + 3) ** 0.7; x = Math.max(-4, Math.min(5, x)); if (k >= t.passos / 3) pontos.push(x); }
@@ -88,7 +89,7 @@ async function main() {
   const args = process.argv.slice(2), op = { ajustes: [], semente: 1 }, soltos = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i]; if (!a.startsWith('--')) { soltos.push(a); continue; }
-    if (a === '--gravar') op.gravar = true; else if (a === '--ajuste') op.ajustes.push(args[++i]); else if (['--passos', '--semente', '--forca', '--ate'].includes(a)) op[a.slice(2)] = Number(args[++i]); else if (['--etapa', '--prova', '--mao', '--equip', '--classe', '--faixa'].includes(a)) op[a.slice(2)] = args[++i]; else throw new Error(`opção desconhecida: ${a}`);
+    if (a === '--gravar' || a === '--melhorias') op[a.slice(2)] = true; else if (a === '--ajuste') op.ajustes.push(args[++i]); else if (['--passos', '--semente', '--forca', '--ate'].includes(a)) op[a.slice(2)] = Number(args[++i]); else if (['--etapa', '--prova', '--mao', '--equip', '--classe', '--faixa'].includes(a)) op[a.slice(2)] = args[++i]; else throw new Error(`opção desconhecida: ${a}`);
   }
   op.passos ||= soltos[0] === 'item' ? (op.classe && !op.classe.includes(',') ? 300 : 120) : soltos[0] === 'cartas' ? 120 : 60; // diferença pequena pede mais lutas
   const [cmd, alvo] = soltos, D = await leDados(), { ETAPAS, etapasDe, PROVAS } = await import('./cenarios.mjs'), M = { Subs: { SUBS: D.SUBS } };
@@ -154,7 +155,7 @@ async function main() {
 // A viagem inteira, com lojas, itens fortes, poções e chefes. Os alvos do autor estão no plano (Fase 7, rodada 2).
 async function relataViagens(modo, quem, nome, op) {
   if (!['historia', 'arcade'].includes(modo)) throw new Error('viagem historia ou viagem arcade');
-  const PARTES = 5, passos = Math.ceil(op.passos / PARTES), ate = op.ate || 40, r = await roda(quem.flatMap((id) => Array.from({ length: PARTES }, (_, parte) => ({ tipo: 'viagem', modo, id, parte, passos, ate, semente: op.semente, ajustes: op.ajustes }))));
+  const PARTES = 5, passos = Math.ceil(op.passos / PARTES), ate = op.ate || 40, r = await roda(quem.flatMap((id) => Array.from({ length: PARTES }, (_, parte) => ({ tipo: 'viagem', modo, id, parte, passos, ate, semente: op.semente, ajustes: op.ajustes, melhorias: op.melhorias }))));
   const de = (i) => (i < 0 ? r : r.slice(i * PARTES, (i + 1) * PARTES)).flatMap((a) => a.l), presas = de(-1).filter((v) => v.travou), linhas = [...quem.map((id, i) => [nome(id), de(i)]), ['TODAS', de(-1)]];
   const pv = (l, onde, tipo) => { const x = l.flatMap((v) => v.salas).filter((s) => onde(s[0]) && s[1] === tipo).map((s) => s[2]); return x.length ? pct(media(x)) : '-'; };
   if (modo === 'historia') {

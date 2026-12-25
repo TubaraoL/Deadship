@@ -10,6 +10,7 @@ import { toast } from './deck.js';
 import { cardsLeft, tapCard } from '../skills.js';
 import { G, attacksPerTurn, heroMov, skillSlots } from '../state.js';
 import { $ } from '../util.js';
+import { V, target } from '../vila.js';
 import { R } from './hud.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,7 +46,7 @@ function readMood() {
   lastHp = hp; lastFoes = foes;
 }
 function face(n) {
-  if (n < moodUntil) return mood; if (!G) return 'calmo';
+  if (n < moodUntil) return mood; if (!G) return n % 3600 < 160 ? 'pisca' : 'calmo';
   if (G.turn === 'e' && G.es.length) return 'dorme'; if (G.h.hp / G.h.max < 0.35) return 'medo';
   return n % 3600 < 160 ? 'pisca' : 'calmo';
 }
@@ -68,9 +69,9 @@ function draw() {
   const m = face(n), bob = still ? 0 : m === 'medo' ? 0 : m === 'festa' ? -Math.abs(Math.round(Math.sin(n / 110) * 3)) : m === 'dorme' ? Math.round(Math.sin(n / 700)) : Math.round(Math.sin(n / 420)), shake = m === 'medo' && !still ? Math.floor(n / 70) % 2 : 0;
   put('g_' + m, lay.ghost[0] - 1 + shake, lay.ghost[1] + T - 3 + bob);
   if (m === 'dorme') { const z = still ? 1 : Math.floor(n / 500) % 3; cx.fillStyle = '#b4f1ff'; for (let k = 0; k <= z; k++) { const X = lay.ghost[0] + 15 + k * 3, Y = lay.ghost[1] + T - k * 3; cx.fillRect(X, Y, 2, 1); cx.fillRect(X, Y + 1, 1, 1); cx.fillRect(X, Y + 2, 2, 1); } }
-  const names = pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
+  const names = V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? 'USAR' : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
   for (const k of ['X', 'Y', 'B', 'A']) {
-    const [bx, by] = lay.bt[k], gone = (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
+    const [bx, by] = lay.bt[k], gone = V ? !names[k] : (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
     put(k + (down === k ? 1 : gone ? 2 : lit && (still || Math.floor(n / 260) % 3) ? 3 : 0), bx - 15, by + T - 14);
     label(bx, by + T + 15, names[k], gone ? '#7f789c' : lit ? '#ffffff' : '#b4f1ff');
   }

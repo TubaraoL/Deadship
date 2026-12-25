@@ -15,11 +15,11 @@ import { bossLootHTML } from '../loot.js';
 import { enter } from '../map.js';
 import { setFL, setFX } from '../render.js';
 import { playCutscene } from '../screens/cutscene.js';
-import { readStore, writeStore } from '../save.js';
+import { readStore, useChar, writeStore } from '../save.js';
 import { R } from '../screens/hud.js';
 import { nickConfirmed, showNickPrompt } from '../screens/nick.js';
 import { app } from '../screens/shop.js';
-import { setTitleMode, showTitle } from '../screens/title.js';
+import { backToVila } from '../screens/vila.js';
 import { G, freshState, placeText, setG } from '../state.js';
 import { rnd } from '../util.js';
 import { arcConf, storyEnemyCount, tierFraction } from './difficulty.js';
@@ -63,28 +63,26 @@ function applyCheckpoint(g, cp) {
   g.gold = cp.gold || 0; g.pots = { hp: 1, mp: 1, ...(cp.pots || {}) };
 }
 
-// Começa (ou recomeça, depois de uma derrota) o arco atual. A classe só pode ser escolhida na primeira vez:
-// depois disso ela pertence à história.
-export function startArc(classId) {
+// Começa (ou recomeça, depois de uma derrota) o arco atual do personagem. `boat`: ele partiu da vila, no barquinho.
+export function startArc(classId, { boat = false } = {}) {
   if (!nickConfirmed) return showNickPrompt();
+  if (CLASSES[classId]) useChar(classId);
   const store = readStore(), data = store.historia, arc = nextArc(data);
-  if (arc > STORY_ARCS) return showTitle();
+  if (arc > STORY_ARCS) return backToVila('porto', 'praca');
   const cls = data.status && CLASSES[data.status.classId] ? data.status.classId : CLASSES[classId] ? classId : 'warrior';
-  setFL([]); setFX([]); setTitleMode(null);
+  setFL([]); setFX([]);
   const g = freshState(cls);
   g.mode = 'historia'; g.arc = arc;
   if (data.status) applyStatus(g, data.status);
   if (data.checkpoint) applyCheckpoint(g, data.checkpoint);
   const map = genStoryMap(rnd, CONFIG_STORY, arc > 1 ? XABLAU_IDS : MINI_IDS);
   g.rooms = map.rooms; g.cur = map.start; g.tier = 0; g.maxTier = map.combat;
-  const first = !data.status; // primeira vez (ou depois de recomeçar do zero): toca a abertura
-  if (first) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
+  if (!data.status) { data.status = statusOf(g); writeStore(store); } // fixa a classe da história desde o primeiro passo
   const arriving = needsArrival(data);
   if (arriving) { data.arrived = arc; writeStore(store); }
   setG(g);
   enter(g.cur, 'w');
-  if (first && arc === 1) playCutscene('abertura');
-  if (arriving) playCutscene('ilha');
+  if (arriving) playCutscene(boat ? 'barquinho' : 'ilha');
   if (g.pendingUps > 0) levelThen(null); // níveis ganhos na sala em que o herói caiu
 }
 
@@ -103,18 +101,20 @@ export function storyLose() {
   G.turn = 'e'; G.over = 1;
   const store = readStore();
   store.historia.status = statusOf(G); store.historia.run = null; writeStore(store);
-  G.modal = `<h2>Você caiu</h2><p>${G.h.n} ${placeText().fall}, mas a história continua.</p><p><small>Você volta ao início do Arco ${G.arc} com o nível e as melhorias que conquistou. Cartas, itens e dobrões ganhos neste arco se perdem.</small></p><button onclick="retryArc()">Tentar de novo</button><button onclick="showTitle()">Tela inicial</button>`;
+  G.modal = `<h2>Você caiu</h2><p>${G.h.n} ${placeText().fall}, mas a história continua.</p><p><small>Você volta ao início do Arco ${G.arc} com o nível e as melhorias que conquistou. Cartas, itens e dobrões ganhos neste arco se perdem.</small></p><button onclick="amuletHome()">Voltar à vila</button>`;
   R();
 }
 // Também é o botão "Seguir para a ilha": startArc sabe em que arco a história está e se a cena de chegada já tocou.
 export function retryArc() { startArc(); }
+// "Voltar à vila" no fim do Arco 1: o navio encalha na ilha e o amuleto traz o herói. O Arco 2 passa a sair do porto, no barquinho.
+export function leaveShip() { G.modal = null; R(); playCutscene('volta', () => backToVila('porto', 'praca')); }
 
 // Fim de arco: grava o checkpoint e encerra a viagem. As cartas de equipamento não entram: elas se desfazem na troca de arco.
 export function storyArcDone() {
   const store = readStore(), arc = G.arc;
   store.historia.status = statusOf(G); store.historia.checkpoint = checkpointOf(G); store.historia.run = null; writeStore(store);
   G.over = 1;
-  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p>${arc < STORY_ARCS ? '<button onclick="retryArc()">Seguir para a ilha</button>' : ''}<button onclick="showTitle()">Tela inicial</button>`;
+  G.modal = `<h2>Arco ${arc} concluído!</h2><p>Um portal se abre sob o CAPITÃO!! Vesbend e o arrasta para longe do navio.</p>${bossLootHTML()}<p><small>Progresso guardado: nível, melhorias, cartas de habilidade, itens, dobrões, poções e o dado.${arc >= STORY_ARCS ? ` O Arco ${arc + 1} está em preparo.` : ''}</small></p>${arc < STORY_ARCS ? '<button onclick="retryArc()">Seguir para a ilha</button>' : ''}<button onclick="leaveShip()">Voltar à vila</button>`;
   R();
 }
 

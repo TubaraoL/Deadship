@@ -3,8 +3,8 @@
 :root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
  --roxo:#6a3fc4;--lilas:#bb97ff;--azul:#1fa3f5;--gelo:#b4f1ff;--agua:#62efcb;--noite:#080412}
 body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%) no-repeat}
-.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,#modeBlock,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
-.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,#modeBlock,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
+.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
+.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
 
 /* ---- topo ---- */
 #hud{margin-bottom:6px}
@@ -70,11 +70,11 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 .card button:hover:not(:disabled),.card button:focus-visible,.tabs button.on,.card .subOpt.on{border-image-source:url(hud/magia.png);outline:none;color:#fff}
 .card button:disabled{opacity:.55}.card button.mini{border-width:5px;border-image-width:8px;border-image-slice:6 fill;padding:2px 4px}
 .slots .slot,.slots .slot.empty,.card .subOpt{border-image-source:url(hud/escuro.png);padding:4px 2px}.slots .slot b,.subOpt b{color:#fff}.card .subOpt{background:none;opacity:.85}.card .subOpt.on{opacity:1;box-shadow:none;background:none}
-.eqh,.logv,#classInfo,#modeBlock{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
+.eqh,.logv,#classInfo{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
 .nickForm input{border-width:8px;padding:8px 6px;border-image:url(hud/campo.png) 8 fill/16px;color:#fff}
 .stl b,#classInfo b,.soon{color:var(--ac)}.mapLegend{color:var(--tx)}.fullmap i.unk{color:#4a3520}.fullmap i.cur{outline-color:#f2d230}
 .classCard{border-width:8px;padding:2px 0;border-image:url(hud/escuro.png) 8 fill/16px;color:var(--mu)}.classCard.selected{border-width:8px;border-image:url(hud/magia.png) 8 fill/16px;background:none;color:#fff}.classCard canvas{background:#0a0516;border:0}
-.rank-preview{border-top-color:var(--bd)}.rankClassStats h3{color:var(--ac)}.class-chart-row{border-color:var(--bd);background:#0c0719}
+.rankClassStats h3{color:var(--ac)}.class-chart-row{border-color:var(--bd);background:#0c0719}
 #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 92px);width:max-content;box-sizing:border-box;border-width:10px;padding:2px 6px;border-image:url(hud/painel.png) 8 fill/16px}#toast b{color:var(--ac)}#toast small{color:var(--tx)}
 #cut{box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd)}#cutWho,#cutNext,#finSign{color:var(--ac)}
 #seal{color:var(--tx)}#sealInfo b{color:var(--ac)}#sealGo{background:var(--ac);color:var(--noite)}

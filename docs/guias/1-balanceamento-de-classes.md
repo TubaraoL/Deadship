@@ -62,7 +62,7 @@ O simulador procura **a força de inimigo em que a classe vence metade das viage
 
 ## A dificuldade: a viagem inteira
 
-`viagem historia` e `viagem arcade` jogam do primeiro passo ao fim, com loja, itens fortes, poções, Selo e Pena. É por aí que se mede se o jogo está fácil ou difícil. A luta isolada engana: nela a Fênix parecia dura, com 7% a 20% de vitórias, e na viagem ela perdia quase sempre.
+`viagem historia` e `viagem arcade` jogam do primeiro passo ao fim, com loja, itens fortes, poções, Selo e Pena. Com `--melhorias`, a viagem do Arcade começa com o caldeirão da vila completo. É por aí que se mede se o jogo está fácil ou difícil. A luta isolada engana: nela a Fênix parecia dura, com 7% a 20% de vitórias, e na viagem ela perdia quase sempre.
 
 **Alvos do autor (24/12/2026)**
 - História: passar cada arco de primeira em 50% a 65% das vezes, e nenhuma subclasse abaixo de 40%.
