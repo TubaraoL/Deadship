@@ -65,7 +65,7 @@ test('os itens seguem as regras de faixa e todos têm ícone', async () => {
   const { ITEMS, ITEM_ART, ITEM_BY_NAME, SLN, MK } = await load('data/items.js');
   const { P } = await load('art/sprites.js');
   const limit: Record<string, number> = { inicial: 1, intermediario: 2, forte: 2, epico: 3 };
-  const fromIntermediate = ['mov', 'maxMp', 'healKill'];
+  const fromIntermediate = ['mov', 'healKill'];
   for (const item of ITEMS) {
     assert.ok(SLN[item.sl], `${item.n}: espaço`);
     assert.ok(item.p > 0, `${item.n}: preço`);

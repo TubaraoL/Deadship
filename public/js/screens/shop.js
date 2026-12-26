@@ -27,9 +27,8 @@ export function buy(i){const it=G.stock[i];if(!it||G.gold<it.p||onlyFor(it))retu
 const sellPrice=it=>Math.max(1,Math.floor((it.p||0)*CONFIG_LOOT.sellPct/100));
 export function sellList(){G.modal=`<h2>Vender itens<br>Dobrões: ${G.gold}</h2><p><small>${placeText().seller} paga ${CONFIG_LOOT.sellPct}% do preço. O item vendido fica na prateleira desta loja, pelo preço cheio. Itens equipados não aparecem aqui.</small></p>`+(G.inv.length?G.inv.map((it,j)=>`<button onclick="sell(${j})">${itemIconHTML(it)}${it.n} · +${sellPrice(it)} dobrões<br><small>${SLN[it.sl]} · ${mdesc(it)}</small></button>`).join(''):'<p><small>A mochila está vazia.</small></p>')+`<button onclick="shop()">Voltar à loja</button>`;R()}
 export function sell(j){const it=G.inv[j];if(!it)return;G.inv.splice(j,1);G.gold+=sellPrice(it);G.stock.push(it);L(`Vendido: ${it.n} por ${sellPrice(it)} dobrões.`);saveRun();sellList()}
-// Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. A vida máxima leva junto a vida atual (gearMax); a mana
-// máxima não entra aqui: é contada a partir de h.eq (syncMana).
-export function app(u,m,s){for(const k in m){if(k=='max')gearMax(u,m[k]*s);else if(k!='maxMp')u[k]=(u[k]||0)+m[k]*s}}
+// Aplica (s=1) ou retira (s=-1) os efeitos de um item no herói. A vida máxima leva junto a vida atual (gearMax).
+export function app(u,m,s){for(const k in m){if(k=='max')gearMax(u,m[k]*s);else u[k]=(u[k]||0)+m[k]*s}}
 // Equipamentos: quatro espaços (arma, armadura, amuleto e bota) e a mochila agrupada por tipo. Tocar num espaço ocupado desequipa.
 export function eq(){const h=G.h,fight=G.es.length>0,off=fight?' disabled':'';
  const slot=sl=>{const it=h.eq[sl];return it?`<button class="slot"${off} onclick="unq('${sl}')"><small>${SLN[sl]}</small>${itemIconHTML(it)}<b>${it.n}</b><small>${mdesc(it)}</small>${fight?'':`<small>${onlyFor(it)?'se tirar, não volta':'toque para tirar'}</small>`}</button>`:`<div class="slot empty"><small>${SLN[sl]}</small><span>vazio</span></div>`};

@@ -39,7 +39,7 @@ async function trabalha(t) {
     }
     return r;
   }
-  if (t.tipo === 'viagem') { const joga = viajante ||= await (await import('./viagem.mjs')).criaViajante(M, J), l = []; for (let k = 0; k < t.passos; k++) l.push(await joga(t.semente * 1009 + t.parte * 101 + k, t.modo, t.id, { ate: t.ate, melhorias: t.melhorias })); return { l, semValor: [...semValor] }; }
+  if (t.tipo === 'viagem') { const joga = viajante ||= await (await import('./viagem.mjs')).criaViajante(M, J), l = []; for (const f in J.mana) delete J.mana[f]; for (let k = 0; k < t.passos; k++) l.push(await joga(t.semente * 1009 + t.parte * 101 + k, t.modo, t.id, { ate: t.ate, melhorias: t.melhorias })); return { l, mana: J.mana, semValor: [...semValor] }; }
   if (t.tipo === 'forca') { // escada: venceu, os inimigos ficam mais fortes; perdeu, mais fracos. Converge para a força em que metade das viagens dá certo
     let x = t.x0 ?? 0.8; const pontos = [];
     for (let k = 0; k < t.passos; k++) { const r = await viagem(t.semente * 100003 + k, 2 ** x); x += ((r.venceu ? 1 : -1) * 0.9) / (k + 3) ** 0.7; x = Math.max(-4, Math.min(5, x)); if (k >= t.passos / 3) pontos.push(x); }
@@ -166,6 +166,8 @@ async function relataViagens(modo, quem, nome, op) {
     console.log(`${casa('', 15)}Fim da viagem por andar: ${casa('1', 6)}${casa('2-4', 6)}${casa('5-8', 6)}${casa('9-12', 6)}${casa('13-20', 7)}${casa('21-40', 7)}mediana   Quedas: comum, dupla, miniboss, chefe`);
     for (const [n, l] of linhas) { const a = l.map((v) => (v.venceu ? ate + 1 : v.andar)).sort((x, y) => x - y), q = (x, y) => casa(pct(a.filter((v) => v >= x && v <= y).length / a.length), y > 12 ? 7 : 6); console.log(`${casa(n, 15)}${casa('', 25)}${q(1, 1)}${q(2, 4)}${q(5, 8)}${q(9, 12)}${q(13, 20)}${q(21, 99)}${casa(a[a.length >> 1], 10)}${['fight', 'double', 'mini', 'boss'].map((t) => casa(l.flatMap((v) => v.mortes).filter((x) => x.sala === t).length, 5)).join('')}`); }
   }
+  const mana = {}; for (const a of r) for (const f in a.mana) { const m = mana[f] ||= [0, 0, 0]; a.mana[f].forEach((v, i) => { m[i] += v; }); }
+  console.log('Turnos em que a mana paga as cartas prontas (e em que sai a mão inteira), por nível: ' + ['1-3', '4-7', '8-11', '12-15', '16+'].filter((f) => mana[f]).map((f) => `${f}: ${pct(mana[f][1] / mana[f][0])} (${pct(mana[f][2] / mana[f][0])})`).join(' · '));
   if (presas.length) console.log(`AVISO: ${presas.length} viagens travaram: ${[...new Set(presas.map((v) => v.travou))].join(', ')}`);
 }
 

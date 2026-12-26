@@ -4,13 +4,10 @@ import { CONFIG_MANA } from './config.js';
 
 // Máximo que vem do nível: `base`, mais 1 a cada `every` níveis, até `top`.
 export const levelMana = (level, C = CONFIG_MANA) => Math.min(C.top, C.base + Math.floor((level || 1) / C.every));
-// Máximo do herói: nível, mais os itens equipados e as cartas de equipamento da mão, sem passar de `cap`. É sempre recalculado, nunca
+// Máximo do herói: nível, mais a melhoria da vila, sem passar de `cap`. Nem item nem carta mexem nele. É sempre recalculado, nunca
 // somado aos poucos: por isso as partidas salvas de antes desta regra se acertam sozinhas.
-export function maxMana(h, equips, CARDS, C = CONFIG_MANA) {
-  let v = levelMana(h.level, C) + (h.manaUp || 0); // manaUp: melhoria da vila, só no Arcade
-  for (const it of Object.values(h.eq || {})) v += (it && it.m && it.m.maxMp) || 0;
-  for (const id of equips || []) if (id && CARDS[id]) v += CARDS[id].mods.maxMp || 0;
-  return Math.max(1, Math.min(C.cap, v));
-}
+export const maxMana = (h, C = CONFIG_MANA) => Math.min(C.cap, levelMana(h.level, C) + (h.manaUp || 0)); // manaUp: melhoria da vila, só no Arcade
+// Recarga: a carta usada fica fora por `turns` turnos. G.cd guarda quanto falta; cada começo de turno do herói desconta 1.
+export function coolDown(cd) { const l = {}; for (const id in cd) if (cd[id] > 1) l[id] = cd[id] - 1; return l; }
 // Oração e Escudo da Fé rendem menos a cada uso na mesma sala. `uses` = quantas vezes a carta já foi usada nela.
 export const faded = (value, uses, C = CONFIG_MANA) => Math.ceil((value * C.fade[Math.min(uses, C.fade.length - 1)]) / 100);

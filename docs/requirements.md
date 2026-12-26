@@ -19,7 +19,7 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 
 ## Tela inicial e vila (Fase 8)
 - A tela inicial mostra o nome do jogo e "Jogar", que abre a viagem em andamento se ela foi a última coisa jogada, ou a vila. Na primeira vez, o jogador escolhe o herói num carrossel (as classes bloqueadas aparecem com cadeado).
-- **A vila é a base do jogo e não dá para pular.** Sem turnos nem inimigos, o herói anda livre; o A usa ou conversa com o que está na frente, e andar contra uma pessoa ou objeto também funciona. Vida, mana e cartas ficam escondidas.
+- **A vila é a base do jogo e não dá para pular.** Sem turnos nem inimigos, o herói anda livre; encostar numa pessoa ou objeto só mostra o botão do que dá para fazer ali (Falar, Ver, Olhar, Dormir, Subir…); a ação começa com um toque nele ou com o A. Vida, mana e cartas ficam escondidas.
 - **Lugares:** casa do herói (cama e baú), praça (mural do ranking, mercador, os outros heróis e o boneco de treino), casa da maga (caldeirão) e porto (navio ou barquinho). A Floresta de Xarompson só é atravessada na primeira ida ao porto.
 - **Arcade:** começa na cama, como um pesadelo. Ao cair, o herói acorda em casa com pérolas negras, conforme salas limpas, andares e blocos concluídos.
 - **História:** o Arco 1 sai do navio, no porto; concluído, o navio some e o Arco 2 sai do barquinho. Ao cair, o amuleto da maga traz o herói de volta à casa dela.
@@ -41,7 +41,7 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 
 ## Combate
 As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em resumo:
-- O turno do jogador tem três recursos independentes: movimento, ataques básicos e mana para as cartas de ação (cada carta da mão, uma vez por turno). A mana volta cheia a cada turno, e o máximo sobe com o nível, de 3 a 7, igual para todas as classes. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
+- O turno do jogador tem três recursos independentes: movimento, ataques básicos e mana para as cartas de ação (cada carta da mão, uma vez por turno, e depois ela recarrega por 1 a 4 turnos; a principal volta todo turno). A mana volta cheia a cada turno, e o máximo sobe com o nível, de 3 a 5, igual para todas as classes. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
 - Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
 - Crítico só com 20 num D20; contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo. O dado do herói começa em D6 e sobe um degrau a cada vitória sobre o Vesbend.
 - Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. O Guerreiro cercado por 2 ou mais inimigos contra-ataca com dano inteiro. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
@@ -108,7 +108,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Itens e recompensas
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
-- São 72 itens, em quatro faixas: 21 iniciais, 26 intermediários, 21 fortes e 4 épicos. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento, mana e cura ao abater a partir de intermediário; alcance só em fortes e épicos. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
+- São 72 itens, em quatro faixas: 21 iniciais, 26 intermediários, 21 fortes e 4 épicos. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento e cura ao abater a partir de intermediário (item não dá mana); alcance só em fortes e épicos. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
 - Armas e armaduras são de uma classe: o Guerreiro usa lâminas e armadura pesada; o Arqueiro, arcos e armadura leve; o Mago, cajados e robes. Amuletos e botas servem para todos. Sorteio, loja e recompensas só mostram o que a classe pode usar.
 - O arco, o cajado, o robe e a armadura equipados aparecem no herói com a cor do item.
 - Numa viagem começada antes dessa regra, o item de outra classe continua equipado até ser tirado; depois disso só serve para vender.

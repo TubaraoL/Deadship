@@ -13,7 +13,7 @@ import { saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
-import { G, L, attacksPerTurn, cmv, doorLocked, free, heroMov, minisDown, minisTotal, objAt, placeOf, placeText, secOf, turnMana } from './state.js';
+import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, objAt, placeOf, placeText, secOf, turnMana } from './state.js';
 import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
 import { openCells } from './status.js';
 import { storyPlan } from './story/run.js';
@@ -80,7 +80,7 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
@@ -95,7 +95,7 @@ for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push
 const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
 if(!r.cleared)spawn(r,a);
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
-turnMana(G.es.length?cmv('manaRoom'):0); // as cartas de equipamento de mana dão um extra no primeiro turno da sala
+turnMana(); // sala nova: mana cheia e nenhuma carta recarregando
 petEnter(); // o lobo do Caçador entra junto
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
 L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();

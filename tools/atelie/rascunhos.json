@@ -202,7 +202,7 @@
     "faixa": "intermediario",
     "efeitos": {
       "max": 3,
-      "maxMp": 1
+      "healKill": 1
     },
     "preco": 24,
     "nota": "",
@@ -363,7 +363,7 @@
     "faixa": "forte",
     "efeitos": {
       "max": 8,
-      "maxMp": 1
+      "healKill": 1
     },
     "preco": 44,
     "nota": "",
@@ -683,7 +683,7 @@
     "classe": "mage",
     "efeitos": {
       "red": 1,
-      "maxMp": 2
+      "max": 6
     },
     "preco": 48,
     "nota": "Capuz fundo, com olhos dentro. Protege e dá mana.",
@@ -1159,7 +1159,7 @@
     "slot": "t",
     "faixa": "intermediario",
     "efeitos": {
-      "maxMp": 2
+      "max": 6
     },
     "preco": 24,
     "nota": "",
@@ -1191,7 +1191,7 @@
     "faixa": "intermediario",
     "efeitos": {
       "atk": 1,
-      "maxMp": 1
+      "max": 3
     },
     "preco": 24,
     "nota": "",
@@ -1222,8 +1222,8 @@
     "slot": "t",
     "faixa": "intermediario",
     "efeitos": {
-      "maxMp": 1,
-      "max": 3
+      "max": 3,
+      "healKill": 1
     },
     "preco": 24,
     "nota": "",
@@ -1286,8 +1286,8 @@
     "slot": "t",
     "faixa": "forte",
     "efeitos": {
-      "maxMp": 2,
-      "red": 1
+      "red": 1,
+      "healKill": 2
     },
     "preco": 48,
     "nota": "",
@@ -1318,8 +1318,8 @@
     "slot": "t",
     "faixa": "forte",
     "efeitos": {
-      "range": 1,
-      "maxMp": 1
+      "atk": 1,
+      "range": 1
     },
     "preco": 42,
     "nota": "",
@@ -1509,8 +1509,7 @@
     "slot": "w",
     "faixa": "intermediario",
     "efeitos": {
-      "atk": 1,
-      "maxMp": 1
+      "red": 1
     },
     "preco": 24,
     "nota": "",
@@ -1948,7 +1947,7 @@
     "classe": "archer",
     "efeitos": {
       "atk": 1,
-      "maxMp": 1
+      "max": 3
     },
     "preco": 24,
     "nota": "A corda brilha: um ponto de mana a mais.",
@@ -2364,7 +2363,7 @@
     "classe": "mage",
     "efeitos": {
       "atk": 1,
-      "maxMp": 1
+      "max": 3
     },
     "preco": 24,
     "nota": "Guarda o som do mar e um ponto de mana.",
@@ -2572,7 +2571,7 @@
     "classe": "mage",
     "efeitos": {
       "atk": 2,
-      "maxMp": 2
+      "healKill": 2
     },
     "preco": 48,
     "nota": "Um olho das profundezas. Dano e muita mana.",
@@ -2614,7 +2613,7 @@
     "classe": "mage",
     "efeitos": {
       "atk": 4,
-      "maxMp": 1,
+      "healKill": 1,
       "range": 1
     },
     "preco": 90,

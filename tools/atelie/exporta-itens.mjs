@@ -8,7 +8,7 @@ const rascunhos = JSON.parse(readFileSync(new URL('tools/atelie/rascunhos.json',
 
 const TIPOS = ['w', 'a', 't', 'b'];
 const FAIXAS = ['inicial', 'intermediario', 'forte', 'epico'];
-const EFEITOS = ['atk', 'max', 'red', 'mov', 'maxMp', 'healKill', 'range', 'revive'];
+const EFEITOS = ['atk', 'max', 'red', 'mov', 'healKill', 'range', 'revive'];
 const LIMITE = { inicial: 1, intermediario: 2, forte: 2, epico: 3 }; // quantos efeitos cada faixa pode ter
 const LETRAS = /^[.a-zA-Z]{16}$/;
 const CLASSES = ['warrior', 'archer', 'mage']; // dono do item; sem dono, serve para todas
@@ -45,7 +45,7 @@ const saida = `// GERADO por tools/atelie/exporta-itens.mjs a partir de tools/at
 // altere o item no Ateliê e rode "npm run atelie:itens".
 
 // Itens equipáveis. sl = tipo (w arma, a armadura, t amuleto, b bota); tier = faixa (inicial, intermediario, forte, epico);
-// cls = classe que pode equipar (sem cls, todas); m = efeitos, sempre bônus (atk, max, red, mov, maxMp, healKill, range; revive = % da vida com que o herói renasce); p = preço na loja.
+// cls = classe que pode equipar (sem cls, todas); m = efeitos, sempre bônus (atk, max, red, mov, healKill, range; revive = % da vida com que o herói renasce); p = preço na loja.
 export const ITEMS=[
 ${itens.map(linhaItem).join(',\n')}
 ];

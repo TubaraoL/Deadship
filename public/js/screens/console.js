@@ -8,14 +8,14 @@ import { usePotion } from '../combat.js';
 import { CONFIG_MANA } from '../config.js';
 import { toast } from './deck.js';
 import { cardsLeft, tapCard } from '../skills.js';
-import { G, attacksPerTurn, heroMov, skillSlots } from '../state.js';
+import { G, attacksPerTurn, cardReady, heroMov, skillSlots } from '../state.js';
 import { $ } from '../util.js';
-import { V, target } from '../vila.js';
+import { V, target, verbOf } from '../vila.js';
 import { R } from './hud.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Letras de 3×5 das legendas, uma linha por texto de 15 pontos.
-const FONT = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', H: '101101111101101', I: '111010010010111', J: '001001001101010', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', '0': '111101101101111', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100110101010', '7': '111001010010010', '8': '010101010101010', '9': '010101011001110', '×': '000101010101000' };
+const FONT = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', '0': '111101101101111', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100110101010', '7': '111001010010010', '8': '010101010101010', '9': '010101011001110', '×': '000101010101000' };
 let cv = null, cx = null, sheet = null, lay = null, key = '', down = null, mood = 'calmo', moodUntil = 0, lastHp = null, lastFoes = 0;
 let pick = null; // poção em escolha: null, 'hp' ou 'mp'
 
@@ -36,7 +36,7 @@ function label(cxm, y, text, color, scale = 1) { const x = Math.round(cxm - text
 // ---- o que o console mostra agora ----
 function view() {
   const combat = !!G && G.es.length > 0, max = combat ? heroMov() : 0, mov = !combat || G.blocked ? 0 : Math.max(0, Math.min(max, G.mvLeft)), atk = combat ? Math.max(0, G.attacksLeft) : 0, atkMax = combat ? Math.max(attacksPerTurn(), atk) : 0;
-  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some((id) => id && !G.used[id]), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
+  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some(cardReady), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
 }
 // Humor do fantasminha. Os sustos e as festas duram um instante; o resto segue o jogo.
 function setMood(m, ms) { mood = m; moodUntil = performance.now() + ms; }
@@ -69,7 +69,7 @@ function draw() {
   const m = face(n), bob = still ? 0 : m === 'medo' ? 0 : m === 'festa' ? -Math.abs(Math.round(Math.sin(n / 110) * 3)) : m === 'dorme' ? Math.round(Math.sin(n / 700)) : Math.round(Math.sin(n / 420)), shake = m === 'medo' && !still ? Math.floor(n / 70) % 2 : 0;
   put('g_' + m, lay.ghost[0] - 1 + shake, lay.ghost[1] + T - 3 + bob);
   if (m === 'dorme') { const z = still ? 1 : Math.floor(n / 500) % 3; cx.fillStyle = '#b4f1ff'; for (let k = 0; k <= z; k++) { const X = lay.ghost[0] + 15 + k * 3, Y = lay.ghost[1] + T - k * 3; cx.fillRect(X, Y, 2, 1); cx.fillRect(X, Y + 1, 1, 1); cx.fillRect(X, Y + 2, 2, 1); } }
-  const names = V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? 'USAR' : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
+  const names = V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? verbOf(target().t).toUpperCase() : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
   for (const k of ['X', 'Y', 'B', 'A']) {
     const [bx, by] = lay.bt[k], gone = V ? !names[k] : (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
     put(k + (down === k ? 1 : gone ? 2 : lit && (still || Math.floor(n / 260) % 3) ? 3 : 0), bx - 15, by + T - 14);
@@ -78,13 +78,13 @@ function draw() {
 }
 
 // ---- X e Y ----
-// X: passa para a próxima carta da mão ainda não usada neste turno, já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
+// X: passa para a próxima carta da mão que dá para usar neste turno (nem usada, nem recarregando), já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
 export function swapCard() {
   if (!G || G.modal || G.turn !== 'p') return;
   if (pick) { const other = pick === 'hp' ? 'mp' : 'hp'; if (!G.pots[other]) return toast('Poções', other === 'hp' ? 'Você não tem poção de vida.' : 'Você não tem poção de mana.'); pick = other; return showPick(); }
   if (!G.es.length) return toast('Cartas de ação', 'Só podem ser usadas em combate.');
   const n = skillSlots(), from = G.skillPreview ? (G.cardSel == null ? 0 : G.cardSel) : -1;
-  for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (G.hand.skills[i] && !G.used[G.hand.skills[i]]) { if (i === from) return; return tapCard(i); } }
+  for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (cardReady(G.hand.skills[i])) { if (i === from) return; return tapCard(i); } }
 }
 const POTION = { hp: ['Poção de Vida', 'cura 40% da vida'], mp: ['Poção de Mana', `dá ${CONFIG_MANA.potion} de mana neste turno`] };
 function showPick() { const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length && pick === 'hp' ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }

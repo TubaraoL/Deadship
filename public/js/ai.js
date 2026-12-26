@@ -26,7 +26,8 @@ function enemyBudget(e){if(!e.slow)return e.mov;e.mvCarry=(e.mvCarry||0)+e.mov*(
 // ---- IA em grupo: cada inimigo tem um PAPEL (e.role) ----
 //  tank   (Craca/Capitão): avança primeiro e ocupa o lado mais próximo do herói
 //  flank  (Marujo): CERCA o herói, escolhendo o lado oposto ao dos aliados
-//  ranged (Canhoneiro): tenta ficar sempre NO ALCANCE MÁXIMO (recua se o herói se aproxima), preferindo linha livre
+//  ranged (Canhoneiro): tenta ficar sempre NO ALCANCE MÁXIMO (recua se o herói se aproxima), preferindo linha livre; depois de recuar
+//           CONFIG_COMBAT.retreats vezes, cansa e não se afasta mais: sem isso, um herói de 1 de movimento nunca o alcançava
 const ROLEP={tank:0,flank:1,ranged:2};
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 function staticBlocked(x,y){return x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y)||!!objAt(x,y)}
@@ -36,7 +37,7 @@ function pickSlot(e){const slots=D4.map(s=>[tg().x+s[0],tg().y+s[1]]).filter(c=>
  let best=null,bs=1e9;for(const c of slots){const k=c[0]+','+c[1];if(taken.has(k)&&!(c[0]==e.x&&c[1]==e.y))continue;const d=dm[k];if(d==null)continue;
   let s=d;if(e.role=='flank')s+=((c[0]-tg().x)*ax+(c[1]-tg().y)*ay)*1.2; // lado oposto aos aliados = cerco
   if(spikeAt(c[0],c[1]))s+=4;if(s<bs){bs=s;best=c}}return best}
-function chooseMove(e,budget,after){const cells=Object.values(reach(e,budget)).filter(c=>after?c[2]>0:true);if(!cells.length)return null;
+function chooseMove(e,budget,after){const tired=e.role=='ranged'&&(e.fled||0)>=CONFIG_COMBAT.retreats,near=man(e,tg()),cells=Object.values(reach(e,budget)).filter(c=>(!after||c[2]>0)&&!(tired&&man({x:c[0],y:c[1]},tg())>near));if(!cells.length)return null;
  const dmH=distMap(tg().x,tg().y);G.taken=G.taken||new Set();let slot=null,dmS=null;
  if(!after&&e.role!='ranged'){slot=pickSlot(e);if(slot){dmS=distMap(slot[0],slot[1]);G.taken.add(slot[0]+','+slot[1])}}
  let best=null,bs=-1e9;
@@ -45,7 +46,9 @@ function chooseMove(e,budget,after){const cells=Object.values(reach(e,budget)).f
   else{if(d==1){s=100;if(slot&&c[0]==slot[0]&&c[1]==slot[1])s+=30}else s-=((dmS&&dmS[k]!=null)?dmS[k]:(dmH[k]==null?d:dmH[k]))*4}
   if(spikeAt(c[0],c[1]))s-=80; // evita terminar em espinhos
   s+=after?c[2]*.5:-c[2]*.1;s+=Math.random()*.3;if(s>bs){bs=s;best=c}}
- return best&&(best[0]!=e.x||best[1]!=e.y)?best:null}
+ if(!best||(best[0]==e.x&&best[1]==e.y))return null;
+ if(e.role=='ranged'&&near<=e.rng&&man({x:best[0],y:best[1]},tg())>near)e.fled=(e.fled||0)+1;
+ return best}
 // Armadilhas do Patrulheiro: os inimigos não as enxergam. Se o caminho até a casa escolhida passa por uma, o inimigo para nela
 // e não anda mais neste turno (ela dispara no hazardHit que vem depois do movimento). Devolve a casa em que ele de fato para.
 // O caminho também diz se ele passou por cima de chão em chamas sem parar nele (`e.crossed`): crossFire queima depois do movimento.

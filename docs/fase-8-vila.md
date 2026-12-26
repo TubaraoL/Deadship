@@ -20,7 +20,7 @@ O resto da Fase 7 (conferência curta, documentação e lista de testes no celul
   - *Casa da maga:* as conversas e, depois, os upgrades.
   - *Porto:* o navio ou o barquinho (História). A floresta só é atravessada na primeira ida.
 - **Visual:** vila de pescadores ao anoitecer, com cores fortes: céu laranja e roxo, lanternas acesas, casas tortas de madeira e névoa subindo do mar. A praça e o porto são aprovados no ateliê antes de qualquer código do jogo.
-- **A vila muda com a história do personagem,** em três estágios: antes do Arco 1, depois dele e depois do Arco 2. A névoa e a maldição avançam. A 8A sai só com o primeiro.
+- **A vila muda com a história do personagem,** em três estágios: antes do Arco 1, depois dele e depois do Arco 2. A névoa e a maldição avançam. Os três estão no jogo desde 25/12/2026.
 - **Tela:** vida, mana e cartas ficam escondidas; aparecem o nome do lugar e o personagem. O A fala e usa. Andar contra uma pessoa ou objeto também funciona.
 
 ### Personagens
@@ -80,14 +80,45 @@ O resto da Fase 7 (conferência curta, documentação e lista de testes no celul
 - **Arte sem aprovação:** as casas por dentro, a floresta, a maga, o mercador e a cena do amuleto. A praça e o porto foram mostrados, mas ele ainda não disse se aprova.
 - **Arqueiro:** a Flecha Empurrão recua 1 casa em vez de 2 (ver "Balanceamento").
 
+## Rodada de ajustes (25/12/2026)
+**Pedidos do autor, todos feitos**
+- **Interação:** encostar não abre mais nada. Aparece um botão sobre a pessoa ou o objeto, com o verbo certo (`VERBS`, em `data/vila.js`; gente é "Falar"), e o A do console mostra a mesma palavra. As passagens continuam por andar.
+- **Mural:** placa "RANKING", no estilo da do porto, com o botão "Ver".
+- **Gato da maga:** saiu do desenho do chão e virou um morador, com corpo, sombra, colisão, piscada e três frases ("Olhar").
+- **Casa do herói:** refeita na escala dele: um cômodo de 8×5 casas, cama de solteiro, lareira e baú do tamanho certo.
+- **Missão das poções:** depois da conversa, o objetivo passa a ser "Compre as 2 poções do mercador: 0 de 2", e conta.
+- **Recarga das cartas, mana sem itens e Canhoneiro que cansa:** regras em `docs/regras-de-combate.md`.
+- **Vila amaldiçoada:** depois do Arco 1, tudo esverdeado, metade das lanternas em fogo verde, limo, rachaduras e os primeiros tentáculos. Depois do Arco 2, céu de sangue, eclipse, cinzas, olhos nas janelas e tentáculos por toda parte. Muda praça, casa, maga e porto; os mapas são os mesmos. Segue a História do personagem em uso (`curse()`, em `vila.js`).
+
+**Escolhido sem o autor, para ele rever**
+- Os turnos de recarga de cada carta e a curva da mana (3, 4 no nível 8 e 5 no nível 16).
+- O que os 13 itens de mana dão no lugar dela (vida, ATQ, redução ou cura ao abater, pelo mesmo preço).
+- As cinco cartas de equipamento que mexiam na mana: o Cantil cura ao abater, a Bota troca vida por movimento, e Garrafa, Pérola e Coroa apressam a recarga.
+- A Poção de Mana e a melhoria Olho da Tormenta ficaram.
+- As frases do gato, da maga em cada fase e os dois avisos da praça (`maldicao1` e `maldicao2`).
+
+**Como a maldição é desenhada:** `MAL` (0, 1 ou 2), em `tools/vila/vila.mjs`, troca as paletas do céu e do mar (`TONS`), a cor das lanternas (`fatuo`) e liga as peças (`tentaculo`, `rachadura`, `olho`, `corvo`, `cinzas`).
+
 ## Em aberto
-- **A lista das mudanças de mecânica que o autor tem em mente.** Só os upgrades foram feitos: as outras ele ainda não disse quais são.
-- **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. Nada mudou nele: decidir se os recordes antigos ficam misturados com os novos.
-- **Estágios 2 e 3 da vila** (a névoa avançando depois de cada arco): decididos, mas só o primeiro foi desenhado. Só o porto muda.
-- **Luta que não acaba (regra antiga, achada na medição):** com o Coração de Corsário (−1 de movimento) o Guerreiro anda 1 casa por turno e não alcança um Canhoneiro sozinho numa sala grande, que recua 1 e atira. Aconteceu em 1 de 60 viagens do Arcade.
+- **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. Nada mudou nele: decidir se os recordes antigos ficam misturados com os novos (recomendado: sim por enquanto, e zerar só no lançamento).
 - **Não conferido:** celular de verdade, Android, e uma partida inteira jogada por uma pessoa.
 
-## Balanceamento (8D)
+## Balanceamento
+### Depois da recarga e da mana nova (25/12/2026)
+**A mana não limitava nada.** Na regra antiga ela pagava a mão inteira em cerca de 82% dos turnos com duas cartas ou mais. Agora a mão inteira sai em 24% deles nos níveis 4 a 7 e em 3% a 17% do nível 8 em diante. No começo (níveis 1 a 3, mão de duas cartas) ainda sai em 75%.
+
+História, 60 viagens por subclasse (±12; total ±5); alvo de 50% a 65%, ninguém abaixo de 40%:
+
+| Passar de primeira | Bárbaro | Templário | Caçador | Patrulheiro | Fogo | Gelo | Todas |
+|---|---|---|---|---|---|---|---|
+| Arco 1 | 63% | 62% | 63% | 65% | 60% | 60% | 62% |
+| Arco 2 | 65% | 52% | 57% | 57% | 58% | 73% | 60% |
+
+Arcade sem melhorias (5 viagens por subclasse, amostra pequena, até o andar 24): mediana 13; 91% acabam entre os andares 5 e 20.
+
+Para compensar: minibosses do navio com 10% menos vida; Guerreiro com 38 de vida (era 36); lobo do Caçador com ATQ 9, vida 48 e 12 de cura por sala (eram 8, 40 e 8); Armadilha de Caça com 1,5× ATQ (era 1×); Cravar o Machado e Decapitar com 1 turno a mais de recarga. O simulador passou a mostrar em quantos turnos a mana paga as cartas.
+
+### Na entrega da vila (8D)
 Medido pelo jogador automático. História, 45 viagens por subclasse (±14; total ±6); alvo de 50% a 65%, ninguém abaixo de 40%:
 
 | Passar de primeira | Bárbaro | Templário | Caçador | Patrulheiro | Fogo | Gelo | Todas |
@@ -104,8 +135,36 @@ As portas das salas saíram do tabuleiro: ficam uma casa para fora, na moldura, 
 
 **Efeito medido:** passar o Arco 1 de primeira foi de 59% para 70%, puxado pelo Arqueiro. Corrigido na 8D.
 
+## Como foi construída (25/12/2026)
+**A ordem.** Três rodadas de perguntas com o autor; a praça e o porto desenhados e mostrados no ateliê; depois, a pedido dele, o resto de uma vez: arte que faltava, salvamento por personagem, motor da vila, primeira visita, melhorias, treino, balanceamento, ateliê e documentos. Está no commit `a65d593`; as portas fora do tabuleiro, no `6db8f1a`.
+
+**A vila é um modo à parte, não uma sala.**
+- `vila.js` guarda o estado em `V`. Enquanto a vila está aberta, `G` (a viagem) é nulo, e vice-versa: por isso nada das regras de combate precisou saber que ela existe. `input.js`, `console.js`, `cutscene.js` e `menu.js` perguntam primeiro por `V`.
+- Ela tem canvas próprio (`#vl`, 256×192), por cima do tabuleiro, ampliado pelo CSS. A classe `vila` no `body` esconde vida, mana, cartas e câmera.
+- Cada lugar é um mapa de 16×12 letras: `#` não passa, `.` é livre, letra é algo que se usa. `screens/vila.js` diz o que cada uma faz, em `useThing()` (`praca:M` = porta da maga, `casa:B` = cama).
+- A imagem depende do arco: `porto-navio` até concluir o Arco 1 e `porto-barquinho` depois; os outros lugares ganham `-1` e `-2` com a maldição.
+- A primeira visita é um passo guardado por jogador em `vila.step`: vazio, `mercador`, `maga`, `livre`. A seta e o texto do alto saem de `GOALS`.
+
+**Os cenários saem de código,** em `tools/vila/vila.mjs`, com a skill codixel. As peças são desenhadas com cores de dia, e `ilumina()` soma por cima o anoitecer e a luz das lanternas: para mudar o clima, mexe-se ali e nos números de `luzes` e `amb` de cada cenário. São 24 quadros de 120 ms; a folha `-mov` só tem os pontos que mudam em relação ao primeiro, com 160 cores, o que deixa cada lugar entre 23 e 76 KB.
+
+**O progresso** passou a ser por personagem (`chars.js`, só contas). O formato antigo é convertido ao ler, sem perder viagem nem história. `readStore()` continua devolvendo `arcade` e `historia`, agora as do personagem em uso, e por isso o resto do jogo quase não mudou.
+
+**As melhorias** (`upgrades.js`, só contas) entram em `newGame()`, então nunca tocam a História. Os números ficam em `CONFIG_VILA`.
+
+**O treino** usa o combate de verdade no modo `treino`, que o salvamento ignora. `coach()`, chamado por `R()`, confere o passo e não deixa o Marujo de palha cair antes do último.
+
+**Achados no caminho, para não repetir**
+- A fonte do console só tem as letras usadas: faltam K, Q, W, X, Y e Z (`FONT`, em `console.js`).
+- Partida antiga de classe hoje com cadeado (apareceu uma de Bardo) precisa continuar acessível: o personagem aparece na praça para quem já o tinha.
+- O simulador corta o `R()`; teste do treino chama `coach()` direto.
+- Com as portas fora do tabuleiro, o recuo de 2 casas do Arqueiro ficou forte demais.
+
+**Como foi conferida**
+- 77 testes sem banco e tipos. Novos: `personagens`, `melhorias`, `treino` (as três classes, até o fim), `portas` e o dos mapas da vila (todo lugar tem imagem e dá para chegar a tudo).
+- Pelos botões, no navegador: a primeira visita inteira, o treino, cair e voltar nos dois modos, fim do Arco 1, barquinho, caldeirão, provisões, troca de herói, ranking e partida no formato antigo. As lutas foram encerradas por atalho, não jogadas. Telas de 320×568, 375×553 e 390×844.
+- Sem conexão, com o servidor desligado; no Safari do simulador de iPhone; e as 106 telas do ateliê, sem erro.
+
 ## Onde está no código
-- `public/js/vila.js` (motor), `screens/vila.js` (o que cada coisa faz e as janelas), `data/vila.js` (falas, entradas, cantos), `upgrades.js`, `training.js`, `chars.js` (progresso por personagem).
-- Cenários: `tools/vila/vila.mjs`, que gera `public/vila/` e `data/vila-places.js`. A cena do amuleto está em `tools/cenas/cenas.mjs`.
-- Testes: `personagens`, `melhorias`, `treino`, `portas` e o dos mapas da vila em `game-files`.
+- `public/js/vila.js` (motor), `screens/vila.js` (o que cada coisa faz e as janelas), `data/vila.js` (falas, entradas, cantos), `upgrades.js`, `training.js`, `chars.js` (progresso por personagem), `public/css/vila.css`.
+- Cenários: `tools/vila/vila.mjs`. `--jogo` gera `public/vila/` e `data/vila-places.js`; `--atelie` atualiza "Em validação". A cena do amuleto está em `tools/cenas/cenas.mjs`.
 - Ateliê: grupo "A vila", em "Telas e menus". Se ele já estava ligado, precisa ser reiniciado uma vez para mostrar as imagens da vila.

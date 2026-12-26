@@ -1,6 +1,6 @@
 // Estado da viagem (G), melhor andar (M), consultas rápidas ao estado e início/continuação de uma viagem.
 import { placeOfFloor } from './arcade-floors.js';
-import { cleanCards, recalcCm } from './cards.js';
+import { cleanCards, dropManaGear, recalcCm } from './cards.js';
 import { cycleDone } from './combat.js';
 import { CONFIG_ARCADE, CONFIG_COMBAT, CONFIG_LEVEL, CONFIG_STATES, CONFIG_STORY } from './config.js';
 import { CARDS, skillPool } from './data/cards.js';
@@ -8,7 +8,7 @@ import { CLASSES } from './data/classes.js';
 import { ANC, PLACE_TEXT } from './data/map.js';
 import { levelThen } from './level.js';
 import { H, W, enter, genMap } from './map.js';
-import { maxMana } from './mana.js';
+import { coolDown, maxMana } from './mana.js';
 import { makeRunId } from './ranking.js';
 import { setFL, setFX } from './render.js';
 import { SAVE_LOST, change, clearRun, readStore, savedRun, setSaveNotice, useChar } from './save.js';
@@ -52,17 +52,18 @@ export const atkNow=()=>Math.max(1,Math.round((Math.floor(G.h.atk)+cmv('atk')+tb
 export const heroRange=()=>Math.max(1,CLASSES[G.h.classId||'warrior'].range+cmv('range')+(G.h.range||0)+(G.eagle>0?CONFIG_STATES.eagleRange:0)); // classe + cartas + itens + Olho de Águia (G.eagle = rodadas que faltam)
 export const heroMov=()=>Math.max(1,Math.floor((G.h.mov+cmv('mov'))*(1+cmv('movPct')/100)));
 export const attacksPerTurn=()=>Math.max(1,(G.h.attacks||1)+cmv('attacks'));
-// Mana (ver mana.js). `syncMana` refaz o máximo quando muda o nível, um item ou uma carta de equipamento; `turnMana` começa um turno do herói:
-// mana cheia e todas as cartas da mão liberadas (G.used = as que ele já usou neste turno). `extra` passa do máximo, só neste turno.
-export function syncMana(){const h=G.h,was=h.maxMp;h.maxMp=maxMana(h,G.hand.equips,CARDS);h.mp=G.es.length?h.mp+Math.max(0,h.maxMp-was):h.maxMp;return h.maxMp-was}
-export function turnMana(extra=0){syncMana();G.h.mp=G.h.maxMp+extra;G.used={}}
+// Mana (ver mana.js). `syncMana` refaz o máximo quando muda o nível; `turnMana` começa um turno do herói: mana cheia, as cartas em recarga
+// (G.cd) um turno mais perto e as outras liberadas (G.used = as que ele já usou neste turno).
+export function syncMana(){const h=G.h,was=h.maxMp;h.maxMp=maxMana(h);h.mp=G.es.length?h.mp+Math.max(0,h.maxMp-was):h.maxMp;return h.maxMp-was}
+export function turnMana(){syncMana();G.h.mp=G.h.maxMp;G.used={};G.cd=coolDown(G.cd)}
+export const cardReady=id=>!!id&&!G.used[id]&&!(G.cd[id]>0); // não foi usada neste turno nem está recarregando
 export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h.hp,h.max);h.hp=Math.max(1,Math.min(h.hp,h.max))}
 export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];
 while(q.length){const[x,y,d]=q.shift();if(d>=lim)continue;
 for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}}}return r}
 // Espaços de habilidade em uso: três, e o quarto abre com a subclasse.
 export const skillSlots=()=>G&&G.h.sub?4:3;
-export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,used:{},uses:{},dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null,null],equips:[null,null],life:[0,0]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],penaSpent:false,breath:0,burn:0,seal:null,traps:[],zones:[],pet:null,tb:{},pb:{},runId:makeRunId()}}
+export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,used:{},cd:{},uses:{},dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null,null],equips:[null,null],life:[0,0]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],penaSpent:false,breath:0,burn:0,seal:null,traps:[],zones:[],pet:null,tb:{},pb:{},runId:makeRunId()}}
 export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);const cls=CLASSES[classId]?classId:'warrior';useChar(cls);G=freshState(cls);
  const me=readStore().me;applyUps(G,me.ups,me.kit,skillPool(G.h),rnd);if(me.kit.hp||me.kit.mp)change(s=>{s.me.kit={hp:0,mp:0}}); // melhorias e provisões da vila: só no Arcade
  genMap();enter(G.cur,'w')}
@@ -71,7 +72,7 @@ export function newGame(classId='warrior'){if(!nickConfirmed)return showNickProm
 export function continueRun(mode='arcade'){if(!nickConfirmed)return showNickPrompt();const run=savedRun(mode);if(!run)return showTitle();
  try{if(!run.h||!CLASSES[run.h.classId]||!run.rooms||!run.rooms[run.cur])throw new Error('viagem salva inválida');
   const base=freshState(run.h.classId);setFL([]);setFX([]);G={...base,...run,h:{...base.h,...run.h},mode,over:0};
-  cleanCards(G); // viagens salvas antes das subclasses: três espaços na mão e cartas genéricas, que deixaram de existir
+  dropManaGear(G);cleanCards(G); // viagens salvas antes das subclasses: três espaços na mão e cartas genéricas, que deixaram de existir
   for(const k in G.rooms)for(const d of G.rooms[k].drops||[])d.t0=0; // o relógio das animações recomeça a cada abertura
   recalcCm();enter(G.cur,ANC[G.side]?G.side:'w');
   if(G.bossDone)levelThen(G.mode=='historia'?storyArcDone:cycleDone);else if(G.pendingUps>0)levelThen(null)}

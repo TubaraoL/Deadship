@@ -8,7 +8,7 @@ const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const semValor = new Set(); // cartas da mão sem linha em cartas.mjs: o simulador avisa no fim
 
 export function criaJogador(M, opcoes = {}) {
-  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos } = M, usos = {};
+  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos } = M, usos = {}, mana = {}; // mana: por faixa de nível, [turnos com 2 cartas prontas ou mais, em quantos a mana pagou todas, em quantos a mão inteira saía]
   const G = () => S.G, vivos = () => G().es.filter((e) => !e.under);
   const livre = () => { const g = G(); return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
   let parado = 0; // turnos seguidos em que nenhum inimigo se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
@@ -109,10 +109,12 @@ export function criaJogador(M, opcoes = {}) {
   }
 
   // ---------- um turno e a sala ----------
+  const prontas = () => { const g = G(); return g.hand.skills.filter((id) => id && S.cardReady(id)).map(Sk.cardCost); };
+  function medeMana() { const l = prontas(), n = G().h.level, f = n < 4 ? '1-3' : n < 8 ? '4-7' : n < 12 ? '8-11' : n < 16 ? '12-15' : '16+'; if (l.length < 2) return; const m = mana[f] ||= [0, 0, 0]; m[0]++; if (l.reduce((a, b) => a + b, 0) <= G().h.mp) { m[1]++; if (l.length === G().hand.skills.filter(Boolean).length) m[2]++; } }
   async function turno() {
-    const g = G(), acabou = () => g.over || !g.es.length, t = g.t, meu = () => !acabou() && g.turn === 'p' && g.t === t;
+    medeMana(); const g = G(), acabou = () => g.over || !g.es.length, t = g.t, meu = () => !acabou() && g.turn === 'p' && g.t === t;
     if (g.h.hp < g.h.max * 0.35 && g.pots.hp > 0) { C.usePotion('hp'); await espera(livre); return; }
-    if (g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && g.hand.skills.reduce((a, id) => a + (id ? Sk.cardCost(id) : 0), 0) >= g.h.mp + 2) C.usePotion('mp'); // mana extra, sem gastar o turno
+    if (g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && prontas().reduce((a, b) => a + b, 0) >= g.h.mp + 2) C.usePotion('mp'); // mana extra, sem gastar o turno
     await vaiPara(casaBoa(true)); if (!meu()) return;
     await usaCartas('antes'); if (!meu()) return;
     for (let i = 0; i < 8 && meu() && g.attacksLeft > 0; i++) {
@@ -140,5 +142,5 @@ export function criaJogador(M, opcoes = {}) {
     const fim = caiu();
     return { venceu: fim || (g.h.hp > 0 && !g.es.length), empate: !fim && !g.over && g.es.length > 0, turnos, sofrido, pv: Math.max(0, g.h.hp), pvMax: g.h.max, pvAntes: pv0 };
   }
-  return { sala, usos };
+  return { sala, usos, mana };
 }

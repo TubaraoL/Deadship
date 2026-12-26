@@ -3,7 +3,7 @@
 // ===================== CONFIGURAÇÃO =====================
 // Tudo marcado com "// BALANCE" é placeholder de balanceamento: ajuste aqui, sem mexer na lógica.
 export const CONFIG_CLASSES={
- warrior:{hp:36,atk:5,mov:2,skillCost:2,provArmor:1,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses)
+ warrior:{hp:38,atk:5,mov:2,skillCost:2,provArmor:1,provTurns:1,surroundMin:2},    // BALANCE  surroundMin: com tantos inimigos encostados, o contra-ataque causa dano inteiro (vale nas subclasses)
  mage:{hp:30,atk:4,mov:2,skillCost:2,skillRange:4,iceMult:1.5,slowPct:50,slowTurns:2},  // BALANCE
  archer:{hp:30,atk:4,mov:2,skillCost:2,skillRange:5,pushMult:1,pushDist:1,recoilDist:1,firstTurnShots:2}, // BALANCE
  assassin:{hp:28,atk:5,mov:3,skillCost:2,tpRange:4,backMult:2,manaBackPct:50,stealthHpPct:50,stealthTurns:2}, // BALANCE
@@ -11,10 +11,10 @@ export const CONFIG_CLASSES={
  ladino:{hp:30,atk:4,mov:3,skillCost:1,stealDmgDiv:2,stealPct:25}                                // BALANCE  stats do Ladino são placeholders
 };
 // Mana: volta cheia a cada turno, e cada carta da mão pode ser usada uma vez por turno. base = máximo no nível 1; +1 a cada `every` níveis, até
-// top; itens e cartas de equipamento somam por cima, até cap. potion = o que a poção dá. Poção, Meditar e Sacrifício podem passar do máximo, só
+// top; só a melhoria da vila soma por cima, até cap. potion = o que a poção dá. Poção, Meditar e Sacrifício podem passar do máximo, só
 // naquele turno. chain = Encadear, a passiva do Mago: quanto sobe o multiplicador das cartas de dano a partir da segunda carta do turno.
 // fade = quanto rendem Oração e Escudo da Fé (em %) no 1º, 2º, 3º e do 4º uso em diante na mesma sala.
-export const CONFIG_MANA={base:3,every:4,top:7,cap:10,potion:3,chain:.75,fade:[100,66,33,10]}; // BALANCE
+export const CONFIG_MANA={base:3,every:8,top:5,cap:6,potion:3,chain:.75,fade:[100,66,33,10]}; // BALANCE
 // Salas MENORES: area alvo = inimigos x CELLS_PER_ENEMY. A "sala dupla" tem DOUBLE_MULT vezes os inimigos e limites maiores, pela mesma regra.
 export const CONFIG_MAP={CELLS_PER_ENEMY:12,MIN_W:6,MAX_W:14,MIN_H:5,MAX_H:11,                                 // BALANCE
  DOUBLE_ROOMS:1,DOUBLE_MULT:1.6,DOUBLE_MAX_W:20,DOUBLE_MAX_H:15,                                          // BALANCE  quantas salas duplas por mapa
@@ -35,11 +35,12 @@ export const CONFIG_STATES={burn:3,bleed:2,burnSpread:1,slowPct:50,trapMax:3,par
 // não ficar para trás por ter de dividir os pontos. Em cada par, [para o herói, para o lobo]. Meio ponto de ATQ só conta quando
 // fecha um ponto inteiro. `shareAtk` e `shareHp` dizem quanto das melhorias que o herói já tinha, ao escolher a subclasse, o lobo
 // recebe na chegada (as mesmas proporções de `ups.atk` e `ups.hp`).
-export const CONFIG_PET={atk:8,hp:40,mov:3,backPct:75,healPct:35,roomHeal:8,alphaAtk:3,alphaAttacks:2, // roomHeal: vida que o lobo recupera a cada sala limpa, como o herói
+export const CONFIG_PET={atk:9,hp:48,mov:3,backPct:75,healPct:35,roomHeal:12,alphaAtk:3,alphaAttacks:2, // roomHeal: vida que o lobo recupera a cada sala limpa, como o herói
  ups:{atk:[1,.5],hp:[8,2],petAtk:[.5,1],petHp:[3,6]},shareAtk:.5,shareHp:.25}; // BALANCE
 // Armadilhas do Patrulheiro: multiplicador do ATQ e duração do estado que cada uma deixa.
-export const CONFIG_TRAPS={caca:{mult:1,slowTurns:2},espinhos:{mult:2,bleedTurns:3},rede:{rootTurns:2},fumaca:{blindTurns:2}}; // BALANCE
-export const CONFIG_CARDS={cardEvery:2,rarity:{1:60,2:30,3:10},
+export const CONFIG_TRAPS={caca:{mult:1.5,slowTurns:2},espinhos:{mult:2,bleedTurns:3},rede:{rootTurns:2},fumaca:{blindTurns:2}}; // BALANCE
+export const CONFIG_CARDS={cardEvery:2,rarity:{1:60,2:30,3:10},cooldown:{1:1,2:2,3:3}, // cooldown = recarga por raridade, em turnos fora da mão; a carta pode ter a dela (`cd`)
+
  equipTiers:[[70,30,0,0],[30,50,20,0],[10,35,40,15]]}; // chance de cada faixa de equipamento (inicial, intermediário, forte, épico) por terço do andar ou do arco
 // die = dado de ataque e de defesa do inimigo (ver CONFIG_COMBAT). attacks = ataques básicos por turno (padrão 1).
 export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:1,die:6,bounty:1,role:'tank'},canh:{mov:1,die:4,bounty:2,role:'ranged'},capitao:{mov:1,die:12,bounty:8,role:'tank'},
@@ -64,7 +65,7 @@ export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[31,49],atkAdd:[4,7],movFrom:0,
 // Mecânicas (Fase 3B): a Midna lança um jato em linha a cada jetEvery turnos (alcance jetRange, dano de skill = ATQ × jetMult, empurra jetPush casas);
 // a Luna entra na terra a cada burrowEvery turnos, fica um turno sem poder ser atingida e emerge ao lado do herói atacando com +emergeBonus.
 // A Nayru ataca duas vezes por turno (attacks, em CONFIG_FOES).
-export const CONFIG_MINI={midna:{hp:[60,96],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[36,60],atk:[2,3]},luna:{hp:[48,78],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
+export const CONFIG_MINI={midna:{hp:[54,88],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[32,54],atk:[2,3]},luna:{hp:[43,71],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
  // Arco 2. Bem acima do fim do Arco 1: lá o herói já tem D8, dois ataques por turno e o item épico, e com a tabela antiga a luta acabava
  // em dois ou três turnos, antes do golpe em área. Em 23/12/2026 ganharam mais vida e 1 a menos de ataque, para a luta durar
  // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Em 24/12/2026, com a mana nova, mais 50% de vida; a confirmar jogando.
@@ -104,7 +105,7 @@ export const CONFIG_LOOT={roomGold:2,roomGoldPerBlock:1,bountyPerBlock:1,pileGol
 // skillDefDiv = contra skill, o defensor reduz o dado dividido por isto; dodgeNeed = resultado mínimo para passar na Esquiva;
 // critBossCapPct = teto do golpe crítico contra chefe, em % da vida máxima dele; rangedMeleeMod = ajuste no dado de quem
 // luta à distância e ataca um alvo encostado (rola um dado só).
-export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,dodgeNeed:3,critBossCapPct:40,rangedMeleeMod:-1}; // BALANCE
+export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,dodgeNeed:3,critBossCapPct:40,rangedMeleeMod:-1,retreats:3}; // BALANCE  retreats = quantas vezes por luta quem atira de longe recua; depois disso, fica e enfrenta
 // A vila (Fase 8). As melhorias valem só no Arcade e são compradas no caldeirão da maga com pérolas negras, ganhas ao acordar do pesadelo.
 // pearls = pérolas por sala limpa, por andar concluído e a mais a cada bloco de andares concluído.
 // ups = as melhorias: `cost` tem o preço de cada nível (o tamanho da lista é o nível máximo) e `step`, quanto cada nível dá.

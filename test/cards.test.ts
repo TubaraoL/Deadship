@@ -93,7 +93,7 @@ test('a faixa do equipamento sai do trecho do andar ou do arco: as fortes e as Ã
 test('o lobo tem numeros proprios e as melhorias do Cacador sao divididas entre os dois', async () => {
   const { CONFIG_PET, CONFIG_LEVEL } = await load('config.js');
   // ponto de partida do lobo: nao segue mais a vida nem o ATQ do heroi
-  assert.deepEqual([CONFIG_PET.atk, CONFIG_PET.hp], [8, 40]);
+  assert.deepEqual([CONFIG_PET.atk, CONFIG_PET.hp], [9, 48]);
   // tabela do autor, em cada par [para o heroi, para o lobo]
   assert.deepEqual(CONFIG_PET.ups, { atk: [1, 0.5], hp: [8, 2], petAtk: [0.5, 1], petHp: [3, 6] });
   // a opcao do heroi vale o mesmo que a das outras classes: o Cacador nunca fica atras por ter o lobo

@@ -6,7 +6,7 @@ import { areaHit, foesAdj, rangedTarget, skillHit, slideUnit } from '../combat.j
 import { hazardHit, H, W } from '../map.js';
 import { fl } from '../render.js';
 import { faded } from '../mana.js';
-import { G, L, atkNow } from '../state.js';
+import { G, L, atkNow, cardReady } from '../state.js';
 import { covers, man, sizeOf, toward } from '../util.js';
 
 export const pay = (c) => { G.h.mp -= c.cost; };
@@ -18,7 +18,7 @@ export const dmg = (mult) => Math.max(1, Math.ceil(atkNow() * (mult + (chaining(
 // Carta que perde força a cada uso na mesma sala (G.uses, zerado ao entrar): devolve o valor deste uso e conta mais um.
 export function fade(id, value) { const n = G.uses[id] || 0; G.uses[id] = n + 1; return faded(value, n); }
 // Há outra carta da mão por usar neste turno? É o que torna útil uma carta que só dá mana.
-export const moreCards = (id) => G.hand.skills.some((o) => o && o !== id && !G.used[o]);
+export const moreCards = (id) => G.hand.skills.some((o) => o !== id && cardReady(o));
 // A carta não pôde ser usada: avisa no registro e não gasta nada.
 export const none = (c, why) => { L(`${c.n}: ${why}`); return false; };
 // Inimigos que podem ser atingidos (quem está debaixo da terra ou no ar fica fora).
