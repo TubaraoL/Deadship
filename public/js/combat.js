@@ -129,7 +129,7 @@ async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)r
  enemyTurn()}
 export function afterAction(){if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
 const note=m=>{if(G.log[G.log.length-1]!==m)L(m)};
-const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou ESPERAR.';
+const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou PULAR TURNO.';
 export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
  {const o=objAt(G.h.x+G.face[0],G.h.y+G.face[1]);if(o&&o.k=='retrato'&&!tgt())return interact(o)} // atacar o retrato do Capitão
  if(!G.es.length)return;
@@ -175,8 +175,8 @@ if(door){if(useDoor(door)=='locked'){fx({k:'lunge',u:h,dx,dy,d:220});R()}return}
 const wolf=petUp()&&G.pet.x==x&&G.pet.y==y; // andar para a casa do lobo troca os dois de lugar
 if(!wolf&&!free(x,y))return R();
 if(G.es.length){
- if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou ESPERAR.');return R()}
- if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou ESPERAR.');return R()}
+ if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou PULAR TURNO.');return R()}
+ if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou PULAR TURNO.');return R()}
  if(!dodgeOut(x,y))return settle(260)}
 const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
 if(G.es.length&&G.tb.trail)snd('carta-rastro-casa'),addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
@@ -210,7 +210,7 @@ export function gainMana(n,label){G.h.mp+=n;if(G.byCard&&G.h.mp>G.h.maxMp)snd('m
  fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
 export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){snd('ui-negado');L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){snd('ui-negado');L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));h.hp+=heal;G.pots.hp--;snd('pocao-vida');L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){snd('ui-negado');L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;snd('pocao-mana');gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(G.es.length)endP();else{saveRun();R()}}
 // Fim automático do turno: só quando não sobra nada utilizável. Movimento, um ataque com alvo ou uma carta de ação
-// que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o ESPERAR.
+// que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o PULAR TURNO.
 function canMove(){return !G.blocked&&G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>free(G.h.x+d[0],G.h.y+d[1]))}
 function canAttack(){return G.attacksLeft>0&&!!tgt()}
 function canCard(){return G.hand.skills.some(id=>id&&cardUsable(id))}

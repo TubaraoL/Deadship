@@ -26,7 +26,13 @@ function holdTick(){if(hold&&V)return vilaStep(...DK[hold.k]);if(!hold||!G||G.mo
 if(ex()){const h=G.h;if(Math.abs(h.x-h.vx)+Math.abs(h.y-h.vy)<=.55)step(d[0],d[1])}
 else if(n-hold.t0>320&&n-hold.last>=160){hold.last=n;step(d[0],d[1])}}
 const stop=stopHold;
-$('#gb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();lastPointer=Date.now();const k=b.dataset.k;press(k);if(DK[k]){stop();startHold(k)}});
+$('#gb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();lastPointer=Date.now();const k=b.dataset.k,shut=$('#m').hidden;press(k);if(shut&&!$('#m').hidden)armedAt=Date.now()+WINDOW_REST;if(DK[k]){stop();startHold(k)}});
+// Janela aberta por um botão do console: o clique que o celular entrega quando o dedo sai cairia no que apareceu embaixo dele (o L tirava o
+// amuleto). Só vale o clique que também começou dentro da janela, e nos primeiros instantes nenhum: pega o segundo toque de quem vinha andando.
+const WINDOW_REST=400;
+let armedAt=0,ownTouch=true;
+addEventListener('pointerdown',e=>{ownTouch=!!(e.target.closest&&e.target.closest('#m'))&&Date.now()>=armedAt},true);
+addEventListener('click',e=>{const own=ownTouch;ownTouch=true;if(!own&&e.detail&&e.target.closest&&e.target.closest('#m')){e.preventDefault();e.stopImmediatePropagation()}},true); // `detail` 0 é teclado ou leitor de tela
 // Click fallback for mobile WebViews or accessibility activation when pointer events are unavailable.
 $('#gb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(e.detail&&Date.now()-lastPointer<800)return;press(b.dataset.k)});
 $('#quickItems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});

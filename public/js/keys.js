@@ -4,7 +4,7 @@
 export const ACTIONS = [
   { id: 'up', n: 'Para cima', k: 'w' }, { id: 'left', n: 'Para a esquerda', k: 'a' },
   { id: 'down', n: 'Para baixo', k: 's' }, { id: 'right', n: 'Para a direita', k: 'd' },
-  { id: 'atk', n: 'Atacar', k: ' ' }, { id: 'use', n: 'Interagir', k: 'e' }, { id: 'wait', n: 'Encerrar turno', k: 'q' },
+  { id: 'atk', n: 'Atacar', k: ' ' }, { id: 'use', n: 'Interagir', k: 'e' }, { id: 'wait', n: 'Pular turno', k: 'q' },
   { id: 'c1', n: 'Carta 1', k: '1' }, { id: 'c2', n: 'Carta 2', k: '2' }, { id: 'c3', n: 'Carta 3', k: '3' }, { id: 'c4', n: 'Carta 4', k: '4' },
   { id: 'hp', n: 'Poção de vida', k: '5' }, { id: 'mp', n: 'Poção de mana', k: '6' }, // longe do WASD: a de vida gasta o turno
   { id: 'eq', n: 'Equipamentos', k: 'tab' }, { id: 'deck', n: 'Baralho', k: 'c' }, { id: 'map', n: 'Mapa', k: 'm' },

@@ -44,7 +44,7 @@ function build() {
 }
 function labels() { // as teclas escritas na tela acompanham a escolha do jogador
   if (!built) return; const b = (id, name, key, small) => `<button type="button" data-b="${id}"${small ? ' class="p"' : ''}><span>${name}</span>${key}</button>`;
-  $('#pcBtns').innerHTML = b('atk', 'Atacar', kbd('atk')) + b('fim', 'Encerrar turno', kbd('wait')) + b('bar', 'Baralho', kbd('deck'), 1) + b('eq', 'Equip', kbd('eq'), 1) + b('menu', 'Menu', '<kbd>Esc</kbd>', 1);
+  $('#pcBtns').innerHTML = b('atk', 'Atacar', kbd('atk')) + b('fim', 'Pular turno', kbd('wait')) + b('bar', 'Baralho', kbd('deck'), 1) + b('eq', 'Equip', kbd('eq'), 1) + b('menu', 'Menu', '<kbd>Esc</kbd>', 1);
   $('#pcTips').innerHTML = `<span>${['up', 'left', 'down', 'right'].map(kbd).join('')} ou clique: andar</span><span>${kbd('use')} ou clique: falar e usar</span>`;
   for (const [q, id] of [['#quickItems [data-k="itemHP"]', 'hp'], ['#quickItems [data-k="itemMP"]', 'mp'], ['#mmw', 'map']]) $(q).dataset.key = keyLabel(id);
   if (G) R(); // o treino escreve as teclas no texto dele

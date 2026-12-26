@@ -16,7 +16,7 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 - Ataque gasto: o botão A fica cinza, com "ATACOU". A carta usada apaga na barra de baixo; a que está recarregando mostra o número de turnos que faltam. O botão B fica cinza com "USADAS" quando não sobra carta, ou "SEM MP" quando sobra carta e falta mana.
 
 - Um recurso não gasta o outro. O jogador pode andar, atacar e usar as cartas em qualquer ordem.
-- Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.
+- Atacar não encerra o turno. Quem encerra é o botão **PULAR TURNO** (R).
 - O turno só termina sozinho quando não sobra nada utilizável: nem movimento, nem ataque com alvo, nem carta que possa ser usada (com mana e, se pedir alvo, com alvo).
 - Ação sem alvo válido ou sem mana fica indisponível e não gasta mana nem a ação.
 - A poção de vida, em combate, encerra o turno; a de mana, não. Pelo console, é o botão Y, em dois toques.

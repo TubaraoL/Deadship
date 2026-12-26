@@ -41,7 +41,7 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 
 ## Combate
 As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em resumo:
-- O turno do jogador tem três recursos independentes: movimento, ataques básicos e mana para as cartas de ação (cada carta da mão, uma vez por turno, e depois ela recarrega por 1 a 4 turnos; a principal volta todo turno). A mana volta cheia a cada turno, e o máximo sobe com o nível, de 3 a 5, igual para todas as classes. Atacar não encerra o turno; o jogador encerra com ESPERAR, e o turno só termina sozinho quando não sobra nada utilizável.
+- O turno do jogador tem três recursos independentes: movimento, ataques básicos e mana para as cartas de ação (cada carta da mão, uma vez por turno, e depois ela recarrega por 1 a 4 turnos; a principal volta todo turno). A mana volta cheia a cada turno, e o máximo sobe com o nível, de 3 a 5, igual para todas as classes. Atacar não encerra o turno; o jogador encerra com PULAR TURNO, e o turno só termina sozinho quando não sobra nada utilizável.
 - Cada combatente tem um dado (D4 a D20). O ataque básico é um duelo: o atacante rola dois dados e usa o maior, o defensor rola um, e o dano é ATQ + ataque − defesa − armadura. Tirar 1 no dado principal é erro; defensor que tira 1 fica sem defesa. Não existe mais chance de acerto em porcentagem.
 - Crítico só com 20 num D20; contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo. O dado do herói começa em D6 e sobe um degrau a cada vitória sobre o Vesbend.
 - Depois de um ataque básico, o defensor contra-ataca com metade do dano se tiver alcance, dos dois lados. O Guerreiro cercado por 2 ou mais inimigos contra-ataca com dano inteiro. Skills acertam sempre, são reduzidas pela defesa e não provocam contra-ataque.
@@ -145,7 +145,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Interface e controles
 - A página não dá zoom (pinça, dois toques ou foco em campo de texto) nem atualiza ao ser puxada para baixo. Campos de texto usam letra de 16px ou mais, porque abaixo disso o Safari do iPhone dá zoom ao focar. A rolagem vertical continua.
-- O console é um portátil fantasma em pixel art: direcional em cruz à esquerda, o orbe do turno no meio (MOV em verde-água, ATQ em roxo) e quatro botões à direita, com X e Y acima do B e do A. EQUIP e ESPERAR ficam nas pontas de cima, como L e R. A ataca; B mostra a prévia da carta e, no segundo toque, usa.
+- O console é um portátil fantasma em pixel art: direcional em cruz à esquerda, o orbe do turno no meio (MOV em verde-água, ATQ em roxo) e quatro botões à direita, com X e Y acima do B e do A. EQUIP e PULAR TURNO ficam nas pontas de cima, como L e R. Entre o L e o ▲ há pelo menos 24 px sem nenhum botão. Janela aberta por um botão do console ignora o clique do mesmo dedo e os toques dos primeiros 0,4 s, para nada ser tirado ou comprado sem querer. A ataca; B mostra a prévia da carta e, no segundo toque, usa.
 - X passa para a próxima carta da mão, já com a prévia. Y é a poção: o primeiro toque mostra qual e o segundo bebe; com a escolha aberta, X alterna entre vida e mana, e qualquer outro botão desiste. As teclas estão em "Tela cheia do PC".
 - Botão que não pode ser usado fica cinza, com aviso na legenda (ATACOU, USADA). O fantasminha do console reage ao jogo: pisca, se assusta ao levar dano, treme com menos de 35% da vida, dorme na vez dos inimigos e comemora a sala limpa. Com "reduzir movimento", as animações param.
 - O console tem 180×96 pixels de arte, cada um com 2 pixels na tela; abaixo de 360 px de largura ele usa um desenho de 160. Em telas com até 600 px de altura, o topo e a barra encolhem para o console caber inteiro. Os avisos aparecem sobre o tabuleiro, para não cobrir os botões.
@@ -167,7 +167,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 | Andar | W A S D | Poção de vida e de mana | 5 e 6 |
 | Atacar | Espaço | Equipamentos | Tab |
 | Interagir | E | Baralho | C |
-| Encerrar turno | Q | Mapa | M |
+| Pular turno | Q | Mapa | M |
 | Cartas | 1 a 4 | | |
 
 - **Fixas:** as setas também andam, Esc volta ou abre o menu, Enter confirma nas janelas. Tab e M também fecham a janela que abriram. No Selo, 1 a 6 escolhem as brasas e Enter tenta. Segurar uma tecla só repete o andar.

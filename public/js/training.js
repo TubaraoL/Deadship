@@ -19,7 +19,7 @@ const STEPS=[
  {t:()=>CLASSES[G.h.classId].range>1?'Ande até ter o Marujo em linha reta.':'Ande até encostar no Marujo.',d:()=>'As casas verdes são até onde você vai.',done:()=>!!tgt()},
  {t:()=>`${hint('atk','A')} ataca.`,d:()=>`São os seus dados contra os dele.${isPC()?' Clicar nele também ataca.':''}`,done:s=>G.attacksLeft<s.atk||G.t>s.t},
  {t:()=>`${hint('c1','B')} mostra a carta. ${hint('c1','B')} de novo usa.`,d:()=>`Custa ${CONFIG_CLASSES[G.h.classId].skillCost} de mana, que volta cheia a cada turno.`,done:s=>s.hit},
- {t:()=>`${hint('wait','R')} encerra o turno.`,d:()=>'Aí é a vez dele. Quem fica encostado apanha.',done:s=>G.t>s.t},
+ {t:()=>`${hint('wait','R')} pula o turno.`,d:()=>'Aí é a vez dele. Quem fica encostado apanha.',done:s=>G.t>s.t},
  {t:()=>isPC()?`${keyLabel('hp')} bebe a poção de vida.`:'Y escolhe a poção. Y de novo bebe.',d:()=>isPC()?`Ela cura e gasta o turno. A de mana é ${keyLabel('mp')}, e não gasta.`:'A de vida cura e gasta o turno. X troca de poção.',prep:()=>{G.pots.hp=Math.max(1,G.pots.hp);G.h.hp=Math.min(G.h.hp,Math.ceil(G.h.max/2))},done:s=>G.pots.hp<s.hp},
  {t:()=>'Agora acabe com ele!',d:()=>'Vazia a sala, as portas abrem.',prep:()=>{const e=G.es[0];if(e)e.hp=6},done:()=>false}
 ];

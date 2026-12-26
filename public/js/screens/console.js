@@ -109,8 +109,8 @@ function fit() { // 180 pixels de arte nas telas comuns; 160 nas estreitas. Cada
   const W = Math.min(innerWidth, 520) < 360 ? 160 : 180; if (key === String(W)) return; key = String(W); lay = LAYOUT[W]; cv.width = lay.w; cv.height = lay.h;
   const gb = $('#gb'); gb.style.setProperty('--w', lay.w * 2 + 'px'); gb.style.setProperty('--h', lay.h * 2 + 'px');
   const at = (k, x, y, w, h) => { const b = gb.querySelector(`[data-k="${k}"]`); b.style.cssText = `left:${x * 2}px;top:${(y + lay.topo) * 2}px;width:${w * 2}px;height:${h * 2}px`; }, [px, py, s] = lay.pad;
-  at('up', px + s - 4, py - 5, s + 8, s + 5); at('down', px + s - 4, py + 2 * s, s + 8, s + 5); at('left', px - 5, py + s - 4, s + 5, s + 8); at('right', px + 2 * s, py + s - 4, s + 5, s + 8); // a área do toque passa um pouco do desenho
-  at('sel', 2, -4, lay.ombro + 6, 24); at('start', lay.w - 8 - lay.ombro, -4, lay.ombro + 6, 24);
+  at('up', px + s - 4, py - 2, s + 8, s + 2); at('down', px + s - 4, py + 2 * s, s + 8, s + 5); at('left', px - 5, py + s - 4, s + 5, s + 8); at('right', px + 2 * s, py + s - 4, s + 5, s + 8); // a área do toque passa um pouco do desenho
+  at('sel', 2, -4, lay.ombro + 6, 18); at('start', lay.w - 8 - lay.ombro, -4, lay.ombro + 6, 18); // terminam junto com o que aparece do botão, sem descer sobre o casco: senão quem mira no ▲ abre os itens, e no X pula o turno
   for (const k of 'XYBA') at(k, lay.bt[k][0] - 14, lay.bt[k][1] - 14, 28, 33);
   draw();
 }

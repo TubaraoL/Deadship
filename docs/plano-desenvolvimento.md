@@ -1523,6 +1523,7 @@ Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
 O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo foi levado à HUD inteira: barras, minimapa, barra de ferramentas, cartas, janelas, avisos, tela inicial e painel do Selo.
 
 - **Decisões do autor:** grade de 180×96, cada pixel com 2 na tela; X e Y acima do B e do A; EQUIP e ESPERAR nas pontas, como L e R; X troca a carta e Y é a poção em dois toques; movimento em verde-água; o fantasminha reage ao jogo; tudo de uma vez.
+- **Ajustes de 26/12/2026, pedidos pelo autor jogando:** o R passou de ESPERAR para PULAR TURNO, no celular e no PC; o direcional desceu 10 px e a área de toque do L e do R termina no desenho (antes, a do L cobria 4 px da do ▲). Abrir os itens pelo L tirava o amuleto em 42 de 54 toques, porque o clique do dedo caía na janela recém-aberta; corrigido em `input.js` (`ownTouch`) para toda janela aberta pelo console.
 - **Ajustes pedidos depois de ver:** a chama não passa por trás da barra; botão novo que enquadra a sala inteira (`camera` e `FIT`, em `render.js`).
 - **Código:** ver `docs/architecture.md` (`hud.css`, `screens/console.js`, `art/hud-atlas.js`, `tools/hud/`) e a seção de HUD do guia 5. O console antigo e o orbe em CSS saíram.
 - **Conferido:** navegador em 320, 375, 390, 402 e 1000 px, com as telas principais, cenas, Selo e ranking; Safari do simulador (iPhone 17 Pro, iOS 26), com toques em X, Y, L e no botão da sala inteira.
