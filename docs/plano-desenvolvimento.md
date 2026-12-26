@@ -1,30 +1,35 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 24/12/2026: a `main` recebeu tudo o que estava pronto (PR #4): as fases até a 6.5, a Fase 7 até o balanceamento e a HUD amaldiçoada. Depois disso, na branch `feat/beta0.1`, entrou a **mana nova**, com rebalanceamento. Da Fase 7 faltam a conferência curta e a documentação; depois vem o prólogo, ainda sem revisão. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 25/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a primeira rodada de ajustes do autor feita, a versão de PC e os primeiros efeitos sonoros. A `main` tem tudo até a mana nova (PR #4 e PR #5); o que veio depois está só na `feat/beta0.1`. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 24/12/2026, depois da mana nova.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 26/12/2026, com os lotes 1 a 7 dos sons no jogo.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-A **Fase 7** está quase no fim. Já foram feitos e aceitos pelo autor: a conferência geral, os itens por classe, as cenas de subclasse e o balanceamento. A HUD amaldiçoada, feita em outra sessão, também está no jogo, e a **mana nova** (seção própria, na Fase 7) mudou a luta inteira: **o autor precisa jogar e dizer se os combos e a dificuldade estão bons.** **Falta, nesta ordem:**
+**Efeitos sonoros, lote 8: a mistura final.** O autor joga com som e diz o que está alto, baixo, repetitivo ou fora de hora; aí se ajusta `vol` nas receitas. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
-1. **Conferência curta:** jogar pelos botões, no navegador, o que entrou depois da conferência geral: itens por classe, cenas de subclasse, dificuldade nova e a HUD com os botões X, Y, L e R. Mais um bloco rápido no simulador de iPhone. **Começar pela tela baixa (375×553, iPhone SE com as barras do Safari), que ainda não cabe:** medido com a HUD nova em 24/12/2026, EQUIP e ESPERAR agora aparecem, mas a gaveta CARTAS (que começa em 507 px) cobre parte do A (vai até 532), do B (538) e do ▼ (546), e é preciso rolar 65 px. Em 320×568 cabe tudo. Caminhos a perguntar ao autor: encurtar o tabuleiro só nessas telas ou recolher a gaveta.
-2. **Documentação** revisada (`requirements.md`, `architecture.md`; confira se o que a HUD mudou bate com o resto).
-3. **Lista de passos para o autor testar no celular de verdade**, prometida para o fim da fase.
+1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
+2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
 
-Depois da fase vem o **prólogo jogável** (Fase 8), que começa por uma rodada de perguntas: nada foi decidido.
+### Também em aberto
+- **Ele jogar com som** e com os ajustes da vila, da recarga e da mana, e dizer o que achou.
+- **Ouvir num celular de verdade,** principalmente num iPhone com a chave no silencioso (deve ficar mudo).
+- **Pausado da Fase 7:** conferência curta com lutas jogadas e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
+- **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
 
-**A conferência curta só começa com o sim do autor.**
+O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi escolhido sem o autor, como foi construído e o que falta. O que ficou para depois está em `docs/feats-pendentes.md`.
+
+**Tela baixa (375×553, iPhone SE com as barras do Safari):** na vila cabe tudo. Nas lutas, não: a gaveta CARTAS (a partir de 507 px) cobre parte do A, do B e do ▼. Caminhos a perguntar: recolher a gaveta nessas telas (recomendado) ou encurtar o tabuleiro.
 
 ### O que está sem commit
-Confira o `git status` ao retomar.
+Em 25/12/2026 faltava o commit dos sons (motor, dez sons, janela de volume, ateliê e documentos); os comandos foram entregues ao autor. Confira o `git status` ao retomar.
 
 ### Onde estamos
-- **Na `main`:** tudo até o commit `79a2deb` (PR #4, 24/12/2026): fases 0 a 6.5, a Fase 7 até o balanceamento e a HUD. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** a mana nova e o rebalanceamento.
+- **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a Fase 7 até o balanceamento, a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
+- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão) e o guia de sons (`6b9887d`). Tudo isso commitado e enviado.
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
@@ -55,35 +60,42 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 3. HUD amaldiçoada (ver a seção dela).
 4. Mana nova, com rebalanceamento das classes e dos inimigos (ver a seção dela, na Fase 7).
 
+**Em 25/12/2026**
+1. Projéteis: 28 desenhos novos, com voo, rastro e choque (ver a seção deles, na Fase 7).
+2. Portas das salas fora do tabuleiro, na moldura, a pedido do autor.
+3. **Fase 8, a vila como base do jogo:** seis cenários e uma cena novos, um personagem por classe com o próprio progresso, primeira visita, melhorias do Arcade com pérolas negras, treino e tela inicial nova. O recuo do Arqueiro caiu de 2 para 1 casa (ver `fase-8-vila.md`).
+
 ### Números que valem hoje (todos marcados com BALANCE em `public/js/config.js`)
 - **Arco 2, inimigos comuns** (`CONFIG_ARCS`): de +31 a +49 de vida e de +4 a +7 de ATQ; sempre 5 por sala (números da mana nova).
 - **XABLAU!!** (`CONFIG_MINI`, `CONFIG_XABLAU`): Midna 225 a 300 de vida e ATQ 6 a 7; Nayru 180 a 248 e 5 a 6; Luna 195 a 262 e 6 a 7; 1 de redução; golpe em área com ATQ × 3, no 2º turno e depois a cada 4.
 - **Fênix** (`data/foes.js`, `CONFIG_FENIX`): 620 de vida, ATQ 5, D12, 1 de redução; voa a cada 4 turnos; pouso com ATQ × 3; uma Labareda a cada 2 Bicadas; queimadura de 3 por rodada, por 3 rodadas. No História a luta acaba aos 25% da vida dela.
 - **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
 - **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 90 de vida por bloco e +1 de ATQ a cada dois.
+- **Vila** (`CONFIG_VILA`): pérolas, melhorias e provisões, na tabela de `fase-8-vila.md`. Dificuldade medida com a vila: passar de primeira em 62% no Arco 1 e 66% no Arco 2; Arcade com mediana no andar 13, ou 15 com todas as melhorias.
 - **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Mana nova", na Fase 7.
 - Os números dos inimigos comuns e da Fênix saíram da viagem inteira no simulador (`npm run balancear -- viagem historia`). Os das XABLAU!! e do Selo ainda são os das simulações de duelo da Fase 5. Nenhum foi confirmado por uma pessoa jogando.
 
 ### Pendências do autor
 - Jogar os dois arcos com os números novos e dizer se a dificuldade está certa.
 - Testar num celular de verdade, com a lista de passos que será entregue no fim da Fase 7.
-- **Pergunta sem resposta:** o nome do jogo saiu do topo e não aparece mais em nenhuma tela; ele quer o nome na tela inicial, acima das abas? (A HUD nova não resolveu: conferido em 24/12/2026, a tela inicial continua sem o nome.)
-- Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
+- Dizer se aprova os desenhos da vila e as melhorias escolhidas sem ele.
+- Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`) e as falas da vila (`public/js/data/vila.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
 
 ### O que não foi conferido
 - Nenhuma partida inteira jogada por uma pessoa desde a Fase 5: subclasses, itens por classe e dificuldade nova só foram jogados pelo jogador automático.
-- Os botões da HUD nova junto com os itens e as cenas (é a conferência curta).
+- A HUD nova junto com os itens por classe em lutas inteiras (é a conferência curta). A vila foi conferida pelos botões, mas com as lutas encerradas por atalho.
 - O jogo num celular de verdade, no Android e instalado como aplicativo.
-- Os testes com banco (`npm test`): só rodam os testes sem banco. Hoje 60 passam e 1 é pulado.
+- Os testes com banco (`npm test`): só rodam os testes sem banco. Hoje 77 passam.
 
 ### Como rodar
 - Testes sem banco: `node --import tsx --test "test/**/*.test.ts"`. O `npm test` grava na branch de desenvolvimento da Neon e só roda com autorização do autor.
 - Balanceamento: `npm run balancear -- classe todas` para comparar classes e `npm run balancear -- viagem historia` para a dificuldade (guia em `docs/guias/1-balanceamento-de-classes.md`).
-- Ateliê: `npm run atelie` (porta 3131). "Em validação" está vazio. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
+- Ateliê: `npm run atelie` (porta 3131). "Em validação" mostra os seis cenários da vila, até o autor aprovar. As telas da vila ficam em "Telas e menus", grupo "A vila"; um ateliê ligado antes de 25/12/2026 precisa ser reiniciado para mostrar as imagens delas. As telas da ilha ficam em "Telas e menus", nos grupos "Arco 2 · a ilha" e "Arcade · a ilha".
 - Itens: editados no ateliê (`tools/atelie/rascunhos.json`) e levados ao jogo com `npm run atelie:itens`. Hoje são 72, contando a Pena da Fênix.
 - Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
+- Vila: `node tools/vila/vila.mjs` gera só as prévias; com `--jogo`, os arquivos do jogo; com `--atelie`, a seção "Em validação". Também precisa da skill codixel.
 - HUD: os desenhos saem de `tools/hud/hud.mjs` (`node tools/hud/hud.mjs --previa` gera também a folha para conferir), que precisa da skill codixel instalada.
-- Arquivo novo em `public/js`, `public/css` ou `public/cenas` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v23`).
+- Arquivo novo em `public/js`, `public/css`, `public/cenas` ou `public/vila` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v28`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -185,7 +197,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
 | 6.5 | Subclasses (3 classes, 2 subclasses cada), cartas de habilidade por classe e 30 cartas de equipamento por faixa | G | 5B |
 | 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
-| 8 | Prólogo jogável: vila, lojas, tutorial e Floresta de Xarompson (futura) | G | 7 |
+| 8 | A vila como base do jogo, com o prólogo como primeira visita (ver `fase-8-vila.md`) | G | 7 |
 
 Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
 
@@ -1347,6 +1359,7 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 | Segundo terço | 30% | 50% | 20% | — |
 | Último terço | 10% | 35% | 40% | 15% |
 
+- **Mudou em 25/12/2026:** Cantil Furado, Bota Encharcada, Garrafa de Tempestade, Pérola Negra e Coroa do Afogado não mexem mais na mana. As tabelas abaixo são as da época; valem os números de `public/js/data/cards.js`.
 - **Efeitos novos, todos simples:** mais dobrões por sala, +1 no dado de ataque do herói, +1 ataque básico por turno, +1 MP por sala limpa, vida em porcentagem, ataque sem vantagem, dano a mais por golpe, poção pela metade e vida perdida ao atacar.
 
 **Inicial (10)**
@@ -1510,6 +1523,7 @@ Uma sala comum do Arco 2 custa em média 18% da vida (era 6%).
 O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo foi levado à HUD inteira: barras, minimapa, barra de ferramentas, cartas, janelas, avisos, tela inicial e painel do Selo.
 
 - **Decisões do autor:** grade de 180×96, cada pixel com 2 na tela; X e Y acima do B e do A; EQUIP e ESPERAR nas pontas, como L e R; X troca a carta e Y é a poção em dois toques; movimento em verde-água; o fantasminha reage ao jogo; tudo de uma vez.
+- **Ajustes de 26/12/2026, pedidos pelo autor jogando:** o R passou de ESPERAR para PULAR TURNO, no celular e no PC; o direcional desceu 10 px e a área de toque do L e do R termina no desenho (antes, a do L cobria 4 px da do ▲). Abrir os itens pelo L tirava o amuleto em 42 de 54 toques, porque o clique do dedo caía na janela recém-aberta; corrigido em `input.js` (`ownTouch`) para toda janela aberta pelo console.
 - **Ajustes pedidos depois de ver:** a chama não passa por trás da barra; botão novo que enquadra a sala inteira (`camera` e `FIT`, em `render.js`).
 - **Código:** ver `docs/architecture.md` (`hud.css`, `screens/console.js`, `art/hud-atlas.js`, `tools/hud/`) e a seção de HUD do guia 5. O console antigo e o orbe em CSS saíram.
 - **Conferido:** navegador em 320, 375, 390, 402 e 1000 px, com as telas principais, cenas, Selo e ranking; Safari do simulador (iPhone 17 Pro, iOS 26), com toques em X, Y, L e no botão da sala inteira.
@@ -1576,6 +1590,27 @@ O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo 
 - Nada disso foi jogado por uma pessoa.
 
 **No código:** `mana.js` (contas), `syncMana` e `turnMana` (`state.js`), `G.used` (cartas do turno), `G.uses` (usos na sala), `noStun` nos inimigos (`status.js`). Testes em `test/mana.test.ts`, que joga lutas de verdade por `test/mana-em-jogo.mjs`.
+
+### Tela cheia do PC e teclas (25/12/2026, pedidas pelo autor)
+
+No PC o jogo era a coluna do celular, com 16% da tela para o tabuleiro. O autor viu dois esboços jogáveis e escolheu a **Tela cheia** (o outro era o portátil deitado, com asas dos lados).
+
+- **Decisões dele:** detecção por janela de 1100×620 com mouse; informações num bloco de no máximo 1600×900, que cresce em monitor grande, com o fundo do mapa de ponta a ponta; janela Controles; teclas salvas no navegador. Equipamentos no Tab, mapa no M, interagir no E e encerrar turno no Q também são dele.
+- **Escolhido na implementação, para ele rever:** Espaço ataca, C abre o baralho, Esc é o menu, poções em 5 e 6 (longe do WASD, porque a de vida gasta o turno).
+- **O que faz e como:** "Tela cheia do PC", em `requirements.md`, e as linhas de `device.js` e `screens/pc.js`, em `architecture.md`.
+- **Conferido** no navegador: 1100×620, 1280×720, 1440×900 e 2560×1440; luta, vila, treino, cena, Selo, Controles e a troca ao vivo para a tela do celular; 375×812 igual a antes. O simulador deu resultado idêntico.
+- **Não conferido:** uma viagem inteira no PC, a luta da Fênix, 4K, Firefox, Safari e Windows.
+- **Para depois:** loja, equipamentos e ranking abrem centralizados, com o desenho do celular.
+
+### Projéteis (25/12/2026, pedidos e aprovados pelo autor)
+
+Quase todo tiro era a mesma bala de canhão: três ataques básicos e 22 cartas. Agora são 28 projéteis novos, mais a bola de fogo da Salamandra, que já existia. **Só mudou o visual:** o balanceamento medido antes e depois é idêntico.
+
+- **Quem usa o quê** está na seção "Projéteis" do ateliê, montada a partir do próprio jogo: a carta e a classe dizem no campo `shot`; o ataque básico sai de `basicShot`, por classe e subclasse. O Guerreiro que ganha alcance atira o Arpão, com o Arpão de Baleeiro, ou o Corte Fantasma, com qualquer outra coisa.
+- **O dano espera o projétil chegar**, nas cartas, no ataque básico e no contra-ataque, dos dois lados. O voo dura de 180 a 360 ms, pela distância, e o jogo não aceita comandos enquanto isso. Quem erra não mostra o choque.
+- O Meteoro cai do alto; Chuva e Tempestade mostram flechas caindo; Prisão de Gelo e Cristalizar têm choque de gelo no lugar da explosão laranja; o contra-ataque do Canhoneiro e da Salamandra tem projétil.
+- **No código:** `art/projectiles.js` (desenhos e tempos), `art/shot-draw.js` (desenha o voo e o choque; o ateliê usa o mesmo), `shots.js` (`launch`, `fly`, `hitAt`), `cardFlight` em `skills.js` e `FLIGHT` em `cards/archer.js`. Teste: `test/projeteis.test.ts`.
+- **Conferido** no navegador: as 24 cartas com projétil, os ataques básicos e os tiros e o contra-ataque dos inimigos. Não fotografado: o tiro no lobo a distância. Não visto num celular de verdade.
 
 ## História do jogo (lore)
 

@@ -10,13 +10,13 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 |---|---|---|
 | Metade esquerda do orbe (MOV, verde-água) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
 | Metade direita do orbe (ATQ, roxo) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
-| Barra de mana e botão B (e X, para trocar de carta) | Cartas de ação | quantas a mana pagar; cada carta da mão, uma vez por turno |
+| Barra de mana e botão B (e X, para trocar de carta) | Cartas de ação | quantas a mana pagar, entre as que não estão recarregando |
 
 - O orbe enche e esvazia conforme o que resta, com o número em cima; bloqueado, o lado do movimento fica vermelho com um ×. Fora de combate ele apaga.
-- Ataque gasto: o botão A fica cinza, com "ATACOU". A carta usada apaga na barra de baixo. O botão B fica cinza com "USADAS" quando não sobra carta, ou "SEM MP" quando sobra carta e falta mana.
+- Ataque gasto: o botão A fica cinza, com "ATACOU". A carta usada apaga na barra de baixo; a que está recarregando mostra o número de turnos que faltam. O botão B fica cinza com "USADAS" quando não sobra carta, ou "SEM MP" quando sobra carta e falta mana.
 
 - Um recurso não gasta o outro. O jogador pode andar, atacar e usar as cartas em qualquer ordem.
-- Atacar não encerra o turno. Quem encerra é o botão **ESPERAR**.
+- Atacar não encerra o turno. Quem encerra é o botão **PULAR TURNO** (R).
 - O turno só termina sozinho quando não sobra nada utilizável: nem movimento, nem ataque com alvo, nem carta que possa ser usada (com mana e, se pedir alvo, com alvo).
 - Ação sem alvo válido ou sem mana fica indisponível e não gasta mana nem a ação.
 - A poção de vida, em combate, encerra o turno; a de mana, não. Pelo console, é o botão Y, em dois toques.
@@ -26,10 +26,11 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 Regra do autor, de 24/12/2026, igual para todas as classes. Os números ficam em `CONFIG_MANA` e as contas, em `public/js/mana.js`.
 
 - A mana volta **cheia no começo de cada turno** do herói. O que sobra se perde.
-- **Máximo pelo nível:** 3 no começo, e +1 nos níveis 4, 8, 12 e 16, até 7. Itens e cartas de equipamento somam por cima, até 10.
+- **Máximo pelo nível:** 3 no começo, 4 no nível 8 e 5 no nível 16. Nem item nem carta de equipamento mexem na mana; só a melhoria Olho da Tormenta, do caldeirão, soma 1, e só no Arcade.
 - **Cada carta da mão pode ser usada uma vez por turno.** O combo é entre cartas diferentes.
+- **Recarga (25/12/2026):** depois de usada, a carta fica fora por alguns turnos: comum 1, incomum 2, rara 3 (`CONFIG_CARDS.cooldown`), ou o número da própria carta (`cd`, em `data/cards.js`). Efeito que dura N rodadas pede recarga de pelo menos N, para não ficar ligado o tempo todo: o Olho de Águia dura 3 e espera 4. **A carta principal não recarrega:** volta todo turno. Sala nova zera as recargas.
 - **Mana extra:** Poção de Mana (+3), Meditar (+2) e Sacrifício (+2) podem passar do máximo, só naquele turno. Na barra, o que passa aparece em lilás. Fora de combate a poção de mana não é gasta.
-- Garrafa de Tempestade, Pérola Negra e Coroa do Afogado dão +1, +2 e +3 de mana extra no primeiro turno de cada sala.
+- Garrafa de Tempestade e Pérola Negra tiram 1 turno da recarga das cartas, e a Coroa do Afogado, 2. Nenhuma carta que recarrega espera menos de 1 turno.
 - Limpar uma sala não dá mais mana.
 
 ## Dados
@@ -124,7 +125,7 @@ As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de da
 - O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
 - A Midna e a Nayru usam o golpe no 2º turno da luta e depois a cada 4. O da Luna vem a cada mergulho.
 - É um golpe no chão: acontece mesmo com o herói invisível. A invisibilidade só impede que uma área nova seja marcada.
-- Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Canhoneiro. O Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida, e sobe só vida e dano; são sempre 5 por sala (8 na dupla).
+- Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Canhoneiro. Canhoneiro e Salamandra recuam no máximo 3 vezes por luta (`CONFIG_COMBAT.retreats`); depois, ficam e enfrentam. O Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida, e sobe só vida e dano; são sempre 5 por sala (8 na dupla).
 
 ### A Fênix (chefe do Arco 2)
 
@@ -167,7 +168,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 
 ### Cartas de habilidade
 
-- A mão tem 3 espaços (a principal e dois livres) e, com a subclasse, 4. Cada carta pode ser usada **uma vez por turno**, enquanto houver mana.
+- A mão tem 3 espaços (a principal e dois livres) e, com a subclasse, 4. Cada carta pode ser usada **uma vez por turno**, enquanto houver mana, e depois recarrega (ver "Mana").
 - As cartas genéricas deixaram de existir. Cada carta pertence a uma classe ou a uma subclasse e só cai para o herói certo.
 - **Sorteio:** antes da subclasse, cai uma carta base que o herói ainda não tem; depois, as base que faltam e as da subclasse, juntas, com peso por raridade (comum 60, incomum 30, rara 10). Sem carta nova, cai uma pilha de dobrões.
 - **Cadência:** carta de habilidade e carta de equipamento saem de sorteios separados. No História, o ciclo de 4 salas comuns é nada, habilidade, item, equipamento; a sala dupla dá habilidade e item. No Arcade, cai uma carta a cada duas salas comuns, alternando habilidade e equipamento.
@@ -255,6 +256,7 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 ## Resolução e apresentação
 
 - Durante a rolagem e a animação, o jogo não aceita comandos.
+- Ataque ou carta a distância dispara um projétil próprio, e o dano só acontece quando ele chega.
 - Um dado em pixel art rola no canto de cima do tabuleiro a cada rolagem, só como sinal: ele não mostra o resultado.
 - Os valores sobem sobre cada combatente: os dados rolados em quadradinhos, com o usado em destaque, e o dano embaixo.
 - O 1 que custou caro aparece em vermelho e o crítico, em dourado.

@@ -3,8 +3,8 @@
 :root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
  --roxo:#6a3fc4;--lilas:#bb97ff;--azul:#1fa3f5;--gelo:#b4f1ff;--agua:#62efcb;--noite:#080412}
 body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%) no-repeat}
-.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,#modeBlock,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
-.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,#modeBlock,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
+.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
+.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
 
 /* ---- topo ---- */
 #hud{margin-bottom:6px}
@@ -50,7 +50,8 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 #deck::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(hud/borda.png) 0 0/120px 24px repeat-x;image-rendering:pixelated;pointer-events:none}
 #deckHandle{position:relative;padding-top:8px}.dkl{color:var(--gelo);text-shadow:1px 1px 0 var(--noite)}
 .mc{box-sizing:border-box;width:36px;height:46px;margin-top:-12px;border-width:6px;border-image:url(hud/carta0.png) 8 fill/12px}
-.mc.used{opacity:.4;filter:grayscale(1)}
+.mc.used{opacity:.55;filter:grayscale(1)}.mc.used:has(.cdn){opacity:.85}.mc.used:has(.cdn) em{opacity:.35}.mc{position:relative}.mc .cdn{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:15px;color:#fff;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000}
+.cd .cr{color:var(--gelo);white-space:nowrap}
 .mc em{color:#fff}.mc b{color:var(--gelo);margin-top:2px}
 .mc.sel{border-image-source:url(hud/magia.png);box-shadow:none;filter:drop-shadow(0 0 5px #5fd4ff)}.mc.empty,.mc.lock{border-image-source:url(hud/vaga.png);border-style:solid;background:none;opacity:.9}
 .mc.eqm,.mc.eq{height:34px;margin-top:0}.mc.eqm{border-image-source:url(hud/carta2.png)}.mc.lock b{color:var(--lilas)}
@@ -70,14 +71,17 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 .card button:hover:not(:disabled),.card button:focus-visible,.tabs button.on,.card .subOpt.on{border-image-source:url(hud/magia.png);outline:none;color:#fff}
 .card button:disabled{opacity:.55}.card button.mini{border-width:5px;border-image-width:8px;border-image-slice:6 fill;padding:2px 4px}
 .slots .slot,.slots .slot.empty,.card .subOpt{border-image-source:url(hud/escuro.png);padding:4px 2px}.slots .slot b,.subOpt b{color:#fff}.card .subOpt{background:none;opacity:.85}.card .subOpt.on{opacity:1;box-shadow:none;background:none}
-.eqh,.logv,#classInfo,#modeBlock{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
+.eqh,.logv,#classInfo{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
 .nickForm input{border-width:8px;padding:8px 6px;border-image:url(hud/campo.png) 8 fill/16px;color:#fff}
 .stl b,#classInfo b,.soon{color:var(--ac)}.mapLegend{color:var(--tx)}.fullmap i.unk{color:#4a3520}.fullmap i.cur{outline-color:#f2d230}
 .classCard{border-width:8px;padding:2px 0;border-image:url(hud/escuro.png) 8 fill/16px;color:var(--mu)}.classCard.selected{border-width:8px;border-image:url(hud/magia.png) 8 fill/16px;background:none;color:#fff}.classCard canvas{background:#0a0516;border:0}
-.rank-preview{border-top-color:var(--bd)}.rankClassStats h3{color:var(--ac)}.class-chart-row{border-color:var(--bd);background:#0c0719}
+.rankClassStats h3{color:var(--ac)}.class-chart-row{border-color:var(--bd);background:#0c0719}
 #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 92px);width:max-content;box-sizing:border-box;border-width:10px;padding:2px 6px;border-image:url(hud/painel.png) 8 fill/16px}#toast b{color:var(--ac)}#toast small{color:var(--tx)}
 #cut{box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd)}#cutWho,#cutNext,#finSign{color:var(--ac)}
 #seal{color:var(--tx)}#sealInfo b{color:var(--ac)}#sealGo{background:var(--ac);color:var(--noite)}
 @media(prefers-reduced-motion:reduce){.hp.low i,.quick-slot.pick{animation:none}}
 /* telas baixas (celulares pequenos): tudo se aperta para o console caber inteiro acima das cartas */
 @media(max-height:600px){.hp{height:18px}.hp i{inset:-4px auto -4px -1px}.mp{height:14px}.mp i{margin:-5px 0}#levelRow{margin-top:2px;line-height:1.2}#mm{height:46px}#mml{display:none}#tools{margin-top:4px}#menuBtn,#zoomCtl button,.quick-slot{height:30px}#gb{margin-top:-20px}#deckHandle{height:46px}#deck{transform:translateY(calc(100% - 46px - env(safe-area-inset-bottom,0px)))}.mc{height:40px;margin-top:-10px}.mc.eqm,.mc.eq{height:30px}main{padding-bottom:56px}#toast{top:calc(env(safe-area-inset-top,0px) + 56px)}}
+/* Janela "Som": o volume em dez passos. */
+.sndRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}.sndRow span{width:72px;text-align:right}.card .sndRow button{width:44px;min-height:40px;margin:0;padding:0;flex:none}.sndBar{display:flex;gap:3px;align-items:flex-end}.sndBar i{width:9px;height:20px;background:#241a3a;box-shadow:0 0 0 1px #000}.sndBar i.on{background:var(--gelo)}
+@media(max-width:350px){.sndRow{gap:6px}.sndBar i{width:7px}}

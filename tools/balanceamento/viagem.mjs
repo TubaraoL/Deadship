@@ -8,7 +8,7 @@ const ACERTA_SELO = 0.7; // o Selo da Fênix é um enigma para gente: aqui ele �
 const valor = (m) => (m.atk || 0) * 6 + (m.max || 0) * 0.8 + (m.red || 0) * 8 + (m.mov || 0) * 4 + (m.range || 0) * 5 + (m.maxMp || 0) * 3 + (m.healKill || 0) * 3 + (m.revive ? 25 : 0);
 
 export async function criaViajante(M, J) {
-  const { S, C, Cd, Cena, Cartas, Itens, Subs } = M, W = globalThis, Run = await import(new URL('../../public/js/story/run.js', import.meta.url).href);
+  const { S, C, Cd, Cena, Cartas, Itens, Subs } = M, W = globalThis, js = (f) => import(new URL(`../../public/js/${f}.js`, import.meta.url).href), Run = await js('story/run'), Salvo = await js('save'), Ups = await js('upgrades');
   // O painel do Selo e o final da história são telas: aqui um elemento de mentira guarda o que elas escrevem e aperta os botões delas.
   const base = W.document, els = {};
   const el = (s) => els[s] ||= { l: {}, addEventListener(t, f) { this.l[t] = f; if (s === '#sealGo') setTimeout(resolveSelo, 10); }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute() {}, remove() {}, textContent: '', innerHTML: '' };
@@ -56,8 +56,10 @@ export async function criaViajante(M, J) {
     return null;
   }
   // Devolve { arcos: [{arco, tentativa}], mortes: [{onde, sala, ponto}], salas: [[onde, tipo, dano em fração da vida, turnos]], andar, travou }.
-  return async function viagem(semente, modo, sub, { ate = 40, tentativas = 12 } = {}) {
-    semear(semente); limpaFila(); localStorage.removeItem('shipdeadSave'); const cls = Subs.SUBS[sub].cls, out = { arcos: [], mortes: [], salas: [], andar: 1 }, hist = modo === 'historia', onde = () => (hist ? S.G.arc : S.G.cy + 1);
+  return async function viagem(semente, modo, sub, { ate = 40, tentativas = 12, melhorias = false } = {}) {
+    semear(semente); limpaFila(); localStorage.removeItem('shipdeadSave'); const cls = Subs.SUBS[sub].cls;
+    if (melhorias) { Salvo.useChar(cls); Salvo.change((s) => { for (const u of Ups.UPGRADES) s.me.ups[u.id] = Ups.upMax(u.id); }); }
+    const out = { arcos: [], mortes: [], salas: [], andar: 1 }, hist = modo === 'historia', onde = () => (hist ? S.G.arc : S.G.cy + 1);
     if (hist) Run.startArc(cls); else S.newGame(cls); Cena.skipCutscene(); let tent = 1;
     for (let passo = 0; passo < 6000; passo++) {
       const g = S.G; if (!g) return out; const r = g.rooms[g.cur]; if (!hist) out.andar = g.cy + 1;

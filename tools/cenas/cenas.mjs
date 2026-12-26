@@ -51,7 +51,7 @@ function heroi(classe) {
   for (const [rows, colors] of layers) b.sprite(fromRows(rows, swap(colors)), 0, 0);
   return b;
 }
-const ATORES_PREVIA = { heroi: heroi('warrior'), amigo1: heroi('archer'), amigo2: heroi('bard'), maga: heroi('mage') };
+const ATORES_PREVIA = { heroi: heroi('warrior'), amigo1: heroi('archer'), amigo2: heroi('bard'), maga: sprite('maga') };
 // Desenha um sprite de 16×16 ampliado. `tom(cor, x, y)` devolve a cor de cada ponto (ou nada, para pular).
 function ampliado(buf, spr, X, Y, s, tom = (c) => c) {
   spr.px.forEach((c, i) => {
@@ -705,7 +705,22 @@ const SUBCENAS = {
 const subCena = (id) => { const c = SUBCENAS[id]; return { id: `sub-${id}`, nome: `Escolha da subclasse: ${c.nome}`, nota: c.nota, quadros: 28, voltaEm: 16, previaClasse: c.cls,
   atores: [{ quem: 'heroi', x: HX, y: HY, s: 4, luz: (f) => 0.22 + 0.78 * P.ease.sine(P.clamp((f - 4) / 9)) }], titulo: { nome: c.nome.toUpperCase(), sub: c.sub, cor: c.cor, aPartirDe: 14 }, desenha(buf, f) { c.desenha(buf, f); } }; };
 
-const CENAS = [entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau), ...FENIX.map((_, i) => fenixCena(i)), ...Object.keys(SUBCENAS).map(subCena)];
+// ---- O amuleto da maga (Fase 8): o herói afunda no escuro e o amuleto o puxa de volta à vila ----
+const AMULETO = { id: 'amuleto', nome: 'O amuleto traz o herói de volta', quadros: 36, voltaEm: 24, fala: true,
+  nota: 'Depois de cair na História: o herói afunda no escuro, o amuleto acende no peito e a luz roxa o envolve.',
+  atores: [{ quem: 'heroi', x: 48, y: 14, s: 4, luz: (f) => 0.2 + 0.7 * P.ease.sine(P.clamp((f - 6) / 14)) }],
+  desenha(buf, f) {
+    const t = f % LOOP, a = P.ease.sine(P.clamp((f - 6) / 14)), cx = 80, cy = 58, fundo = P.palette([[3, 5, 16], [8, 18, 42], [16, 42, 74], [34, 74, 104]], 6);
+    buf.field((x, y) => 0.04 + 0.62 * P.clamp(1 - y / 88) * (0.55 + 0.45 * Math.max(0, Math.sin(x * 0.075 + y * 0.03 + 1.4))) * (0.8 + 0.2 * P.loopNoise(x * 0.05, y * 0.04, t, LOOP, 0.05, 3, 6)), fundo); // a claridade da superfície, em feixes
+    for (let i = 0; i < 26; i++) { const k = (t + Math.floor(P.hash(i, 1, 4) * LOOP)) % LOOP, x = P.hash(i, 2, 4) * W + Math.sin(k * 0.6 + i) * 2, y = P.hash(i, 3, 4) * 130 - k * 1.6, r = P.hash(i, 4, 4) > 0.7 ? 2 : 1; buf.ring(x, y, r, 1, [96, 150, 186], 0.8); } // bolhas
+    if (a <= 0) return;
+    const pulso = 1 + 0.06 * Math.sin((t / LOOP) * TAU);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x - cx, (y - cy) * 1.05) / (62 * a * pulso); if (d < 1) P.blend(buf, x, y, d < 0.4 ? [214, 168, 255] : [128, 72, 210], Math.round(6 * 0.72 * a * (1 - d) ** 0.8) / 6); }
+    for (const q of [t / LOOP, (t / LOOP + 0.5) % 1]) buf.ring(cx, cy, 26 + q * 44, 2, [206, 160, 255], 0.7 * a * (1 - q), 0.95);
+    for (let i = 0; i < 14; i++) { const g = i / 14 * TAU + (t / LOOP) * TAU / 14 * 2, r = 40 + 6 * Math.sin(i * 2.1); buf.rect(cx + Math.cos(g) * r * a, cy + Math.sin(g) * r * a, cx + Math.cos(g) * r * a + 2, cy + Math.sin(g) * r * a + 2, [242, 226, 255]); }
+  } };
+
+const CENAS = [AMULETO, entradaMini('midna'), entradaMini('nayru'), entradaMini('luna'), vesbend(1), vesbend(2), ...ABERTURA.map((_, i) => abertura(i)), ...TRANSICAO.map((_, i) => transicao(i)), ...Object.keys(XABLAUS).map(entradaXablau), ...FENIX.map((_, i) => fenixCena(i)), ...Object.keys(SUBCENAS).map(subCena)];
 
 // Nas prévias, a caixa de texto do jogo é desenhada no lugar dela (ela cobre a cena de TEXTO para baixo), com riscos no lugar
 // das letras: os textos de verdade ficam em public/js/data/cutscenes.js. Nas folhas do jogo ela não entra.

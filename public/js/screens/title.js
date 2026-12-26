@@ -1,50 +1,36 @@
-// Tela inicial: abas de modo, viagem salva, carrossel de classes e abandono de viagem.
+// Tela inicial (o nome do jogo e "Jogar") e a escolha do primeiro herói, no carrossel de classes.
 import { heroSprite, spriteURL } from '../art/canvas.js';
 import { CLASSES, CLASS_IDS, OPEN_CLASSES, classOpen } from '../data/classes.js';
 import { renderInstallArea } from '../pwa.js';
-import { flushPendingRuns, queueRun, renderPendingStatus } from '../ranking.js';
-import { MODES, MODE_NAMES, clearRun, readStore, runPayload, saveNotice, savedRun, setSaveNotice } from '../save.js';
-import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
-import { loadTitleRanking, openRanking } from './ranking.js';
-import { M, continueRun, newGame, save, setG } from '../state.js';
-import { STORY_ARCS, needsArrival, nextArc, resetStory, startArc, storyData } from '../story/run.js';
+import { flushPendingRuns, renderPendingStatus } from '../ranking.js';
+import { readStore, saveNotice, savedRun, setSaveNotice, useChar } from '../save.js';
+import { continueRun, setG } from '../state.js';
 import { $ } from '../util.js';
+import { closeVila } from '../vila.js';
+import { openControls } from './controls.js';
+import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
+import { openSound } from './sound.js';
+import { enterVila } from './vila.js';
 
 let carouselIndex=0;
 // O carrossel mostra primeiro as classes que podem ser escolhidas; as bloqueadas vêm depois, com cadeado.
 const CAROUSEL=[...OPEN_CLASSES,...CLASS_IDS.filter(id=>!classOpen(id))];
+// Ficha de uma classe aberta: números, passiva e carta principal.
+export const classHTML=id=>{const c=CLASSES[id];return`${c.hp} PV · ${c.atk} ATQ · ${c.mov} mov · ${c.mana} MP<br>Passiva: ${c.passive}<br>Skill: ${c.skill} (${c.skillCost} MP) — ${c.desc}`};
 function classInfo(id){const c=CLASSES[id]||CLASSES.warrior,open=classOpen(id),go=$('#startRun');
- $('#classInfo').innerHTML=open?`<b>${c.n}</b> · ${c.hp} PV · ${c.atk} ATQ · ${c.mov} mov · ${c.mana} MP<br><small>Passiva: ${c.passive}<br>Skill: ${c.skill} (${c.skillCost} MP) — ${c.desc}</small>`:`<b>${c.n}</b> · bloqueada<br><small>Em breve. Por enquanto, escolha Guerreiro, Arqueiro ou Mago.</small>`;
- if(go){go.disabled=!open;if(!go.dataset.label)go.dataset.label=go.textContent;go.textContent=open?go.dataset.label:'Em breve'}ensureTitleRanking()}
-function ensureTitleRanking(){if(!nickConfirmed)return;const block=$('#modeBlock'),card=block&&block.closest('.card');if(!card||$('#titleRank'))return;const panel=document.createElement('section');panel.id='titleRank';panel.className='rank-preview';panel.innerHTML=`<h2>TOP 10 GERAL</h2><div id="titleRankRows" class="rankRows"><small>Carregando ranking…</small></div><div id="titleClassStats" class="rankClassStats"><small>Carregando comparação de andares…</small></div><button id="expandRanking" type="button">Expandir ranking completo</button>`;card.append(panel);$('#expandRanking').addEventListener('click',openRanking);loadTitleRanking()}
+ $('#classInfo').innerHTML=open?`<b>${c.n}</b><br><small>${classHTML(id)}</small>`:`<b>${c.n}</b> · bloqueada<br><small>Em breve. Por enquanto, escolha Guerreiro, Arqueiro ou Mago.</small>`;
+ if(go){go.disabled=!open;go.textContent=open?'Começar':'Em breve'}}
 export function shiftClass(d){carouselIndex=(carouselIndex+d+CAROUSEL.length)%CAROUSEL.length;renderClassCarousel()}
 function setCarouselClass(id){const i=CAROUSEL.indexOf(id);if(i>=0){carouselIndex=i;renderClassCarousel()}}
 function renderClassCarousel(){const stage=$('#classStage');if(!stage)return;const N=CAROUSEL.length,ids=[CAROUSEL[(carouselIndex+N-1)%N],CAROUSEL[carouselIndex],CAROUSEL[(carouselIndex+1)%N]],lock=spriteURL('cadeado');stage.innerHTML=ids.map((id,i)=>{const open=classOpen(id);return `<div class="classCard ${i==1?'selected':''}${open?'':' locked'}" data-id="${id}" role="button" tabindex="0" aria-label="${open?'Selecionar '+CLASSES[id].n:CLASSES[id].n+', bloqueada'}"><canvas width="80" height="80"></canvas>${open?'':`<img class="lockIcon" src="${lock}" alt="">`}<b>${CLASSES[id].n}</b><small>${open?`${CLASSES[id].hp} PV · ${CLASSES[id].atk} ATQ<br>${CLASSES[id].mana} MP`:'Em breve'}</small></div>`}).join('');stage.querySelectorAll('.classCard').forEach((card,i)=>{const id=ids[i],c=card.querySelector('canvas'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(heroSprite({classId:id,eq:{}}),0,0,80,80);card.addEventListener('click',()=>{if(stage.dataset.skipclick){delete stage.dataset.skipclick;return}setCarouselClass(id)});card.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();setCarouselClass(id)}})});classInfo(CAROUSEL[carouselIndex]);const stageEl=stage;let downX=null;let downCard=null;stageEl.onpointerdown=e=>{downX=e.clientX;downCard=e.target.closest?e.target.closest('.classCard'):null;stageEl.setPointerCapture(e.pointerId)};stageEl.onpointerup=e=>{if(downX==null)return;const dx=e.clientX-downX,c=downCard;downX=null;downCard=null;if(Math.abs(dx)>28){stageEl.dataset.skipclick='1';shiftClass(dx<0?1:-1);setTimeout(()=>delete stageEl.dataset.skipclick,120)}else if(c&&c.dataset.id&&!c.classList.contains('selected')){stageEl.dataset.skipclick='1';setCarouselClass(c.dataset.id);setTimeout(()=>delete stageEl.dataset.skipclick,120)}}}
-// Tela inicial: um bloco só, com uma aba por modo. A aba aberta é a do último modo jogado.
-let titleMode=null;
-let confirmNew=false;
-export function showTitle(){setG(null);if(!nickConfirmed)return showNickPrompt();if(!MODES.includes(titleMode)){const last=readStore().last;titleMode=MODES.includes(last)?last:'arcade'}confirmNew=false;
- $('#m').hidden=false;$('#m').innerHTML=`<div class="card"><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button></p><small id="saveNotice" hidden></small><small id="pendingRuns" hidden></small><div class="tabs modeTabs" role="tablist">${MODES.map(m=>`<button type="button" role="tab" data-mode="${m}">${MODE_NAMES[m]}</button>`).join('')}</div><div id="modeBlock"></div><div id="installArea" hidden></div></div>`;
- $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);
- document.querySelectorAll('.modeTabs button').forEach(b=>b.addEventListener('click',()=>{titleMode=b.dataset.mode;confirmNew=false;renderModeBlock()}));
- renderModeBlock();ensureTitleRanking();renderInstallArea();renderPendingStatus();flushPendingRuns();
+// Tela inicial: o nome do jogo e "Jogar", que leva à viagem em andamento ou à vila. Na primeira vez, o jogador escolhe o herói antes.
+export function showTitle(){closeVila();setG(null);if(!nickConfirmed)return showNickPrompt();const s=readStore(),m=$('#m'),run=s.last!='vila'?savedRun(s.last):null,c=CLASSES[s.char];
+ m.hidden=false;m.classList.add('titulo');
+ m.innerHTML=`<div class="card"><h1 class="logo">O Navio Amaldiçoado do<b>CAPITÃO!! Vesbend</b></h1><small id="saveNotice" hidden></small><button type="button" id="playBtn" data-sound="ui-confirma">Jogar</button>${c?`<small class="runSummary">${c.n} · ${run?s.last=='historia'?`História, arco ${Number(run.arc)||1}`:`pesadelo, andar ${(Number(run.cy)||0)+1}`:'na vila'}</small>`:''}<small id="pendingRuns" hidden></small><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button> <button id="openSnd" type="button" class="mini">🔊 Som</button> <button id="openKeys" type="button" class="mini soPC">⌨ Controles</button></p><div id="installArea" hidden></div></div>`;
+ $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);$('#playBtn').addEventListener('click',play);$('#openSnd').addEventListener('click',openSound);$('#openKeys').addEventListener('click',openControls);
+ renderInstallArea();renderPendingStatus();flushPendingRuns();
  if(saveNotice){const n=$('#saveNotice');n.textContent=saveNotice;n.hidden=false;setSaveNotice('')}}
-const CAROUSEL_HTML='<div id="classCarousel"><button class="carouselNav" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div>';
-function renderModeBlock(){const el=$('#modeBlock');if(!el)return;document.querySelectorAll('.modeTabs button').forEach(b=>{const on=b.dataset.mode==titleMode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- if(titleMode=='historia')return renderStoryBlock(el);
- const mode=titleMode,run=savedRun(mode);
- if(run&&confirmNew){el.innerHTML='<p>Abandonar a viagem atual?</p><small>O resultado dela vai para o ranking e a viagem é apagada.</small><button type="button" id="abandonYes">Abandonar e começar outra</button><button type="button" id="abandonNo">Voltar</button>';$('#abandonYes').addEventListener('click',()=>abandonRun(mode));$('#abandonNo').addEventListener('click',()=>{confirmNew=false;renderModeBlock()});return}
- if(run){const c=CLASSES[run.h&&run.h.classId],rooms=Number(run.cleared)||0;el.innerHTML=`<button type="button" id="continueRun">Continuar viagem</button><small class="runSummary">${c?c.n:'Viagem salva'} · andar ${(Number(run.cy)||0)+1} · ${rooms} sala${rooms==1?' limpa':'s limpas'}</small><button type="button" id="newRun">Nova viagem</button>`;$('#continueRun').addEventListener('click',()=>continueRun(mode));$('#newRun').addEventListener('click',()=>{confirmNew=true;renderModeBlock()});return}
- el.innerHTML=CAROUSEL_HTML+'<button type="button" id="startRun">Zarpar</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>{const id=CAROUSEL[carouselIndex];if(classOpen(id))newGame(id)})}
-// Aba História. A classe é escolhida uma vez e vale até o fim; morrer volta ao início do arco, sem encerrar a história.
-function renderStoryBlock(el){const data=storyData(),run=data.run&&typeof data.run=='object'?data.run:null,st=data.status,arc=nextArc(data),cls=st&&CLASSES[st.classId];
- const reset='<button type="button" id="storyReset">Recomeçar a história do zero</button>',bindReset=()=>$('#storyReset').addEventListener('click',()=>{confirmNew=true;renderModeBlock()});
- if(confirmNew&&(run||st||data.checkpoint)){el.innerHTML='<p>Recomeçar a história do zero?</p><small>Nível, melhorias, checkpoint e a viagem em andamento são apagados. Você poderá escolher outra classe.</small><button type="button" id="storyResetYes">Apagar e recomeçar</button><button type="button" id="storyResetNo">Voltar</button>';$('#storyResetYes').addEventListener('click',()=>{resetStory();confirmNew=false;renderModeBlock()});$('#storyResetNo').addEventListener('click',()=>{confirmNew=false;renderModeBlock()});return}
- if(run){const c=CLASSES[run.h&&run.h.classId],rooms=Number(run.cleared)||0;el.innerHTML=`<button type="button" id="continueRun">Continuar história</button><small class="runSummary">${c?c.n:'História salva'} · Arco ${Number(run.arc)||1} · Nv ${Number(run.h&&run.h.level)||1} · ${rooms} sala${rooms==1?' limpa':'s limpas'}</small>${reset}`;$('#continueRun').addEventListener('click',()=>continueRun('historia'));bindReset();return}
- if(arc>STORY_ARCS){el.innerHTML=`<p class="soon">ARCO ${arc-1} CONCLUÍDO</p><small class="runSummary">${cls?cls.n+' · ':''}Nv ${Number(st&&st.level)||1} · Arco ${arc} em breve</small>${reset}`;bindReset();return}
- if(st&&needsArrival(data)){el.innerHTML=`<p class="soon">ARCO ${arc-1} CONCLUÍDO</p><button type="button" id="retryArc">Seguir para a ilha</button><small class="runSummary">${cls?cls.n+' · ':''}Arco ${arc} · Nv ${Number(st.level)||1}</small>${reset}`;$('#retryArc').addEventListener('click',()=>startArc());bindReset();return}
- if(st){el.innerHTML=`<button type="button" id="retryArc">Tentar de novo</button><small class="runSummary">${cls?cls.n:'História'} · Arco ${arc} · Nv ${Number(st.level)||1} · você volta ao início do arco</small>${reset}`;$('#retryArc').addEventListener('click',()=>startArc());bindReset();return}
- el.innerHTML=CAROUSEL_HTML+'<button type="button" id="startRun">Começar a história</button>';renderClassCarousel();$('#startRun').addEventListener('click',()=>{const id=CAROUSEL[carouselIndex];if(classOpen(id))startArc(id)})}
-// "Nova viagem" com viagem salva: a abandonada vai para o ranking, como se tivesse terminado ali, e é apagada.
-function abandonRun(mode){const run=savedRun(mode);if(run){try{M.best=Math.max(M.best,(Number(run.cy)||0)+1);save();if(PLAYER_NICK){queueRun(runPayload(run));flushPendingRuns()}}catch(e){}}clearRun(mode);confirmNew=false;renderModeBlock()}
-export const setTitleMode=v=>{titleMode=v};
+export function play(){const s=readStore();$('#m').classList.remove('titulo');if(!s.char)return chooseHero();if(s.last!='vila'&&savedRun(s.last))return continueRun(s.last);enterVila()}
+function chooseHero(){$('#m').innerHTML=`<div class="card"><h2>Quem é você?</h2><p><small>Os outros heróis moram na vila: dá para trocar de personagem quando quiser.</small></p>${CAROUSEL_HTML}<button type="button" id="startRun" data-sound="ui-confirma">Começar</button></div>`;
+ renderClassCarousel();$('#startRun').addEventListener('click',()=>{const id=CAROUSEL[carouselIndex];if(!classOpen(id))return;useChar(id);enterVila()})}
+const CAROUSEL_HTML='<div id="classCarousel"><button class="carouselNav" data-sound="ui-aba" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" data-sound="ui-aba" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div>';

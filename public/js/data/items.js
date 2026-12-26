@@ -12,7 +12,7 @@ export const RELICS=[
 export const SLN={w:'Arma',a:'Armadura',t:'Amuleto',b:'Bota'};
 export const SLOTS=['w','a','t','b'];
 export const SLN_PLURAL={w:'Armas',a:'Armaduras',t:'Amuletos',b:'Botas'};
-export const MK={atk:'ATQ',max:'Vida',red:'Redução',mov:'Movimento',maxMp:'MP máx.',healKill:'cura ao abater',range:'alcance',revive:'% da vida ao renascer'};
+export const MK={atk:'ATQ',max:'Vida',red:'Redução',mov:'Movimento',healKill:'cura ao abater',range:'alcance',revive:'% da vida ao renascer'};
 // A Pena da Fênix: só vem do Selo rompido de primeira (ver fenix.js). Nunca é sorteada nem entregue por chefe.
 export const PENA='Pena da Fênix';
 // A lista de itens e os ícones vêm do Ateliê (npm run atelie:itens).

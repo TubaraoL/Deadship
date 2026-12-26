@@ -9,28 +9,31 @@ import { H, W } from './map.js';
 import { fl, fx } from './render.js';
 import { saveRun } from './save.js';
 import { toast } from './screens/deck.js';
-import { G, L, addMax, free, secOf, skillSlots, syncMana } from './state.js';
+import { app } from './screens/shop.js';
+import { G, L, addMax, free, secOf, skillSlots } from './state.js';
+import { snd } from './sound.js';
+import { cooldownText } from './skills.js';
 import { arcadeLoot, equipTier, storyLoot } from './story/loot.js';
 import { gearMax, now } from './util.js';
 
 // Primeiro espaço de habilidade vazio entre os abertos (o primeiro é o da carta principal); -1 se não houver.
 export function freeSkillSlot(){for(let i=1;i<skillSlots();i++)if(!G.hand.skills[i])return i;return -1}
 // O que as cartas de equipamento mudam no herói. Vida máxima (`hp`, `hpPct`) mexe no herói na hora de equipar e volta ao
-// tirar; a mana máxima (`maxMp`) é recontada por syncMana (state.js); o resto é somado em h.cm e lido pelo combate:
+// tirar; o resto é somado em h.cm e lido pelo combate:
 //   mov, movPct, range, atk, red, dmgMult, attacks, healKill   atributos
 //   enemyDie / heroDie   somam ao dado de ataque dos inimigos / do herói
 //   oneDie               o herói ataca com um dado só, sem a vantagem
 //   takeMore             sofre mais dano por golpe          selfDmg   perde vida a cada ataque básico
-//   potHalf              poção de vida cura metade          goldPct   mais dobrões por sala      manaRoom   MP extra no 1º turno da sala
-const NOW=['hp','maxMp','hpPct'];
-export function recalcCm(){const h=G.h,cm={mov:0,movPct:0,range:0,atk:0,red:0,enemyDie:0,heroDie:0,healKill:0,attacks:0,oneDie:0,takeMore:0,selfDmg:0,potHalf:0,goldPct:0,manaRoom:0,dmgMult:1};
+//   potHalf              poção de vida cura metade          goldPct   mais dobrões por sala      recharge   turnos a menos na recarga das cartas
+const NOW=['hp','hpPct'];
+export function recalcCm(){const h=G.h,cm={mov:0,movPct:0,range:0,atk:0,red:0,enemyDie:0,heroDie:0,healKill:0,attacks:0,oneDie:0,takeMore:0,selfDmg:0,potHalf:0,goldPct:0,recharge:0,dmgMult:1};
  for(const id of G.hand.equips){if(!id)continue;const m=CARDS[id].mods;for(const k in m){if(NOW.includes(k))continue;if(k=='dmgMult')cm.dmgMult*=m[k];else cm[k]=(cm[k]||0)+m[k]}}h.cm=cm}
 // `G.hand.life[slot]` guarda quanta vida máxima a carta daquele espaço deu ou tirou, para devolver exatamente isso ao sair
 // (a penitência em % é calculada sobre a vida máxima do momento em que a carta entra).
 export function equipCard(id,slot){const h=G.h,m=CARDS[id].mods,life=(m.hp||0)+(m.hpPct?-Math.ceil(h.max*-m.hpPct/100):0);G.hand.equips[slot]=id;
- (G.hand.life||(G.hand.life=[0,0]))[slot]=life;if(life)gearMax(h,life);syncMana();recalcCm()}
+ (G.hand.life||(G.hand.life=[0,0]))[slot]=life;if(life)gearMax(h,life);recalcCm()}
 export function unequipCard(slot){const h=G.h,id=G.hand.equips[slot];if(!id)return;const life=(G.hand.life||[])[slot]||0;G.hand.equips[slot]=null;
- if(G.hand.life)G.hand.life[slot]=0;if(life)gearMax(h,-life);syncMana();recalcCm()}
+ if(G.hand.life)G.hand.life[slot]=0;if(life)gearMax(h,-life);recalcCm()}
 // O movimento do herói nunca fica abaixo de 1, então uma carta que tira movimento só entra se ele ainda tiver o que pagar: senão a
 // penitência sairia de graça. Pelo mesmo motivo, não dá para tirar depois a bota ou a carta que estava pagando a conta.
 const rawMov=(mov,ids)=>{let add=0,pct=0;for(const id of ids)if(id){add+=CARDS[id].mods.mov||0;pct+=CARDS[id].mods.movPct||0}return Math.floor((mov+add)*(1+pct/100))};
@@ -58,6 +61,10 @@ const LEGACY={pirata:{hp:-4},chapeu:{hp:8},bussola:{hp:-3},perola:{hp:-4}};
 function dropLegacy(g){const h=g.h;if(g.hand.life)return;g.hand.life=[0,0];
  g.hand.equips.forEach((id,i)=>{if(!id)return;const m=LEGACY[id]||{};if(m.hp)addMax(h,-m.hp);g.hand.equips[i]=null});
  g.own=(g.own||[]).filter(id=>!CARDS[id]||CARDS[id].t!='equip')}
+// Partida salva de quando os itens davam mana: cada um fica com os efeitos de hoje, e o herói acompanha a troca.
+export function dropManaGear(g){const now=it=>it&&it.m&&it.m.maxMp&&ITEM_BY_NAME[it.n]?{...it,m:ITEM_BY_NAME[it.n].m}:it;
+ for(const k in g.h.eq||{}){const old=g.h.eq[k],it=now(old);if(it!==old){app(g.h,old.m,-1);app(g.h,it.m,1);g.h.eq[k]=it}}
+ g.inv=(g.inv||[]).map(now);g.stock=(g.stock||[]).map(now)}
 // Partida salva antes das subclasses (ou com carta que deixou de existir): tira da coleção e da mão o que não serve mais
 // para este herói. A primeira posição é sempre a carta principal: a da subclasse, se houver, ou a de classe.
 export function cleanCards(g){dropLegacy(g);const h=g.h,fits=id=>cardFits(id,h),main=SUBS[h.sub]&&SUBS[h.sub].cls==h.classId?SUBS[h.sub].main:'skill_'+h.classId;
@@ -70,7 +77,7 @@ export function cleanCards(g){dropLegacy(g);const h=g.h,fits=id=>cardFits(id,h),
 // ela tem penitência (pode tirar vida máxima ou movimento), então é o jogador que decide se equipa, pelo baralho.
 function gainCard(id){if(!G.own.includes(id))G.own.push(id);const c=CARDS[id];let placed=false;
  if(c.t=='skill'){const i=freeSkillSlot();if(i>0){G.hand.skills[i]=id;placed=true}}
- toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · uma vez por turno.`:`${c.pro} · ${c.con}. Está na coleção: abra CARTAS para equipar. Dura até o fim do ${G.mode=='historia'?'arco':'andar'}.`);L(`Carta obtida: ${c.n}${placed?' (na mão)':' (na coleção)'}.`)}
+ snd('pega-carta');toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · ${cooldownText(id)}.`:`${c.pro} · ${c.con}. Está na coleção: abra CARTAS para equipar. Dura até o fim do ${G.mode=='historia'?'arco':'andar'}.`);L(`Carta obtida: ${c.n}${placed?' (na mão)':' (na coleção)'}.`)}
 // O que a sala limpa deixa no chão, pela cadência de cada modo (ver story/loot.js): carta de habilidade, item e carta de equipamento.
 // Miniboss, nos dois modos: um item forte, fora da cadência. Sem carta ou item novo para sortear, cai uma pilha de dobrões.
 export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(H/2),cells=[];r.drops=r.drops||[];
@@ -84,9 +91,9 @@ export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(
   else if(kind=='strong'){const it=rollStrongItem();drop=it?{item:it.n}:{gold:CONFIG_LOOT.miniGold}}
   else{const it=rollRoomItem(r);if(it)drop={item:it.n}}
   r.drops.push({...drop,x:c[0],y:c[1],t0:now()});fx({k:'cardpop',x:c[0],y:c[1],d:700})}
- G.drops=r.drops}
+ if(kinds.length)snd('premio-aparece',{delay:.1,vol:.9});G.drops=r.drops}
 // Item pego do chão: vai para a mochila; equipar é pelo botão EQUIP.
-function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);
+function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);snd(it.tier=='forte'||it.tier=='epico'?'pega-item-forte':'pega-item');
  toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.`);L(`Item obtido: ${it.n} (na mochila).`)}
 export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y);if(i<0)return;const d=G.drops.splice(i,1)[0];
- if(d.gold){G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}
+ if(d.gold){snd('pega-dobrao');G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}

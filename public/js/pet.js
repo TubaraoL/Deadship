@@ -9,6 +9,8 @@ import { CONFIG_COMBAT, CONFIG_PET, CONFIG_STATES } from './config.js';
 import { basicDamage, counterDamage, rollAttack, rollDefense, skillDamage } from './dice.js';
 import { H, W, spikeAt } from './map.js';
 import { fd, fl, fx } from './render.js';
+import { fly, hitAt, shotOf } from './shots.js';
+import { foeSnd, snd } from './sound.js';
 import { R } from './screens/hud.js';
 import { G, L, cmv, free, objAt, petUp, reach } from './state.js';
 import { man, rnd, sleep, toward } from './util.js';
@@ -65,7 +67,7 @@ export function petRest() { const w = G.pet; if (!w || !hasWolf()) return; refre
 
 function petHurt(v, label) {
   const w = G.pet; w.hp -= v; fl(w, v ? '-' + v : '0', v ? '#ff6a5a' : '#c8d0d8');
-  if (v > 0) { fx({ k: 'flash', u: w, c: 'r', d: 240 }); fx({ k: 'shake', u: w, d: 280 }); }
+  if (v > 0) { snd(w.hp > 0 ? 'lobo-ferido' : 'lobo-cai', { delay: 0.12 }); fx({ k: 'flash', u: w, c: 'r', d: 240 }); fx({ k: 'shake', u: w, d: 280 }); }
   if (w.hp <= 0) { w.hp = 0; w.down = true; fx({ k: 'ghost', s: w.s, z: 1, x: w.x, y: w.y, d: 450 }); w.x = w.y = w.vx = w.vy = -99; L(`${label}: o lobo cai. Ele volta na próxima sala de combate.`); }
 }
 const dice = (r, mode) => `dado${r.rolls.length > 1 ? 's' : ''} ${r.rolls.join(' e ')}${mode === 'dis' ? ' (desvantagem)' : ''}`;
@@ -75,7 +77,7 @@ const show = (u, r) => { fx({ k: 'dice', d: 520 }); fd(u, r.rolls.map((v, i) => 
 // `o.mult` troca o duelo por um golpe de skill (Mordida Feroz); `o.counter` é o lobo contra-atacando.
 function bite(e, o = {}) {
   const w = G.pet, bonus = e.mark > 0 ? CONFIG_STATES.markBonus : 0, [dx, dy] = toward(w, e);
-  fx({ k: 'lunge', u: w, dx, dy, d: 220 });
+  fx({ k: 'lunge', u: w, dx, dy, d: 220 }); snd('lobo-mordida', { rate: o.mult ? 0.82 : 1 });
   if (o.mult) {
     const def = rollDefense(e.die || 4, rnd), base = Math.ceil(w.atk * o.mult) + bonus, v = dealFoe(e, skillDamage(base, def, e.red || 0, C), '#d8b48a');
     L(`${o.label || 'Mordida'} → ${e.n}: ${base} − metade da defesa ${def.v} = ${v} de dano.`);
@@ -91,10 +93,10 @@ function bite(e, o = {}) {
 }
 // Ataque básico de um inimigo no lobo, e o contra-ataque do lobo.
 export async function foeHitsPet(e, o = {}) {
-  const w = petUp(); if (!w) return;
+  const w = petUp(), far = !!w && e.rng > 1 && man(e, w) > 1; if (!w || (far && (!(await fly(e, w)) || !petUp()))) return;
   const mode = G.prov || e.blind > 0 || e.cow > 0 ? 'dis' : o.counter ? 'one' : 'adv';
   const atk = rollAttack(e.die || 4, mode, rnd, cmv('enemyDie')), def = rollDefense(w.die, rnd), [dx, dy] = toward(e, w);
-  if (e.rng > 1 && man(e, w) > 1) fx({ k: 'boom', x: w.x, y: w.y, d: 380 }); else fx({ k: 'lunge', u: e, dx, dy, d: 220 });
+  if (far) { if (!atk.miss) hitAt(shotOf(e), w); } else { foeSnd(e, 'ataque'); fx({ k: 'lunge', u: e, dx, dy, d: 220 }); }
   show(e, atk);
   if (atk.miss) { fl(e, 'ERROU', '#c8d0d8', 260); L(`${e.n} → Lobo: ${dice(atk, mode)} · ERROU.`); }
   else {
@@ -161,7 +163,7 @@ export function petReturn() {
   const w = G.pet; if (!w || !w.down || !w.back || !hasWolf()) return;
   refresh(w); w.back = false;
   if (!place(w)) return;
-  w.down = false; w.hp = Math.max(1, Math.ceil(w.max * P.healPct / 100)); fl(w, 'DE VOLTA', '#9fe8a0'); L(`O lobo volta para a luta com ${w.hp} de vida.`);
+  w.down = false; w.hp = Math.max(1, Math.ceil(w.max * P.healPct / 100)); snd('lobo-chega', { delay: 0.3 }); fl(w, 'DE VOLTA', '#9fe8a0'); L(`O lobo volta para a luta com ${w.hp} de vida.`);
 }
 
 // ---- O que as cartas do Caçador pedem ao lobo ----
@@ -170,7 +172,7 @@ export const petNear = (u) => { const w = petUp(); return !!w && man(w, u) === 1
 export const petAdjFoe = () => { const w = petUp(); if (!w) return null; const l = G.es.filter((e) => !e.under && man(w, e) === 1); return l.find((e) => e.mark > 0) || l.sort((a, b) => a.hp - b.hp)[0] || null; };
 export function petBite(e, mult, label) { return petUp() && G.es.includes(e) ? bite(e, { mult, label }) : 0; }
 export function petBasic(e) { if (petUp() && G.es.includes(e) && man(G.pet, e) === 1) bite(e); }
-export function petHeal() { const w = petUp(); if (!w) return 0; refresh(w); const v = Math.min(w.max - w.hp, Math.ceil(w.max * P.healPct / 100)); w.hp += v; fl(w, '+' + v, '#5aff7a'); return v; }
+export function petHeal() { const w = petUp(); if (!w) return 0; refresh(w); const v = Math.min(w.max - w.hp, Math.ceil(w.max * P.healPct / 100)); w.hp += v; if (v) snd('cura'); fl(w, '+' + v, '#5aff7a'); return v; }
 export function petCallBack() { if (G.pet && G.pet.down) G.pet.back = true; }
 export function petAlpha() { const w = petUp(); if (!w) return false; w.alpha = true; refresh(w); fl(w, 'FERA ALFA', '#ffd27a'); return true; }
 export function petTrade() { const w = petUp(), h = G.h; if (!w) return false; [w.x, w.y, h.x, h.y] = [h.x, h.y, w.x, w.y]; fx({ k: 'poof', x: w.x, y: w.y, d: 320 }); fx({ k: 'poof', x: h.x, y: h.y, d: 320 }); return true; }

@@ -42,6 +42,7 @@ window.VALIDACAO = {
 };
 ```
 
+   **Projétil:** aponta sempre para a direita e vai no campo `projetil` (o comentário de `validacao.js` explica). Ele aparece no fim da seção "Projéteis", voando nas quatro direções. Aprovado, entra em `public/js/art/projectiles.js`.
 3. Olhar em "Em validação": o ateliê mostra ao lado do herói, sobre o piso e com os clarões de dano. Conferir você mesmo antes de chamar o autor.
 4. Mostrar, dizendo o que ele deve observar. Ajustar **só** o que ele apontar.
 5. Aprovado: mover para `public/js/art/sprites.js`, esvaziar `validacao.js` e deixar uma linha no histórico do comentário. Desenho declarado como `SP.nome=` fora do bloco principal também entra em `TRECHOS`, no `tools/atelie/build.mjs`.
@@ -77,6 +78,22 @@ npm run cenas:jogo
 - Cena com fala: a caixa cobre da linha 92 para baixo.
 - O herói não entra na folha: o jogo desenha por cima o da classe do jogador.
 - Arquivo novo em `public/cenas` entra em `public/sw.js`, e a `VERSION` sobe.
+
+## Cenários da vila
+
+A praça, o porto, as casas e a floresta saem de `tools/vila/vila.mjs`, com a skill `codixel`: 16×12 casas de 16 pixels (o tabuleiro inteiro, a 40 px por casa), 24 quadros de 120 ms. O anoitecer e a luz das lanternas são somados por cima das cores de dia, em `ilumina()`.
+
+```bash
+node tools/vila/vila.mjs --atelie
+```
+
+Gera as prévias em `tools/vila/previa/` e grava os cenários no fim de `validacao.js`, onde o ateliê os mostra animados, com o mapa de casas (`#` não passa, `.` é livre, letra é interação).
+
+```bash
+node tools/vila/vila.mjs --jogo
+```
+
+Gera os arquivos do jogo: `public/vila/*.png` e `public/js/data/vila-places.js`. Imagem nova entra em `VILA_FILES`, no `public/sw.js`. As falas ficam em `public/js/data/vila.js`.
 
 ## HUD: console, molduras e janelas
 

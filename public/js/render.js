@@ -1,5 +1,6 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
 import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
+import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
 import { attackCells, tgt } from './combat.js';
 import { CONFIG_MINI, CONFIG_STORY } from './config.js';
@@ -8,6 +9,7 @@ import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS } from './data/map.js';
 import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
+import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
@@ -19,7 +21,7 @@ let panState=null;
 let FL=[];
 let FX=[];
 let anim=0;
-export const fx=o=>{o.t=now();FX.push(o);kick()};
+export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);fxSound(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
 // Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
 // Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
 export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>!f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
@@ -74,12 +76,25 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
+// Moldura da sala, que contorna também as portas: cada camada é pintada na sala e em todas as portas antes da seguinte.
+function drawHull(){[[18,DOOR_FRAME],[14,7],[8,3],[4,1]].forEach(([b,p],i)=>{cx.fillStyle=TH.hull[i];cx.fillRect(-b,-b,W*T+2*b,H*T+2*b);for(const d of G.doors)cx.fillRect(d.x*T-p,d.y*T-p,T+2*p,T+2*p)})}
 // Sala inteira: a câmera deixa de seguir o herói e enquadra o tabuleiro todo, em qualquer tamanho de sala, até o jogador centralizar no
 // personagem, arrastar ou mexer no zoom. O zoom de antes volta ao centralizar.
 let FIT=false;
 const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
-const fitZoom=()=>Math.min(FIT_MAX,cv.width/(W*T+2*FIT_EDGE),cv.height/(H*T+2*FIT_EDGE));
-const camera=h=>{if(FIT){const z=fitZoom();return{z,x:(cv.width-W*T*z)/2,y:(cv.height-H*T*z)/2}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
+const DOOR_FRAME=10; // moldura em volta de cada porta, que fica para fora do tabuleiro
+const fitBox=()=>{const e=(dx,dy)=>G.doors.some(d=>d.dx==dx&&d.dy==dy)?T+DOOR_FRAME+4:FIT_EDGE,l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
+const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,cv.height/b.h)};
+// Tela cheia do PC (screens/pc.js): o canvas ocupa a janela inteira e a sala fica no espaço livre entre os painéis (l, t, r e b, em
+// pixels), com 1 a `max`×2,5 pixels por ponto do sprite. Se ela não couber com casas de 48 px, a câmera segue o herói sem passar da borda.
+export const pcView={on:false,l:0,t:0,r:0,b:0,max:2};
+const PC_MIN=1.2;
+function pcCamera(h){const p=pcView,b=fitBox(),w=cv.width-p.l-p.r,g=cv.height-p.t-p.b,z=Math.max(PC_MIN,Math.min(p.max,Math.floor(Math.min(w/b.w,g/b.h)/.4+1e-6)*.4)),
+ axis=(from,room,size,edge,pos)=>Math.round(size*z<=room?from+(room-size*z)/2+edge*z:Math.max(from+room-(size-edge)*z,Math.min(from+edge*z,from+room/2-(pos*T+T/2)*z)));
+ return{z,x:axis(p.l,w,b.w,b.l,h.vx),y:axis(p.t,g,b.h,b.t,h.vy)}}
+export const boardCam=()=>pcView.on&&G&&G.h.vx!=null?pcCamera(G.h):null;
+export function resizeBoard(w,h){if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;cx.imageSmoothingEnabled=false}draw()} // mudar o tamanho do canvas apaga o desenho e a configuração
+const camera=h=>{if(pcView.on)return pcCamera(h);if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
 function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
 // Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
 function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-cv.height/2+(h.vy*T+T/2)*c.z;setFit(false)}
@@ -90,7 +105,7 @@ $('#zoomOut').addEventListener('click',()=>adjustZoom(-.15));
 $('#zoomIn').addEventListener('click',()=>adjustZoom(.15));
 function centerCamera(){CAM_X=0;CAM_Y=0;if(FIT){ZOOM=zoomBefore;setFit(false)}kick()}
 $('#zoomCenter').addEventListener('click',centerCamera);
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(pcView.on)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!panState||panState.id!==e.pointerId)return;freeCamera();const r=cv.getBoundingClientRect();CAM_X+=(e.clientX-panState.x)*cv.width/r.width;CAM_Y+=(e.clientY-panState.y)*cv.height/r.height;panState.x=e.clientX;panState.y=e.clientY;kick()});
 const endPan=e=>{if(panState&&panState.id===e.pointerId)panState=null};
 cv.addEventListener('pointerup',endPan);
@@ -182,7 +197,7 @@ const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[])]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}cx.fillStyle=TH.hull[0];cx.fillRect(-18,-18,W*T+36,H*T+36);cx.fillStyle=TH.hull[1];cx.fillRect(-14,-14,W*T+28,H*T+28);cx.fillStyle=TH.hull[2];cx.fillRect(-8,-8,W*T+16,H*T+16);cx.fillStyle=TH.hull[3];cx.fillRect(-4,-4,W*T+8,H*T+8);drawFlames(n);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}drawHull();drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
 if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
  cx.fillStyle=hs(x,y,0)%2?fl0[0]:fl0[1];cx.fillRect(X,Y,T,T);
@@ -237,9 +252,8 @@ for(const f of FX){const p=(n-f.t)/f.d;
 if(f.k=='slash'){const X=f.x*T,Y=f.y*T,q=Math.min(1,p*2);cx.strokeStyle=`rgba(255,255,255,${1-p})`;cx.lineWidth=4;for(let i=0;i<3;i++){const o=i*8-8;cx.beginPath();cx.moveTo(X+6+o,Y+4);cx.lineTo(X+6+o+q*26,Y+4+q*30);cx.stroke()}}
 if(f.k=='aim'){const a=f.a,x0=a.vx*T+20,y0=a.vy*T+20,x1=h.vx*T+20,y1=h.vy*T+20;cx.save();cx.setLineDash([8,6]);cx.strokeStyle=`rgba(255,80,60,${.45+.5*Math.pow(Math.sin(p*18),2)})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore();
 const r=14+(1-p)*12;cx.strokeStyle='#ff5a3a';cx.lineWidth=3;cx.strokeRect(x1-r,y1-r,r*2,r*2);cx.strokeStyle='#f2d230';cx.lineWidth=2;cx.strokeRect(a.vx*T+1,a.vy*T+1,T-2,T-2)}
-if(f.k=='proj'){const pos=q=>[(f.x0+(f.x1-f.x0)*q)*T+20,(f.y0+(f.y1-f.y0)*q)*T+20-Math.sin(Math.PI*q)*16];
-for(let i=3;i>=1;i--){const pp=pos(Math.max(0,p-i*.07));cx.globalAlpha=.28*(4-i)/3;cx.fillStyle='#ffb04a';cx.beginPath();cx.arc(pp[0],pp[1],6,0,7);cx.fill()}
-cx.globalAlpha=1;const pp=pos(p);if(f.s&&CV[f.s]){cx.drawImage(CV[f.s],pp[0]-13,pp[1]-13,26,26);continue}cx.fillStyle='#1a1a22';cx.beginPath();cx.arc(pp[0],pp[1],8,0,7);cx.fill();cx.fillStyle='#9a9aaa';cx.beginPath();cx.arc(pp[0]-2,pp[1]-2,2.5,0,7);cx.fill()}
+if(f.k=='proj')drawShot(cx,f.id,[f.x0*T+20,f.y0*T+20],[f.x1*T+20,f.y1*T+20],p,n-f.t,f.fall);
+if(f.k=='hit')drawHit(cx,f.id,[f.x*T+20,f.y*T+20],p);
 if(f.k=='muzzle'){cx.fillStyle=`rgba(255,220,120,${1-p})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,24*(1-p*.4),0,7);cx.fill()}
 if(f.k=='boom'){cx.strokeStyle=`rgba(255,170,60,${1-p})`;cx.lineWidth=5;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*28,0,7);cx.stroke();cx.fillStyle=`rgba(255,230,140,${.8*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,15*(1-p),0,7);cx.fill()}
 if(f.k=='cardpop'){const X=f.x*T+20,Y=f.y*T+20;cx.strokeStyle=`rgba(255,226,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,8+p*30,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=10+p*28;cx.fillStyle=`rgba(255,240,170,${1-p})`;cx.fillRect(X+Math.cos(a)*rr-2,Y+Math.sin(a)*rr-2,4,4)}}

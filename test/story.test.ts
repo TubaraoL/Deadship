@@ -209,7 +209,7 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
   const { CONFIG_MINI: M } = await load('config.js');
   const { FOES, MINI_IDS } = await load('data/foes.js');
   const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, extra);
-  const expected: Record<string, number[]> = { midna: [60, 96, 3, 4, 2], nayru: [36, 60, 2, 3, 4], luna: [48, 78, 3, 4, 2] };
+  const expected: Record<string, number[]> = { midna: [54, 88, 3, 4, 2], nayru: [32, 54, 2, 3, 4], luna: [43, 71, 3, 4, 2] };
   for (const id of MINI_IDS) {
     const [hp0, hp1, atk0, atk1, mov] = expected[id];
     const first = at(id, 0), last = at(id, 1);

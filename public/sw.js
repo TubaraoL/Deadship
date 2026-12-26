@@ -2,12 +2,14 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v24';
+const VERSION = 'v29';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
   '/css/game.css',
   '/css/hud.css',
+  '/css/pc.css',
+  '/css/vila.css',
   '/css/hud/borda.png',
   '/css/hud/campo.png',
   '/css/hud/carta0.png',
@@ -24,17 +26,26 @@ const GAME_FILES = [
   '/css/hud/teclaBaixa.png',
   '/css/hud/vaga.png',
   '/js/ai.js',
+  '/js/ambience.js',
+  '/js/device.js',
+  '/js/keys.js',
+  '/js/screens/controls.js',
+  '/js/screens/sound.js',
+  '/js/screens/pc.js',
   '/js/arcade-floors.js',
   '/js/arcade-map.js',
   '/js/areas.js',
   '/js/art/canvas.js',
   '/js/art/hud-atlas.js',
+  '/js/art/projectiles.js',
+  '/js/art/shot-draw.js',
   '/js/art/sprites.js',
   '/js/cards.js',
   '/js/cards/archer.js',
   '/js/cards/kit.js',
   '/js/cards/mage.js',
   '/js/cards/warrior.js',
+  '/js/chars.js',
   '/js/combat.js',
   '/js/config.js',
   '/js/data/cards.js',
@@ -45,7 +56,11 @@ const GAME_FILES = [
   '/js/data/items.js',
   '/js/data/map.js',
   '/js/data/scene-list.js',
+  '/js/data/sound-bank.js',
+  '/js/data/sounds.js',
   '/js/data/subclasses.js',
+  '/js/data/vila-places.js',
+  '/js/data/vila.js',
   '/js/dice.js',
   '/js/effects.js',
   '/js/fenix.js',
@@ -72,7 +87,12 @@ const GAME_FILES = [
   '/js/screens/shop.js',
   '/js/screens/subclass.js',
   '/js/screens/title.js',
+  '/js/screens/vila.js',
   '/js/seal.js',
+  '/js/shots.js',
+  '/js/sound.js',
+  '/js/sound-worker.js',
+  '/js/synth.js',
   '/js/skills.js',
   '/js/state.js',
   '/js/status.js',
@@ -81,7 +101,10 @@ const GAME_FILES = [
   '/js/story/map.js',
   '/js/story/run.js',
   '/js/theme.js',
+  '/js/training.js',
+  '/js/upgrades.js',
   '/js/util.js',
+  '/js/vila.js',
 ];
 // Folhas de quadros das cenas (geradas por tools/cenas). O teste test/game-files.test.ts acusa a que faltar aqui.
 const SCENE_FILES = [
@@ -90,6 +113,7 @@ const SCENE_FILES = [
   '/cenas/abertura-3.png',
   '/cenas/abertura-4.png',
   '/cenas/abertura-5.png',
+  '/cenas/amuleto.png',
   '/cenas/entrada-luna-xablau.png',
   '/cenas/entrada-luna.png',
   '/cenas/entrada-midna-xablau.png',
@@ -113,7 +137,40 @@ const SCENE_FILES = [
   '/cenas/vesbend-1.png',
   '/cenas/vesbend-2.png',
 ];
-const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES];
+// Cenários da vila (gerados por tools/vila). O mesmo teste acusa o que faltar.
+const VILA_FILES = [
+  '/vila/casa-1-mov.png',
+  '/vila/casa-1.png',
+  '/vila/casa-2-mov.png',
+  '/vila/casa-2.png',
+  '/vila/casa-mov.png',
+  '/vila/casa.png',
+  '/vila/floresta-frente.png',
+  '/vila/floresta-mov.png',
+  '/vila/floresta.png',
+  '/vila/maga-1-mov.png',
+  '/vila/maga-1.png',
+  '/vila/maga-2-mov.png',
+  '/vila/maga-2.png',
+  '/vila/maga-mov.png',
+  '/vila/maga.png',
+  '/vila/porto-barquinho-2-mov.png',
+  '/vila/porto-barquinho-2.png',
+  '/vila/porto-barquinho-mov.png',
+  '/vila/porto-barquinho.png',
+  '/vila/porto-navio-mov.png',
+  '/vila/porto-navio.png',
+  '/vila/praca-1-frente.png',
+  '/vila/praca-1-mov.png',
+  '/vila/praca-1.png',
+  '/vila/praca-2-frente.png',
+  '/vila/praca-2-mov.png',
+  '/vila/praca-2.png',
+  '/vila/praca-frente.png',
+  '/vila/praca-mov.png',
+  '/vila/praca.png',
+];
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES, ...VILA_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
 

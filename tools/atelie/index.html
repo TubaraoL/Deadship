@@ -100,6 +100,8 @@ td.ic{font-size:18px}
 .legenda li{display:flex;align-items:center;gap:6px}
 .legenda i{width:14px;height:14px;border:1px solid #000}
 .salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+#vooPainel{margin-bottom:18px}#vooPainel canvas{max-width:100%;height:auto}
+.voos{grid-template-columns:repeat(auto-fill,minmax(284px,1fr))}.voos h3{grid-column:1/-1;margin:10px 0 0}.voos .cena-voo{width:100%;height:auto}.voos dl{grid-template-columns:auto 1fr}.voos dd{font-family:inherit}
 .salas figure{margin:0;display:flex;flex-direction:column;gap:6px}
 .salas canvas{max-width:100%;height:auto}
 figcaption{font-size:13px;color:var(--mu)}
@@ -130,11 +132,21 @@ button.bt:hover{border-color:var(--ac)}
 button.bt.pri{background:var(--ac);color:var(--bg);border-color:var(--ac)}
 button.bt[aria-pressed="true"]{border-color:var(--ac);color:var(--ac)}
 button.bt:disabled{opacity:.5;cursor:default}
+.sonsOpc{display:flex;flex-direction:row;align-items:center;gap:8px;font:600 13px var(--mono)}.sonsOpc input{accent-color:var(--ac)}
+#sonsEscolha[hidden]{display:none}
+.sonsGrupo{grid-column:1/-1;margin:12px 0 0;scroll-margin-top:70px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sonsGrupo h4{margin:0}
+#sons article.toca{border-color:var(--ac)}#sons article input[type=text]{width:100%}
+#sonsPara{position:fixed;right:14px;bottom:14px;z-index:20}#sonsPara[hidden]{display:none}
+.somLinha{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.somLinha canvas{width:100%;height:34px;background:var(--palco);display:block}
+.somLinha .bt{min-width:44px;min-height:38px}
+.somLinha label{display:flex;flex-direction:row;align-items:center;white-space:nowrap;gap:5px;font:600 12px var(--mono);cursor:pointer;min-height:38px}.somLinha input{accent-color:var(--ac)}
 pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);padding:10px;overflow-x:auto;white-space:pre}
 .aviso{font-size:13px;color:var(--no)}
 .estado{font-size:13px;color:var(--mu);min-height:1.4em}
 .rasc{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
-#cenasLista{display:grid;gap:18px}
+#cenasLista,#validacaoCenarios{display:grid;gap:18px}
+.cenario{display:grid;gap:10px;border:1px solid var(--bd);padding:12px}.cenario canvas{image-rendering:pixelated;border:3px solid #000;max-width:100%;height:auto}.cenario .grande{width:774px}.cenario .celular{width:380px}
 .cena{display:grid;gap:10px;border:1px solid var(--bd);padding:12px}
 .cena .anim{width:480px;max-width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;border:3px solid #000}
 .cena .folha{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--bd)}
@@ -149,10 +161,33 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </header>
 
 <nav aria-label="Seções">
-  <a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#queimada">Queimada da ilha</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
-  <a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
+  <a class="dest" href="#sons">Sons</a><a class="dest" href="#validacao">Em validação</a><a class="dest" href="#maldicao">Maldição do navio</a><a class="dest" href="#queimada">Queimada da ilha</a><a class="dest" href="#telas">Telas e menus</a><a class="dest" href="#cenas">Cenas</a><a href="#paleta">Paleta</a><a href="#classes">Classes</a><a href="#inimigos">Inimigos</a><a href="#cenario">Cenário</a>
+  <a href="#projeteis">Projéteis</a><a href="#itens">Itens</a><a href="#cartas">Cartas</a><a href="#mapas">Mapas</a>
   <a class="dest" href="#bancada-sprite">Criar sprite</a><a class="dest" href="#bancada-item">Criar item</a><a class="dest" href="#rascunhos">Rascunhos</a>
 </nav>
+
+<section id="sons">
+  <h2>Sons</h2>
+  <p>Os sons do jogo são feitos por código. Os que esperam o seu ouvido aparecem primeiro; os aprovados, embaixo, já estão no jogo.</p>
+  <div class="linha" id="sonsLuta"></div>
+  <div class="linha">
+    <label class="sonsOpc">Volume <input type="range" id="sonsVolume" min="0" max="100" value="70"></label>
+    <button class="bt" type="button" id="sonsCelular" aria-pressed="false">Ouvir como no celular</button>
+    <button class="bt" type="button" id="sonsVaria" aria-pressed="true">Variar o tom, como no jogo</button>
+  </div>
+  <h3>Esperando o seu ouvido</h3>
+  <p id="sonsDica">Vá por grupo. <b>▶ Tocar o grupo</b> passa por todas as fichas, com o que você marcou ou, sem marca, o A. No fim de cada grupo, <b>Ficar com o A no que falta</b> poupa tempo. As escolhas ficam guardadas: dá para parar e voltar.</p>
+  <div class="linha" id="sonsGrupos"></div>
+  <div class="grade" id="sonsLista"></div>
+  <h3>Já no jogo</h3>
+  <div class="grade" id="sonsAprovados"></div>
+  <div class="ficha" id="sonsEscolha">
+    <h3>Suas escolhas</h3>
+    <small id="sonsFalta"></small>
+    <pre id="sonsResumo" aria-live="polite"></pre>
+    <div class="linha"><button class="bt pri" type="button" id="sonsCopiar">Copiar para mandar no chat</button><small id="sonsCopiado" role="status"></small></div>
+  </div>
+</section>
 
 <section id="paleta">
   <h2>Paleta</h2>
@@ -193,6 +228,20 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 <section id="cenario">
   <h2>Cenário e personagens</h2>
   <div class="grade" id="cenarioLista"></div>
+</section>
+
+<section id="projeteis">
+  <h2>Projéteis</h2>
+  <p>O que cada ataque e cada carta dispara, com o voo, o rastro e o choque que o jogo desenha. Projétil novo, ainda em validação, aparece aqui no fim da lista.</p>
+  <div class="painel" id="vooPainel">
+    <div class="campos">
+      <label>Projétil<select id="vooQual"></select></label>
+      <label>Piso<select id="vooPiso"><option value="navio">Navio</option><option value="ilha">Ilha</option></select></label>
+      <label>Velocidade (vale para as fichas também)<select id="vooRitmo"><option value="1">A do jogo</option><option value="0.5" selected>Metade</option><option value="0.2">Câmera lenta</option></select></label>
+    </div>
+    <div class="palco" style="align-self:flex-start"><canvas id="vooCena" class="px" width="280" height="280" aria-label="O projétil escolhido, disparado nas quatro direções"></canvas></div>
+  </div>
+  <div class="grade voos" id="projeteisLista"></div>
 </section>
 
 <section id="itens">
@@ -251,6 +300,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 <section id="validacao">
   <h2 id="validacaoTitulo">Em validação</h2>
   <p>Desenhos novos que ainda não estão no jogo. Aprovados, vão para o arquivo de arte do jogo; até lá, podem ser retocados na bancada, em "Começar de um sprite do jogo".</p>
+  <div id="validacaoCenarios"></div>
   <div class="grade" id="validacaoLista"></div>
   <div id="validacaoPalco">
   <h3>No tabuleiro, no tamanho do jogo</h3>
@@ -415,6 +465,7 @@ pre{margin:0;background:var(--palco);color:#e8f4f2;border:2px solid var(--bd);pa
 </main>
 <script src="jogo.js"></script>
 <script src="validacao.js"></script>
+<script src="sons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

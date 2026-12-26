@@ -4,15 +4,18 @@ import { adjTarget, dmg } from './cards/kit.js';
 import * as MageCards from './cards/mage.js';
 import * as WarriorCards from './cards/warrior.js';
 import { afterAction, lineCells, rangedTarget, skillCells, skillHit, skillTarget, slideUnit, tgt } from './combat.js';
-import { CONFIG_CLASSES } from './config.js';
+import { CONFIG_CARDS, CONFIG_CLASSES } from './config.js';
 import { CARDS } from './data/cards.js';
+import { CARD_LEAD, CARD_SOUNDS, OWN_FLIGHT } from './data/sounds.js';
 import { inflict } from './effects.js';
 import { CLASSES } from './data/classes.js';
 import { hazardHit } from './map.js';
 import { fl, fx } from './render.js';
 import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
-import { G, L, atkNow, free } from './state.js';
+import { launch } from './shots.js';
+import { snd } from './sound.js';
+import { G, L, atkNow, cardReady, cmv, free } from './state.js';
 import { toward } from './util.js';
 
 // Casas em volta de um alvo para onde o Assassino pode se teleportar: primeiro a de trás, depois as outras.
@@ -56,8 +59,12 @@ const CAN={...WarriorCards.CAN,...ArcherCards.CAN,...MageCards.CAN};
 const AREA={...WarriorCards.AREA,...ArcherCards.AREA,...MageCards.AREA},AIM={...WarriorCards.AIM,...ArcherCards.AIM,...MageCards.AIM};
 // Cartas da mão que ainda cabem neste turno: não usadas e com mana para pagar. `nextCard` é a que o botão B abre: a primeira delas que pode
 // ser usada agora; sem nenhuma, a primeira não usada.
-export const cardsLeft=()=>G.hand.skills.filter(id=>id&&!G.used[id]&&G.h.mp>=cardCost(id)).length;
-export function nextCard(){const l=G.hand.skills,a=l.findIndex(id=>id&&cardUsable(id)),b=l.findIndex(id=>id&&!G.used[id]);return Math.max(0,a>=0?a:b)}
+export const cardsLeft=()=>G.hand.skills.filter(id=>cardReady(id)&&G.h.mp>=cardCost(id)).length;
+export function nextCard(){const l=G.hand.skills,a=l.findIndex(id=>id&&cardUsable(id)),b=l.findIndex(cardReady);return Math.max(0,a>=0?a:b)}
+// Turnos que a carta fica fora depois de usada. A principal (de classe ou da subclasse) volta todo turno; as outras esperam pelo menos 1,
+// mesmo com as cartas de equipamento que apressam a recarga.
+export const cardCooldown=id=>{const c=CARDS[id];return c.cls||c.main?0:Math.max(1,(c.cd||CONFIG_CARDS.cooldown[c.rar])-cmv('recharge'))};
+export const cooldownText=id=>{const n=cardCooldown(id);return n?`recarga de ${n} turno${n>1?'s':''}`:'volta todo turno'};
 export const cardCost=id=>{const c=CARDS[id];return c.cls?CLASSES[c.cls].skillCost:c.cost};
 const selId=()=>G.hand.skills[G.cardSel==null?0:G.cardSel]||G.hand.skills[0];
 const selCard=()=>CARDS[selId()];
@@ -65,18 +72,28 @@ const lineOf=c=>c.kind=='line'?c.range||1:0;
 export function previewCells(){const c=selCard();if(c.cls)return skillCells();const area=AREA[selId()]?AREA[selId()]():null;if(area)return new Set(area.map(([x,y])=>x+','+y));if(lineOf(c))return lineCells(lineOf(c));if(c.kind=='adj'){const s=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])s.add((G.h.x+dx)+','+(G.h.y+dy));return s}return new Set([G.h.x+','+G.h.y])}
 export function previewTarget(){const c=selCard();if(c.cls)return skillTarget();if(AIM[selId()])return AIM[selId()]();return lineOf(c)?rangedTarget(lineOf(c)):c.kind=='adj'?adjTarget():null}
 // A carta pode ser usada agora? Precisa não ter sido usada neste turno, de mana e, se pede alvo, de um alvo válido. Serve para o fim automático do turno.
-export function cardUsable(id){const c=CARDS[id];if(!c||G.used[id]||G.h.mp<cardCost(id)||(!c.cls&&!CARD_FX[id]))return false;
+export function cardUsable(id){const c=CARDS[id];if(!c||!cardReady(id)||G.h.mp<cardCost(id)||(!c.cls&&!CARD_FX[id]))return false;
  if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!((e.boss||e.mini)&&CONFIG_CLASSES.bard.bossImmune)&&!e.under&&!(e.noStun>0))}
  if(c.kind=='adj'&&!adjTarget())return false;if(lineOf(c)&&!rangedTarget(lineOf(c)))return false;return CAN[id]?!!CAN[id]():true}
-function useCard(idx){const id=G.hand.skills[idx];G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id);
- if(G.used[id]){L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
- if(G.h.mp<cost){L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}
- if(!cd.cls&&!CARD_FX[id]){L(`${cd.n}: esta carta ainda não tem efeito nesta versão.`);return R()}
- if(!cd.cls&&CAN[id]&&!CAN[id]()){L(`${cd.n}: não pode ser usada agora.`);fl(G.h,'AGORA NÃO','#ff9a9a');return R()}
- const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id](cd);if(ok){G.used[id]=1;if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
-function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();G.cardSel=idx;G.skillPreview=true;const c=CARDS[id];L(`${c.n}: custo ${cardCost(id)} MP · uma vez por turno (não encerra o turno) · toque de novo para usar.`);R()}
-export function skill(){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
+// Cartas com projétil: ele voa primeiro, e a carta só acontece quando chega. O caminho padrão vai do herói ao alvo da prévia; as que
+// disparam várias flechas ou atravessam a linha dizem o delas em FLIGHT (cards/archer.js). Devolve a duração, ou 0 se não há disparo.
+const cardSound=id=>{for(const[s,rate,delay,vol]of CARD_SOUNDS[id]||[])snd(s,{rate,delay,vol})};
+function cardFlight(idx,id,cd){const shot=cd.shot||(cd.cls&&CLASSES[cd.cls].shot);if(!shot)return 0;G.cardSel=idx;const to=ArcherCards.FLIGHT[id]?null:previewTarget();G.cardSel=null;
+ const list=ArcherCards.FLIGHT[id]?ArcherCards.FLIGHT[id]():to?[{to}]:null;if(!list||!list.length)return 0;if(OWN_FLIGHT.has(id))cardSound(id);return launch(shot,G.h,list,id)}
+function useCard(idx){const id=G.hand.skills[idx];G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id),no=()=>snd('ui-negado');
+ if(G.used[id]){no();L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
+ if(G.cd[id]>0){no();L(`${cd.n}: recarregando, volta em ${G.cd[id]} turno${G.cd[id]>1?'s':''}.`);fl(G.h,'RECARGA '+G.cd[id],'#b4f1ff');return R()}
+ if(G.h.mp<cost){no();L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}
+ if(!cd.cls&&!CARD_FX[id]){no();L(`${cd.n}: esta carta ainda não tem efeito nesta versão.`);return R()}
+ if(!cd.cls&&CAN[id]&&!CAN[id]()){no();L(`${cd.n}: não pode ser usada agora.`);fl(G.h,'AGORA NÃO','#ff9a9a');return R()}
+ if(!CARD_SOUNDS[id])snd('ui-toque');
+ const fly=cardFlight(idx,id,cd),lead=!fly&&cardUsable(id)&&CARD_LEAD[id]||0;if(!fly&&!lead)return resolve(id,cd);if(lead)cardSound(id); // o som toma impulso, e o golpe cai junto com a pancada dele
+ const g=G;G.turn='r';R();setTimeout(()=>{if(G!==g||G.over||G.turn!='r')return;G.turn='p';G.byShot=!!fly;resolve(id,cd,true);G.byShot=false},fly||lead)} // enquanto o projétil voa, o jogo não aceita comandos
+function resolve(id,cd,heard){G.byCard=id;const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id](cd);G.byCard=null;if(!ok&&cd.cls)snd('ui-negado');if(ok){if(!(heard&&(CARD_LEAD[id]||OWN_FLIGHT.has(id))))cardSound(id);G.used[id]=1;const wait=cardCooldown(id);if(wait)G.cd[id]=wait+1; // +1: o próximo começo de turno já desconta um
+  if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
+function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();snd('carta-previa');G.cardSel=idx;G.skillPreview=true;const c=CARDS[id];L(`${c.n}: custo ${cardCost(id)} MP · ${cooldownText(id)} · toque de novo para usar.`);R()}
+export function skill(){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
  const idx=G.cardSel==null?nextCard():G.cardSel;if(!G.hand.skills[idx])return R();
  if(!G.skillPreview||G.cardSel!=idx)previewCard(idx);else useCard(idx)}
-export function tapCard(i){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){toast('Cartas de ação','Só podem ser usadas em combate.');return}
+export function tapCard(i){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');toast('Cartas de ação','Só podem ser usadas em combate.');return}
  if(G.skillPreview&&G.cardSel==i)useCard(i);else previewCard(i)}

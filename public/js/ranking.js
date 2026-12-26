@@ -1,7 +1,6 @@
 // Envio do resultado ao ranking, com fila para quando não há conexão.
 import { toast } from './screens/deck.js';
 import { PLAYER_NICK } from './screens/nick.js';
-import { loadTitleRanking } from './screens/ranking.js';
 import { G } from './state.js';
 import { $, sleep } from './util.js';
 
@@ -26,7 +25,7 @@ export async function submitRunScore(){if(!G||!PLAYER_NICK)return;const run={run
  queueRun(run);setScoreStatus('Sem conexão: resultado guardado neste aparelho e enviado ao ranking quando você voltar a ficar online.')}
 export async function flushPendingRuns(){if(flushingRuns||navigator.onLine===false||!pendingRuns().length)return;flushingRuns=true;let sent=0;
  try{for(const run of pendingRuns()){const result=await postRun(run);if(result==='retry')break;savePendingRuns(pendingRuns().filter(r=>r.runId!==run.runId));if(result==='ok')sent++}}finally{flushingRuns=false}
- if(sent){toast('Ranking','Resultados offline enviados ao ranking.');if($('#titleRankRows'))loadTitleRanking()}}
+ if(sent){toast('Ranking','Resultados offline enviados ao ranking.');}}
 export function renderPendingStatus(){const el=$('#pendingRuns');if(!el)return;const n=pendingRuns().length;el.hidden=!n;el.textContent=n?`${n} resultado${n>1?'s':''} aguardando conexão`:''}
 addEventListener('online',flushPendingRuns);
 addEventListener('load',flushPendingRuns);

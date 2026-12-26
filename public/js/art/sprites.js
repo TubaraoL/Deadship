@@ -354,6 +354,80 @@ SP.bolaFogo=[
  "................",
  "................"
 ];
+// Moradores da vila (Fase 8): o mercador da praça e a maga.
+SP.mercador=[
+ "................",
+ ".....kkkkkk.....",
+ "....kyyyyyYk....",
+ "...kyyyyyyyYk...",
+ "..kkkkkkkkkkkk..",
+ "....kssssssk....",
+ "....kskssksk....",
+ "....kssssssk....",
+ "...kNnnssnnNk...",
+ "...knnnkknnNk...",
+ "..kknnnnnnnNkk..",
+ ".kggknnnnnNkGGk.",
+ ".kggwknnnNkwGGk.",
+ ".ksskwwwwwwkSSk.",
+ "..kkkwwwwwlkkk..",
+ "...kkkkkkkkkk..."
+];
+SP.maga=[
+ ".......kkk......",
+ "......kppPk.....",
+ ".....kpppPPk....",
+ "....kpyypppPk...",
+ "..kkkpppppPPkkk.",
+ ".kPPPPPPPPPPPPPk",
+ "..kkwsssssSwkk..",
+ "..kwwsgssgSwwk..",
+ "..kwwsssssSwwk..",
+ "..kwwssmmsSwwk..",
+ "..kwwkssSSkwwk..",
+ "..kwkppyyppkwk..",
+ ".kskpppyypPPksk.",
+ ".kkpppppppPPPkk.",
+ "..kppppppppPPk..",
+ "..kkkkkkkkkkkk.."
+];
+// O gato da maga, sentado; de vez em quando pisca e mexe o rabo.
+SP.gato=[
+ "................",
+ "..kk....kk......",
+ "..kdk..kdk......",
+ "..kDdkkDdk......",
+ "..kDDDDDDk......",
+ "..kDgkDgDk......",
+ "..kDDDmDDk...kk.",
+ "...kDDDDk...kDk.",
+ "...kppypkk..kDk.",
+ "..kdDDDDDDkkDDk.",
+ "..kdDDDDDDDDDk..",
+ "..kDDDDDDDDDk...",
+ "..kDDDdDDDDk....",
+ "..kDDkDDkDDk....",
+ "..kddkddkddk....",
+ "...kk.kk.kk....."
+];
+SP.gatoRabo=[
+ "................",
+ "..kk....kk......",
+ "..kdk..kdk......",
+ "..kDdkkDdk......",
+ "..kDDDDDDk......",
+ "..kDkkDkDk......",
+ "..kDDDmDDk......",
+ "...kDDDDk.......",
+ "...kppypkk....k.",
+ "..kdDDDDDDkkkkDk",
+ "..kdDDDDDDDDDDDk",
+ "..kDDDDDDDDDkkk.",
+ "..kDDDdDDDDk....",
+ "..kDDkDDkDDk....",
+ "..kddkddkddk....",
+ "...kk.kk.kk....."
+];
 SP.mascate=[
  "......kgk.......",
  ".....kkgkkk.....",

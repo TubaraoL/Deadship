@@ -6,6 +6,7 @@ import { chaining } from './cards/kit.js';
 import { foeLoses, trapHit } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
 import { fl, fx } from './render.js';
+import { snd } from './sound.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
 import { applyState, hindered, surrounded, tickStates } from './status.js';
 import { covers, man } from './util.js';
@@ -18,6 +19,8 @@ const TEXT = {
   slow: ['LENTO', '#9fe8ff', 'anda mais devagar'], mark: ['MARCADO', '#ff6a5a', 'está na mira'], vuln: ['VULNERÁVEL', '#ffd27a', 'está vulnerável'],
   cow: ['ACUADO', '#d8b48a', 'recua, com medo'],
 };
+const HEARD = { burn: 'est-queima', bleed: 'est-sangra', blind: 'est-cego', root: 'est-preso', stun: 'est-atordoa', ice: 'est-congela', slow: 'est-lento', mark: 'est-marca', vuln: 'est-vulneravel', cow: 'est-acua' };
+const AFTER = { mark: 0.5, cow: 0.45 }; // depois do assobio e do uivo que os causam
 const rounds = (n) => `${n} rodada${n > 1 ? 's' : ''}`;
 
 // Põe um estado num inimigo, com o aviso na tela e no registro. Devolve o estado que ficou ou null, se ele é imune.
@@ -30,9 +33,9 @@ export function inflict(e, kind, o = {}) {
   const late = G.turn === 'e' && !['burn', 'bleed', 'stun', 'ice'].includes(kind);
   if (late) o = { ...o, turns: (o.turns || 1) + 1 };
   const got = applyState(e, kind, o, S);
-  if (!got) { fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune${e.noStun > 0 ? ': acabou de perder um turno' : ''}.`); return null; }
+  if (!got) { snd('est-imune', { delay: 0.2 }); fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune${e.noStun > 0 ? ': acabou de perder um turno' : ''}.`); return null; }
   const [word, color, text] = TEXT[got];
-  fl(e, word, color);
+  fl(e, word, color); snd(HEARD[got], { delay: AFTER[got] || 0.2 }); // depois do golpe que o causou
   L(`${e.n} ${text}${got === 'burn' || got === 'bleed' ? `: −${e[got].dmg} de vida por rodada, por ${rounds(e[got].turns)}` : ` por ${rounds((o.turns || 1) - (late ? 1 : 0))}`}.`);
   return got;
 }
@@ -59,7 +62,7 @@ export function springTrap(e) {
 function spring(e, t) {
   const T = CONFIG_TRAPS[t.k];
   G.traps = G.traps.filter((o) => o !== t);
-  fx({ k: 'dust', x: t.x, y: t.y, d: 420 });
+  fx({ k: 'dust', x: t.x, y: t.y, d: 420 }); snd('arm-dispara');
   L(`${e.n} pisa numa armadilha!`);
   if (t.k === 'caca') { trapHit(e, Math.max(1, Math.ceil(atkNow() * T.mult)), 'Armadilha de Caça'); inflict(e, 'slow', { turns: T.slowTurns }); }
   else if (t.k === 'espinhos') { trapHit(e, Math.max(1, Math.ceil(atkNow() * T.mult)), 'Armadilha de Espinhos'); inflict(e, 'bleed', { turns: T.bleedTurns }); }
@@ -99,11 +102,11 @@ export function endOfEnemyPhase() {
   for (const e of [...G.es]) {
     if (e.under || !G.es.includes(e)) continue;
     if (zonesUnder(e, 'fire').length && !e.burn) inflict(e, 'burn', { turns: S.zoneBurnTurns });
-    if (zonesUnder(e, 'holy').length) foeLoses(e, S.holyDmg, 'Chão consagrado', '#ffe9a0');
+    if (zonesUnder(e, 'holy').length) { foeLoses(e, S.holyDmg, 'Chão consagrado', '#ffe9a0'); snd('chao-sagrado'); }
   }
   if (h.hp > 0 && h.hp < h.max && zonesUnder(h, 'holy').length) {
     const heal = Math.min(h.max - h.hp, S.holyHeal);
-    h.hp += heal; fl(h, '+' + heal, '#5aff7a'); L(`Chão consagrado: +${heal} de vida.`);
+    h.hp += heal; snd('chao-sagrado'); fl(h, '+' + heal, '#5aff7a'); L(`Chão consagrado: +${heal} de vida.`);
   }
   const LABEL = { burn: 'Queimadura', bleed: 'Sangramento', spread: 'Calor das chamas' }, COLOR = { burn: '#ff9a4a', bleed: '#ff6a6a', spread: '#ffb86a' };
   for (const hit of tickStates(G.es, S, { spread: h.sub === 'fogo' })) if (G.es.includes(hit.e)) foeLoses(hit.e, hit.dmg, LABEL[hit.kind], COLOR[hit.kind]);

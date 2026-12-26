@@ -23,14 +23,13 @@ Equipamento de um de quatro espaços, que dá só bônus. Não confundir com **c
 | `max` | +vida máxima | 4 por ponto |
 | `red` | redução de dano por golpe | 24 por ponto |
 | `mov` | +movimento | 24 por ponto |
-| `maxMp` | +mana máxima | 12 por ponto |
 | `healKill` | cura ao abater | 10 por ponto |
 | `range` | +alcance | 30 por ponto |
 | `revive` | renasce com essa % da vida (só a Pena da Fênix) | caso à parte |
 
 **Regras de faixa**
 - Inicial: 1 efeito, entre `atk`, `max` e `red`.
-- Intermediário: até 2; pode ter `mov`, `maxMp` e `healKill`.
+- Intermediário: até 2; pode ter `mov` e `healKill`.
 - Forte: até 2; pode ter `range`.
 - Épico: até 3.
 
@@ -107,7 +106,7 @@ O simulador mede quanto a classe melhora com o item em relação ao espaço vazi
 
 **O que a medida dos itens mostrou** (24/12/2026, antes dos itens por classe), para calibrar os novos:
 - `healKill` rende bem mais do que o peso no preço sugere: a Machadinha de Abordagem e o Peitoral de Cortiça são os intermediários que mais ajudam, e a Espada de Coral Vivo, o forte. Vai com calma: em sala cheia ela cura muito.
-- `maxMp` dá mana em todos os turnos desde a regra de 24/12/2026: vale mais do que o peso 12 da régua sugere. Reveja o preço ao criar item com mana. O máximo do herói para em 10.
+- Item não dá mana (25/12/2026): o efeito `maxMp` saiu do jogo e do ateliê.
 - Os ganhos de todos estão em `detalhe`, no `tools/balanceamento/referencia.json`.
 
 Ajuste rápido, sem mexer em arquivo (só para item que já está no jogo):

@@ -20,8 +20,8 @@ const AGUA = ['#063431', '#0d6b61', '#1fb99c', '#62efcb', '#d2fff2'];
 const ROXO = ['#2a0a4a', '#6a1fb0', '#a23bf0', '#cf7bff', '#f6d4ff'];
 const RAMPAS = { X: [B[0], B[1], B[2], B[3], B[5]], Y: ['#1c1450', '#5a55a8', '#a9b4ec', '#e6f3ff', '#ffffff'], B: ['#04304a', '#0a76b0', '#1fb4f5', '#7be4ff', '#ffffff'], A: ROXO, gasto: ['#0c0916', '#211c33', '#373150', '#524b6e', '#6d668a'] };
 const LAY = {
-  180: { w: 180, ombro: 58, pad: [9, 23, 20], orbe: [93, 50, 19], ghost: [86, 76], grade: [107, 82], bt: { X: [132, 32], Y: [161, 29], B: [132, 65], A: [161, 62] }, fogo: [60, 121], pingos: [[65, 4], [72, 7], [89, 5], [100, 4], [107, 8]] },
-  160: { w: 160, ombro: 52, pad: [6, 26, 18], orbe: [80, 50, 17], ghost: [73, 74], grade: [89, 82], bt: { X: [113, 32], Y: [142, 29], B: [113, 65], A: [142, 62] }, fogo: [54, 106], pingos: [[59, 4], [66, 7], [79, 5], [88, 4], [95, 8]] },
+  180: { w: 180, ombro: 58, pad: [9, 28, 20], orbe: [93, 50, 19], ghost: [86, 76], grade: [107, 82], bt: { X: [132, 32], Y: [161, 29], B: [132, 65], A: [161, 62] }, fogo: [60, 121], pingos: [[65, 4], [72, 7], [89, 5], [100, 4], [107, 8]] },
+  160: { w: 160, ombro: 52, pad: [6, 32, 18], orbe: [80, 50, 17], ghost: [73, 74], grade: [89, 82], bt: { X: [113, 32], Y: [142, 29], B: [113, 65], A: [142, 62] }, fogo: [54, 106], pingos: [[59, 4], [66, 7], [79, 5], [88, 4], [95, 8]] },
 };
 const novo = (w, h) => new P.Buf(w, h);
 
@@ -62,7 +62,10 @@ function ombro(L, esq, baixo) {
   const w = L.ombro, h = 20, b = novo(w, h + 1), y0 = baixo ? 3 : 0;
   const d = (X, Y, g = 0) => { const a = g, c = w - 1 - g, t = y0 + g; if (X < a || X > c || Y < t || Y > h) return false; const ro = Math.max(1, 12 - g), ri = Math.max(1, 4 - g), l = esq ? ro : ri, q = esq ? ri : ro; if (X < a + l && Y < t + l) return Math.hypot(X - a - l, Y - t - l) <= l + 0.3; if (X > c - q && Y < t + q) return Math.hypot(X - c + q, Y - t - q) <= q + 0.3; return true; };
   for (let Y = y0; Y <= h; Y++) for (let X = 0; X < w; X++) { if (!d(X, Y)) continue; let c; if (!d(X, Y, 1)) c = R[0]; else if (!d(X, Y, 2)) c = Y < y0 + 7 ? (baixo ? B[3] : B[5]) : B[3]; else c = [B[1], B[2], B[3]][P.band(P.clamp((baixo ? 0.7 : 1) - (Y - y0) / 14), 3, X, Y, 0.2)]; b.pset(X, Y, c); }
-  const t = esq ? 'L  EQUIP' : 'ESPERAR  R', x = Math.round((w - P.textWidth(t)) / 2); P.text(b, x, y0 + 6, t, B[0]); P.text(b, x, y0 + 5, t, B[6]); return b;
+  // «PULAR TURNO» com espaços normais não cabe: os vãos entre as palavras encolhem. Só as 13 linhas de cima aparecem; o casco cobre o resto.
+  const partes = esq ? ['L', 'EQUIP'] : ['PULAR', 'TURNO', 'R'], vaos = esq ? [8] : w > 55 ? [3, 5] : [2, 3], larg = partes.map((t) => P.textWidth(t)); let x = Math.round((w - larg.reduce((a, c) => a + c, 0) - vaos.reduce((a, c) => a + c, 0)) / 2) - (esq ? 0 : 1);
+  partes.forEach((t, k) => { P.text(b, x, y0 + 6, t, B[0]); P.text(b, x, y0 + 5, t, B[6]); x += larg[k] + (vaos[k] || 0); });
+  return b;
 }
 function direcional(L, aperta) {
   const s = L.pad[2], n = 3 * s, b = novo(n + 2, n + 4), x = 1, y = 0;

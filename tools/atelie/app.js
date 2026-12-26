@@ -31,7 +31,6 @@ const EFEITOS = [
   { id: 'max', nome: 'Vida máxima', peso: 4, desde: 'inicial' },
   { id: 'red', nome: 'Redução de dano', peso: 24, desde: 'inicial' },
   { id: 'mov', nome: 'Movimento', peso: 24, desde: 'intermediario' },
-  { id: 'maxMp', nome: 'Mana máxima', peso: 12, desde: 'intermediario' },
   { id: 'healKill', nome: 'Cura ao abater', peso: 10, desde: 'intermediario' },
   { id: 'range', nome: 'Alcance', peso: 30, desde: 'forte' },
 ];
@@ -195,25 +194,131 @@ function montaCartas() {
   $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
 }
 
+// ---------- Sons: os que esperam aprovação (sons.js) e os que já estão no jogo, tocados pelo sintetizador do jogo ----------
+async function montaSons() {
+  if (location.protocol === 'file:') { $('#sonsLista').replaceChildren(el('p', { class: 'mu', text: 'Para ouvir os sons, abra o ateliê pelo servidor: npm run atelie.' })); return; }
+  const [{ SR, render, soundOf }, { SOUNDS }] = await Promise.all([import('/js/synth.js'), import('/js/data/sounds.js')]), { CANDIDATOS, APROVADOS, LUTA } = window.SONS, GUARDA = 'atelie.sons2';
+  let ctx = null, saida = null, celular = false, varia = true, tocando = []; const prontos = {}, onda = {}, achado = (id) => CANDIDATOS.find((s) => s.id === id);
+  let escolhas = {}; try { escolhas = JSON.parse(localStorage.getItem(GUARDA) || '{}') || {}; } catch {}
+  const junta = (partes) => { const x = new Float32Array(Math.max(...partes.map(([t, b]) => Math.round(t * SR) + b.length))); for (const [t, b, v] of partes) { const D = Math.round(t * SR); for (let i = 0; i < b.length; i++) x[D + i] += b[i] * v; } return x; };
+  // Laço sem estalo: o fim passa por cima do começo.
+  const emenda = (x, seg) => { const D = Math.round(seg * SR), F = x.length - D, y = x.slice(0, D); for (let i = 0; i < F; i++) { const k = i / F; y[i] = x[i] * Math.sqrt(k) + x[D + i] * Math.sqrt(1 - k); } return y; };
+  // Um candidato em partes (disparo e choque, quatro passos) ou um trecho de luta vira um som só.
+  const amostras = (id, e = '') => onda[id + e] ||= (() => {
+    const s = e && achado(id); if (s && s.trecho) return junta(s.trecho[e].map(([t, som, v = 1]) => [t, amostras(som), v]));
+    const r = s ? s.r[e] : SOUNDS[id]; const x = Array.isArray(r) ? junta(r.map((o, i) => [i * (s.passo || 0.26), render(o), 1])) : s ? render(r) : soundOf(r); return s && s.laco ? emenda(x, s.laco) : x;
+  })();
+  function liga() {
+    if (!ctx) {
+      ctx = new AudioContext(); saida = ctx.createGain();
+      const corta = ctx.createBiquadFilter(), tampa = ctx.createBiquadFilter(); corta.type = 'highpass'; tampa.type = 'lowpass';
+      const limite = ctx.createDynamicsCompressor(); limite.threshold.value = -4; limite.knee.value = 4; limite.ratio.value = 12; limite.attack.value = 0.002; limite.release.value = 0.12; // o mesmo limitador do jogo (sound.js): um som alto abaixa os outros
+      saida.connect(limite).connect(corta).connect(tampa).connect(ctx.destination);
+      saida.filtros = [corta, tampa];
+    }
+    if (ctx.state !== 'running') ctx.resume();
+    saida.gain.value = ($('#sonsVolume').value / 100) ** 2 * 1.6; saida.filtros[0].frequency.value = celular ? 420 : 10; saida.filtros[1].frequency.value = celular ? 9000 : 20000; // o alto-falante do celular quase não tem grave
+  }
+  function toca(id, e = '', quando = 0, laco = e ? !!achado(id)?.laco : !!SOUNDS[id]?.loop) {
+    liga(); const x = amostras(id, e), b = prontos[id + e] ||= (() => { const n = ctx.createBuffer(1, x.length, SR); n.copyToChannel(x, 0); return n; })();
+    const f = ctx.createBufferSource(); f.buffer = b; if (varia) f.playbackRate.value = 1 + (Math.random() - 0.5) * 0.12; if (laco) { f.loop = true; f.playbackRate.value = 1; } f.connect(saida); f.start(ctx.currentTime + 0.02 + quando); tocando.push(f); $('#sonsPara').hidden = false; f.onended = () => { tocando = tocando.filter((o) => o !== f); if (!tocando.length) $('#sonsPara').hidden = true; };
+  }
+  let vez = 0; // muda a cada parada: a sequência do grupo desiste
+  const para = () => { vez++; for (const f of tocando) try { f.stop(); } catch {} tocando = []; $('#sonsPara').hidden = true; document.querySelectorAll('#sonsLista article.toca').forEach((a) => a.classList.remove('toca')); };
+  function desenha(cv, id, e = '') {
+    const x = amostras(id, e), L = cv.width = 240, A = cv.height = 34, cx = cv.getContext('2d'), seg = Math.max(1.8, x.length / SR), passo = SR * seg / L; cx.fillStyle = e && escolhas[id] === e ? '#f2d230' : '#5ae6dc';
+    for (let i = 0; i < L; i += 2) { let p = 0; for (let k = Math.floor(i * passo); k < (i + 2) * passo && k < x.length; k += 4) p = Math.max(p, Math.abs(x[k])); const h = Math.round(p * A); if (h) cx.fillRect(i, (A - h) >> 1, 1, h); } // até 1,8 s, todos na mesma escala de tempo; os mais longos ocupam a largura toda
+  }
+  const botao = (texto, faz, props = {}) => { const b = el('button', { class: 'bt', type: 'button', text: texto, ...props }); b.addEventListener('click', faz); return b; };
+  const luta = () => { para(); for (const [t, id] of LUTA) { const e = escolhas[id] || 'A'; if (SOUNDS[id]) toca(id, '', t); else if (achado(id) && e !== 'x') toca(id, e, t); } };
+  const GRUPOS = [...new Set(CANDIDATOS.map((s) => s.grupo))], doGrupo = (g) => CANDIDATOS.filter((s) => s.grupo === g), falta = (l) => l.filter((s) => !escolhas[s.id]).length;
+  const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(escolhas)); } catch {} };
+  const resumo = () => {
+    const n = falta(CANDIDATOS); $('#sonsFalta').textContent = n ? `Faltam ${n} de ${CANDIDATOS.length}.` : 'Tudo marcado.';
+    $('#sonsResumo').textContent = CANDIDATOS.map((s) => `${s.id}: ${escolhas[s.id] === 'x' ? 'nenhum, refazer' + (escolhas['nota:' + s.id] ? ` (${escolhas['nota:' + s.id]})` : '') : escolhas[s.id] || '—'}`).join('\n'); $('#sonsCopiar').disabled = n === CANDIDATOS.length;
+    document.querySelectorAll('[data-falta]').forEach((b) => { const l = doGrupo(b.dataset.falta), k = falta(l); b.textContent = `${b.dataset.nome || ''}${k ? `faltam ${k} de ${l.length}` : 'pronto'}`; });
+  };
+  // Passa pelas fichas do grupo, uma depois da outra: o que foi marcado ou, sem marca, o A. Dos laços, seis segundos de cada.
+  async function tocaGrupo(g) {
+    para(); const minha = vez;
+    for (const s of doGrupo(g)) {
+      const e = escolhas[s.id] || 'A'; if (e === 'x') continue; const cartao = document.getElementById('som-' + s.id); cartao.classList.add('toca'); cartao.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await new Promise((ok) => setTimeout(ok, 30)); if (minha !== vez) return;
+      toca(s.id, e); await new Promise((ok) => setTimeout(ok, s.laco ? 6000 : (amostras(s.id, e).length / SR) * 1000 + 450)); if (minha !== vez) return;
+      if (s.laco) { for (const f of tocando) try { f.stop(); } catch {} } cartao.classList.remove('toca');
+    }
+  }
+  $('#sonsLuta').replaceChildren(botao('▶ Ouvir uma luta', luta, { class: 'bt pri' }), botao('■ Parar', para));
+  $('#sons').append(botao('■ Parar', para, { id: 'sonsPara', hidden: true }));
+  $('#sonsGrupos').replaceChildren(...GRUPOS.filter(Boolean).map((g) => botao('', () => document.getElementById('grupo-' + GRUPOS.indexOf(g)).scrollIntoView({ behavior: 'smooth' }), { 'data-falta': g, 'data-nome': g.replace(/ \(.*/, '') + ': ' })));
+  // As ondas são calculadas só quando a ficha chega perto da tela, uma por vez: são centenas de sons.
+  const fila = []; let desenhando = false; const proxima = () => { const t = fila.shift(); if (!t) { desenhando = false; return; } desenha(...t); setTimeout(proxima, 8); };
+  const vigia = new IntersectionObserver((l) => { for (const { isIntersecting, target } of l) if (isIntersecting) { vigia.unobserve(target); fila.push(target.som); if (!desenhando) { desenhando = true; setTimeout(proxima, 8); } } }, { rootMargin: '300px' });
+  $('#sonsLista').replaceChildren(...CANDIDATOS.flatMap((s, i) => {
+    const telas = {}, marca = (v) => { escolhas[s.id] = v; guarda(); for (const e in telas) if (onda[s.id + e]) desenha(telas[e], s.id, e); nota.hidden = v !== 'x'; resumo(); };
+    const nota = el('input', { type: 'text', placeholder: 'O que incomodou? (opcional)', 'aria-label': 'O que incomodou em ' + s.nome }); nota.value = escolhas['nota:' + s.id] || ''; nota.hidden = escolhas[s.id] !== 'x'; nota.addEventListener('change', () => { escolhas['nota:' + s.id] = nota.value.trim(); guarda(); resumo(); });
+    const opcao = (v, texto) => { const i = el('input', { type: 'radio', name: 'som-' + s.id, value: v }); i.checked = escolhas[s.id] === v; i.addEventListener('change', () => marca(v)); return el('label', {}, i, texto); };
+    const linha = (e) => { telas[e] = el('canvas', { 'aria-hidden': 'true' }); if (!s.laco) { telas[e].som = [telas[e], s.id, e]; vigia.observe(telas[e]); } return el('div', {}, el('small', { text: s.ideias[e] }), el('div', { class: 'somLinha' }, botao('▶ ' + e, () => { para(); toca(s.id, e); }, { 'aria-label': `Tocar ${s.nome}, ${e}` }), telas[e], opcao(e, 'gostei'))); };
+    const novo = s.grupo && s.grupo !== CANDIDATOS[i - 1]?.grupo ? [el('div', { class: 'sonsGrupo', id: 'grupo-' + GRUPOS.indexOf(s.grupo) }, el('h4', { text: s.grupo }), el('small', { 'data-falta': s.grupo }), botao('▶ Tocar o grupo', () => tocaGrupo(s.grupo)), botao('Ficar com o A no que falta', () => { for (const o of doGrupo(s.grupo)) if (!escolhas[o.id]) { const i = document.querySelector(`input[name="som-${o.id}"][value=A]`); i.checked = true; i.dispatchEvent(new Event('change')); } }))] : [];
+    return [...novo, el('article', { class: 'ficha', id: 'som-' + s.id }, el('div', {}, el('div', { class: 'nome', text: s.nome }), el('small', { class: 'mono', text: (s.ids || [s.id]).join(' · ') })), el('p', { text: s.quando }), ...Object.keys(s.ideias).map(linha), el('div', { class: 'somLinha' }, el('span'), el('span'), opcao('x', 'nenhum')), nota)];
+  }));
+  $('#sonsAprovados').replaceChildren(...APROVADOS.filter(([id]) => SOUNDS[id]).map(([id, nome, onde]) => {
+    const cv = el('canvas', { 'aria-hidden': 'true' }); if (!SOUNDS[id].loop) { cv.som = [cv, id]; vigia.observe(cv); }
+    return el('article', { class: 'ficha' }, el('div', {}, el('div', { class: 'nome', text: nome }), el('small', { text: onde || '' }), el('small', { class: 'mono', text: id })), el('div', { class: 'somLinha' }, botao('▶', () => { para(); toca(id); }, { 'aria-label': `Tocar ${nome} (${id})` }), cv, el('span')));
+  }));
+  const alterna = (q, faz) => $(q).addEventListener('click', (ev) => { const on = ev.currentTarget.getAttribute('aria-pressed') !== 'true'; ev.currentTarget.setAttribute('aria-pressed', String(on)); faz(on); if (ctx) liga(); });
+  alterna('#sonsCelular', (on) => { celular = on; }); alterna('#sonsVaria', (on) => { varia = on; });
+  $('#sonsVolume').addEventListener('input', () => { if (ctx) liga(); });
+  $('#sonsCopiar').addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText('Sons\n' + $('#sonsResumo').textContent); } catch { ok = false; } $('#sonsCopiado').textContent = ok ? 'Copiado.' : 'Não deu para copiar: selecione o texto acima.'; });
+  resumo(); $('#sonsEscolha').hidden = !CANDIDATOS.length; $('#sonsDica').hidden = !CANDIDATOS.length; if (!CANDIDATOS.length) $('#sonsLista').replaceChildren(el('p', { class: 'mu', text: 'Nenhum som à espera agora.' }));
+}
+
 // ---------- Em validação: desenhos novos, ainda fora do jogo ----------
 const V = window.VALIDACAO;
+// Cenário em validação (16×12 casas): animado, com os personagens nos lugares, em tamanho grande e no do celular.
+function cartaoCenario(c) {
+  const LARG = 256, ALT = 192, imagem = (src) => { if (!src) return null; const i = new Image(); i.src = src; return i; }, fundo = imagem(c.fundo), mov = imagem(c.mov), frente = imagem(c.frente);
+  const atores = c.atores.map((a) => [a, J.SP[a.quem] ? pinta(document.createElement('canvas'), J.SP[a.quem]) : copiaDe(16, J.heroSprite({ classId: a.quem, eq: {} }))]);
+  const cv = el('canvas', { class: 'px grande', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome }), mini = el('canvas', { class: 'px celular', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome + ', no tamanho do celular' });
+  const casas = el('button', { class: 'bt', type: 'button', text: 'Mostrar por onde anda', 'aria-pressed': 'false' });
+  casas.addEventListener('click', () => { casas.setAttribute('aria-pressed', String(casas.getAttribute('aria-pressed') !== 'true')); desenha(); });
+  const legenda = el('ul', { class: 'legenda' }, ...Object.entries(c.legenda).map(([k, t]) => el('li', { text: `${k}: ${t}` })));
+  let f = 0;
+  function desenha() {
+    if (!fundo.complete || !mov.complete || (frente && !frente.complete)) return;
+    const cx = cv.getContext('2d'); cx.setTransform(3, 0, 0, 3, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(fundo, 0, 0);
+    if (f) cx.drawImage(mov, ((f - 1) % c.colunas) * LARG, Math.floor((f - 1) / c.colunas) * ALT, LARG, ALT, 0, 0, LARG, ALT);
+    for (const [a, img] of atores) { if (a.quem !== 'mercador') { cx.fillStyle = 'rgba(18,12,34,.5)'; cx.beginPath(); cx.ellipse(a.x + 8, a.y + 15, 7, 2.6, 0, 0, 7); cx.fill(); } cx.drawImage(img, a.x, a.y, 16, 16); }
+    if (frente) cx.drawImage(frente, 0, 0);
+    mini.getContext('2d').drawImage(cv, 0, 0);
+    if (casas.getAttribute('aria-pressed') === 'true') c.mapa.forEach((linha, y) => [...linha].forEach((ch, x) => { if (ch === '#') return; const letra = ch !== '.';
+      cx.fillStyle = letra ? 'rgba(242,210,48,.4)' : 'rgba(90,240,180,.22)'; cx.fillRect(x * 16 + 1, y * 16 + 1, 14, 14); if (letra) { cx.fillStyle = '#0b0b0f'; cx.font = 'bold 10px monospace'; cx.textAlign = 'center'; cx.fillText(ch, x * 16 + 8, y * 16 + 12); } }));
+  }
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const i of [fundo, mov, frente]) if (i) i.addEventListener('load', desenha);
+  if (!parado) setInterval(() => { f = (f + 1) % c.quadros; desenha(); }, c.ms);
+  desenha();
+  return el('article', { class: 'cenario' }, el('h3', { text: c.nome }), el('p', { text: c.nota }), cv, el('div', { class: 'linha' }, casas), legenda, el('small', { text: 'No tamanho de um celular:' }), mini);
+}
 function montaValidacao() {
+  $('#validacaoCenarios').replaceChildren(...(V.cenarios || []).map(cartaoCenario));
+  const desenhos = V.desenhos.filter((d) => !d.projetil); // projétil em validação aparece na seção Projéteis
   // Sem desenho à espera de aprovação, a seção fica só com o aviso.
-  if (!V.desenhos.length) {
-    $('#validacaoTitulo').textContent = 'Em validação';
-    $('#validacaoLista').replaceChildren(el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
+  if (!desenhos.length) {
+    $('#validacaoTitulo').textContent = 'Em validação' + ((V.cenarios || []).length ? ': ' + V.titulo : '');
+    $('#validacaoLista').replaceChildren((V.cenarios || []).length ? '' : el('p', { class: 'mu', text: 'Nada aguardando aprovação. Desenhos novos entram em tools/atelie/validacao.js.' }));
     $('#validacaoPalco').hidden = true;
     return;
   }
   $('#validacaoTitulo').textContent = 'Em validação: ' + V.titulo;
   const claroes = (linhas) => [tela(48, linhas, PAL, '#ffffff'), tela(48, linhas, PAL, '#ff4a3a')];
-  $('#validacaoLista').replaceChildren(...V.desenhos.map((d) => el('article', { class: 'ficha' },
+  $('#validacaoLista').replaceChildren(...desenhos.map((d) => el('article', { class: 'ficha' },
     el('div', {}, el('div', { class: 'nome', text: d.nome }), el('small', { class: 'mono', text: d.id })),
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
   // Palco: o Guerreiro, um Marujo e os desenhos em validação, sobre o piso, em fileiras de 7.
   const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = J.SANE.floor;
-  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...V.desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
+  const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
   const fileiras = Math.ceil(fila.length / POR_FILEIRA);
   cv.width = (POR_FILEIRA + 1) * C; cv.height = fileiras * 2 * C;
   cx.imageSmoothingEnabled = false;
@@ -223,6 +328,62 @@ function montaValidacao() {
   }
   fila.forEach((img, i) => { const x = (i % POR_FILEIRA) * C + C / 2, y = Math.floor(i / POR_FILEIRA) * 2 * C + 24; const s = 48 * img.width / 16; // desenho maior que 16×16 (a Fênix de 32×32) ocupa mais de uma casa
     cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 10, y + 41, s - 20, 5); cx.drawImage(img, x, s > 48 ? y - 24 : y, s, s); });
+}
+
+// ---------- Projéteis: cada ficha mostra o desenho e o voo dele, do atirador ao alvo, com as funções de desenho do jogo ----------
+const CASA = 40, TOQUE_MS = 280, CICLO_MS = 1000; // casa e choque no tamanho e no tempo do jogo
+const PISOS = { navio: J.SANE.floor, ilha: ['#4f7a3a', '#456c33'] };
+// Quem usa além das cartas, que dizem o projétil delas no campo `shot`: [grupo, quem atira, texto].
+const BASICO = {
+  flecha: ['Arqueiro', 'archer', 'ataque básico'], arpao: ['Guerreiro', 'warrior', 'ataque básico a distância com o Arpão de Baleeiro'], corte: ['Guerreiro', 'warrior', 'ataque básico a distância com outro item ou carta que dê alcance'],
+  arcano: ['Mago', 'mage', 'ataque básico'], brasa: ['Mago de Fogo', 'mage', 'ataque básico'], cristal: ['Mago de Gelo', 'mage', 'ataque básico'], balaCanhao: ['Inimigos', 'canh', 'Canhoneiro'], bolaFogo: ['Inimigos', 'salamandra', 'Salamandra'],
+};
+function projeteis() {
+  for (const d of V.desenhos) if (d.projetil) J.SHOTS[d.id] = { n: d.nome, ...d.projetil };
+  return Object.entries(J.SHOTS).map(([id, s]) => {
+    const novo = V.desenhos.find((d) => d.id === id && d.projetil), cartas = Object.values(J.CARDS).filter((c) => (c.shot || (c.cls && J.CLASSES[c.cls].shot)) === id), c = cartas[0], cls = c && (c.cls || c.of || J.SUBS[c.sub].cls);
+    const [grupo, quem] = novo ? ['Em validação', novo.quem || 'archer'] : BASICO[id] || [cls === 'mage' && c.sub ? J.SUBS[c.sub].n : J.CLASSES[cls].n, cls];
+    return { id, s, grupo, quem, usa: novo ? novo.nota : [BASICO[id] && BASICO[id][2], ...cartas.map((o) => o.n)].filter(Boolean).join(', ') };
+  }).sort((a, b) => ORDEM_TIRO.indexOf(a.grupo) - ORDEM_TIRO.indexOf(b.grupo));
+}
+const ORDEM_TIRO = ['Arqueiro', 'Guerreiro', 'Mago', 'Mago de Fogo', 'Mago de Gelo', 'Inimigos', 'Em validação'];
+function piso(cx, cores) {
+  const { width: w, height: h } = cx.canvas, [m1, m2] = cores;
+  for (let y = -1; y < h / CASA; y++) for (let x = 0; x < w / CASA; x++) for (let r = 0; r < 2; r++) {
+    const Y = h - (y + 1) * CASA + r * 20; cx.fillStyle = (x * 7 + y * 3 + r) % 2 ? m1 : m2; cx.fillRect(x * CASA, Y, CASA, 20); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * CASA, Y + 18, CASA, 2);
+  }
+}
+function montaProjeteis() {
+  const imagem = (linhas) => pinta(document.createElement('canvas'), linhas), corpo = (quem) => (J.CLASSES[quem] ? copiaDe(40, J.heroSprite({ classId: quem, eq: {} })) : imagem(J.SP[quem]));
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches, vivos = [], marujo = corpo('marujo'), guerreiro = corpo('warrior'), visto = new Set(), olho = new IntersectionObserver((l) => l.forEach((e) => (e.isIntersecting ? visto.add(e.target) : visto.delete(e.target))));
+  // Um disparo de `a` a `b`, `ms` depois do começo: o alvo treme quando o projétil chega.
+  function cena(cx, d, a, b, ms, alvos) {
+    const dur = J.flightMs(Math.hypot(b[0] - a[0], b[1] - a[1]) / CASA, d.s.fall), t = ms - dur;
+    piso(cx, PISOS[$('#vooPiso').value]); cx.drawImage(d.atirador, a[0] - 20, a[1] - 20, 40, 40);
+    for (const o of alvos) cx.drawImage(d.alvo, o[0] - 20 + (o === b && t > 0 && t < 220 ? Math.sin(t / 12) * 3 * (1 - t / 220) : 0), o[1] - 20, 40, 40);
+    J.drawShot(cx, d.id, a, b, ms / dur, ms); J.drawHit(cx, d.id, b, t / TOQUE_MS);
+  }
+  const lista = projeteis(), fichas = []; let grupo = '';
+  for (const d of lista) {
+    d.imgs = d.s.frames.map(imagem); d.atirador = corpo(d.quem); d.alvo = J.CLASSES[d.quem] ? marujo : guerreiro;
+    if (d.grupo !== grupo) { grupo = d.grupo; fichas.push(el('h3', { text: grupo })); }
+    const voo = el('canvas', { class: 'px cena-voo', width: 240, height: 100 }), lado = d.s.frames[0].length, grande = el('canvas', { class: 'px', width: lado, height: lado }); grande.style.width = grande.style.height = '128px';
+    const ver = el('button', { class: 'bt', text: 'Ver no tabuleiro' }); ver.addEventListener('click', () => { $('#vooQual').value = d.id; $('#projeteis').scrollIntoView({ behavior: parado ? 'auto' : 'smooth' }); });
+    fichas.push(el('article', { class: 'ficha' }, el('div', {}, el('div', { class: 'nome', text: d.s.n }), el('small', { class: 'mono', text: `${d.id} · ${lado}×${lado}${d.imgs.length > 1 ? ` · ${d.imgs.length} quadros` : ''}` })),
+      palco(grande, tela(CASA * lado / 16 * (d.s.size || 1), d.s.frames[0])), palco(voo), el('p', { text: d.usa }), ver));
+    olho.observe(voo);
+    vivos.push([voo, (cx, ms) => { const a = [CASA / 2 + 5, 78], b = [CASA * 5 + 15, 78]; cena(cx, d, a, b, ms, [b]); const g = grande.getContext('2d'); g.clearRect(0, 0, lado, lado); g.drawImage(d.imgs[Math.floor(relogio / 110) % d.imgs.length], 0, 0); }]);
+  }
+  $('#projeteisLista').replaceChildren(...fichas);
+  // Palco grande: o atirador no meio e um alvo de cada lado; atira nos quatro, um por vez.
+  $('#vooQual').replaceChildren(...lista.map((d) => el('option', { value: d.id, text: `${d.grupo}: ${d.s.n}` })));
+  const alvos = [[260, 140], [140, 260], [20, 140], [140, 20]]; olho.observe($('#vooCena'));
+  vivos.push([$('#vooCena'), (cx, ms, volta) => cena(cx, lista.find((d) => d.id === $('#vooQual').value), [140, 140], alvos[volta % 4], ms, alvos)]);
+  let relogio = 0, antes = 0;
+  const passo = (n) => { relogio += Math.min(60, n - antes) * Number($('#vooRitmo').value); antes = n;
+    for (const [c, f] of vivos) if (visto.has(c) || parado) { const cx = c.getContext('2d'); cx.imageSmoothingEnabled = false; f(cx, parado ? 190 : (relogio % CICLO_MS) - 100, Math.floor(relogio / CICLO_MS)); }
+    if (!parado) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
 }
 
 // ---------- Maldição do navio (Fase 4) e queimada da ilha (Fase 5A): a mesma sala em cinco pontos do arco, e uma prévia ao vivo ----------
@@ -289,13 +450,34 @@ async function montaCenas() {
 // ---------- Telas e menus: o jogo de verdade numa moldura, colocado na tela escolhida por tools/atelie/cena.js ----------
 const TELAS = [
   ['Abertura', 'nick', 'Nick', 'screens/nick.js', 'showNickPrompt'],
-  ['Abertura', 'titulo-arcade', 'Inicial · Arcade', 'screens/title.js', 'showTitle e renderModeBlock'],
-  ['Abertura', 'titulo-arcade-viagem', 'Inicial · Arcade com viagem', 'screens/title.js', 'renderModeBlock'],
-  ['Abertura', 'titulo-historia', 'Inicial · História', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-andamento', 'Inicial · História em andamento', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-caiu', 'Inicial · depois de cair', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'titulo-historia-concluido', 'Inicial · arco concluído', 'screens/title.js', 'renderStoryBlock'],
-  ['Abertura', 'ranking', 'Ranking', 'screens/ranking.js', 'openRanking'],
+  ['Abertura', 'titulo', 'Tela inicial', 'screens/title.js', 'showTitle'],
+  ['Abertura', 'titulo-viagem', 'Tela inicial · com viagem', 'screens/title.js', 'showTitle'],
+  ['A vila', 'vila-casa', 'Casa do herói', 'vila.js', 'paint'],
+  ['A vila', 'vila-praca', 'Praça', 'vila.js', 'paint e actors'],
+  ['A vila', 'vila-praca-primeira', 'Praça · primeira visita', 'vila.js', 'goal'],
+  ['A vila', 'vila-maga', 'Casa da maga', 'vila.js', 'paint'],
+  ['A vila', 'vila-floresta', 'Floresta de Xarompson', 'vila.js', 'escort'],
+  ['A vila', 'vila-porto', 'Porto', 'vila.js', 'paint'],
+  ['A vila', 'vila-porto-barquinho', 'Porto · depois do Arco 1', 'vila.js', 'mapId'],
+  ['A vila', 'vila-praca-1', 'Praça · depois do navio', 'vila.js', 'curse'],
+  ['A vila', 'vila-praca-2', 'Praça · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-casa-2', 'Casa do herói · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-maga-2', 'Casa da maga · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-porto-2', 'Porto · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-fala', 'Conversa', 'vila.js', 'talk'],
+  ['A vila', 'vila-licao', 'Mercador · primeira compra', 'screens/vila.js', 'lesson'],
+  ['A vila', 'vila-provisoes', 'Mercador · provisões', 'screens/vila.js', 'provisions'],
+  ['A vila', 'vila-caldeirao', 'Caldeirão da maga', 'screens/vila.js', 'cauldron'],
+  ['A vila', 'vila-cama', 'Cama · dormir', 'screens/vila.js', 'bed'],
+  ['A vila', 'vila-cama-viagem', 'Cama · pesadelo em andamento', 'screens/vila.js', 'bed'],
+  ['A vila', 'vila-navio', 'Navio', 'screens/vila.js', 'ship'],
+  ['A vila', 'vila-barquinho', 'Barquinho', 'screens/vila.js', 'ship'],
+  ['A vila', 'vila-troca', 'Trocar de personagem', 'screens/vila.js', 'heroWindow'],
+  ['A vila', 'vila-bau', 'Baú do personagem', 'screens/vila.js', 'chest'],
+  ['A vila', 'vila-menu', 'Menu da vila', 'screens/vila.js', 'vilaMenu'],
+  ['A vila', 'som', 'Som e volume', 'screens/sound.js', 'openSound'],
+  ['A vila', 'ranking', 'Mural do ranking', 'screens/ranking.js', 'openRanking'],
+  ['A vila', 'treino', 'Treino', 'training.js', 'coach'],
   ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
   ['Em jogo', 'miniboss', 'Sala de miniboss', 'map.js e render.js', 'mk e draw'],
   ['Em jogo', 'miniboss-arcade', 'Arcade · chefe do andar (miniboss)', 'arcade-floors.js e map.js', 'floorBoss e genMap'],
@@ -308,8 +490,8 @@ const TELAS = [
   ['Arcade · a ilha', 'chefe-andar-28', 'Andar 28 · a Fênix + 1', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'chefe-andar-40', 'Andar 40 · as quatro', 'arcade-floors.js e map.js', 'floorBoss e floorPlan'],
   ['Arcade · a ilha', 'ciclo-fenix', 'Andar concluído · a Fênix', 'combat.js e loot.js', 'cycleDone e grantBossReward'],
-  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'renderClassCarousel e classInfo'],
-  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'renderClassCarousel e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel', 'Carrossel · classe aberta', 'screens/title.js', 'chooseHero e classInfo'],
+  ['Subclasses (Fase 6.5)', 'carrossel-bloqueada', 'Carrossel · classe bloqueada', 'screens/title.js', 'chooseHero e classInfo'],
   ['Subclasses (Fase 6.5)', 'mao-sub', 'Mão · quarto espaço com cadeado', 'screens/deck.js', 'renderDeck'],
   ['Subclasses (Fase 6.5)', 'subclasse', 'Escolha da subclasse', 'screens/subclass.js', 'openSubChoice'],
   ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
@@ -324,7 +506,7 @@ const TELAS = [
   ['Subclasses (Fase 6.5)', 'previa-area-mago', 'Luta · prévia de carta em área (Mago)', 'cards/mage.js e skills.js', 'AREA e previewCells'],
   ['Subclasses (Fase 6.5)', 'baralho-epico', 'Baralho · equipamentos épico e forte', 'screens/deck.js e cards.js', 'renderDeck e equipCard'],
   ['Subclasses (Fase 6.5)', 'menu-status-sub', 'Menu · status com a subclasse', 'screens/menu.js', 'menu'],
-  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'moved e draw'],
+  ['Em jogo', 'porta-trancada', 'Porta trancada', 'map.js e render.js', 'useDoor e draw'],
   ['Em jogo', 'midna-jato', 'Midna · aviso do jato', 'ai.js e render.js', 'setWarn e draw'],
   ['Em jogo', 'luna-terra', 'Luna · debaixo da terra', 'ai.js e render.js', 'burrow e drawBurrow'],
   ['Em jogo', 'bloqueado', 'Herói bloqueado', 'combat.js e screens/hud.js', 'dodgeOut e R'],
@@ -338,8 +520,12 @@ const TELAS = [
   ['Em jogo', 'loja', 'Loja', 'screens/shop.js', 'shop'],
   ['Em jogo', 'loja-venda', 'Loja · vender itens', 'screens/shop.js', 'sellList e sell'],
   ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
-  ['Em jogo', 'sair', 'Sair da viagem', 'screens/menu.js', 'exitToTitle'],
-  ['Cenas', 'cena-abertura', 'Abertura do História', 'screens/cutscene.js e data/cutscenes.js', 'playCutscene'],
+  ['Em jogo', 'sair', 'Voltar à vila no meio da luta', 'screens/menu.js', 'exitRun'],
+  ['Cenas', 'cena-abertura', 'Abertura · os sonhos', 'screens/vila.js e data/cutscenes.js', 'enterVila'],
+  ['Cenas', 'cena-maga', 'A maga conta do navio', 'screens/vila.js e data/cutscenes.js', 'meetMage'],
+  ['Cenas', 'cena-porto', 'Chegada ao porto', 'screens/vila.js e data/cutscenes.js', 'firstPort'],
+  ['Cenas', 'cena-amuleto', 'O amuleto traz o herói', 'screens/vila.js e data/cutscenes.js', 'amuletHome'],
+  ['Cenas', 'cena-barquinho', 'A ida à ilha no barquinho', 'screens/vila.js e data/cutscenes.js', 'startArc'],
   ['Cenas', 'cena-midna', 'Entrada da Midna', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-nayru', 'Entrada da Nayru', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna', 'Entrada da Luna', 'screens/cutscene.js', 'playCutscene'],
@@ -355,7 +541,6 @@ const TELAS = [
   ['Cenas', 'cena-midna-xablau', 'Entrada da Midna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-nayru-xablau', 'Entrada da Nayru XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
   ['Cenas', 'cena-luna-xablau', 'Entrada da Luna XABLAU!!', 'screens/cutscene.js', 'playCutscene'],
-  ['Arco 2 · a ilha', 'ilha-titulo', 'Inicial · seguir para a ilha', 'screens/title.js e story/run.js', 'renderStoryBlock e needsArrival'],
   ['Arco 2 · a ilha', 'ilha-combate', 'Sala de combate', 'map.js e story/difficulty.js', 'mk e arcConf'],
   ['Arco 2 · a ilha', 'xablau-mare', 'Midna XABLAU!! · Maré', 'ai.js e areas.js', 'setArea e tideCells'],
   ['Arco 2 · a ilha', 'xablau-rajada', 'Nayru XABLAU!! · Rajada', 'ai.js e areas.js', 'setArea e gustCells'],
@@ -377,7 +562,7 @@ const TELAS = [
   ['Fim de sala e de viagem', 'caiu', 'Você caiu', 'story/run.js', 'storyLose'],
   ['Fim de sala e de viagem', 'arco', 'Arco concluído', 'story/run.js', 'storyArcDone'],
 ].map(([grupo, id, nome, arquivo, funcao]) => ({ grupo, id, nome, arquivo, funcao }));
-let telaAtual = 'titulo-arcade';
+let telaAtual = 'titulo';
 function abreTela(id) {
   telaAtual = id;
   const t = TELAS.find((x) => x.id === id), largura = Number($('#telaLargura').value);
@@ -564,7 +749,7 @@ function montaBancadaSprite() {
   $('#spTamanho').addEventListener('change', (e) => { const n = Number(e.target.value); if (n !== lado()) { guardaHistorico(); estado.sprite = VAZIO(n); estado.idSprite = null; atualizaSprite(); $('#spEstado').textContent = `Grade de ${n}×${n} em branco. "Desfazer" traz o desenho anterior de volta.`; } });
   const bases = { '': null };
   for (const [k, v] of Object.entries(J.SP)) bases['sprite: ' + k] = v;
-  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas;
+  for (const d of V.desenhos) bases['em validação: ' + d.id] = d.linhas || d.projetil.frames[0];
   bases['peça: bota'] = J.HERO_BOOTS; bases['peça: armadura'] = J.HERO_ARMOR; bases['peça: escudo'] = J.HERO_SHIELD; bases['peça: capacete'] = J.HERO_HELMET; bases['peça: amuleto'] = J.HERO_AMULET;
   for (const [k, v] of Object.entries(J.HERO_WEAPONS)) bases['arma: ' + k] = v;
   $('#spBase').replaceChildren(...Object.keys(bases).map((k) => el('option', { value: k, text: k || 'Escolha para copiar…' })));
@@ -760,7 +945,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaSons(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaProjeteis(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }
