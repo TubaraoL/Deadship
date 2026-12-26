@@ -1,31 +1,35 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 25/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a primeira rodada de ajustes do autor feita. A `main` tem tudo até a mana nova (PR #4 e PR #5); os projéteis, as portas fora do tabuleiro e a vila estão só na `feat/beta0.1`. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 25/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a primeira rodada de ajustes do autor feita, a versão de PC e os primeiros efeitos sonoros. A `main` tem tudo até a mana nova (PR #4 e PR #5); o que veio depois está só na `feat/beta0.1`. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 25/12/2026, depois da rodada de ajustes da vila.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 26/12/2026, com os lotes 1 a 7 dos sons no jogo.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**O autor jogar e dizer o que achou da rodada de ajustes.** Foram feitos de uma vez, a pedido dele: interação por botão, placa do ranking, gato com colisão, casa na escala do herói, missão das poções, recarga das cartas, mana sem itens e com curva mais lenta, Canhoneiro que cansa de fugir e a vila amaldiçoada em dois estágios. O que foi escolhido sem ele está em "Rodada de ajustes", no `docs/fase-8-vila.md`.
+**Efeitos sonoros, lote 8: a mistura final.** O autor joga com som e diz o que está alto, baixo, repetitivo ou fora de hora; aí se ajusta `vol` nas receitas. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
-1. **Ouvir o retorno.** Pontual se faz direto; regra nova entra numa única rodada de perguntas.
-2. **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
-3. **Efeitos sonoros, pedidos em 25/12/2026:** o levantamento e as opções estão em `docs/guias/6-efeitos-sonoros.md`. Falta o autor escolher a fonte dos sons e o estilo; o primeiro passo é a amostra de dez sons no ateliê.
-4. **O que ficou pausado da Fase 7:** conferência curta com lutas jogadas de verdade e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
+1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
+2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
+
+### Também em aberto
+- **Ele jogar com som** e com os ajustes da vila, da recarga e da mana, e dizer o que achou.
+- **Ouvir num celular de verdade,** principalmente num iPhone com a chave no silencioso (deve ficar mudo).
+- **Pausado da Fase 7:** conferência curta com lutas jogadas e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
+- **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
 
 O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi escolhido sem o autor, como foi construído e o que falta. O que ficou para depois está em `docs/feats-pendentes.md`.
 
 **Tela baixa (375×553, iPhone SE com as barras do Safari):** na vila cabe tudo. Nas lutas, não: a gaveta CARTAS (a partir de 507 px) cobre parte do A, do B e do ▼. Caminhos a perguntar: recolher a gaveta nessas telas (recomendado) ou encurtar o tabuleiro.
 
 ### O que está sem commit
-Confira o `git status` ao retomar.
+Em 25/12/2026 faltava o commit dos sons (motor, dez sons, janela de volume, ateliê e documentos); os comandos foram entregues ao autor. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a Fase 7 até o balanceamento, a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) e a vila (`a65d593`). Tudo commitado e enviado.
+- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão) e o guia de sons (`6b9887d`). Tudo isso commitado e enviado.
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.

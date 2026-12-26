@@ -27,6 +27,8 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 
 **Em validação:** desenhos novos que ainda não estão no jogo, com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados. Aprovado, o desenho vai para `public/js/art/sprites.js` e sai de `validacao.js`; foi o caminho dos minibosses Midna, Nayru e Luna, que hoje estão em "Inimigos". Sem nada à espera, a seção mostra só um aviso.
 
+**Sons:** os que esperam aprovação, com botão de tocar, uma luta de exemplo e as escolhas do autor (guardadas só no navegador), e os que já estão no jogo. Quem toca é o sintetizador do jogo (`public/js/synth.js`); os candidatos ficam em `sons.js` até serem aprovados e irem para `public/js/data/sounds.js`. `node tools/atelie/mede-sons.mjs` mede duração, volume e equilíbrio de cada um. Guia: `docs/guias/6-efeitos-sonoros.md`.
+
 **Cenas:** as cenas de introdução e de transição, tocadas a partir das mesmas folhas de quadros que o jogo usa (`public/cenas`), sem os atores. A lista fica em `tools/cenas/cenas.json` e é gerada, junto com as folhas, por `npm run cenas:jogo` (roteiro em `tools/cenas/cenas.mjs`, que usa a skill codixel). Para ver a cena completa, com o herói e o texto, use "Telas e menus", grupo "Cenas".
 
 **Telas e menus:** o jogo de verdade, numa moldura de celular, já colocado na tela escolhida (Nick, tela inicial, menu, equipamentos, loja, fim de viagem e as demais). Ao lado, onde a tela fica no código e os dados de exemplo usados para montá-la. Dá para trocar a classe e a largura da tela. O ranking é uma lista fictícia e nada é gravado no jogo publicado.
@@ -45,6 +47,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | `servidor.mjs` | Servidor local: serve a página, grava `rascunhos.json` e entrega o jogo (`public/`, com as cenas e a vila) e um ranking de exemplo para o preview das telas |
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
 | `validacao.js` | Desenhos em validação, ainda fora do jogo |
+| `sons.js`, `mede-sons.mjs` | Sons em validação, a lista dos aprovados e a medição de todos |
 | `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida |
 | `exporta-itens.mjs` | Gera a lista de itens do jogo a partir de `rascunhos.json` (`npm run atelie:itens`) |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |

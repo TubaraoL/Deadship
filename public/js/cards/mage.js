@@ -6,6 +6,7 @@ import { addZone, inflict } from '../effects.js';
 import { hazardHit, H, W, spikeAt } from '../map.js';
 import { fl, fx } from '../render.js';
 import { hitAt } from '../shots.js';
+import { snd } from '../sound.js';
 import { G, L, attacksPerTurn, free } from '../state.js';
 import { covers, man } from '../util.js';
 import { away, beside, body, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
@@ -73,7 +74,7 @@ export const FX = {
     const e = shot(c); if (!e) return false;
     pay(c); const near = beside(e), cells = meteorCells(e);
     fx({ k: 'screen', d: 320 }); for (const o of near) hitAt('fogoBola', o);
-    strike(e, 2.5, c.n, true); sweep(near, 1.5, c.n); ignite(cells, 2); return true;
+    strike(e, 2.5, c.n, true); sweep(near, 1.5, c.n); ignite(cells, 2); snd('chao-fogo', { delay: 0.6 }); return true;
   },
   // ---- Gelo ----
   lanca_gelo(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, M.iceMult, c.n, true); inflict(e, 'slow', { pct: M.slowPct, turns: M.slowTurns }); return true; },

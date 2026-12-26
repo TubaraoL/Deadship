@@ -12,6 +12,7 @@ import { fl, fx, setFX } from './render.js';
 import { saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
+import { snd } from './sound.js';
 import { R } from './screens/hud.js';
 import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal, objAt, placeOf, placeText, secOf, turnMana } from './state.js';
 import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
@@ -93,7 +94,7 @@ G.obs=new Set(r.obs);G.spk=new Set(r.spikes||[]);G.drops=r.drops||(r.drops=[]);c
 // A porta fica uma casa para fora do tabuleiro, na moldura: aberta, fechada ou trancada, nunca ocupa uma casa de jogo.
 for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push({x:d[0]<0?-1:d[0]>0?W:midX,y:d[1]<0?-1:d[1]>0?H:midY,dx:d[0],dy:d[1],g:d[4],to})}
 const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
-if(!r.cleared)spawn(r,a);
+if(!r.cleared)spawn(r,a);if(G.es.length)snd('porta-tranca',{delay:.4});
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 turnMana(); // sala nova: mana cheia e nenhuma carta recarregando
 petEnter(); // o lobo do Caçador entra junto
@@ -104,11 +105,11 @@ if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mi
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 // O que o chão faz a quem acabou de pisar: armadilha e chão em chamas (só inimigos) e espinhos. Devolve true se algo aconteceu.
 export function hazardHit(u){if(u===G.pet)return false; // o lobo não dispara armadilhas nem pisa em espinhos
- const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
+ const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;snd('espinhos');const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
  if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
  else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}
 // Porta: leva à sala vizinha. A porta trancada do História só abre com todos os minibosses derrotados;
 // nesse caso devolve 'locked' e o herói fica onde está.
 export function useDoor(d){
- if(doorLocked(d.to)){const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
- enter(d.to,SIDE[d.dx+','+d.dy])}
+ if(doorLocked(d.to)){snd('porta-trancada');const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
+ snd(placeOf()==2?'porta-ilha':'porta-navio');enter(d.to,SIDE[d.dx+','+d.dy])}

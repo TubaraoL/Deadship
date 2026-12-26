@@ -194,6 +194,85 @@ function montaCartas() {
   $('#cartasClasse').replaceChildren(...todas.filter(([, c]) => c.cls).map(ficha));
 }
 
+// ---------- Sons: os que esperam aprovação (sons.js) e os que já estão no jogo, tocados pelo sintetizador do jogo ----------
+async function montaSons() {
+  if (location.protocol === 'file:') { $('#sonsLista').replaceChildren(el('p', { class: 'mu', text: 'Para ouvir os sons, abra o ateliê pelo servidor: npm run atelie.' })); return; }
+  const [{ SR, render, soundOf }, { SOUNDS }] = await Promise.all([import('/js/synth.js'), import('/js/data/sounds.js')]), { CANDIDATOS, APROVADOS, LUTA } = window.SONS, GUARDA = 'atelie.sons2';
+  let ctx = null, saida = null, celular = false, varia = true, tocando = []; const prontos = {}, onda = {}, achado = (id) => CANDIDATOS.find((s) => s.id === id);
+  let escolhas = {}; try { escolhas = JSON.parse(localStorage.getItem(GUARDA) || '{}') || {}; } catch {}
+  const junta = (partes) => { const x = new Float32Array(Math.max(...partes.map(([t, b]) => Math.round(t * SR) + b.length))); for (const [t, b, v] of partes) { const D = Math.round(t * SR); for (let i = 0; i < b.length; i++) x[D + i] += b[i] * v; } return x; };
+  // Laço sem estalo: o fim passa por cima do começo.
+  const emenda = (x, seg) => { const D = Math.round(seg * SR), F = x.length - D, y = x.slice(0, D); for (let i = 0; i < F; i++) { const k = i / F; y[i] = x[i] * Math.sqrt(k) + x[D + i] * Math.sqrt(1 - k); } return y; };
+  // Um candidato em partes (disparo e choque, quatro passos) ou um trecho de luta vira um som só.
+  const amostras = (id, e = '') => onda[id + e] ||= (() => {
+    const s = e && achado(id); if (s && s.trecho) return junta(s.trecho[e].map(([t, som, v = 1]) => [t, amostras(som), v]));
+    const r = s ? s.r[e] : SOUNDS[id]; const x = Array.isArray(r) ? junta(r.map((o, i) => [i * (s.passo || 0.26), render(o), 1])) : s ? render(r) : soundOf(r); return s && s.laco ? emenda(x, s.laco) : x;
+  })();
+  function liga() {
+    if (!ctx) {
+      ctx = new AudioContext(); saida = ctx.createGain();
+      const corta = ctx.createBiquadFilter(), tampa = ctx.createBiquadFilter(); corta.type = 'highpass'; tampa.type = 'lowpass';
+      const limite = ctx.createDynamicsCompressor(); limite.threshold.value = -4; limite.knee.value = 4; limite.ratio.value = 12; limite.attack.value = 0.002; limite.release.value = 0.12; // o mesmo limitador do jogo (sound.js): um som alto abaixa os outros
+      saida.connect(limite).connect(corta).connect(tampa).connect(ctx.destination);
+      saida.filtros = [corta, tampa];
+    }
+    if (ctx.state !== 'running') ctx.resume();
+    saida.gain.value = ($('#sonsVolume').value / 100) ** 2 * 1.6; saida.filtros[0].frequency.value = celular ? 420 : 10; saida.filtros[1].frequency.value = celular ? 9000 : 20000; // o alto-falante do celular quase não tem grave
+  }
+  function toca(id, e = '', quando = 0, laco = e ? !!achado(id)?.laco : !!SOUNDS[id]?.loop) {
+    liga(); const x = amostras(id, e), b = prontos[id + e] ||= (() => { const n = ctx.createBuffer(1, x.length, SR); n.copyToChannel(x, 0); return n; })();
+    const f = ctx.createBufferSource(); f.buffer = b; if (varia) f.playbackRate.value = 1 + (Math.random() - 0.5) * 0.12; if (laco) { f.loop = true; f.playbackRate.value = 1; } f.connect(saida); f.start(ctx.currentTime + 0.02 + quando); tocando.push(f); $('#sonsPara').hidden = false; f.onended = () => { tocando = tocando.filter((o) => o !== f); if (!tocando.length) $('#sonsPara').hidden = true; };
+  }
+  let vez = 0; // muda a cada parada: a sequência do grupo desiste
+  const para = () => { vez++; for (const f of tocando) try { f.stop(); } catch {} tocando = []; $('#sonsPara').hidden = true; document.querySelectorAll('#sonsLista article.toca').forEach((a) => a.classList.remove('toca')); };
+  function desenha(cv, id, e = '') {
+    const x = amostras(id, e), L = cv.width = 240, A = cv.height = 34, cx = cv.getContext('2d'), seg = Math.max(1.8, x.length / SR), passo = SR * seg / L; cx.fillStyle = e && escolhas[id] === e ? '#f2d230' : '#5ae6dc';
+    for (let i = 0; i < L; i += 2) { let p = 0; for (let k = Math.floor(i * passo); k < (i + 2) * passo && k < x.length; k += 4) p = Math.max(p, Math.abs(x[k])); const h = Math.round(p * A); if (h) cx.fillRect(i, (A - h) >> 1, 1, h); } // até 1,8 s, todos na mesma escala de tempo; os mais longos ocupam a largura toda
+  }
+  const botao = (texto, faz, props = {}) => { const b = el('button', { class: 'bt', type: 'button', text: texto, ...props }); b.addEventListener('click', faz); return b; };
+  const luta = () => { para(); for (const [t, id] of LUTA) { const e = escolhas[id] || 'A'; if (SOUNDS[id]) toca(id, '', t); else if (achado(id) && e !== 'x') toca(id, e, t); } };
+  const GRUPOS = [...new Set(CANDIDATOS.map((s) => s.grupo))], doGrupo = (g) => CANDIDATOS.filter((s) => s.grupo === g), falta = (l) => l.filter((s) => !escolhas[s.id]).length;
+  const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(escolhas)); } catch {} };
+  const resumo = () => {
+    const n = falta(CANDIDATOS); $('#sonsFalta').textContent = n ? `Faltam ${n} de ${CANDIDATOS.length}.` : 'Tudo marcado.';
+    $('#sonsResumo').textContent = CANDIDATOS.map((s) => `${s.id}: ${escolhas[s.id] === 'x' ? 'nenhum, refazer' + (escolhas['nota:' + s.id] ? ` (${escolhas['nota:' + s.id]})` : '') : escolhas[s.id] || '—'}`).join('\n'); $('#sonsCopiar').disabled = n === CANDIDATOS.length;
+    document.querySelectorAll('[data-falta]').forEach((b) => { const l = doGrupo(b.dataset.falta), k = falta(l); b.textContent = `${b.dataset.nome || ''}${k ? `faltam ${k} de ${l.length}` : 'pronto'}`; });
+  };
+  // Passa pelas fichas do grupo, uma depois da outra: o que foi marcado ou, sem marca, o A. Dos laços, seis segundos de cada.
+  async function tocaGrupo(g) {
+    para(); const minha = vez;
+    for (const s of doGrupo(g)) {
+      const e = escolhas[s.id] || 'A'; if (e === 'x') continue; const cartao = document.getElementById('som-' + s.id); cartao.classList.add('toca'); cartao.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await new Promise((ok) => setTimeout(ok, 30)); if (minha !== vez) return;
+      toca(s.id, e); await new Promise((ok) => setTimeout(ok, s.laco ? 6000 : (amostras(s.id, e).length / SR) * 1000 + 450)); if (minha !== vez) return;
+      if (s.laco) { for (const f of tocando) try { f.stop(); } catch {} } cartao.classList.remove('toca');
+    }
+  }
+  $('#sonsLuta').replaceChildren(botao('▶ Ouvir uma luta', luta, { class: 'bt pri' }), botao('■ Parar', para));
+  $('#sons').append(botao('■ Parar', para, { id: 'sonsPara', hidden: true }));
+  $('#sonsGrupos').replaceChildren(...GRUPOS.filter(Boolean).map((g) => botao('', () => document.getElementById('grupo-' + GRUPOS.indexOf(g)).scrollIntoView({ behavior: 'smooth' }), { 'data-falta': g, 'data-nome': g.replace(/ \(.*/, '') + ': ' })));
+  // As ondas são calculadas só quando a ficha chega perto da tela, uma por vez: são centenas de sons.
+  const fila = []; let desenhando = false; const proxima = () => { const t = fila.shift(); if (!t) { desenhando = false; return; } desenha(...t); setTimeout(proxima, 8); };
+  const vigia = new IntersectionObserver((l) => { for (const { isIntersecting, target } of l) if (isIntersecting) { vigia.unobserve(target); fila.push(target.som); if (!desenhando) { desenhando = true; setTimeout(proxima, 8); } } }, { rootMargin: '300px' });
+  $('#sonsLista').replaceChildren(...CANDIDATOS.flatMap((s, i) => {
+    const telas = {}, marca = (v) => { escolhas[s.id] = v; guarda(); for (const e in telas) if (onda[s.id + e]) desenha(telas[e], s.id, e); nota.hidden = v !== 'x'; resumo(); };
+    const nota = el('input', { type: 'text', placeholder: 'O que incomodou? (opcional)', 'aria-label': 'O que incomodou em ' + s.nome }); nota.value = escolhas['nota:' + s.id] || ''; nota.hidden = escolhas[s.id] !== 'x'; nota.addEventListener('change', () => { escolhas['nota:' + s.id] = nota.value.trim(); guarda(); resumo(); });
+    const opcao = (v, texto) => { const i = el('input', { type: 'radio', name: 'som-' + s.id, value: v }); i.checked = escolhas[s.id] === v; i.addEventListener('change', () => marca(v)); return el('label', {}, i, texto); };
+    const linha = (e) => { telas[e] = el('canvas', { 'aria-hidden': 'true' }); if (!s.laco) { telas[e].som = [telas[e], s.id, e]; vigia.observe(telas[e]); } return el('div', {}, el('small', { text: s.ideias[e] }), el('div', { class: 'somLinha' }, botao('▶ ' + e, () => { para(); toca(s.id, e); }, { 'aria-label': `Tocar ${s.nome}, ${e}` }), telas[e], opcao(e, 'gostei'))); };
+    const novo = s.grupo && s.grupo !== CANDIDATOS[i - 1]?.grupo ? [el('div', { class: 'sonsGrupo', id: 'grupo-' + GRUPOS.indexOf(s.grupo) }, el('h4', { text: s.grupo }), el('small', { 'data-falta': s.grupo }), botao('▶ Tocar o grupo', () => tocaGrupo(s.grupo)), botao('Ficar com o A no que falta', () => { for (const o of doGrupo(s.grupo)) if (!escolhas[o.id]) { const i = document.querySelector(`input[name="som-${o.id}"][value=A]`); i.checked = true; i.dispatchEvent(new Event('change')); } }))] : [];
+    return [...novo, el('article', { class: 'ficha', id: 'som-' + s.id }, el('div', {}, el('div', { class: 'nome', text: s.nome }), el('small', { class: 'mono', text: (s.ids || [s.id]).join(' · ') })), el('p', { text: s.quando }), ...Object.keys(s.ideias).map(linha), el('div', { class: 'somLinha' }, el('span'), el('span'), opcao('x', 'nenhum')), nota)];
+  }));
+  $('#sonsAprovados').replaceChildren(...APROVADOS.filter(([id]) => SOUNDS[id]).map(([id, nome, onde]) => {
+    const cv = el('canvas', { 'aria-hidden': 'true' }); if (!SOUNDS[id].loop) { cv.som = [cv, id]; vigia.observe(cv); }
+    return el('article', { class: 'ficha' }, el('div', {}, el('div', { class: 'nome', text: nome }), el('small', { text: onde || '' }), el('small', { class: 'mono', text: id })), el('div', { class: 'somLinha' }, botao('▶', () => { para(); toca(id); }, { 'aria-label': `Tocar ${nome} (${id})` }), cv, el('span')));
+  }));
+  const alterna = (q, faz) => $(q).addEventListener('click', (ev) => { const on = ev.currentTarget.getAttribute('aria-pressed') !== 'true'; ev.currentTarget.setAttribute('aria-pressed', String(on)); faz(on); if (ctx) liga(); });
+  alterna('#sonsCelular', (on) => { celular = on; }); alterna('#sonsVaria', (on) => { varia = on; });
+  $('#sonsVolume').addEventListener('input', () => { if (ctx) liga(); });
+  $('#sonsCopiar').addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText('Sons\n' + $('#sonsResumo').textContent); } catch { ok = false; } $('#sonsCopiado').textContent = ok ? 'Copiado.' : 'Não deu para copiar: selecione o texto acima.'; });
+  resumo(); $('#sonsEscolha').hidden = !CANDIDATOS.length; $('#sonsDica').hidden = !CANDIDATOS.length; if (!CANDIDATOS.length) $('#sonsLista').replaceChildren(el('p', { class: 'mu', text: 'Nenhum som à espera agora.' }));
+}
+
 // ---------- Em validação: desenhos novos, ainda fora do jogo ----------
 const V = window.VALIDACAO;
 // Cenário em validação (16×12 casas): animado, com os personagens nos lugares, em tamanho grande e no do celular.
@@ -396,6 +475,7 @@ const TELAS = [
   ['A vila', 'vila-troca', 'Trocar de personagem', 'screens/vila.js', 'heroWindow'],
   ['A vila', 'vila-bau', 'Baú do personagem', 'screens/vila.js', 'chest'],
   ['A vila', 'vila-menu', 'Menu da vila', 'screens/vila.js', 'vilaMenu'],
+  ['A vila', 'som', 'Som e volume', 'screens/sound.js', 'openSound'],
   ['A vila', 'ranking', 'Mural do ranking', 'screens/ranking.js', 'openRanking'],
   ['A vila', 'treino', 'Treino', 'training.js', 'coach'],
   ['Em jogo', 'tabuleiro', 'Painel e tabuleiro', 'screens/hud.js e render.js', 'R e draw'],
@@ -865,7 +945,7 @@ function inicia() {
     if (!(estado.cor in PAL) && estado.cor !== '.') estado.cor = 'k';
     if (!['lapis', 'balde', 'pega'].includes(estado.ferr)) estado.ferr = 'lapis';
   }
-  montaResumo(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaProjeteis(); montaItens(); montaCartas(); montaMapas();
+  montaResumo(); montaSons(); montaPaleta(); montaValidacao(); montaTemas(); montaCenas(); montaTelas(); montaClasses(); montaInimigos(); montaCenario(); montaProjeteis(); montaItens(); montaCartas(); montaMapas();
   montaBancadaSprite(); montaBancadaItem(); preencheSprite(); preencheItem();
   ligaRascunhos();
 }

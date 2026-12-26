@@ -150,6 +150,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - Botão que não pode ser usado fica cinza, com aviso na legenda (ATACOU, USADA). O fantasminha do console reage ao jogo: pisca, se assusta ao levar dano, treme com menos de 35% da vida, dorme na vez dos inimigos e comemora a sala limpa. Com "reduzir movimento", as animações param.
 - O console tem 180×96 pixels de arte, cada um com 2 pixels na tela; abaixo de 360 px de largura ele usa um desenho de 160. Em telas com até 600 px de altura, o topo e a barra encolhem para o console caber inteiro. Os avisos aparecem sobre o tabuleiro, para não cobrir os botões.
 - As poções têm ícone próprio em pixel art, no painel e na loja: frasco vermelho para a vida e azul para a mana.
+- **Som:** efeitos sonoros feitos por código, ligados de fábrica. Volume de Efeitos, volume de Ambiente e mudo na janela "Som", no menu da viagem, no da vila e na tela inicial; a escolha fica guardada no aparelho. No iPhone, o jogo respeita a chave do silencioso e não interrompe a música do jogador. Tudo que o som avisa também aparece na tela.
 - Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
 - A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
 

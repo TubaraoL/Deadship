@@ -9,6 +9,8 @@ const classe = params.get('classe') || 'warrior';
 for (const chave of ['shipdeadSave', 'shipdeadPendingRuns', 'cp5']) localStorage.removeItem(chave);
 if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.setItem('shipdeadNick', 'Vesbend');
 
+// Dentro do ateliê a prévia é muda: sem Web Audio, o jogo não toca nada, e o ambiente não fica soando sem botão de parar. Aberta sozinha, tem som.
+if (window !== window.parent) { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
 await import('/js/main.js');
 const [Vl, Vs, Sv, Ti, Tr] = await Promise.all(['vila', 'screens/vila', 'save', 'screens/title', 'training'].map((f) => import(`/js/${f}.js`)));
 const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.all([
@@ -121,6 +123,7 @@ const CENAS = {
   'vila-caldeirao': () => { naVila('maga', 'porta'); usa('maga:C'); },
   'vila-troca': () => { naVila('praca', 'casa'); usa(classe === 'archer' ? 'warrior' : 'archer'); for (let i = 0; i < 6; i++) Vl.vilaPress('A'); },
   'vila-bau': () => { naVila('casa', 'cama'); usa('casa:D'); },
+  'som': async () => { naVila('praca', 'casa'); (await import('/js/screens/sound.js')).openSound(); },
   'vila-menu': () => { naVila('praca', 'casa'); Vs.vilaMenu(); },
   'treino': () => { naVila('praca', 'casa'); Vl.closeVila(); Tr.startTraining(classe); },
   'tabuleiro': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },

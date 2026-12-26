@@ -25,6 +25,7 @@ import { endTraining } from './training.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
 import { fly, hitAt, shotOf } from './shots.js';
+import { foeSnd, footstep, snd } from './sound.js';
 import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
 import { covers, man, mid, now, rnd, sizeOf, sleep, toward } from './util.js';
 
@@ -44,8 +45,9 @@ export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;if(G.tb&&G.tb.frenzy&&G.
 G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
 awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=Math.min(G.h.max-G.h.hp,hk);if(hl>0){G.h.hp+=hl;fl(G.h,'+'+hl,'#5aff7a')}}
 const portal=e.mini||(e.boss&&G.mode=='historia'),at={s:e.s,z:sizeOf(e),x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy};
-if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450})}
+if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450});foeSnd(e,'morte',{delay:.12})}
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
+const cry=e=>{if(e.hp>0)foeSnd(e,'ferido',{delay:.2})}; // quem continua de pé reclama do golpe
 // Dano num inimigo. No História a Fênix não cai: fica com 1 de vida e o final da história assume (ver fenix.js).
 function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);return v} // vulnerável (Cristalizar) leva mais dano de tudo
 // ---- Dados (Fase 3C). As contas são funções puras, em dice.js; aqui elas encontram o estado e a tela. ----
@@ -61,7 +63,7 @@ function showDefense(u,d){fd(u,[{v:d.v,on:true,bad:d.none,def:true}])}
 function hurtHero(v,hit=true){const h=G.h;if(hit){v+=pb('takeMore')+cmv('takeMore');if(pb('thick'))v=Math.max(0,v-missingSteps())}
  const absorbed=Math.min(G.shield||0,v);G.shield=Math.max(0,(G.shield||0)-absorbed);v-=absorbed;if(G.def&&v>0)v=Math.max(1,Math.ceil(v/2));
  h.hp-=v;G.roomDmg=(G.roomDmg||0)+v;fl(h,absorbed?(v?'-'+v:'ESCUDO -'+absorbed):(v?'-'+v:'0'),absorbed?'#5ad2ea':v?'#ff6a5a':'#c8d0d8');
- if(v>0){fx({k:'flash',u:h,c:'r',d:240});fx({k:'shake',u:h,d:280});fx({k:'screen',d:260})}return{v,absorbed}}
+ if(v>0){fx({k:'flash',u:h,c:'r',d:240});fx({k:'shake',u:h,d:280});fx({k:'screen',d:260});snd(hit?'heroi-ferido':'queima-heroi',{delay:.09});if(h.hp>0&&h.hp/h.max<.35&&(h.hp+v)/h.max>=.35)snd('vida-baixa',{delay:.45})}else if(absorbed)snd('escudo-segura',{delay:.09});return{v,absorbed}}
 // Um ataque básico: o duelo. O atacante rola com vantagem (dois dados, vale o maior; 1 no dado principal é erro) e o defensor rola a defesa.
 // Variações: provocado pelo Guerreiro, o inimigo rola com desvantagem; contra-ataque usa um dado só e causa metade do dano;
 // quem luta à distância e ataca um alvo encostado rola um dado só, com −1. `o.bonus` soma ao ATQ.
@@ -74,18 +76,18 @@ function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=isRanged(a)
  const base=(hero?atkNow()+bonusVs(d,false):a.atk-(a.slow&&a.frost?1:0))+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=rollAttack(dieOf(a),mode,rnd,mod),def=pierce?{die:dieOf(d),v:0,none:false}:rollDefense(dieOf(d),rnd);
  let v=basicDamage(base,atk,def,armor,C,d);const full=hero&&o.counter&&fullCounter();if(o.counter&&!full)v=counterDamage(v,C); // Guerreiro cercado ou Represália: contra-ataque com dano inteiro
  showRoll(a,atk);showDefense(d,def);
- const far=isRanged(a)&&!close;if(!far)lunge(a,d);else if(!atk.miss)hitAt(shotOf(a),d); // de longe, o projétil já voou (fly): aqui é a chegada
+ const far=isRanged(a)&&!close;if(!hero&&!far)foeSnd(a,'ataque');if(!far)lunge(a,d);else if(!atk.miss)hitAt(shotOf(a),d); // de longe, o projétil já voou (fly): aqui é a chegada
  const who=`${a.n} → ${d.n}${o.counter?' (contra-ataque)':''}`,dice=`dado${atk.rolls.length>1?'s':''} ${atk.rolls.join(' e ')}${mode=='dis'?' (desvantagem)':''}${atk.mod?` (${atk.mod>0?'+':''}${atk.mod})`:''}`;
- if(atk.miss){fl(a,'ERROU','#c8d0d8',260);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);return 0}
- if(!hero&&v>0&&rnd(100)<parryChance()){fl(h,'APAROU','#ffe9a0',260);fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);return 0} // passiva do Templário
+ if(atk.miss){snd('golpe-erra',{delay:.03});fl(a,'ERROU','#c8d0d8',260);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);return 0}
+ if(!hero&&v>0&&rnd(100)<parryChance()){snd('aparou',{delay:.09});fl(h,'APAROU','#ffe9a0',260);fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);return 0} // passiva do Templário
  const sum=`${base}+${atk.used}${def.none?`+${C.noDefBonus}`:`−${def.v}`}${armor?`−${armor}`:''}`,extra=`${atk.crit?' · CRÍTICO, dano em dobro':''}${o.counter?full?' · dano inteiro no contra-ataque':' · metade no contra-ataque':''}`;
  let absorbed=0;
- if(hero){v=hurtFoe(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){if(!far)fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260});fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}}
- else{const r=hurtHero(v);v=r.v;absorbed=r.absorbed}
- if(atk.crit)fl(d,'CRÍTICO','#f2d230',260);if(def.none)fl(d,'SEM DEFESA','#ff9a4a',260);
+ if(hero){v=hurtFoe(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){if(!far)fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260,crit:!!atk.crit});if(atk.crit)snd('golpe-critico',{delay:.06});cry(d);fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}else snd('golpe-zero',{delay:.09})}
+ else{const r=hurtHero(v);if(!r.v&&!r.absorbed)snd('golpe-zero',{delay:.09});v=r.v;absorbed=r.absorbed}
+ if(atk.crit)fl(d,'CRÍTICO','#f2d230',260);if(def.none){fl(d,'SEM DEFESA','#ff9a4a',260);snd('sem-defesa',{delay:.28,vol:.8})}
  L(`${who}: ${dice} · defesa ${def.v}${def.none?' (sem defesa)':''} · ${sum}${extra} = ${v} de dano${absorbed?` (${absorbed} absorvido pelo escudo)`:''}.`);
  if(first){const t=G.tb; // efeitos do "próximo ataque básico": Sede de Sangue, Toque Gélido e Rompante valem para um golpe só
-  if(t.leech&&v>0&&h.hp<h.max){const heal=Math.min(h.max-h.hp,Math.ceil(v*t.leech));h.hp+=heal;fl(h,'+'+heal,'#5aff7a');L(`Sede de Sangue: +${heal} de vida.`)}
+  if(t.leech&&v>0&&h.hp<h.max){const heal=Math.min(h.max-h.hp,Math.ceil(v*t.leech));h.hp+=heal;fl(h,'+'+heal,'#5aff7a');snd('cura',{delay:.2});L(`Sede de Sangue: +${heal} de vida.`)}
   if(t.chillHit&&d.hp>0)inflict(d,'slow',{turns:t.chillHit});
   delete t.leech;delete t.chillHit;delete t.pierce}
  if(hero){if(d.hp<=0)die(d)}else stealthCheck();
@@ -96,8 +98,8 @@ const heroCanCounter=e=>G.h.hp>0&&G.es.includes(e)&&rangedTargets(heroRange()).s
 // Ataque básico do herói e o contra-ataque do alvo. Gasta um ataque do turno; não gasta movimento nem a carta de ação.
 async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;breakStealth();G.hit=1;G.attacksLeft--;G.face=toward(h,e);
  const quiet=!!G.tb.pierce;if(!await strikeFrom(h,e))return;duel(h,e);
- if(cmv('selfDmg')&&h.hp>1){const d=Math.min(h.hp-1,cmv('selfDmg'));h.hp-=d;fl(h,'-'+d,'#ff9a4a');L(`O coice da pólvora custa ${d} de vida.`)}
- if(!quiet&&foeCanCounter(e)){R();await sleep(COUNTER_MS);if(G!==g||G.over||!await strikeFrom(e,h))return;duel(e,h,{counter:true});
+ if(cmv('selfDmg')&&h.hp>1){const d=Math.min(h.hp-1,cmv('selfDmg'));h.hp-=d;fl(h,'-'+d,'#ff9a4a');snd('polvora-coice');L(`O coice da pólvora custa ${d} de vida.`)}
+ if(!quiet&&foeCanCounter(e)){R();snd('contra-ataque',{delay:.2});await sleep(COUNTER_MS);if(G!==g||G.over||!await strikeFrom(e,h))return;duel(e,h,{counter:true});
   if(h.hp<=0){R();await sleep(300);if(G===g&&!G.over)lose();return}}
  if(!G.es.length)return win();
  R();await sleep(RESOLVE_MS);if(G!==g||G.over||G.turn!='r')return;if(fenixGate())return;G.turn='p';R()}
@@ -105,7 +107,7 @@ async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;brea
 export async function enemyBasic(e,o={}){const g=G;duel(e,G.h,o);
  if(G.es.includes(e)&&man(e,G.h)==1){if(pb('thorn')){foeLoses(e,2,'Manto de Chamas');inflict(e,'burn',{turns:2})}if(pb('chill'))inflict(e,'slow',{turns:2})}
  R();if(G.h.hp<=0||!G.es.includes(e))return;
- if(heroCanCounter(e)){await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e)||!await strikeFrom(G.h,e))return;duel(G.h,e,{counter:true});R()}}
+ if(heroCanCounter(e)){snd('contra-ataque',{delay:.2});await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e)||!await strikeFrom(G.h,e))return;duel(G.h,e,{counter:true});R()}}
 // Skill de inimigo com dano (o jato da Midna e os ataques em área): acerta sempre; o herói rola o dado para reduzir. Não provoca contra-ataque.
 export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),armor=heroArmor(),v0=skillDamage(base,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(G.h,def);const r=hurtHero(v0);
@@ -115,14 +117,14 @@ export function burnTick(){const r=hurtHero(CONFIG_FENIX.burn,false);G.burn--;
  L(`Queimadura: −${r.v} de vida${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}${G.burn>0?` · ainda ${G.burn} rodada${G.burn>1?'s':''}`:' · o fogo apagou'}.`);stealthCheck()}
 // Pena da Fênix: equipada e carregada, faz o herói renascer uma vez em vez de cair. O turno volta para ele na hora.
 function revive(){const h=G.h;if(G.over)return false;const pena=h.revive>0&&!G.penaSpent;if(!pena&&!(G.breath>0))return false;
- h.hp=Math.max(1,Math.ceil(h.max*(pena?h.revive:G.breath)/100));G.burn=0;fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');
+ h.hp=Math.max(1,Math.ceil(h.max*(pena?h.revive:G.breath)/100));G.burn=0;fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');snd('renasceu',{delay:.2});
  if(pena){G.penaSpent=true;toast('🪶 Pena da Fênix',`Você renasce com ${h.hp} de vida. A pena só volta a arder depois de um descanso ou de um andar novo.`);L(`A Pena da Fênix arde: você renasce com ${h.hp} de vida.`)}
  else{G.breath=0;toast('☠ Último Fôlego',`Você se levanta com ${h.hp} de vida. Não haverá outra vez neste pesadelo.`);L(`Último Fôlego: você se levanta com ${h.hp} de vida.`)} // melhoria da vila
 
  G.turn='p';G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();R();return true}
 // Trava curta de comandos enquanto uma skill se resolve na tela.
 function settle(ms){const g=G;G.turn='r';R();setTimeout(()=>{if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}},ms)}
-async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)return win();const g=G;G.tb={};
+async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)return win();snd('turno-inimigo');const g=G;G.tb={};
  if(petUp()){G.turn='r';await petTurn();if(G!==g||G.over)return;if(!G.es.length)return win();if(fenixFinale())return}
  enemyTurn()}
 export function afterAction(){if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
@@ -131,12 +133,12 @@ const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou ESP
 export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
  {const o=objAt(G.h.x+G.face[0],G.h.y+G.face[1]);if(o&&o.k=='retrato'&&!tgt())return interact(o)} // atacar o retrato do Capitão
  if(!G.es.length)return;
- if(G.attacksLeft<=0){note(NO_ATTACK);return R()}
- const t=tgt();if(!t){L('Nada ao alcance.');return R()}heroBasic(t)}
+ if(G.attacksLeft<=0){snd('ui-negado');note(NO_ATTACK);return R()}
+ const t=tgt();if(!t){snd('ui-negado');L('Nada ao alcance.');return R()}heroBasic(t)}
 // Skill do herói com dano: acerta sempre; o alvo rola o dado e reduz metade do que tirar. Não provoca contra-ataque.
-function skillDmg(e,v,label,color){const def=rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=skillDamage(v,def,armor,CONFIG_COMBAT);
+function skillDmg(e,v,label,color,card=G.byCard){const def=rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=skillDamage(v,def,armor,CONFIG_COMBAT);
  fx({k:'dice',d:520});showDefense(e,def);
- dmg=hurtFoe(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(dmg>0){if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
+ dmg=hurtFoe(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(!dmg)snd('golpe-zero',{delay:.09});if(dmg>0){cry(e);if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260,card});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
  L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v}${armor?` − ${armor}`:''} = ${dmg} de dano.`);if(e.hp<=0)die(e);return dmg}
 export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;
  if(!ranged)lunge(G.h,e); // de longe, o projétil da carta já chegou (useCard, em skills.js)
@@ -144,18 +146,18 @@ export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;
 // Carta que acerta vários de uma vez: o mesmo dano de skill, sem o herói investir em cada alvo.
 export function areaHit(e,v,label){breakStealth();G.hit=1;return skillDmg(e,v+bonusVs(e,true),label,'#d897ff')}
 // Armadilha que dispara: dano com a regra das skills (o alvo reduz metade do dado), sem o herói se mexer nem se revelar.
-export function trapHit(e,v,label){return skillDmg(e,v,label,'#ffd36b')}
+export function trapHit(e,v,label){return skillDmg(e,v,label,'#ffd36b','armadilha')}
 // Dano já calculado num inimigo, com o número na tela e o abate, sem registro: quem chama escreve a conta (a mordida do lobo).
-export function dealFoe(e,v,color='#ffe45a'){v=hurtFoe(e,v);fl(e,v?'-'+v:'0',v?color:'#c8d0d8');if(v>0){fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}if(e.hp<=0)die(e);return v}
+export function dealFoe(e,v,color='#ffe45a'){v=hurtFoe(e,v);if(v>0)cry(e);else snd('golpe-zero',{delay:.09});fl(e,v?'-'+v:'0',v?color:'#c8d0d8');if(v>0){fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}if(e.hp<=0)die(e);return v}
 // Dano direto num inimigo, sem dado nem armadura: queimadura, sangramento e chão consagrado.
-export function foeLoses(e,v,label,color='#ff9a4a'){v=hurtFoe(e,v);fl(e,'-'+v,color);fx({k:'flash',u:e,c:'r',d:200});L(`${label}: ${e.n} perde ${v} de vida.`);if(e.hp<=0)die(e)}
+export function foeLoses(e,v,label,color='#ff9a4a'){v=hurtFoe(e,v);fl(e,'-'+v,color);fx({k:'flash',u:e,c:'r',d:200});if(!G.byCard)snd('est-dano');L(`${label}: ${e.n} perde ${v} de vida.`);if(e.hp<=0)die(e)}
 // Passiva do Assassino: invisível ao cruzar o limiar de vida (re-arma ao voltar acima dele). Atacar revela.
 function breakStealth(){if(G.stealth>0){G.stealth=0;L('Você reaparece ao atacar.');fl(G.h,'REVELADO','#d8b4ff')}}
 export function stealthCheck(){const h=G.h;if(h.classId!='assassin'||h.hp<=0)return;const cf=CONFIG_CLASSES.assassin,thr=h.max*cf.stealthHpPct/100;
  if(h.hp>thr){G.stealthArmed=true;return}
  if(G.stealthArmed&&!(G.stealth>0)){G.stealthArmed=false;G.stealth=cf.stealthTurns+1; // +1: o restante da fase inimiga atual não conta
   L('As sombras te envolvem: invisível!');fl(h,'INVISÍVEL','#d8b4ff')}}
-export function slideUnit(u,dx,dy,n){let m=0;for(let i=0;i<n;i++){const x=u.x+dx,y=u.y+dy;if(!free(x,y))break;u.x=x;u.y=y;m++;if(u!==G.h&&G.traps.some(t=>t.x==x&&t.y==y))break}return m} // o inimigo empurrado para em cima da primeira armadilha, que dispara no hazardHit de quem chamou; // portas sempre bloqueiam empurrão/recuo, mesmo com a sala já limpa // anda até onde for legal (parede/obstáculo/unidade/porta/limite)
+export function slideUnit(u,dx,dy,n){let m=0;for(let i=0;i<n;i++){const x=u.x+dx,y=u.y+dy;if(!free(x,y))break;u.x=x;u.y=y;m++;if(u!==G.h&&G.traps.some(t=>t.x==x&&t.y==y))break}if(m)snd('empurrao',{delay:.12});return m} // o inimigo empurrado para em cima da primeira armadilha, que dispara no hazardHit de quem chamou; // portas sempre bloqueiam empurrão/recuo, mesmo com a sala já limpa // anda até onde for legal (parede/obstáculo/unidade/porta/limite)
 export function wait(){if(!G||G.turn!='p'||G.modal||!G.es.length)return;G.skillPreview=false;L('Você encerra o turno.');endP()}
 // Bloqueio/Esquiva do herói: encostado num inimigo e indo para uma casa sem nenhum inimigo ao lado, ele testa a Esquiva
 // (uma vez por turno). Passou: segue livre até o fim do turno. Falhou: fica Bloqueado e perde o movimento que restava.
@@ -164,8 +166,8 @@ function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  const near=e=>!(e.stun>0),bl=G.es.filter(e=>near(e)&&man(e,h)==1);if(!bl.length||G.es.some(e=>near(e)&&man(e,{x,y})==1))return true;
  const mode=dodgeMode(isRanged(h),bl.map(isRanged)),r=rollDodge(dieOf(h),mode,rnd,CONFIG_COMBAT);G.dodged=true;showRoll(h,r);
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}${mode=='adv'?' (vantagem)':mode=='dis'?' (desvantagem)':''}`;
- if(r.ok){fl(h,'ESQUIVOU','#9fe8a0',200);L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
- G.blocked=true;G.mvLeft=0;fl(h,'BLOQUEADO','#ff9a4a',200);fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
+ if(r.ok){snd('esquivou');fl(h,'ESQUIVOU','#9fe8a0',200);L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
+ G.blocked=true;G.mvLeft=0;snd('bloqueado');fl(h,'BLOQUEADO','#ff9a4a',200);fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
 export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];const x=h.x+dx,y=h.y+dy,o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
 const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos
@@ -176,34 +178,37 @@ if(G.es.length){
  if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou ESPERAR.');return R()}
  if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou ESPERAR.');return R()}
  if(!dodgeOut(x,y))return settle(260)}
-const ox=h.x,oy=h.y;h.x=x;h.y=y;if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
-if(G.es.length&&G.tb.trail)addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
+const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
+if(G.es.length&&G.tb.trail)snd('carta-rastro-casa'),addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
-export function lose(){if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
+export function lose(){if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
 G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);
 G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
- const r=G.rooms[G.cur];r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ const r=G.rooms[G.cur],big=r.t=='boss';snd(big?G.mode=='historia'?'arco-concluido':'andar-concluido':'sala-limpa',{delay:.45}); // depois do último inimigo cair
+ r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
  if(G.mode=='treino')return endTraining(true);
+ if(G.pendingUps>0)snd('nivel',{delay:big?2.2:1.5}); // com a janela de nível, depois da frase de vitória
  const story=G.mode=='historia';
  if(!story)updateHeat();
  if(r.t=='boss'){if(!story){M.best=Math.max(M.best,G.cy+1);save()}
-  G.dieUp=0;if(hasVesbend(r)){const up=nextDie(dieOf(G.h));G.dieUp=up!=dieOf(G.h)?up:0;G.h.die=up} // cada vitória sobre o Vesbend sobe um degrau no dado do herói
+  G.dieUp=0;if(hasVesbend(r)){const up=nextDie(dieOf(G.h));G.dieUp=up!=dieOf(G.h)?up:0;G.h.die=up;if(G.dieUp)snd('dado-sobe',{delay:G.pendingUps>0?3.2:2.2})} // cada vitória sobre o Vesbend sobe um degrau no dado do herói
   G.bossLoot=grantBossReward(r.plan);G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=Math.round((CONFIG_LOOT.roomGold+(story?0:CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1))+(G.roomGold||0))*(1+cmv('goldPct')/100));G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);const wolf=petRoomHeal();L(`Sala livre! +${g} dobrões, +8 vida.${wolf?` O lobo recupera ${wolf} de vida.`:''}`);
  if(r.t=='mini'){const all=minisDown()>=minisTotal();
-  if(story){L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' '+placeText().gate:''}`);if(all)toast('🔓 Porta destrancada',`Os três guardiões caíram: ${placeText().goal}.`)}}
+  if(story){if(all)snd('porta-destranca',{delay:1.7});L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' '+placeText().gate:''}`);if(all)toast('🔓 Porta destrancada',`Os três guardiões caíram: ${placeText().goal}.`)}}
  spawnDrops(r);saveRun();R();levelThen(null)}
 // Fim de um andar do Arcade: o chefe do andar caiu (um miniboss, um grupo deles ou o Vesbend com ou sem guardiões).
 export function cycleDone(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;
  const who=plan.includes('fenix')?(group?'Minsay, a Fênix se desfaz em chamas e as guardiãs somem com ela.':'Minsay, a Fênix se desfaz em chamas.'):hasVesbend(r)?(group?'O CAPITÃO!! Vesbend se desfaz em névoa e os guardiões somem com ele.':'O CAPITÃO!! Vesbend se desfaz em névoa.'):group?'Os três guardiões são arrastados pelos portais.':`${FOES[plan[0]].n} é arrastada pelo portal.`;
  G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`;R()}
-export function loop(){const was=placeOf();G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
+export function loop(){snd('andar-sobe');const was=placeOf();G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
  if(arrived&&placeOf()==2)playCutscene('ilha')} // chegada à ilha: a mesma cena de transição do História
 // A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.
-export function gainMana(n,label){G.h.mp+=n;fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
-export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));h.hp+=heal;G.pots.hp--;L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(G.es.length)endP();else{saveRun();R()}}
+export function gainMana(n,label){G.h.mp+=n;if(G.byCard&&G.h.mp>G.h.maxMp)snd('mana-sobra',{delay:.4,vol:.8}); // a poção já tem o som dela
+ fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
+export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){snd('ui-negado');L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max){snd('ui-negado');L('Vida já está cheia; poção preservada.');return R()}const heal=Math.min(h.max-h.hp,Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));h.hp+=heal;G.pots.hp--;snd('pocao-vida');L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){snd('ui-negado');L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;snd('pocao-mana');gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(G.es.length)endP();else{saveRun();R()}}
 // Fim automático do turno: só quando não sobra nada utilizável. Movimento, um ataque com alvo ou uma carta de ação
 // que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o ESPERAR.
 function canMove(){return !G.blocked&&G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>free(G.h.x+d[0],G.h.y+d[1]))}

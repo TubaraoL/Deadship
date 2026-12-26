@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v28';
+const VERSION = 'v29';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -26,9 +26,11 @@ const GAME_FILES = [
   '/css/hud/teclaBaixa.png',
   '/css/hud/vaga.png',
   '/js/ai.js',
+  '/js/ambience.js',
   '/js/device.js',
   '/js/keys.js',
   '/js/screens/controls.js',
+  '/js/screens/sound.js',
   '/js/screens/pc.js',
   '/js/arcade-floors.js',
   '/js/arcade-map.js',
@@ -54,6 +56,8 @@ const GAME_FILES = [
   '/js/data/items.js',
   '/js/data/map.js',
   '/js/data/scene-list.js',
+  '/js/data/sound-bank.js',
+  '/js/data/sounds.js',
   '/js/data/subclasses.js',
   '/js/data/vila-places.js',
   '/js/data/vila.js',
@@ -86,6 +90,9 @@ const GAME_FILES = [
   '/js/screens/vila.js',
   '/js/seal.js',
   '/js/shots.js',
+  '/js/sound.js',
+  '/js/sound-worker.js',
+  '/js/synth.js',
   '/js/skills.js',
   '/js/state.js',
   '/js/status.js',

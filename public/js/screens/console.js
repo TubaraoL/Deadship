@@ -8,6 +8,7 @@ import { usePotion } from '../combat.js';
 import { CONFIG_MANA } from '../config.js';
 import { toast } from './deck.js';
 import { cardsLeft, tapCard } from '../skills.js';
+import { snd } from '../sound.js';
 import { G, attacksPerTurn, cardReady, heroMov, skillSlots } from '../state.js';
 import { $ } from '../util.js';
 import { V, target, verbOf } from '../vila.js';
@@ -81,17 +82,17 @@ function draw() {
 // X: passa para a próxima carta da mão que dá para usar neste turno (nem usada, nem recarregando), já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
 export function swapCard() {
   if (!G || G.modal || G.turn !== 'p') return;
-  if (pick) { const other = pick === 'hp' ? 'mp' : 'hp'; if (!G.pots[other]) return toast('Poções', other === 'hp' ? 'Você não tem poção de vida.' : 'Você não tem poção de mana.'); pick = other; return showPick(); }
-  if (!G.es.length) return toast('Cartas de ação', 'Só podem ser usadas em combate.');
+  if (pick) { const other = pick === 'hp' ? 'mp' : 'hp'; if (!G.pots[other]) { snd('ui-negado'); return toast('Poções', other === 'hp' ? 'Você não tem poção de vida.' : 'Você não tem poção de mana.'); } pick = other; return showPick(); }
+  if (!G.es.length) { snd('ui-negado'); return toast('Cartas de ação', 'Só podem ser usadas em combate.'); }
   const n = skillSlots(), from = G.skillPreview ? (G.cardSel == null ? 0 : G.cardSel) : -1;
   for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (cardReady(G.hand.skills[i])) { if (i === from) return; return tapCard(i); } }
 }
 const POTION = { hp: ['Poção de Vida', 'cura 40% da vida'], mp: ['Poção de Mana', `dá ${CONFIG_MANA.potion} de mana neste turno`] };
-function showPick() { const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length && pick === 'hp' ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }
+function showPick() { snd('pocao-escolhe'); const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length && pick === 'hp' ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }
 export function potion() {
   if (!G || G.modal || G.turn !== 'p') return;
   if (pick) { const k = pick; pick = null; usePotion(k); return sync(); }
-  if (!G.pots.hp && !G.pots.mp) return toast('Poções', 'Você não tem nenhuma poção.');
+  if (!G.pots.hp && !G.pots.mp) { snd('ui-negado'); return toast('Poções', 'Você não tem nenhuma poção.'); }
   if (G.skillPreview) { G.skillPreview = false; R(); }
   pick = G.pots.hp && (G.h.hp < G.h.max || !G.pots.mp) ? 'hp' : 'mp'; showPick();
 }

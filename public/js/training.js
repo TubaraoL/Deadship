@@ -10,6 +10,7 @@ import { setFL, setFX } from './render.js';
 import { R } from './screens/hud.js';
 import { trainingDone } from './screens/vila.js';
 import { G, freshState, setG } from './state.js';
+import { snd } from './sound.js';
 import { $ } from './util.js';
 
 const HP=40;
@@ -35,6 +36,6 @@ export function startTraining(classId){setFL([]);setFX([]);const g=freshState(cl
 export function coach(){const el=$('#coach');if(!el)return;if(!training()||G.over||!G.es.length){el.hidden=true;return}
  const e=G.es[0],last=step==STEPS.length-1;if(!last&&e.hp<25)e.hp=25;if(G.h.hp<6)G.h.hp=6;
  if(from){if(used()<from.cards)from.cards=0;if(used()>from.cards)from.hit=true} // as cartas usadas zeram a cada turno
- if(!from)from=snap();else if(G.turn=='p'&&STEPS[step].done(from)&&!last){step++;if(STEPS[step].prep)STEPS[step].prep();from=snap()}
+ if(!from)from=snap();else if(G.turn=='p'&&STEPS[step].done(from)&&!last){step++;snd('vila-treino',{delay:.3});if(STEPS[step].prep)STEPS[step].prep();from=snap()}
  const s=STEPS[step],html=`${step+1}/${STEPS.length} · ${s.t()}<small>${s.d()}</small>`;if(el.dataset.s!==html){el.innerHTML=html;el.dataset.s=html}el.hidden=false}
 export function endTraining(won){const el=$('#coach');if(el)el.hidden=true;setG(null);trainingDone(won)}

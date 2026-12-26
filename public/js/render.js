@@ -9,6 +9,7 @@ import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS } from './data/map.js';
 import { H, T, W, roomName } from './map.js';
 import { previewCells, previewTarget } from './skills.js';
+import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
@@ -20,7 +21,7 @@ let panState=null;
 let FL=[];
 let FX=[];
 let anim=0;
-export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
+export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);fxSound(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
 // Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
 // Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
 export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>!f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};

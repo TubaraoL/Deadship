@@ -10,6 +10,7 @@ import { change, readStore } from './save.js';
 import { cutActive } from './screens/cutscene.js';
 import { PLAYER_NICK } from './screens/nick.js';
 import { useThing } from './screens/vila.js';
+import { footstep, letter, snd } from './sound.js';
 import { setG } from './state.js';
 import { nextArc } from './story/run.js';
 import { $, now, rnd } from './util.js';
@@ -18,6 +19,7 @@ export let V=null; // { place, x, y, px, py, face, char, vila, trail, talk, fade
 const cv=$('#vl'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
 const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STEP_MS=130,FADE_MS=220,TYPE_MS=24;
+const GROUND={praca:'pedra',floresta:'mata'}; // o som do passo; as casas e o porto são de madeira
 
 // ---- imagens ----
 const IMG={};
@@ -58,9 +60,9 @@ export function openVila(place='praca',from='casa'){setG(null);stopHold();const 
 export function closeVila(){if(!V)return;V=null;clearInterval(timer);timer=null;document.body.classList.remove('vila');$('#vila').hidden=true;$('#vlBox').hidden=true;prompt(null)}
 function put(place,from){V.place=place;const[x,y]=SPAWN[place][from]||Object.values(SPAWN[place])[0];Object.assign(V,{x,y,px:x*T,py:y*T,trail:[],fade:{t:now(),out:false}});hud()}
 // Escurece, muda de lugar e clareia. `then` roda já no lugar novo.
-export function go(place,from,then){if(!V)return;stopHold();const v=V;V.fade={t:now(),out:true};setTimeout(()=>{if(V!==v)return;put(place,from);if(then)then()},calm()?0:FADE_MS)}
+export function go(place,from,then){if(!V)return;stopHold();const v=V,home=p=>p=='casa'||p=='maga';if(place!=V.place)snd(home(place)||home(V.place)?'vila-porta':'vila-arco');V.fade={t:now(),out:true};setTimeout(()=>{if(V!==v)return;put(place,from);if(then)then()},calm()?0:FADE_MS)}
 // Guarda um passo da vila (uma vez por jogador).
-export function mark(patch){change(s=>{s.vila={...s.vila,...patch}});V.vila={...V.vila,...patch};hud()}
+export function mark(patch){const was=goalKey();change(s=>{s.vila={...s.vila,...patch}});V.vila={...V.vila,...patch};if(goalKey()&&goalKey()!=was)snd('vila-objetivo',{delay:.3});hud()}
 export function hud(){const s=readStore();$('#vlPlace').textContent=PLACES[mapId()].nome;$('#vlChar').textContent=CLASSES[V.char]?`${CLASSES[V.char].n} · ${PLAYER_NICK}`:PLAYER_NICK;
  $('#vlPearls').innerHTML=s.vila.step=='livre'?`<i class="pearl" aria-hidden="true"></i><span aria-label="Pérolas negras">${s.me.pearls}</span>`:'';
  const g=goal();$('#vlGoal').hidden=!g;if(g)$('#vlGoal').textContent=g.text}
@@ -70,7 +72,7 @@ function goal(){const k=goalKey();if(!k||V.talk||V.place=='floresta'||V.place=='
 // ---- andar e usar ----
 export function vilaStep(dx,dy){if(vilaBusy()||V.px!=V.x*T||V.py!=V.y*T)return;V.face=[dx,dy];const x=V.x+dx,y=V.y+dy;
  if(!walkable(x,y))return;
- V.trail.unshift([V.x,V.y]);V.trail.length=Math.min(V.trail.length,3);V.x=x;V.y=y;V.moved=true}
+ V.trail.unshift([V.x,V.y]);V.trail.length=Math.min(V.trail.length,3);V.x=x;V.y=y;V.moved=true;footstep(GROUND[V.place]||'madeira')}
 function arrive(){V.moved=false;const ch=cellAt(V.x,V.y);if(isExit(ch)){stopHold();useThing(V.place+':'+ch)}else if(V.place=='floresta')useThing('floresta:passo')}
 // Botões do console na vila: o direcional anda; A usa ou passa a fala; os outros não fazem nada aqui.
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
@@ -87,9 +89,9 @@ export const say=(key,done,values)=>{const l=LINES[key];return talk(Array.isArra
 function nextLine(){const t=V.talk;t.i++;if(t.i>=t.lines.length){V.talk=null;$('#vlBox').hidden=true;hud();if(t.done)t.done();return}
  const[who,text]=t.lines[t.i];t.full=fill(text,t.values);t.n=calm()?t.full.length:0;$('#vlBox').hidden=false;$('#vlWho').hidden=!who;$('#vlWho').textContent=who;$('#vlNext').hidden=true;clearInterval(t.timer);
  const v=V,show=()=>{if(V!==v||V.talk!==t)return clearInterval(t.timer);$('#vlText').textContent=t.full.slice(0,t.n);if(t.n>=t.full.length){clearInterval(t.timer);t.timer=null;$('#vlNext').hidden=false}};
- if(t.n<t.full.length)t.timer=setInterval(()=>{t.n++;show()},TYPE_MS);show()}
+ if(t.n<t.full.length)t.timer=setInterval(()=>{if(t.full[t.n]!=' ')letter(who,t.n);t.n++;show()},TYPE_MS);show()}
 // Um toque completa a fala que está sendo escrita; o seguinte passa para a próxima.
-function advance(){const t=V&&V.talk;if(!t)return;if(t.timer){clearInterval(t.timer);t.timer=null;t.n=t.full.length;$('#vlText').textContent=t.full;$('#vlNext').hidden=false;return}nextLine()}
+function advance(){const t=V&&V.talk;if(!t)return;if(t.timer){clearInterval(t.timer);t.timer=null;t.n=t.full.length;$('#vlText').textContent=t.full;$('#vlNext').hidden=false;return}snd('fala-passa');nextLine()}
 $('#vila').addEventListener('pointerdown',e=>{if(V&&V.talk){e.preventDefault();advance()}});
 
 // ---- desenho ----
@@ -114,10 +116,10 @@ function paint(){if(!V)return;const n=now(),dt=Math.min(100,n-last);last=n;
 function arrow(X,Y){cx.fillStyle='#0b0b0f';cx.fillRect(X-5,Y-8,10,5);cx.fillRect(X-4,Y-3,8,2);cx.fillRect(X-3,Y-1,6,2);cx.fillRect(X-2,Y+1,4,2);cx.fillStyle='#f2d230';cx.fillRect(X-4,Y-7,8,3);cx.fillRect(X-3,Y-4,6,2);cx.fillRect(X-2,Y-2,4,2);cx.fillRect(X-1,Y,2,2)}
 // Botão da interação, sobre o alvo: diz o que o A faz ali e também aceita o toque.
 let promptKey='';
-function prompt(t,g){const el=$('#vlAct'),k=hint('use','A'),key=t?[k,t.t,t.x,t.y,g&&g.at[0]==t.x&&g.at[1]>=t.y-1].join():'';if(key==promptKey)return;promptKey=key;el.hidden=!t;if(!t)return;
+function prompt(t,g){const el=$('#vlAct'),k=hint('use','A'),key=t?[k,t.t,t.x,t.y,g&&g.at[0]==t.x&&g.at[1]>=t.y-1].join():'';if(key==promptKey)return;promptKey=key;el.hidden=!t;if(!t)return;snd('vila-aviso');
  const up=t.y*T-(key.endsWith('true')?14:3);el.innerHTML=`<i aria-hidden="true">${k}</i>${verbOf(t.t)}`;el.style.left=Math.max(13,Math.min(87,(t.x*T+8)/PLACE_W*100))+'%';el.style.top=up/PLACE_H*100+'%'}
 // Os amigos que acompanham o herói na mata e chegam com ele ao porto; no porto, a névoa os leva.
 function escort(n){if(!V.escort)return[];const at=i=>V.trail[i]||[0,7+i],k=V.fog?Math.max(0,1-(n-V.fog)/1800):1;
  V.shown||=[];return FRIENDS.filter(f=>f.id!=V.char).map((f,i)=>{const goalAt=V.place=='porto'?[[6,9],[9,9],[7,10]][i]:at(i),s=V.shown[i]||=[goalAt[0]*T,goalAt[1]*T];s[0]+=(goalAt[0]*T-s[0])*.22;s[1]+=(goalAt[1]*T-s[1])*.22;return{img:faceOf(f.id),x:s[0],y:s[1],alpha:k}}).filter(u=>u.alpha>0)}
 function fog(n){const p=(n-V.fog)/2600;if(p>=1){V.fog=0;V.escort=false;return}const a=Math.sin(Math.PI*p);for(let i=0;i<22;i++){const x=((i*47+n/(18+i%5*4))%350)-45,y=92+(i*29)%96;cx.fillStyle=`rgba(190,214,220,${(.2+.06*(i%3))*a})`;for(const[dx,dy,rx,ry]of[[0,0,34,9],[-16,4,22,7],[18,-4,20,8]]){cx.beginPath();cx.ellipse(Math.round(x+dx),y+dy,rx,ry,0,0,7);cx.fill()}}}
-export function startFog(done){const v=V;V.fog=now();setTimeout(()=>{if(V===v){V.fog=0;V.escort=false;if(done)done()}},calm()?200:2600)}
+export function startFog(done){const v=V;snd('vila-nevoa');V.fog=now();setTimeout(()=>{if(V===v){V.fog=0;V.escort=false;if(done)done()}},calm()?200:2600)}

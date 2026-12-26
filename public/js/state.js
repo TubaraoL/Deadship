@@ -14,6 +14,7 @@ import { setFL, setFX } from './render.js';
 import { SAVE_LOST, change, clearRun, readStore, savedRun, setSaveNotice, useChar } from './save.js';
 import { nickConfirmed, showNickPrompt } from './screens/nick.js';
 import { showTitle } from './screens/title.js';
+import { snd } from './sound.js';
 import { storyArcDone } from './story/run.js';
 import { applyUps } from './upgrades.js';
 import { covers, rnd } from './util.js';
@@ -55,7 +56,7 @@ export const attacksPerTurn=()=>Math.max(1,(G.h.attacks||1)+cmv('attacks'));
 // Mana (ver mana.js). `syncMana` refaz o máximo quando muda o nível; `turnMana` começa um turno do herói: mana cheia, as cartas em recarga
 // (G.cd) um turno mais perto e as outras liberadas (G.used = as que ele já usou neste turno).
 export function syncMana(){const h=G.h,was=h.maxMp;h.maxMp=maxMana(h);h.mp=G.es.length?h.mp+Math.max(0,h.maxMp-was):h.maxMp;return h.maxMp-was}
-export function turnMana(){syncMana();G.h.mp=G.h.maxMp;G.used={};G.cd=coolDown(G.cd)}
+export function turnMana(){if(Object.values(G.cd).includes(1)&&G.es.length)snd('carta-pronta',{delay:.35});syncMana();G.h.mp=G.h.maxMp;G.used={};G.cd=coolDown(G.cd)}
 export const cardReady=id=>!!id&&!G.used[id]&&!(G.cd[id]>0); // não foi usada neste turno nem está recarregando
 export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h.hp,h.max);h.hp=Math.max(1,Math.min(h.hp,h.max))}
 export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];

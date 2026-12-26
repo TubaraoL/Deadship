@@ -2,6 +2,7 @@
 import { ACTIONS, bindable, keyLabel, keyName, resetKeys, setKey } from '../keys.js';
 import { G } from '../state.js';
 import { $ } from '../util.js';
+import { snd } from '../sound.js';
 import { V } from '../vila.js';
 import { R } from './hud.js';
 import { menu } from './menu.js';
@@ -39,6 +40,6 @@ addEventListener('keydown', (e) => {
   if (key === 'escape') { picking = null; note = ''; return draw(id); }
   if (['shift', 'control', 'alt', 'meta'].includes(key)) return; // esperando a tecla de verdade
   if (!bindable(key)) { note = 'Essa tecla é fixa ou não serve. Tente outra.'; return draw(id); }
-  picking = null; const other = setKey(id, key);
+  picking = null; snd('tecla-trocada'); const other = setKey(id, key);
   note = other ? `«${nameOf(id)}» ficou com ${keyLabel(id)}, e «${nameOf(other)}» passou para ${keyLabel(other)}.` : `«${nameOf(id)}» agora é ${keyLabel(id)}.`; draw(id);
 }, true);

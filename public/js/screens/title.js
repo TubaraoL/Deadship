@@ -9,6 +9,7 @@ import { $ } from '../util.js';
 import { closeVila } from '../vila.js';
 import { openControls } from './controls.js';
 import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
+import { openSound } from './sound.js';
 import { enterVila } from './vila.js';
 
 let carouselIndex=0;
@@ -25,11 +26,11 @@ function renderClassCarousel(){const stage=$('#classStage');if(!stage)return;con
 // Tela inicial: o nome do jogo e "Jogar", que leva à viagem em andamento ou à vila. Na primeira vez, o jogador escolhe o herói antes.
 export function showTitle(){closeVila();setG(null);if(!nickConfirmed)return showNickPrompt();const s=readStore(),m=$('#m'),run=s.last!='vila'?savedRun(s.last):null,c=CLASSES[s.char];
  m.hidden=false;m.classList.add('titulo');
- m.innerHTML=`<div class="card"><h1 class="logo">O Navio Amaldiçoado do<b>CAPITÃO!! Vesbend</b></h1><small id="saveNotice" hidden></small><button type="button" id="playBtn">Jogar</button>${c?`<small class="runSummary">${c.n} · ${run?s.last=='historia'?`História, arco ${Number(run.arc)||1}`:`pesadelo, andar ${(Number(run.cy)||0)+1}`:'na vila'}</small>`:''}<small id="pendingRuns" hidden></small><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button> <button id="openKeys" type="button" class="mini soPC">⌨ Controles</button></p><div id="installArea" hidden></div></div>`;
- $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);$('#playBtn').addEventListener('click',play);$('#openKeys').addEventListener('click',openControls);
+ m.innerHTML=`<div class="card"><h1 class="logo">O Navio Amaldiçoado do<b>CAPITÃO!! Vesbend</b></h1><small id="saveNotice" hidden></small><button type="button" id="playBtn" data-sound="ui-confirma">Jogar</button>${c?`<small class="runSummary">${c.n} · ${run?s.last=='historia'?`História, arco ${Number(run.arc)||1}`:`pesadelo, andar ${(Number(run.cy)||0)+1}`:'na vila'}</small>`:''}<small id="pendingRuns" hidden></small><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button> <button id="openSnd" type="button" class="mini">🔊 Som</button> <button id="openKeys" type="button" class="mini soPC">⌨ Controles</button></p><div id="installArea" hidden></div></div>`;
+ $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);$('#playBtn').addEventListener('click',play);$('#openSnd').addEventListener('click',openSound);$('#openKeys').addEventListener('click',openControls);
  renderInstallArea();renderPendingStatus();flushPendingRuns();
  if(saveNotice){const n=$('#saveNotice');n.textContent=saveNotice;n.hidden=false;setSaveNotice('')}}
 export function play(){const s=readStore();$('#m').classList.remove('titulo');if(!s.char)return chooseHero();if(s.last!='vila'&&savedRun(s.last))return continueRun(s.last);enterVila()}
-function chooseHero(){$('#m').innerHTML=`<div class="card"><h2>Quem é você?</h2><p><small>Os outros heróis moram na vila: dá para trocar de personagem quando quiser.</small></p>${CAROUSEL_HTML}<button type="button" id="startRun">Começar</button></div>`;
+function chooseHero(){$('#m').innerHTML=`<div class="card"><h2>Quem é você?</h2><p><small>Os outros heróis moram na vila: dá para trocar de personagem quando quiser.</small></p>${CAROUSEL_HTML}<button type="button" id="startRun" data-sound="ui-confirma">Começar</button></div>`;
  renderClassCarousel();$('#startRun').addEventListener('click',()=>{const id=CAROUSEL[carouselIndex];if(!classOpen(id))return;useChar(id);enterVila()})}
-const CAROUSEL_HTML='<div id="classCarousel"><button class="carouselNav" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div>';
+const CAROUSEL_HTML='<div id="classCarousel"><button class="carouselNav" data-sound="ui-aba" type="button" aria-label="Personagem anterior" onclick="shiftClass(-1)">‹</button><div id="classStage"></div><button class="carouselNav" data-sound="ui-aba" type="button" aria-label="Próximo personagem" onclick="shiftClass(1)">›</button></div><div id="classInfo"></div>';

@@ -6,6 +6,7 @@ import { areaHit, foesAdj, rangedTarget, skillHit, slideUnit } from '../combat.j
 import { hazardHit, H, W } from '../map.js';
 import { fl } from '../render.js';
 import { faded } from '../mana.js';
+import { snd } from '../sound.js';
 import { G, L, atkNow, cardReady } from '../state.js';
 import { covers, man, sizeOf, toward } from '../util.js';
 
@@ -20,7 +21,7 @@ export function fade(id, value) { const n = G.uses[id] || 0; G.uses[id] = n + 1;
 // Há outra carta da mão por usar neste turno? É o que torna útil uma carta que só dá mana.
 export const moreCards = (id) => G.hand.skills.some((o) => o !== id && cardReady(o));
 // A carta não pôde ser usada: avisa no registro e não gasta nada.
-export const none = (c, why) => { L(`${c.n}: ${why}`); return false; };
+export const none = (c, why) => { snd('ui-negado'); L(`${c.n}: ${why}`); return false; };
 // Inimigos que podem ser atingidos (quem está debaixo da terra ou no ar fica fora).
 export const foes = () => G.es.filter((e) => !e.under);
 // Inimigo encostado: o que está na frente do herói, senão o de menos vida.
@@ -47,7 +48,7 @@ export const cells8 = (u) => cellsIf((c) => !covers(u, c.x, c.y) && cheb(u, c) <
 // Cura o herói, sem passar do máximo. Devolve o quanto curou.
 export function heal(v, label) {
   const h = G.h, got = Math.max(0, Math.min(h.max - h.hp, v));
-  if (got) { h.hp += got; fl(h, '+' + got, '#5aff7a'); L(`${label}: +${got} de vida.`); }
+  if (got) { h.hp += got; snd('cura', { delay: 0.12 }); fl(h, '+' + got, '#5aff7a'); L(`${label}: +${got} de vida.`); }
   return got;
 }
 // Empurra um inimigo `n` casas. Quem ocupa 4 casas não é empurrado. Devolve quantas casas ele andou.

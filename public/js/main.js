@@ -43,7 +43,9 @@ import './screens/subclass.js';
 import './keys.js';
 import './device.js';
 import './screens/controls.js';
+import './screens/sound.js';
 import './screens/pc.js';
+import './ambience.js';
 import './data/subclasses.js';
 import './fenix.js';
 import './status.js';
@@ -71,6 +73,7 @@ import { applyUpgrade } from './level.js';
 import { mountConsole } from './screens/console.js';
 import { R } from './screens/hud.js';
 import { openControls } from './screens/controls.js';
+import { openSound } from './screens/sound.js';
 import { exitRun, menu } from './screens/menu.js';
 import { closeRanking, openRanking } from './screens/ranking.js';
 import { buy, eq, eqp, sell, sellList, shop, unq } from './screens/shop.js';
@@ -82,7 +85,7 @@ import { amuletHome, wakeUp } from './screens/vila.js';
 
 // As janelas do jogo são montadas como texto HTML e seus botões usam onclick="...".
 // Dentro de módulos nada é global, então estas funções (e o estado G) precisam ser expostas em window.
-Object.assign(window, { R, amuletHome, applyUpgrade, buy, closeRanking, confirmSub, eq, eqp, exitRun, leaveShip, loop, menu, openControls, openRanking, pickSub, retryArc, sell, sellList, shiftClass, shop, unq, wakeUp });
+Object.assign(window, { R, amuletHome, applyUpgrade, buy, closeRanking, confirmSub, eq, eqp, exitRun, leaveShip, loop, menu, openControls, openRanking, openSound, pickSub, retryArc, sell, sellList, shiftClass, shop, unq, wakeUp });
 Object.defineProperty(window, 'G', { get: () => G, configurable: true });
 
 mountConsole();

@@ -6,22 +6,23 @@ import { fl } from './render.js';
 import { saveRun } from './save.js';
 import { R } from './screens/hud.js';
 import { openSubChoice, subDue } from './screens/subclass.js';
+import { snd } from './sound.js';
 import { G, L, addMax, syncMana } from './state.js';
 
 export function awardXP(n,source){const h=G.h,C=CONFIG_LEVEL;h.xp+=n;
- while(h.xp>=h.xpNext){h.xp-=h.xpNext;h.level++;h.xpNext=C.xpBase+(h.level-1)*C.xpStep;G.pendingUps++;G.pendingLv.push(h.level);fl(h,'NÍVEL '+h.level+'!','#ffe45a');L(`Nível ${h.level}! Você escolhe a melhoria ao fim da sala.`);if(syncMana()>0){fl(h,'+1 MANA','#7fd8ff',300);L(`Mana máxima: ${h.maxMp}.`)}}
+ while(h.xp>=h.xpNext){h.xp-=h.xpNext;h.level++;h.xpNext=C.xpBase+(h.level-1)*C.xpStep;G.pendingUps++;G.pendingLv.push(h.level);fl(h,'NÍVEL '+h.level+'!','#ffe45a');if(G.es.length)snd('nivel',{delay:.35});L(`Nível ${h.level}! Você escolhe a melhoria ao fim da sala.`);if(syncMana()>0){fl(h,'+1 MANA','#7fd8ff',300);L(`Mana máxima: ${h.maxMp}.`)}}
  L(`+${n} XP (${source}) · Nv ${h.level}.`)}
 const half=v=>Number.isInteger(v)?String(v):(Math.floor(v)?Math.floor(v):'')+'½';
 // Caçador: quatro melhorias, cada uma dá a maior parte ao herói ou ao lobo e um pouco ao outro (CONFIG_PET.ups).
 const WOLF_UPS=[['atk','Caçador','ATQ','lobo','ATQ'],['hp','Caçador','PV','lobo','PV'],['petAtk','Lobo','ATQ','Caçador','ATQ'],['petHp','Lobo','PV','Caçador','PV']];
 function showLevelUp(){const h=G.h,lv=G.pendingLv[0]||h.level,C=CONFIG_LEVEL,mile=lv%C.milestone==0,wolf=h.sub=='cacador',U=CONFIG_PET.ups;
- const normal=wolf?WOLF_UPS.map(([k,who,what,other,what2])=>{const[hero,pet]=U[k],lead=k.startsWith('pet')?pet:hero,rest=k.startsWith('pet')?hero:pet;return `<button onclick="applyUpgrade('${k}')">${who} +${half(lead)} ${what} · ${other} +${half(rest)} ${what2}</button>`}).join('')
-  :`<button onclick="applyUpgrade('atk')">+${C.dmg} de dano (ATQ)</button><button onclick="applyUpgrade('hp')">+${C.hp} PV máximos</button>`;
+ const normal=wolf?WOLF_UPS.map(([k,who,what,other,what2])=>{const[hero,pet]=U[k],lead=k.startsWith('pet')?pet:hero,rest=k.startsWith('pet')?hero:pet;return `<button data-sound="melhoria" onclick="applyUpgrade('${k}')">${who} +${half(lead)} ${what} · ${other} +${half(rest)} ${what2}</button>`}).join('')
+  :`<button data-sound="melhoria" onclick="applyUpgrade('atk')">+${C.dmg} de dano (ATQ)</button><button data-sound="melhoria" onclick="applyUpgrade('hp')">+${C.hp} PV máximos</button>`;
  const st=wolf?petStats(h):null;
  G.modal=`<h2>Nível ${lv}!</h2><p><small>${G.mode=='historia'?'Escolha uma melhoria permanente para esta história.':'Escolha uma melhoria permanente para esta viagem.'}</small></p>`
  +(levelMana(lv)>levelMana(lv-1)?'<p><small>◆ Sua mana máxima subiu 1.</small></p>':'')
  +(wolf?`<p><small>Você: ATQ ${Math.floor(h.atk)} · ${h.max} PV. Lobo: ATQ ${st.atk} · ${st.max} PV.</small></p>`:'')+normal
- +(mile?`<p><small>Marco do nível ${lv}: melhorias especiais!</small></p><button onclick="applyUpgrade('attacks')">+${C.attacksUp} ataque por turno</button><button onclick="applyUpgrade('mov')">+${C.movUp} movimento por turno</button>`:'');R()}
+ +(mile?`<p><small>Marco do nível ${lv}: melhorias especiais!</small></p><button data-sound="melhoria" onclick="applyUpgrade('attacks')">+${C.attacksUp} ataque por turno</button><button data-sound="melhoria" onclick="applyUpgrade('mov')">+${C.movUp} movimento por turno</button>`:'');R()}
 export function applyUpgrade(kind){if(!G||G.pendingUps<=0)return;const h=G.h,C=CONFIG_LEVEL,mile=(G.pendingLv[0]||h.level)%C.milestone==0,wolf=h.sub=='cacador';
  if((kind=='attacks'||kind=='mov')&&!mile)return;
  if((kind=='petAtk'||kind=='petHp')&&!wolf)return;

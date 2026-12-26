@@ -11,6 +11,7 @@ import { saveRun } from './save.js';
 import { toast } from './screens/deck.js';
 import { app } from './screens/shop.js';
 import { G, L, addMax, free, secOf, skillSlots } from './state.js';
+import { snd } from './sound.js';
 import { cooldownText } from './skills.js';
 import { arcadeLoot, equipTier, storyLoot } from './story/loot.js';
 import { gearMax, now } from './util.js';
@@ -76,7 +77,7 @@ export function cleanCards(g){dropLegacy(g);const h=g.h,fits=id=>cardFits(id,h),
 // ela tem penitência (pode tirar vida máxima ou movimento), então é o jogador que decide se equipa, pelo baralho.
 function gainCard(id){if(!G.own.includes(id))G.own.push(id);const c=CARDS[id];let placed=false;
  if(c.t=='skill'){const i=freeSkillSlot();if(i>0){G.hand.skills[i]=id;placed=true}}
- toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · ${cooldownText(id)}.`:`${c.pro} · ${c.con}. Está na coleção: abra CARTAS para equipar. Dura até o fim do ${G.mode=='historia'?'arco':'andar'}.`);L(`Carta obtida: ${c.n}${placed?' (na mão)':' (na coleção)'}.`)}
+ snd('pega-carta');toast(`${c.ic} ${c.n}`,c.t=='skill'?`${c.desc} Custo ${c.cost} MP · ${cooldownText(id)}.`:`${c.pro} · ${c.con}. Está na coleção: abra CARTAS para equipar. Dura até o fim do ${G.mode=='historia'?'arco':'andar'}.`);L(`Carta obtida: ${c.n}${placed?' (na mão)':' (na coleção)'}.`)}
 // O que a sala limpa deixa no chão, pela cadência de cada modo (ver story/loot.js): carta de habilidade, item e carta de equipamento.
 // Miniboss, nos dois modos: um item forte, fora da cadência. Sem carta ou item novo para sortear, cai uma pilha de dobrões.
 export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(H/2),cells=[];r.drops=r.drops||[];
@@ -90,9 +91,9 @@ export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(
   else if(kind=='strong'){const it=rollStrongItem();drop=it?{item:it.n}:{gold:CONFIG_LOOT.miniGold}}
   else{const it=rollRoomItem(r);if(it)drop={item:it.n}}
   r.drops.push({...drop,x:c[0],y:c[1],t0:now()});fx({k:'cardpop',x:c[0],y:c[1],d:700})}
- G.drops=r.drops}
+ if(kinds.length)snd('premio-aparece',{delay:.1,vol:.9});G.drops=r.drops}
 // Item pego do chão: vai para a mochila; equipar é pelo botão EQUIP.
-function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);
+function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);snd(it.tier=='forte'||it.tier=='epico'?'pega-item-forte':'pega-item');
  toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.`);L(`Item obtido: ${it.n} (na mochila).`)}
 export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y);if(i<0)return;const d=G.drops.splice(i,1)[0];
- if(d.gold){G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}
+ if(d.gold){snd('pega-dobrao');G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}

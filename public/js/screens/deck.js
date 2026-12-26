@@ -8,23 +8,24 @@ import { saveRun } from '../save.js';
 import { R } from './hud.js';
 import { cardCooldown, cardCost, tapCard } from '../skills.js';
 import { G, skillSlots } from '../state.js';
+import { hushed, snd } from '../sound.js';
 import { $ } from '../util.js';
 
 // ---- baralho (gaveta na parte de baixo) ----
 let toastT=null;
-export function toast(title,text){const el=$('#toast');if(!el)return;el.innerHTML=`<b>${title}</b><br><small>${text}</small>`;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
+export function toast(title,text){const el=$('#toast');if(!el)return;if(hushed())snd('ui-aviso',{delay:.03});el.innerHTML=`<b>${title}</b><br><small>${text}</small>`;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
 // A gaveta abre e fecha por toque na barra, arrasto, X, toque fora (na sombra) ou tecla C.
 const deckEl=$('#deck'),handle=$('#deckHandle'),shade=$('#deckShade');
 let peek=false; // corpo desenhado durante o arrasto, antes de a gaveta estar aberta
 const isOpen=()=>deckEl.classList.contains('open');
-export function setDeck(open){deckEl.classList.toggle('open',open);handle.setAttribute('aria-expanded',open);shade.hidden=!open;deckCache='';if(G)renderDeck()}
+export function setDeck(open){if(open!==isOpen()&&hushed())snd(open?'gaveta-abre':'gaveta-fecha');deckEl.classList.toggle('open',open);handle.setAttribute('aria-expanded',open);shade.hidden=!open;deckCache='';if(G)renderDeck()}
 export function toggleDeck(){setDeck(!isOpen())}
 function deckEquip(id){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');const c=CARDS[id];
  if(c.t=='skill'){const i=freeSkillSlot();if(i<1)return toast('Baralho','Sem espaço na mão: devolva uma carta de ação antes.');G.hand.skills[i]=id}
  else{const i=G.hand.equips.indexOf(null);if(i<0)return toast('Baralho','Sem espaço: devolva um equipamento antes.');
-  if(cantPayMov(id))return toast(c.n,`Esta carta tira movimento, e você não tem mais nenhum para pagar. ${c.con}.`);equipCard(id,i)}saveRun();R()}
+  if(cantPayMov(id))return toast(c.n,`Esta carta tira movimento, e você não tem mais nenhum para pagar. ${c.con}.`);equipCard(id,i)}snd('carta-encaixa');saveRun();R()}
 function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baralho fora de combate.');if(kind=='s'){if(i<1)return toast('Baralho','A carta principal não pode ser removida.');G.hand.skills[i]=null}
- else{const owes=movOwed(0,i);if(owes)return toast(CARDS[G.hand.equips[i]].n,`É o movimento dela que paga a carta ${owes}. Devolva ${owes} antes.`);unequipCard(i)}saveRun();R()}
+ else{const owes=movOwed(0,i);if(owes)return toast(CARDS[G.hand.equips[i]].n,`É o movimento dela que paga a carta ${owes}. Devolva ${owes} antes.`);unequipCard(i)}snd('carta-solta');saveRun();R()}
 let deckCache='';
 const TIER_NAME={inicial:'INICIAL',intermediario:'INTERMEDIÁRIO',forte:'FORTE',epico:'ÉPICO'};
 function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>`+(c.t=='skill'?`<small class="cx">${c.desc}</small><small class="cr">${cardCooldown(id)?'↻ '+cardCooldown(id)+' turno'+(cardCooldown(id)>1?'s':''):'todo turno'}</small>`:`<small class="tier">${TIER_NAME[c.tier]||''}</small><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}

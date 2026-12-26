@@ -84,6 +84,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
 | `art/projectiles.js`, `art/shot-draw.js`, `shots.js` | Projéteis: os desenhos e os tempos; o desenho do voo e do choque num canvas, sem estado (o ateliê usa o mesmo); e o disparo em jogo. O dano só acontece quando o projétil chega |
 | `mana.js` | Contas da mana, sem estado: máximo por nível, desconto da recarga das cartas (`coolDown`) e o enfraquecimento de Oração e Escudo da Fé. Quem aplica é `state.js` (`syncMana`, `turnMana`). O máximo é sempre recalculado, então partidas salvas antigas se acertam ao entrar na sala |
+| `sound.js`, `synth.js`, `sound-worker.js`, `ambience.js`, `data/sounds.js`, `data/sound-bank.js`, `screens/sound.js` | O som. `sound-worker.js` calcula os sons fora da tela; `ambience.js` escolhe o ambiente do lugar. `synth.js` transforma uma receita de números em amostras (só contas); `data/sounds.js` tem as receitas aprovadas e o som de cada projétil; `sound.js` abre o áudio no primeiro toque, guarda o volume (`shipdeadSound`) e toca pelo nome, com `snd()`; `fx()`, em `render.js`, chama `fxSound()` para os efeitos visuais. Sem Web Audio, nada acontece. `screens/sound.js` é a janela de volume. Guia: `docs/guias/6-efeitos-sonoros.md` |
 | `util.js` | Utilidades sem estado |
 
 Regras de convivência entre os módulos:

@@ -12,7 +12,7 @@ const ARQUIVO = path.join(pasta, 'rascunhos.json');
 const PORTA = Number(process.env.PORT) || 3131;
 const PUBLICO = path.join(pasta, '..', '..', 'public');
 const CENAS = path.join(pasta, '..', 'cenas'); // lista das cenas de introdução e de transição (tools/cenas)
-const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/cena.js': 'cena.js' };
+const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/sons.js': 'sons.js', '/cena.js': 'cena.js' };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 
 // Ranking de exemplo para o preview das telas. É fixo e fictício: o Ateliê nunca fala com o banco.

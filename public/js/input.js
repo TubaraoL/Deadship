@@ -8,13 +8,15 @@ import { openEq, openMap, openMenu } from './screens/menu.js';
 import { sealOpen } from './screens/seal.js';
 import { closeWin } from './screens/vila.js';
 import { skill, tapCard } from './skills.js';
+import { snd } from './sound.js';
 import { G, ex, objAt } from './state.js';
 import { cutActive } from './screens/cutscene.js';
 import { $ } from './util.js';
 import { V, vilaPress, vilaStep } from './vila.js';
 
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-function press(k){if(V)return vilaPress(k);if(!G||G.modal)return;dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+// Andar, atacar, cartas e poções têm som próprio (ou ainda vão ter); os outros botões do console fazem o toque.
+function press(k){if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
 let hold=null;
 let holdTimer=null;
 let lastPointer=0;

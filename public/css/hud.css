@@ -82,3 +82,6 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 @media(prefers-reduced-motion:reduce){.hp.low i,.quick-slot.pick{animation:none}}
 /* telas baixas (celulares pequenos): tudo se aperta para o console caber inteiro acima das cartas */
 @media(max-height:600px){.hp{height:18px}.hp i{inset:-4px auto -4px -1px}.mp{height:14px}.mp i{margin:-5px 0}#levelRow{margin-top:2px;line-height:1.2}#mm{height:46px}#mml{display:none}#tools{margin-top:4px}#menuBtn,#zoomCtl button,.quick-slot{height:30px}#gb{margin-top:-20px}#deckHandle{height:46px}#deck{transform:translateY(calc(100% - 46px - env(safe-area-inset-bottom,0px)))}.mc{height:40px;margin-top:-10px}.mc.eqm,.mc.eq{height:30px}main{padding-bottom:56px}#toast{top:calc(env(safe-area-inset-top,0px) + 56px)}}
+/* Janela "Som": o volume em dez passos. */
+.sndRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}.sndRow span{width:72px;text-align:right}.card .sndRow button{width:44px;min-height:40px;margin:0;padding:0;flex:none}.sndBar{display:flex;gap:3px;align-items:flex-end}.sndBar i{width:9px;height:20px;background:#241a3a;box-shadow:0 0 0 1px #000}.sndBar i.on{background:var(--gelo)}
+@media(max-width:350px){.sndRow{gap:6px}.sndBar i{width:7px}}
