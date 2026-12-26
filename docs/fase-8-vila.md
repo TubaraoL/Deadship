@@ -100,7 +100,7 @@ O resto da Fase 7 (conferência curta, documentação e lista de testes no celul
 **Como a maldição é desenhada:** `MAL` (0, 1 ou 2), em `tools/vila/vila.mjs`, troca as paletas do céu e do mar (`TONS`), a cor das lanternas (`fatuo`) e liga as peças (`tentaculo`, `rachadura`, `olho`, `corvo`, `cinzas`).
 
 ## Em aberto
-- **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. Nada mudou nele: decidir se os recordes antigos ficam misturados com os novos (recomendado: sim por enquanto, e zerar só no lançamento).
+- **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. **Decidido pelo autor em 25/12/2026:** os recordes antigos ficam junto com os novos. Zerar no lançamento foi só sugestão, ainda sem decisão.
 - **Não conferido:** celular de verdade, Android, e uma partida inteira jogada por uma pessoa.
 
 ## Balanceamento
