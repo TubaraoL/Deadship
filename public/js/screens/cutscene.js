@@ -2,6 +2,7 @@
 // As imagens são folhas de quadros geradas por tools/cenas (em /cenas); os atores (o herói e os amigos) são desenhados
 // aqui, por cima, com a classe e o equipamento do jogador. Enquanto a cena toca, G.turn fica em 'c' e o jogo não aceita comandos.
 import { CV, heroSprite } from '../art/canvas.js';
+import { actionOf } from '../keys.js';
 import { SCENE_HOLD, SEQUENCES, TYPE_SPEED } from '../data/cutscenes.js';
 import { SCENES, SCENE_DELAY, SCENE_H, SCENE_W } from '../data/scene-list.js';
 import { R } from './hud.js';
@@ -54,4 +55,4 @@ export function playCutscene(id,done){const steps=SEQUENCES[id];if((!G&&!V)||!st
  cur={steps,done:done||null,g:G,actors:cast()};if(G)G.turn='c';box.hidden=false;step(0);R()}
 export function skipCutscene(){finish()}
 box.addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.closest('#cutSkip'))finish();else advance()});
-addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();if(k=='escape'){e.preventDefault();finish()}else if(k=='enter'||k==' '||k=='z'||k=='x'){e.preventDefault();if(!e.repeat)advance()}});
+addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();if(k=='escape'){e.preventDefault();finish()}else if(k=='enter'||k==' '||['atk','use'].includes(actionOf(k))){e.preventDefault();if(!e.repeat)advance()}});

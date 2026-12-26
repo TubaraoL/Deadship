@@ -146,12 +146,31 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 ## Interface e controles
 - A página não dá zoom (pinça, dois toques ou foco em campo de texto) nem atualiza ao ser puxada para baixo. Campos de texto usam letra de 16px ou mais, porque abaixo disso o Safari do iPhone dá zoom ao focar. A rolagem vertical continua.
 - O console é um portátil fantasma em pixel art: direcional em cruz à esquerda, o orbe do turno no meio (MOV em verde-água, ATQ em roxo) e quatro botões à direita, com X e Y acima do B e do A. EQUIP e ESPERAR ficam nas pontas de cima, como L e R. A ataca; B mostra a prévia da carta e, no segundo toque, usa.
-- X passa para a próxima carta da mão, já com a prévia. Y é a poção: o primeiro toque mostra qual e o segundo bebe; com a escolha aberta, X alterna entre vida e mana, e qualquer outro botão desiste. No teclado, Q é o X e R é o Y.
+- X passa para a próxima carta da mão, já com a prévia. Y é a poção: o primeiro toque mostra qual e o segundo bebe; com a escolha aberta, X alterna entre vida e mana, e qualquer outro botão desiste. As teclas estão em "Tela cheia do PC".
 - Botão que não pode ser usado fica cinza, com aviso na legenda (ATACOU, USADA). O fantasminha do console reage ao jogo: pisca, se assusta ao levar dano, treme com menos de 35% da vida, dorme na vez dos inimigos e comemora a sala limpa. Com "reduzir movimento", as animações param.
 - O console tem 180×96 pixels de arte, cada um com 2 pixels na tela; abaixo de 360 px de largura ele usa um desenho de 160. Em telas com até 600 px de altura, o topo e a barra encolhem para o console caber inteiro. Os avisos aparecem sobre o tabuleiro, para não cobrir os botões.
 - As poções têm ícone próprio em pixel art, no painel e na loja: frasco vermelho para a vida e azul para a mana.
 - Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
 - A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
+
+### Tela cheia do PC
+- **Quando aparece:** janela com pelo menos 1100×620 px e mouse como apontador principal (`PC_QUERY`, em `device.js`). A troca é na hora, nos dois sentidos, sem recarregar nem perder a luta. Celular, tablet e janela menor seguem com a tela do celular.
+- **O mapa vai sempre de ponta a ponta** da janela. As informações ficam num bloco central de no máximo 1600×900, que cresce inteiro para 1,5× e 2× quando cabe (2560×1440 e 4K).
+- **Lutas:** herói, vida, mana e poções à esquerda; minimapa, inimigo na mira e diário de bordo à direita; cartas com o texto inteiro, a recarga e os comandos embaixo. A sala aparece inteira; se não couber com casas de 48 px, a câmera segue o herói.
+- **Vila:** o desenho no centro, em escala inteira, e ele mesmo, desfocado, até as bordas.
+- **Mouse:** clicar numa casa anda até ela, num inimigo ataca ou usa a carta escolhida, numa porta passa. O botão direito desiste da carta. Na vila, clicar numa pessoa ou coisa vai até ela e usa. Passar o mouse mostra os dados do inimigo, menos o de quem está debaixo da terra ou no ar. É sempre uma opção: tudo se faz pelo teclado.
+- **Teclas de fábrica** (valem também numa janela estreita com teclado):
+
+| Ação | Tecla | Ação | Tecla |
+|---|---|---|---|
+| Andar | W A S D | Poção de vida e de mana | 5 e 6 |
+| Atacar | Espaço | Equipamentos | Tab |
+| Interagir | E | Baralho | C |
+| Encerrar turno | Q | Mapa | M |
+| Cartas | 1 a 4 | | |
+
+- **Fixas:** as setas também andam, Esc volta ou abre o menu, Enter confirma nas janelas. Tab e M também fecham a janela que abriram. No Selo, 1 a 6 escolhem as brasas e Enter tenta. Segurar uma tecla só repete o andar.
+- **Controles:** janela no menu da viagem, no da vila e na tela inicial, só no PC. Clicar na ação e apertar a tecla troca; se ela já tinha dono, as duas ações trocam entre si. "Voltar ao padrão" desfaz. A escolha fica neste navegador e vale para todos os personagens. Os botões e o treino mostram as teclas escolhidas.
 
 Preservar pixel art modular, HUD temática, contraste de estados, controles adaptados a toque e teclado, botões de recentralizar/sala inteira/zoom out/zoom in nesta ordem (o de sala inteira enquadra o tabuleiro todo e fica ligado até centralizar, arrastar ou mexer no zoom) e câmera arrastável. Manter alcances distintos de ataque e movimento. O ranking deve seguir a moldura e a paleta atuais e usar a pixel art do personagem da partida.
 

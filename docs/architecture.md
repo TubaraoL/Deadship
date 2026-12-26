@@ -8,7 +8,7 @@
 - **Movimento de design:** pixel art de aventura pirata com a interface de um portátil fantasma, amaldiçoado e retrô.
 - **Princípios:** preservar a identidade da HUD original; manter pixels nítidos; priorizar legibilidade em telas móveis; comunicar alcance, risco e recursos por cor e forma.
 - **Cores:** casco e janelas em roxo escuro, magia em azul claro forte e branco; mana em azul, vida em lilás (rosa quando está baixa), movimento em verde-água, ataque em roxo vivo e vermelho para ameaças. Dourado só em dobrões e raridade.
-- **Composição:** Canvas central para o tabuleiro, HUD compacta no topo e console de controles/cartas ancorado embaixo, adaptados a toque e teclado. O placar abre pelo menu e pelo mural da vila. O layout é pensado para celular em pé (retrato).
+- **Composição:** Canvas central para o tabuleiro, HUD compacta no topo e console de controles/cartas ancorado embaixo, adaptados a toque e teclado. O placar abre pelo menu e pelo mural da vila. O layout é pensado para celular em pé (retrato). No PC, a mesma página vira a Tela cheia (`screens/pc.js`).
 - **Elementos de assinatura:** console em pixel art com chamas fantasmas, rachaduras de energia e o fantasminha pirata; molduras de 9 partes nas janelas e cartas; fantasma escorrendo na borda da gaveta; sprites modulares. Cada entrada no ranking reutiliza o sprite da classe escolhida.
 - **Interação e animação:** entradas diretas por toque/teclado, gestos para câmera/carrossel e animações curtas em passos discretos para manter a leitura pixelada.
 - **Tipografia:** Press Start 2P para títulos/controles e fonte monoespaçada de sistema para texto funcional, com fallback local.
@@ -76,6 +76,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
 | `screens/subclass.js`, `data/subclasses.js` | A janela de escolha da subclasse e os dados das seis subclasses. |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
+| `device.js`, `keys.js`, `screens/controls.js` | É um PC? (`isPC`, `onPC`, e `hint`, que escolhe entre a tecla e o botão num texto); o mapa de teclas, sem tela e com testes; e a janela Controles. Ação nova no teclado: uma linha em `ACTIONS` e o que ela faz em `input.js` |
+| `screens/pc.js`, `css/pc.css` | A Tela cheia do PC: leva as peças da tela do celular para os painéis (e as devolve), calcula o bloco central, desenha as cartas e cuida do mouse. A câmera dela é `pcCamera`, em `render.js`. Todo o CSS vale só com `body[data-pc]`. Só é montada na primeira vez que a janela é de PC |
 | `story/` | Modo História: sorteio do mapa do arco, com os minibosses e a popa fixa (`map.js`), dificuldade por tier e força dos minibosses (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
 | `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
 | `screens/console.js`, `art/hud-atlas.js` | O console: monta o desenho num canvas a partir da folha `css/hud/console.png`, com os botões transparentes por cima, e cuida do X, do Y e do fantasminha. O atlas é gerado e diz onde está cada peça |

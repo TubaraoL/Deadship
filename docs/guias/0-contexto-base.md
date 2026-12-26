@@ -13,7 +13,7 @@ Leitura obrigatória antes de qualquer guia desta pasta. Vale para uma sessão n
 
 **Classes abertas:** Guerreiro, Arqueiro e Mago. No nível 9 o herói escolhe uma subclasse: Bárbaro ou Templário, Caçador ou Patrulheiro, Fogo ou Gelo. Assassino, Bardo e Ladino existem no código, mas estão bloqueados.
 
-**Controles:** só os botões do console (direcional, A ataca, B usa a carta, X troca de carta, Y é a poção, L abre os equipamentos e R espera). O jogador não toca em casas do tabuleiro, então toda mecânica nova precisa escolher o alvo sozinha, pelo lado para onde o herói está virado.
+**Controles:** só os botões do console (direcional, A ataca, B usa a carta, X troca de carta, Y é a poção, L abre os equipamentos e R espera). O jogador não toca em casas do tabuleiro, então toda mecânica nova precisa escolher o alvo sozinha, pelo lado para onde o herói está virado. No PC há teclado e mouse ("Tela cheia do PC", em `docs/requirements.md`), mas o clique só vira o herói para o alvo: a regra continua valendo.
 
 ## Onde está cada coisa
 
@@ -89,5 +89,6 @@ Sessões na mesma pasta dividem os arquivos. Antes de editar, rode `git status`;
 | `3-criar-inimigos.md` | Criar mobs, minibosses e chefes |
 | `4-cartas-e-subclasses.md` | Criar carta, subclasse ou abrir uma classe bloqueada |
 | `5-arte-e-cenas.md` | Desenhar sprites, ícones e cenas no padrão do jogo |
+| `6-efeitos-sonoros.md` | O que precisa de som, onde ligar e em que ordem (nada feito ainda) |
 
 **Para abrir uma sessão filha**, basta dizer, por exemplo: "Leia `docs/guias/0-contexto-base.md` e `docs/guias/1-balanceamento-de-classes.md` e faça uma rodada de balanceamento do Patrulheiro".

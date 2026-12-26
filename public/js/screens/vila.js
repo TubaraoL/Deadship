@@ -12,6 +12,7 @@ import { startTraining } from '../training.js';
 import { UPGRADES, buyKit, buyUp, pearlsFor, upCost, upLevel, upMax } from '../upgrades.js';
 import { $ } from '../util.js';
 import { V, closeVila, curse, faceOf, go, hud, mark, openVila, say, startFog, talk } from '../vila.js';
+import { openControls } from './controls.js';
 import { playCutscene } from './cutscene.js';
 import { toast } from './deck.js';
 import { showNickPrompt } from './nick.js';
@@ -26,11 +27,10 @@ const COIN='<i class="coin"></i>',PEARL='<i class="pearl"></i>';
 function win(html,acts={}){const m=$('#m');m.classList.remove('titulo');m.innerHTML=`<div class="card">${html}</div>`;m.hidden=false;
  m.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const f=acts[b.dataset.act];if(f)f(b.dataset.id);else closeWin()}));paintFaces(m)}
 export function closeWin(){$('#m').hidden=true;$('#m').innerHTML='';if(V)hud()}
-const btn=(act,label,o={})=>`<button type="button" data-act="${act}"${o.id?` data-id="${o.id}"`:''}${o.off?' disabled':''}>${label}</button>`;
+const btn=(act,label,o={})=>`<button type="button" data-act="${act}"${o.id?` data-id="${o.id}"`:''}${o.off?' disabled':''}${o.cls?` class="${o.cls}"`:''}>${label}</button>`;
 const CLOSE=btn('fecha','Fechar');
 const face=id=>`<canvas class="vlFace" width="80" height="80" data-face="${id}"></canvas>`;
 function paintFaces(root){root.querySelectorAll('[data-face]').forEach(c=>{const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(faceOf(c.dataset.face),0,0,80,80)})}
-addEventListener('keydown',e=>{if(e.key=='Escape'&&V&&!$('#m').hidden)closeWin()});
 
 // ---- abrir a vila ----
 // Primeira vez: os sonhos da abertura, e o jogador assume quando o herói acorda.
@@ -119,4 +119,4 @@ function trainWindow(){win(`<h2>Boneco de treino</h2><p>Uma luta de mentira, pas
 export function trainingDone(won){backToVila('praca','casa');if(!V.vila.step)return;V.x=4;V.y=9;V.px=64;V.py=144;V.face=[-1,0];if(won&&!V.vila.treinou){mark({treinou:true});toast('Treino concluído','O resto se aprende no navio.')}}
 
 // ---- menu da vila ----
-export function vilaMenu(){if(!V||V.talk||V.fade)return;win(`<h2>Menu</h2>${btn('rank','🏆 Ranking')}${btn('bau','Meu personagem')}${btn('nick','Trocar Nick')}${btn('titulo','Tela inicial')}${CLOSE}`,{rank:openRanking,bau:chest,nick:()=>{closeVila();showNickPrompt()},titulo:()=>{closeVila();showTitle()}})}
+export function vilaMenu(){if(!V||V.talk||V.fade)return;win(`<h2>Menu</h2>${btn('rank','🏆 Ranking')}${btn('bau','Meu personagem')}${btn('ctl','⌨ Controles',{cls:'soPC'})}${btn('nick','Trocar Nick')}${btn('titulo','Tela inicial')}${CLOSE}`,{rank:openRanking,bau:chest,ctl:openControls,nick:()=>{closeVila();showNickPrompt()},titulo:()=>{closeVila();showTitle()}})}

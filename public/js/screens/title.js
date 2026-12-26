@@ -7,6 +7,7 @@ import { readStore, saveNotice, savedRun, setSaveNotice, useChar } from '../save
 import { continueRun, setG } from '../state.js';
 import { $ } from '../util.js';
 import { closeVila } from '../vila.js';
+import { openControls } from './controls.js';
 import { PLAYER_NICK, nickConfirmed, showNickPrompt } from './nick.js';
 import { enterVila } from './vila.js';
 
@@ -24,8 +25,8 @@ function renderClassCarousel(){const stage=$('#classStage');if(!stage)return;con
 // Tela inicial: o nome do jogo e "Jogar", que leva à viagem em andamento ou à vila. Na primeira vez, o jogador escolhe o herói antes.
 export function showTitle(){closeVila();setG(null);if(!nickConfirmed)return showNickPrompt();const s=readStore(),m=$('#m'),run=s.last!='vila'?savedRun(s.last):null,c=CLASSES[s.char];
  m.hidden=false;m.classList.add('titulo');
- m.innerHTML=`<div class="card"><h1 class="logo">O Navio Amaldiçoado do<b>CAPITÃO!! Vesbend</b></h1><small id="saveNotice" hidden></small><button type="button" id="playBtn">Jogar</button>${c?`<small class="runSummary">${c.n} · ${run?s.last=='historia'?`História, arco ${Number(run.arc)||1}`:`pesadelo, andar ${(Number(run.cy)||0)+1}`:'na vila'}</small>`:''}<small id="pendingRuns" hidden></small><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button></p><div id="installArea" hidden></div></div>`;
- $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);$('#playBtn').addEventListener('click',play);
+ m.innerHTML=`<div class="card"><h1 class="logo">O Navio Amaldiçoado do<b>CAPITÃO!! Vesbend</b></h1><small id="saveNotice" hidden></small><button type="button" id="playBtn">Jogar</button>${c?`<small class="runSummary">${c.n} · ${run?s.last=='historia'?`História, arco ${Number(run.arc)||1}`:`pesadelo, andar ${(Number(run.cy)||0)+1}`:'na vila'}</small>`:''}<small id="pendingRuns" hidden></small><p class="nickLine"><small id="nickGreeting"></small><button id="changeNick" type="button" class="mini">Trocar Nick</button> <button id="openKeys" type="button" class="mini soPC">⌨ Controles</button></p><div id="installArea" hidden></div></div>`;
+ $('#nickGreeting').textContent=`Nick: ${PLAYER_NICK}`;$('#changeNick').addEventListener('click',showNickPrompt);$('#playBtn').addEventListener('click',play);$('#openKeys').addEventListener('click',openControls);
  renderInstallArea();renderPendingStatus();flushPendingRuns();
  if(saveNotice){const n=$('#saveNotice');n.textContent=saveNotice;n.hidden=false;setSaveNotice('')}}
 export function play(){const s=readStore();$('#m').classList.remove('titulo');if(!s.char)return chooseHero();if(s.last!='vila'&&savedRun(s.last))return continueRun(s.last);enterVila()}

@@ -4,6 +4,7 @@ import { CV, heroSprite } from './art/canvas.js';
 import { CLASSES, OPEN_CLASSES } from './data/classes.js';
 import { PLACES, PLACE_CELL as T, PLACE_COLS, PLACE_DELAY, PLACE_FRAMES, PLACE_H, PLACE_W } from './data/vila-places.js';
 import { CAT_AT, CORNER, FRIENDS, GOALS, LINES, MAGE_AT, MERCHANT_AT, SPAWN, VERBS } from './data/vila.js';
+import { hint } from './device.js';
 import { stopHold } from './input.js';
 import { change, readStore } from './save.js';
 import { cutActive } from './screens/cutscene.js';
@@ -40,9 +41,9 @@ export const cellAt=(x,y)=>(PLACES[mapId()].mapa[y]||'')[x]||'#';
 const EXITS={praca:'HMP',casa:'S',maga:'S',floresta:'EX',porto:'S'};
 const isExit=ch=>EXITS[V.place].includes(ch);
 const isCorner=ch=>V.place=='praca'&&'AZG'.includes(ch); // canto vazio (o do personagem em uso) é chão
-const walkable=(x,y)=>{const ch=cellAt(x,y);return(ch=='.'||isExit(ch)||isCorner(ch))&&!actorAt(x,y)};
+export const walkable=(x,y)=>{const ch=cellAt(x,y);return(ch=='.'||isExit(ch)||isCorner(ch))&&!actorAt(x,y)};
 // O que há numa casa para usar: um morador ou uma letra do mapa. Passagem não conta: é só andar.
-function thingAt(x,y){const a=actorAt(x,y);if(a)return a.talk;const ch=cellAt(x,y);return ch=='#'||ch=='.'||isExit(ch)||isCorner(ch)?null:ch=='V'?'mercador':V.place+':'+ch}
+export function thingAt(x,y){const a=actorAt(x,y);if(a)return a.talk;const ch=cellAt(x,y);return ch=='#'||ch=='.'||isExit(ch)||isCorner(ch)?null:ch=='V'?'mercador':V.place+':'+ch}
 const DIRS=[[0,-1],[1,0],[-1,0],[0,1]];
 // Alvo da interação: o que está na frente; se não houver nada, o que estiver encostado. Encostar não faz nada: só o botão (A ou o que aparece sobre o alvo) age.
 export function target(){if(!V)return null;for(const[dx,dy]of[V.face,...DIRS]){const x=V.x+dx,y=V.y+dy,t=thingAt(x,y);if(t)return{t,x,y}}return null}
@@ -113,8 +114,8 @@ function paint(){if(!V)return;const n=now(),dt=Math.min(100,n-last);last=n;
 function arrow(X,Y){cx.fillStyle='#0b0b0f';cx.fillRect(X-5,Y-8,10,5);cx.fillRect(X-4,Y-3,8,2);cx.fillRect(X-3,Y-1,6,2);cx.fillRect(X-2,Y+1,4,2);cx.fillStyle='#f2d230';cx.fillRect(X-4,Y-7,8,3);cx.fillRect(X-3,Y-4,6,2);cx.fillRect(X-2,Y-2,4,2);cx.fillRect(X-1,Y,2,2)}
 // Botão da interação, sobre o alvo: diz o que o A faz ali e também aceita o toque.
 let promptKey='';
-function prompt(t,g){const el=$('#vlAct'),key=t?[t.t,t.x,t.y,g&&g.at[0]==t.x&&g.at[1]>=t.y-1].join():'';if(key==promptKey)return;promptKey=key;el.hidden=!t;if(!t)return;
- const up=t.y*T-(key.endsWith('true')?14:3);el.innerHTML=`<i aria-hidden="true">A</i>${verbOf(t.t)}`;el.style.left=Math.max(13,Math.min(87,(t.x*T+8)/PLACE_W*100))+'%';el.style.top=up/PLACE_H*100+'%'}
+function prompt(t,g){const el=$('#vlAct'),k=hint('use','A'),key=t?[k,t.t,t.x,t.y,g&&g.at[0]==t.x&&g.at[1]>=t.y-1].join():'';if(key==promptKey)return;promptKey=key;el.hidden=!t;if(!t)return;
+ const up=t.y*T-(key.endsWith('true')?14:3);el.innerHTML=`<i aria-hidden="true">${k}</i>${verbOf(t.t)}`;el.style.left=Math.max(13,Math.min(87,(t.x*T+8)/PLACE_W*100))+'%';el.style.top=up/PLACE_H*100+'%'}
 // Os amigos que acompanham o herói na mata e chegam com ele ao porto; no porto, a névoa os leva.
 function escort(n){if(!V.escort)return[];const at=i=>V.trail[i]||[0,7+i],k=V.fog?Math.max(0,1-(n-V.fog)/1800):1;
  V.shown||=[];return FRIENDS.filter(f=>f.id!=V.char).map((f,i)=>{const goalAt=V.place=='porto'?[[6,9],[9,9],[7,10]][i]:at(i),s=V.shown[i]||=[goalAt[0]*T,goalAt[1]*T];s[0]+=(goalAt[0]*T-s[0])*.22;s[1]+=(goalAt[1]*T-s[1])*.22;return{img:faceOf(f.id),x:s[0],y:s[1],alpha:k}}).filter(u=>u.alpha>0)}

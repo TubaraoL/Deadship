@@ -1,10 +1,14 @@
 // Controles: botões do console, teclado e segurar para repetir.
 import { atkA, step, usePotion, wait } from './combat.js';
 import { dropPick, potion, swapCard } from './screens/console.js';
-import { toggleDeck } from './screens/deck.js';
-import { openEq, openMenu } from './screens/menu.js';
-import { skill } from './skills.js';
-import { G, ex } from './state.js';
+import { actionOf, keyName } from './keys.js';
+import { setDeck, toggleDeck } from './screens/deck.js';
+import { R } from './screens/hud.js';
+import { openEq, openMap, openMenu } from './screens/menu.js';
+import { sealOpen } from './screens/seal.js';
+import { closeWin } from './screens/vila.js';
+import { skill, tapCard } from './skills.js';
+import { G, ex, objAt } from './state.js';
 import { cutActive } from './screens/cutscene.js';
 import { $ } from './util.js';
 import { V, vilaPress, vilaStep } from './vila.js';
@@ -29,6 +33,36 @@ for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e
 addEventListener('pointerup',()=>{lastPointer=Date.now();stop()});
 addEventListener('pointercancel',stop);
 addEventListener('blur',stop);
-addEventListener('keydown',e=>{if(V?!$('#m').hidden||cutActive():!G||G.modal)return;const k=e.key.toLowerCase(),d={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];
-if(d){e.preventDefault();if(!e.repeat){press(d);stopHold();startHold(d)}}else if(k=='z'||k==' '||k=='j'){e.preventDefault();press('A')}else if(k=='x'||k=='k')press('B');else if(k=='q')press('X');else if(k=='r')press('Y');else if(k=='1')press('itemHP');else if(k=='2')press('itemMP');else if(k=='enter'){e.preventDefault();press(V?'A':'start')}else if(k=='e')press('sel');else if(k=='m')openMenu();else if(k=='c'&&!V)toggleDeck()});
-addEventListener('keyup',e=>{const d={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[e.key.toLowerCase()];if(d&&hold&&hold.k==d)stopHold()});
+// ---- teclado: a tecla vira uma ação (keys.js), e a ação, um botão do console ----
+const ARROWS={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
+const BUTTON={atk:'A',wait:'start',hp:'itemHP',mp:'itemMP'};
+let opened=null; // 'eq' ou 'map': a janela que a tecla abriu, para a mesma tecla fechar
+let lastFocus=-1; // a janela é refeita a cada compra ou troca: o foco volta para perto de onde estava
+const deckOpen=()=>$('#deck').classList.contains('open');
+// Esc: fecha o que estiver aberto, desiste da carta ou abre o menu. Janela sem «Fechar» ou «Voltar» pede uma escolha e não fecha.
+function back(){opened=null;if(!$('#m').hidden){if(V)return closeWin();const b=[...document.querySelectorAll('#m button')].find(x=>/^(Fechar|Voltar|Voltar à loja|Continuar aqui)$/.test(x.textContent.trim()));if(b)b.click();return}
+ if(deckOpen())return setDeck(false);if(G&&G.skillPreview){G.skillPreview=false;return R()}openMenu()}
+// Janela aberta: as setas e as teclas de andar passam pelos botões. Enter e espaço já apertam o que está em foco.
+function windowKey(e,act){if(act&&act===opened){e.preventDefault();return back()}
+ const list=[...document.querySelectorAll('#m button:not(:disabled)')].filter(b=>b.offsetParent),at=list.indexOf(document.activeElement);if(!list.length)return;
+ const d=act=='down'||act=='right'?1:act=='up'||act=='left'?-1:0;
+ if(d){e.preventDefault();const from=at>=0?at:Math.min(lastFocus,list.length)-(lastFocus>=0?d:0);lastFocus=at<0&&lastFocus<0?0:(from+d+list.length)%list.length;list[lastFocus].focus();return}
+ if((e.key=='Enter'||e.key==' ')&&document.activeElement===document.body){e.preventDefault();lastFocus=0;list[0].focus()}}
+// Interagir na viagem: usa o que estiver encostado, começando pela frente (loja, descanso, item no chão ou porta). Só sem inimigos.
+function useNear(){if(!ex()||G.turn!='p')return;const h=G.h,near=([dx,dy])=>objAt(h.x+dx,h.y+dy)||G.doors.some(d=>d.x==h.x+dx&&d.y==h.y+dy),d=[G.face,...Object.values(DK)].find(near);if(d)step(d[0],d[1])}
+addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||cutActive()||(e.target&&e.target.tagName=='INPUT'))return;const k=keyName(e),act=ARROWS[k]||actionOf(k);
+ if(k=='escape'){e.preventDefault();if(!e.repeat)back();return}
+ if(!$('#m').hidden)return windowKey(e,act);
+ opened=null;lastFocus=-1;
+ if(deckOpen()){if(act=='deck'){e.preventDefault();if(!e.repeat)toggleDeck()}return}
+ if(sealOpen()){const b=/^[1-9]$/.test(k)?document.querySelectorAll('#sealDice button')[k-1]:k=='enter'?$('#sealGo'):null;if(b&&!e.repeat){e.preventDefault();b.click()}return} // o Selo: 1 a 6 escolhem as brasas, Enter tenta
+ if(V&&k=='enter'){e.preventDefault();if(!e.repeat)press('A');return}
+ if(!act||(!V&&!G))return;e.preventDefault();if(e.repeat)return; // segurar só vale para andar, que repete por conta própria
+ if(DK[act]){press(act);stopHold();startHold(act)}
+ else if(V){if(act=='atk'||act=='use')press('A')}
+ else if(BUTTON[act])press(BUTTON[act]);
+ else if(act=='use')useNear();
+ else if(act=='deck')toggleDeck();
+ else if(act=='map'||act=='eq'){if(act=='map')openMap();else openEq();opened=G.modal?act:null}
+ else tapCard(+act[1]-1)});
+addEventListener('keyup',e=>{const k=keyName(e),d=ARROWS[k]||actionOf(k);if(hold&&hold.k==d)stopHold()});

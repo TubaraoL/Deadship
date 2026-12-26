@@ -84,7 +84,16 @@ const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels 
 const DOOR_FRAME=10; // moldura em volta de cada porta, que fica para fora do tabuleiro
 const fitBox=()=>{const e=(dx,dy)=>G.doors.some(d=>d.dx==dx&&d.dy==dy)?T+DOOR_FRAME+4:FIT_EDGE,l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
 const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,cv.height/b.h)};
-const camera=h=>{if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
+// Tela cheia do PC (screens/pc.js): o canvas ocupa a janela inteira e a sala fica no espaço livre entre os painéis (l, t, r e b, em
+// pixels), com 1 a `max`×2,5 pixels por ponto do sprite. Se ela não couber com casas de 48 px, a câmera segue o herói sem passar da borda.
+export const pcView={on:false,l:0,t:0,r:0,b:0,max:2};
+const PC_MIN=1.2;
+function pcCamera(h){const p=pcView,b=fitBox(),w=cv.width-p.l-p.r,g=cv.height-p.t-p.b,z=Math.max(PC_MIN,Math.min(p.max,Math.floor(Math.min(w/b.w,g/b.h)/.4+1e-6)*.4)),
+ axis=(from,room,size,edge,pos)=>Math.round(size*z<=room?from+(room-size*z)/2+edge*z:Math.max(from+room-(size-edge)*z,Math.min(from+edge*z,from+room/2-(pos*T+T/2)*z)));
+ return{z,x:axis(p.l,w,b.w,b.l,h.vx),y:axis(p.t,g,b.h,b.t,h.vy)}}
+export const boardCam=()=>pcView.on&&G&&G.h.vx!=null?pcCamera(G.h):null;
+export function resizeBoard(w,h){if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;cx.imageSmoothingEnabled=false}draw()} // mudar o tamanho do canvas apaga o desenho e a configuração
+const camera=h=>{if(pcView.on)return pcCamera(h);if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
 function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
 // Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
 function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-cv.height/2+(h.vy*T+T/2)*c.z;setFit(false)}
@@ -95,7 +104,7 @@ $('#zoomOut').addEventListener('click',()=>adjustZoom(-.15));
 $('#zoomIn').addEventListener('click',()=>adjustZoom(.15));
 function centerCamera(){CAM_X=0;CAM_Y=0;if(FIT){ZOOM=zoomBefore;setFit(false)}kick()}
 $('#zoomCenter').addEventListener('click',centerCamera);
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(pcView.on)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!panState||panState.id!==e.pointerId)return;freeCamera();const r=cv.getBoundingClientRect();CAM_X+=(e.clientX-panState.x)*cv.width/r.width;CAM_Y+=(e.clientY-panState.y)*cv.height/r.height;panState.x=e.clientX;panState.y=e.clientY;kick()});
 const endPan=e=>{if(panState&&panState.id===e.pointerId)panState=null};
 cv.addEventListener('pointerup',endPan);

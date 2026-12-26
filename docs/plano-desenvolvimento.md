@@ -12,8 +12,9 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **O autor jogar e dizer o que achou da rodada de ajustes.** Foram feitos de uma vez, a pedido dele: interação por botão, placa do ranking, gato com colisão, casa na escala do herói, missão das poções, recarga das cartas, mana sem itens e com curva mais lenta, Canhoneiro que cansa de fugir e a vila amaldiçoada em dois estágios. O que foi escolhido sem ele está em "Rodada de ajustes", no `docs/fase-8-vila.md`.
 
 1. **Ouvir o retorno.** Pontual se faz direto; regra nova entra numa única rodada de perguntas.
-2. **Pergunta ainda sem resposta:** se os recordes antigos do ranking ficam com os novos.
-3. **O que ficou pausado da Fase 7:** conferência curta com lutas jogadas de verdade e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
+2. **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
+3. **Efeitos sonoros, pedidos em 25/12/2026:** o levantamento e as opções estão em `docs/guias/6-efeitos-sonoros.md`. Falta o autor escolher a fonte dos sons e o estilo; o primeiro passo é a amostra de dez sons no ateliê.
+4. **O que ficou pausado da Fase 7:** conferência curta com lutas jogadas de verdade e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
 
 O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi escolhido sem o autor, como foi construído e o que falta. O que ficou para depois está em `docs/feats-pendentes.md`.
 
@@ -90,7 +91,7 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 - Cenas: `npm run cenas` gera só as prévias; `npm run cenas:jogo` gera os arquivos do jogo e precisa da skill codixel instalada. Prévia sempre antes, com aprovação.
 - Vila: `node tools/vila/vila.mjs` gera só as prévias; com `--jogo`, os arquivos do jogo; com `--atelie`, a seção "Em validação". Também precisa da skill codixel.
 - HUD: os desenhos saem de `tools/hud/hud.mjs` (`node tools/hud/hud.mjs --previa` gera também a folha para conferir), que precisa da skill codixel instalada.
-- Arquivo novo em `public/js`, `public/css`, `public/cenas` ou `public/vila` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v26`).
+- Arquivo novo em `public/js`, `public/css`, `public/cenas` ou `public/vila` precisa entrar na lista de `public/sw.js` (o teste acusa), e a versão do cache sobe junto (hoje `v28`).
 
 ### Ordem de implementação decidida
 As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem das fases 3 a 7.
@@ -1584,6 +1585,17 @@ O console de madeira deu lugar a um portátil fantasma em pixel art, e o estilo 
 - Nada disso foi jogado por uma pessoa.
 
 **No código:** `mana.js` (contas), `syncMana` e `turnMana` (`state.js`), `G.used` (cartas do turno), `G.uses` (usos na sala), `noStun` nos inimigos (`status.js`). Testes em `test/mana.test.ts`, que joga lutas de verdade por `test/mana-em-jogo.mjs`.
+
+### Tela cheia do PC e teclas (25/12/2026, pedidas pelo autor)
+
+No PC o jogo era a coluna do celular, com 16% da tela para o tabuleiro. O autor viu dois esboços jogáveis e escolheu a **Tela cheia** (o outro era o portátil deitado, com asas dos lados).
+
+- **Decisões dele:** detecção por janela de 1100×620 com mouse; informações num bloco de no máximo 1600×900, que cresce em monitor grande, com o fundo do mapa de ponta a ponta; janela Controles; teclas salvas no navegador. Equipamentos no Tab, mapa no M, interagir no E e encerrar turno no Q também são dele.
+- **Escolhido na implementação, para ele rever:** Espaço ataca, C abre o baralho, Esc é o menu, poções em 5 e 6 (longe do WASD, porque a de vida gasta o turno).
+- **O que faz e como:** "Tela cheia do PC", em `requirements.md`, e as linhas de `device.js` e `screens/pc.js`, em `architecture.md`.
+- **Conferido** no navegador: 1100×620, 1280×720, 1440×900 e 2560×1440; luta, vila, treino, cena, Selo, Controles e a troca ao vivo para a tela do celular; 375×812 igual a antes. O simulador deu resultado idêntico.
+- **Não conferido:** uma viagem inteira no PC, a luta da Fênix, 4K, Firefox, Safari e Windows.
+- **Para depois:** loja, equipamentos e ranking abrem centralizados, com o desenho do celular.
 
 ### Projéteis (25/12/2026, pedidos e aprovados pelo autor)
 

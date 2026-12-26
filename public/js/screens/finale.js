@@ -1,5 +1,6 @@
 // Final da história (por enquanto): no História, quando a Fênix chega ao limite de vida a tela fica preta e vem a pergunta de Dorma.
 // Os textos são exatamente os que o autor escreveu, com a grafia dele.
+import { isPC } from '../device.js';
 import { storyFinish } from '../story/run.js';
 import { backToVila } from './vila.js';
 import { G } from '../state.js';
@@ -27,7 +28,7 @@ export async function openFinale(){if(open||!G)return;open=true;G.over=1;G.turn=
  fin.innerHTML='<div class="gbBox" id="finBox"><p id="finText" aria-live="polite"></p></div>';
  await wait(600);await type(fin.querySelector('#finText'),CUT,230);await wait(260);
  fin.innerHTML='';await wait(1500);
- fin.innerHTML=`<p id="finLast">${LAST}</p><small id="finTap">toque para voltar à vila</small>`;
+ fin.innerHTML=`<p id="finLast">${LAST}</p><small id="finTap">${isPC()?'aperte uma tecla':'toque'} para voltar à vila</small>`;
  await wait(60);fin.querySelector('#finLast').classList.add('on');await wait(2600);fin.querySelector('#finTap').classList.add('on');
  const leave=()=>{removeEventListener('keydown',leave);fin.remove();open=false;backToVila('porto','praca')};
  fin.addEventListener('pointerdown',leave);addEventListener('keydown',leave)}
