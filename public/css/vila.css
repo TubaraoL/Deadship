@@ -1,12 +1,15 @@
 /* A vila (Fase 8): cobre o tabuleiro com o próprio desenho e troca o painel do topo e a barra de ferramentas. */
 #vila{position:absolute;left:0;top:0;bottom:0;right:-6px;z-index:2;line-height:normal;overflow:hidden;background:#0a0616;border:3px solid var(--noite);box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd),0 0 22px #ff9a4a66;touch-action:manipulation}
-#vila[hidden],#vlBox[hidden],#vlGoal[hidden],#vlWho[hidden],#vlHud,#coach[hidden]{display:none}
+#vila[hidden],#vlBox[hidden],#vlGoal[hidden],#vlAct[hidden],#vlWho[hidden],#vlHud,#coach[hidden]{display:none}
 #vl{width:100%;height:100%;display:block;image-rendering:pixelated}
 #vlBox{position:absolute;left:2%;right:2%;bottom:2%;min-height:22%;box-sizing:border-box;display:flex;align-items:center;padding:6px 22px 6px 10px;background:#0b1218;border:3px solid #f4f4f4;box-shadow:inset 0 0 0 2px #0b1218,inset 0 0 0 4px #5a6a78,0 0 0 2px #000;cursor:pointer}
 #vlText{margin:0;font:clamp(7px,2.5vw,10px)/1.75 'Press Start 2P',monospace;color:#f4f4f4;text-align:left}
 #vlWho{position:absolute;left:8px;top:-11px;font:7px/1 'Press Start 2P',monospace;color:var(--ac);background:#0b1218;border:2px solid #f4f4f4;padding:4px 6px;white-space:nowrap}
 #vlNext{position:absolute;right:8px;bottom:5px;font:8px/1 'Press Start 2P',monospace;color:var(--ac);animation:cutBlink .8s steps(2,end) infinite}
 #vlGoal{position:absolute;left:50%;top:5px;transform:translateX(-50%);max-width:92%;box-sizing:border-box;background:#0a0616d9;border:2px solid var(--lilas);padding:5px 8px;font:clamp(6px,2vw,8px)/1.5 'Press Start 2P',monospace;color:#fff;text-align:center;pointer-events:none}
+#vlAct{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;margin:0;padding:3px 7px 3px 4px;width:auto;background:#0b1218;border:2px solid #f4f4f4;box-shadow:0 0 0 2px #000,0 0 12px #a855f0;font:clamp(7px,2.1vw,9px)/1 'Press Start 2P',monospace;color:#fff;text-transform:uppercase;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#vlAct i{font-style:normal;background:#a855f0;color:#fff;padding:4px 3px 3px 5px}#vlAct::before{content:'';position:absolute;inset:-8px}
+#vlAct:active{background:#2a1840}
 body.vila #vlHud{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-family:'Press Start 2P',monospace}
 #vlHud b{display:block;font-size:11px;line-height:1.7;color:#fff}#vlHud small{font-size:8px;color:var(--gelo)}#vlPearls{display:flex;align-items:center;gap:6px;font-size:9px;color:#fff;white-space:nowrap}
 .pearl{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e8dcff 0 14%,#6a4a9a 22%,#1c1030 70%);box-shadow:0 0 0 1px #000,0 0 6px #b27aff99;vertical-align:-2px}

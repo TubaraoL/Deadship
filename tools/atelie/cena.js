@@ -19,6 +19,8 @@ const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.al
 
 const G = () => S.G;
 const botao = (texto) => [...document.querySelectorAll('#m button')].find((b) => b.textContent.includes(texto));
+// A vila depois de `arcos` concluídos: a maldição cresce a cada um.
+function amaldicoada(arcos, lugar, de) { naVila(lugar, de); Vl.closeVila(); Sv.change((s) => { s.historia.checkpoint = { arc: arcos }; s.vila.maldicao = arcos; }); Vl.openVila(lugar, de); Vl.V.fade = null; }
 // A vila com a primeira visita já feita (ou no passo pedido), num lugar dela.
 function naVila(lugar, de, vila = { step: 'livre', porto: true, treinou: true, perolas: true, barco: true }, perolas = 180) {
   Sv.useChar(classe); Sv.change((s) => { s.vila = vila; s.me.pearls = perolas; s.me.best = 7; }); Ti.showTitle(); Vl.openVila(lugar, de); Vl.V.fade = null;
@@ -101,6 +103,11 @@ const CENAS = {
   'vila-praca': () => naVila('praca', 'casa'),
   'vila-praca-primeira': () => naVila('praca', 'casa', { step: 'mercador' }),
   'vila-maga': () => naVila('maga', 'porta'),
+  'vila-praca-1': () => amaldicoada(1, 'praca', 'casa'),
+  'vila-praca-2': () => amaldicoada(2, 'praca', 'casa'),
+  'vila-casa-2': () => amaldicoada(2, 'casa', 'cama'),
+  'vila-maga-2': () => amaldicoada(2, 'maga', 'porta'),
+  'vila-porto-2': () => amaldicoada(2, 'porto', 'praca'),
   'vila-floresta': () => { naVila('floresta', 'praca', { step: 'livre' }); Vl.V.escort = true; for (const x of [2, 3, 4, 5]) { Vl.V.trail.unshift([x - 1, 8]); Vl.V.x = x; } Vl.V.px = 80; },
   'vila-porto': () => naVila('porto', 'praca'),
   'vila-porto-barquinho': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); naVila('porto', 'praca'); },

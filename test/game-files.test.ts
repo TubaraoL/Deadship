@@ -87,7 +87,7 @@ test('toda cena tem a sua folha de quadros, está na lista do service worker e a
 test('cada lugar da vila tem as suas imagens, um mapa inteiro e entradas em chão livre, com caminho até tudo que se usa', async () => {
   const load = (path: string): Promise<any> => import(new URL(`../public/js/${path}`, import.meta.url).href);
   const { PLACES } = await load('data/vila-places.js');
-  const { CORNER, FRIENDS, GOALS, LINES, MAGE_AT, SPAWN } = await load('data/vila.js');
+  const { CAT_AT, CORNER, FRIENDS, GOALS, LINES, MAGE_AT, SPAWN } = await load('data/vila.js');
   const files = readdirSync(join(pub, 'vila')).filter((f) => f.endsWith('.png')).map((f) => `/vila/${f}`).sort();
   const expected = Object.entries<any>(PLACES).flatMap(([id, p]) => [`/vila/${id}.png`, `/vila/${id}-mov.png`, ...(p.frente ? [`/vila/${id}-frente.png`] : [])]).sort();
   assert.deepEqual(files, expected);
@@ -97,8 +97,8 @@ test('cada lugar da vila tem as suas imagens, um mapa inteiro e entradas em chã
   for (const [id, place] of Object.entries<any>(PLACES)) {
     assert.equal(place.mapa.length, 12, id);
     for (const row of place.mapa) assert.equal(row.length, 16, `${id}: ${row}`);
-    const cell = (x: number, y: number) => place.mapa[y]?.[x] ?? '#', people = id === 'maga' ? [MAGE_AT.join()] : id === 'praca' ? FRIENDS.map((f: any) => f.at.join()) : [];
-    for (const [from, at] of Object.entries<any>(SPAWN[id.split('-')[0]])) {
+    const cell = (x: number, y: number) => place.mapa[y]?.[x] ?? '#', base = id.split('-')[0], people = base === 'maga' ? [MAGE_AT.join(), CAT_AT.join()] : base === 'praca' ? FRIENDS.map((f: any) => f.at.join()) : [];
+    for (const [from, at] of Object.entries<any>(SPAWN[base])) {
       assert.equal(cell(at[0], at[1]), '.', `${id}: quem vem de ${from} nasce em chão livre`);
       const seen = new Set([at.join()]), queue = [at], touched = new Set<string>();
       while (queue.length) {
@@ -106,7 +106,7 @@ test('cada lugar da vila tem as suas imagens, um mapa inteiro e entradas em chã
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const n = [x + dx, y + dy], ch = cell(n[0], n[1]);
           if (ch !== '#' && ch !== '.') touched.add(ch);
-          if (seen.has(n.join()) || people.includes(n.join()) || !(ch === '.' || (id === 'praca' && 'AZG'.includes(ch)))) continue;
+          if (seen.has(n.join()) || people.includes(n.join()) || !(ch === '.' || (base === 'praca' && 'AZG'.includes(ch)))) continue;
           seen.add(n.join()); queue.push(n);
         }
       }
@@ -114,6 +114,7 @@ test('cada lugar da vila tem as suas imagens, um mapa inteiro e entradas em chã
       assert.deepEqual([...touched].sort(), [...letters].sort(), `${id}: dá para chegar a tudo vindo de ${from}`);
     }
   }
+  for (const base of ['praca', 'casa', 'maga']) for (const c of [1, 2]) assert.deepEqual(PLACES[`${base}-${c}`].mapa, PLACES[base].mapa, `${base}: a maldição muda o desenho, não o caminho`);
   const praca = PLACES.praca.mapa;
   assert.deepEqual([CORNER.warrior, CORNER.archer, CORNER.mage].map(([x, y]: number[]) => praca[y][x]), ['G', 'A', 'Z']);
   for (const f of FRIENDS) assert.equal(praca[f.at[1]][f.at[0]], '.', f.id);

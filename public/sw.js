@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v26';
+const VERSION = 'v27';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -127,17 +127,33 @@ const SCENE_FILES = [
 ];
 // Cenários da vila (gerados por tools/vila). O mesmo teste acusa o que faltar.
 const VILA_FILES = [
+  '/vila/casa-1-mov.png',
+  '/vila/casa-1.png',
+  '/vila/casa-2-mov.png',
+  '/vila/casa-2.png',
   '/vila/casa-mov.png',
   '/vila/casa.png',
   '/vila/floresta-frente.png',
   '/vila/floresta-mov.png',
   '/vila/floresta.png',
+  '/vila/maga-1-mov.png',
+  '/vila/maga-1.png',
+  '/vila/maga-2-mov.png',
+  '/vila/maga-2.png',
   '/vila/maga-mov.png',
   '/vila/maga.png',
+  '/vila/porto-barquinho-2-mov.png',
+  '/vila/porto-barquinho-2.png',
   '/vila/porto-barquinho-mov.png',
   '/vila/porto-barquinho.png',
   '/vila/porto-navio-mov.png',
   '/vila/porto-navio.png',
+  '/vila/praca-1-frente.png',
+  '/vila/praca-1-mov.png',
+  '/vila/praca-1.png',
+  '/vila/praca-2-frente.png',
+  '/vila/praca-2-mov.png',
+  '/vila/praca-2.png',
   '/vila/praca-frente.png',
   '/vila/praca-mov.png',
   '/vila/praca.png',

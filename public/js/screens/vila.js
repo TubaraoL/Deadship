@@ -11,7 +11,7 @@ import { STORY_ARCS, nextArc, resetStory, startArc } from '../story/run.js';
 import { startTraining } from '../training.js';
 import { UPGRADES, buyKit, buyUp, pearlsFor, upCost, upLevel, upMax } from '../upgrades.js';
 import { $ } from '../util.js';
-import { V, closeVila, faceOf, go, hud, mark, openVila, say, startFog, talk } from '../vila.js';
+import { V, closeVila, curse, faceOf, go, hud, mark, openVila, say, startFog, talk } from '../vila.js';
 import { playCutscene } from './cutscene.js';
 import { toast } from './deck.js';
 import { showNickPrompt } from './nick.js';
@@ -34,9 +34,11 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&V&&!$('#m').hidden)closeWin()
 
 // ---- abrir a vila ----
 // Primeira vez: os sonhos da abertura, e o jogador assume quando o herói acorda.
-export function enterVila(){const s=readStore();if(!s.vila.step){openVila('casa','cama');return playCutscene('abertura',()=>{mark({step:'mercador'});say('acordou')})}openVila('praca','casa')}
+export function enterVila(){const s=readStore();if(!s.vila.step){openVila('casa','cama');return playCutscene('abertura',()=>{mark({step:'mercador'});say('acordou')})}openVila('praca','casa');newCurse()}
+// Na primeira vez que se vê a praça mais amaldiçoada, a narração avisa. Uma vez por fase.
+function newCurse(){const c=curse();if(V&&V.vila.step=='livre'&&c>(V.vila.maldicao||0)){mark({maldicao:c});say('maldicao'+c)}}
 // Volta para a vila depois de uma viagem.
-export function backToVila(place='praca',from='casa'){closeWin();openVila(place,from);if(!V.vila.step)enterVila()}
+export function backToVila(place='praca',from='casa'){closeWin();openVila(place,from);if(!V.vila.step)return enterVila();if(place=='praca')newCurse()}
 // Fim do pesadelo: o herói acorda na cama com as pérolas.
 export function wakeUp(n){const first=!readStore().vila.perolas;backToVila('casa','cama');if(!V.vila.step)return;
  say(n>0?'pesadelo':'pesadeloVazio',n>0&&first?()=>{mark({perolas:true});say('primeirasPerolas')}:null,{n:pearlText(n)})}
@@ -52,16 +54,17 @@ export function useThing(t){const step=V.vila.step;
  if(t=='praca:P')return step!='livre'?(V.y=5,V.py=80,talk([['','Ainda não. Primeiro, alguém precisa explicar esse sonho.']])):V.vila.porto||nextArc(readStore().historia)>1?go('porto','praca',arrivePort):forest(); // quem já tinha concluído o Arco 1 antes da vila não encontra mais o navio
  if(t=='praca:R')return openRanking();
  if(t=='praca:T')return trainWindow();
- if(t=='casa:S')return go('praca','casa');
+ if(t=='casa:S')return go('praca','casa',newCurse);
  if(t=='casa:B')return step=='livre'?bed():say('cedo');
  if(t=='casa:D')return chest();
- if(t=='maga:S')return go('praca','maga');
+ if(t=='maga:S')return go('praca','maga',newCurse);
  if(t=='maga:C')return cauldron();
- if(t=='maga')return step=='maga'?meetMage():say('magaDepois');
+ if(t=='gato')return say('gato');
+ if(t=='maga')return step=='maga'?meetMage():say('magaDepois'+(curse()||''));
  if(t=='floresta:E'){V.escort=false;return go('praca','porto')}
  if(t=='floresta:X')return firstPort();
  if(t=='floresta:passo'){if(V.x==11&&!V.lit){V.lit=true;say('mata2')}return}
- if(t=='porto:S')return go('praca','porto');
+ if(t=='porto:S')return go('praca','porto',newCurse);
  if(t=='porto:N')return ship();
  if(t=='mercador')return step=='mercador'?lessonStart():step=='maga'?say('mercadorTchau'):provisions();
  if(CORNER[t]||(CLASSES[t]&&readStore().chars[t]))return heroWindow(t);
@@ -71,7 +74,7 @@ export function useThing(t){const step=V.vila.step;
 function lessonStart(){if(V.vila.dobroes==null)return say('mercadorOi',()=>{mark({dobroes:CONFIG_VILA.lesson.gold,compras:[]});lesson()});lesson()}
 function lesson(){const gold=V.vila.dobroes,has=V.vila.compras||[],P=CONFIG_VILA.lesson.price;
  const item=(id,sp,n,d)=>`<button type="button" data-act="compra" data-id="${id}"${has.includes(id)||gold<P?' disabled':''}><img class="ico" src="${spriteURL(sp)}" alt="">${n} · ${P} dobrões<br><small>${has.includes(id)?'comprada':d}</small></button>`;
- win(`<h2>Barraca do mercador<br>${COIN} Dobrões: ${gold}</h2><p><small>Toque num item para comprar. O preço sai dos seus dobrões.</small></p>${item('hp','pocaoVida','Poção de vida','cura 40% da vida e gasta o turno')}${item('mp','pocaoMana','Poção de mana','dá mana extra por um turno')}${btn('sai',has.length<2?'Sair':'Pronto')}`,
+ win(`<h2>Barraca do mercador<br>${COIN} Dobrões: ${gold}</h2><p><small>Compre as duas poções: toque numa de cada vez.</small></p>${item('hp','pocaoVida','Poção de vida','cura 40% da vida e gasta o turno')}${item('mp','pocaoMana','Poção de mana','dá mana extra por um turno')}${btn('sai',has.length<2?'Sair':'Pronto')}`,
  {compra:id=>{mark({dobroes:gold-P,compras:[...has,id]});lesson()},sai:()=>{closeWin();if((V.vila.compras||[]).length<2)return say('mercadorFalta');mark({step:'maga'});say('mercadorTchau')}})}
 function meetMage(){say('magaOi',()=>playCutscene('maga',()=>say('magaConta',()=>{mark({step:'livre'});toast('Amuleto da maga','Se você cair no navio, ele traz você de volta à vila.')})))}
 function forest(){go('floresta','praca',()=>{V.escort=true;V.shown=null;say('mata1')})}

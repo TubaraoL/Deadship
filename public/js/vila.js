@@ -3,7 +3,7 @@
 import { CV, heroSprite } from './art/canvas.js';
 import { CLASSES, OPEN_CLASSES } from './data/classes.js';
 import { PLACES, PLACE_CELL as T, PLACE_COLS, PLACE_DELAY, PLACE_FRAMES, PLACE_H, PLACE_W } from './data/vila-places.js';
-import { CORNER, FRIENDS, GOALS, LINES, MAGE_AT, MERCHANT_AT, SPAWN } from './data/vila.js';
+import { CAT_AT, CORNER, FRIENDS, GOALS, LINES, MAGE_AT, MERCHANT_AT, SPAWN, VERBS } from './data/vila.js';
 import { stopHold } from './input.js';
 import { change, readStore } from './save.js';
 import { cutActive } from './screens/cutscene.js';
@@ -23,7 +23,9 @@ const IMG={};
 function image(name){if(!IMG[name]){const im=new Image();im.src=`/vila/${name}.png`;IMG[name]=im}return IMG[name]}
 const ready=im=>im.complete&&im.naturalWidth>0;
 // O porto tem duas caras: com o navio, até concluir o Arco 1, e com o barquinho depois disso.
-const mapId=()=>V.place=='porto'?(nextArc(readStore().historia)>1?'porto-barquinho':'porto-navio'):V.place;
+// A maldição da vila acompanha a História do personagem em uso: 0 antes do navio, 1 depois do Arco 1 e 2 depois do Arco 2.
+export const curse=()=>Math.min(2,nextArc(readStore().historia)-1);
+const mapId=()=>{const c=curse();if(V.place=='floresta')return'floresta';if(V.place=='porto')return c?'porto-barquinho'+(c>1?'-2':''):'porto-navio';return V.place+(c?'-'+c:'')};
 const faces={};
 export function faceOf(id){if(faces[id])return faces[id];if(!CLASSES[id])return CV[id];const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(heroSprite({classId:id,eq:{}}),0,0);return faces[id]=c}
 
@@ -31,7 +33,7 @@ export function faceOf(id){if(faces[id])return faces[id];if(!CLASSES[id])return 
 const firstVisit=()=>!V.vila.porto; // até a primeira ida ao porto, os amigos estão na praça
 export function actors(){const l=[];
  if(V.place=='praca'){l.push({id:'mercador',at:MERCHANT_AT,talk:'mercador'});for(const id of OPEN_CLASSES)if(id!=V.char)l.push({id,at:CORNER[id],talk:id});l.push(...FRIENDS.filter(f=>f.id!=V.char&&(firstVisit()||V.owned.includes(f.id))).map(f=>({...f,talk:f.id})))} // quem já jogava com uma classe hoje fechada continua achando o personagem na praça
- if(V.place=='maga')l.push({id:'maga',at:MAGE_AT,talk:'maga'});
+ if(V.place=='maga')l.push({id:'maga',at:MAGE_AT,talk:'maga'},{id:'gato',at:CAT_AT,talk:'gato'});
  return l}
 const actorAt=(x,y)=>actors().find(a=>a.at[0]==x&&a.at[1]==y);
 export const cellAt=(x,y)=>(PLACES[mapId()].mapa[y]||'')[x]||'#';
@@ -42,8 +44,9 @@ const walkable=(x,y)=>{const ch=cellAt(x,y);return(ch=='.'||isExit(ch)||isCorner
 // O que há numa casa para usar: um morador ou uma letra do mapa. Passagem não conta: é só andar.
 function thingAt(x,y){const a=actorAt(x,y);if(a)return a.talk;const ch=cellAt(x,y);return ch=='#'||ch=='.'||isExit(ch)||isCorner(ch)?null:ch=='V'?'mercador':V.place+':'+ch}
 const DIRS=[[0,-1],[1,0],[-1,0],[0,1]];
-// Alvo do botão A: o que está na frente; se não houver nada, o que estiver encostado.
+// Alvo da interação: o que está na frente; se não houver nada, o que estiver encostado. Encostar não faz nada: só o botão (A ou o que aparece sobre o alvo) age.
 export function target(){if(!V)return null;for(const[dx,dy]of[V.face,...DIRS]){const x=V.x+dx,y=V.y+dy,t=thingAt(x,y);if(t)return{t,x,y}}return null}
+export const verbOf=t=>VERBS[t]||'Falar'; // o que se faz com o alvo: gente é «Falar», o resto está em VERBS
 export const vilaBusy=()=>!V||!!V.talk||!!V.fade||!$('#m').hidden||cutActive();
 
 // ---- entrar, sair e trocar de lugar ----
@@ -51,7 +54,7 @@ export function openVila(place='praca',from='casa'){setG(null);stopHold();const 
  V={place,x:0,y:0,px:0,py:0,face:[0,1],char:s.char,vila:s.vila,owned:Object.keys(s.chars),trail:[],talk:null,fade:null,seen:''};
  if(s.last!='vila')change(st=>{st.last='vila'});
  $('#m').hidden=true;$('#m').classList.remove('titulo');document.body.classList.add('vila');$('#vila').hidden=false;$('#toast').hidden=true;put(place,from);loop();return V}
-export function closeVila(){if(!V)return;V=null;clearInterval(timer);timer=null;document.body.classList.remove('vila');$('#vila').hidden=true;$('#vlBox').hidden=true}
+export function closeVila(){if(!V)return;V=null;clearInterval(timer);timer=null;document.body.classList.remove('vila');$('#vila').hidden=true;$('#vlBox').hidden=true;prompt(null)}
 function put(place,from){V.place=place;const[x,y]=SPAWN[place][from]||Object.values(SPAWN[place])[0];Object.assign(V,{x,y,px:x*T,py:y*T,trail:[],fade:{t:now(),out:false}});hud()}
 // Escurece, muda de lugar e clareia. `then` roda já no lugar novo.
 export function go(place,from,then){if(!V)return;stopHold();const v=V;V.fade={t:now(),out:true};setTimeout(()=>{if(V!==v)return;put(place,from);if(then)then()},calm()?0:FADE_MS)}
@@ -61,17 +64,20 @@ export function hud(){const s=readStore();$('#vlPlace').textContent=PLACES[mapId
  $('#vlPearls').innerHTML=s.vila.step=='livre'?`<i class="pearl" aria-hidden="true"></i><span aria-label="Pérolas negras">${s.me.pearls}</span>`:'';
  const g=goal();$('#vlGoal').hidden=!g;if(g)$('#vlGoal').textContent=g.text}
 export const goalKey=()=>V.vila.step=='mercador'||V.vila.step=='maga'?V.vila.step:V.vila.step=='livre'&&!V.vila.porto&&!V.vila.dormiu?'porto':null;
-function goal(){const k=goalKey();if(!k||V.talk||V.place=='floresta'||V.place=='porto')return null;return{text:GOALS[k].text,at:GOALS[k][V.place]}}
+function goal(){const k=goalKey();if(!k||V.talk||V.place=='floresta'||V.place=='porto')return null;return{text:k=='mercador'&&V.vila.dobroes!=null?`Compre as 2 poções do mercador: ${(V.vila.compras||[]).length} de 2`:GOALS[k].text,at:GOALS[k][V.place]}}
 
 // ---- andar e usar ----
 export function vilaStep(dx,dy){if(vilaBusy()||V.px!=V.x*T||V.py!=V.y*T)return;V.face=[dx,dy];const x=V.x+dx,y=V.y+dy;
- if(!walkable(x,y)){const t=thingAt(x,y);if(t){stopHold();useThing(t)}return}
+ if(!walkable(x,y))return;
  V.trail.unshift([V.x,V.y]);V.trail.length=Math.min(V.trail.length,3);V.x=x;V.y=y;V.moved=true}
 function arrive(){V.moved=false;const ch=cellAt(V.x,V.y);if(isExit(ch)){stopHold();useThing(V.place+':'+ch)}else if(V.place=='floresta')useThing('floresta:passo')}
 // Botões do console na vila: o direcional anda; A usa ou passa a fala; os outros não fazem nada aqui.
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export function vilaPress(k){if(!V)return;if(V.talk){if(k=='A'||k=='B')advance();return}if(vilaBusy())return;if(DK[k])return vilaStep(...DK[k]);
- if(k=='A'){const t=target();if(t){V.face=[t.x-V.x,t.y-V.y];useThing(t.t)}}}
+ if(k=='A')interact()}
+export function interact(){if(vilaBusy())return;const t=target();if(t){stopHold();V.face=[t.x-V.x,t.y-V.y];useThing(t.t)}}
+$('#vlAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();interact()});
+$('#vlAct').addEventListener('click',e=>{if(!e.detail)interact()}); // leitor de tela e teclado: o toque comum já agiu no pointerdown
 
 // ---- falas ----
 const fill=(t,v)=>t.replaceAll('{nick}',PLAYER_NICK||'marujo').replace(/\{(\w+)\}/g,(m,k)=>v&&v[k]!=null?v[k]:m);
@@ -96,18 +102,19 @@ function paint(){if(!V)return;const n=now(),dt=Math.min(100,n-last);last=n;
  cx.globalAlpha=1;cx.fillStyle='#0a0616';cx.fillRect(0,0,PLACE_W,PLACE_H);if(ready(bg))cx.drawImage(bg,0,0);
  if(f&&ready(mov))cx.drawImage(mov,((f-1)%PLACE_COLS)*PLACE_W,Math.floor((f-1)/PLACE_COLS)*PLACE_H,PLACE_W,PLACE_H,0,0,PLACE_W,PLACE_H);
  const walk=V.px!=V.x*T||V.py!=V.y*T,bob=walk&&!calm()&&Math.floor(n/90)%2?-1:0;
- const list=[...actors().map(a=>({img:faceOf(a.id),x:a.at[0]*T,y:a.at[1]*T,flat:a.id=='mercador'})),...escort(n),{img:faceOf(V.char),x:V.px,y:V.py+bob,base:V.py}].sort((a,b)=>(a.base??a.y)-(b.base??b.y));
+ const list=[...actors().map(a=>({img:faceOf(a.id=='gato'&&!calm()&&n%2600<420?'gatoRabo':a.id),x:a.at[0]*T,y:a.at[1]*T,flat:a.id=='mercador'})),...escort(n),{img:faceOf(V.char),x:V.px,y:V.py+bob,base:V.py}].sort((a,b)=>(a.base??a.y)-(b.base??b.y));
  for(const u of list){if(!u.img)continue;cx.globalAlpha=u.alpha??1;if(!u.flat){cx.fillStyle='rgba(18,12,34,.5)';cx.beginPath();cx.ellipse(Math.round(u.x)+8,Math.round(u.base??u.y)+15,6.5,2.4,0,0,7);cx.fill()}cx.drawImage(u.img,Math.round(u.x),Math.round(u.y)-1,SIZE,SIZE);cx.globalAlpha=1}
  if(front&&ready(front))cx.drawImage(front,0,0);
  const g=goal(),lift=calm()?0:Math.round(Math.sin(n/180)*2);
  if(g){const X=g.at[0]*T+8,Y=g.at[1]*T-6+lift;arrow(X,Y)}
- const t=!vilaBusy()&&!walk?target():null;if(t)bubble(t.x*T+8,t.y*T-(t.y==V.y&&g&&g.at[0]==t.x?10:4));
+ prompt(!vilaBusy()&&!walk?target():null,g);
  if(V.fog)fog(n);
  if(V.fade){const p=calm()?1:Math.min(1,(n-V.fade.t)/FADE_MS),a=V.fade.out?p:1-p;cx.fillStyle=`rgba(6,3,14,${a})`;cx.fillRect(0,0,PLACE_W,PLACE_H);if(p>=1&&!V.fade.out)V.fade=null}}
 function arrow(X,Y){cx.fillStyle='#0b0b0f';cx.fillRect(X-5,Y-8,10,5);cx.fillRect(X-4,Y-3,8,2);cx.fillRect(X-3,Y-1,6,2);cx.fillRect(X-2,Y+1,4,2);cx.fillStyle='#f2d230';cx.fillRect(X-4,Y-7,8,3);cx.fillRect(X-3,Y-4,6,2);cx.fillRect(X-2,Y-2,4,2);cx.fillRect(X-1,Y,2,2)}
-// Balão com o A: o que está na frente pode ser usado.
-const LETTER=['.#.','#.#','###','#.#','#.#'];
-function bubble(X,Y){cx.fillStyle='#0b0b0f';cx.fillRect(X-5,Y-10,11,11);cx.fillRect(X-1,Y+1,3,2);cx.fillStyle='#a855f0';cx.fillRect(X-4,Y-9,9,9);cx.fillStyle='#fff';LETTER.forEach((r,j)=>[...r].forEach((c,i)=>{if(c=='#')cx.fillRect(X-1+i,Y-7+j,1,1)}))}
+// Botão da interação, sobre o alvo: diz o que o A faz ali e também aceita o toque.
+let promptKey='';
+function prompt(t,g){const el=$('#vlAct'),key=t?[t.t,t.x,t.y,g&&g.at[0]==t.x&&g.at[1]>=t.y-1].join():'';if(key==promptKey)return;promptKey=key;el.hidden=!t;if(!t)return;
+ const up=t.y*T-(key.endsWith('true')?14:3);el.innerHTML=`<i aria-hidden="true">A</i>${verbOf(t.t)}`;el.style.left=Math.max(13,Math.min(87,(t.x*T+8)/PLACE_W*100))+'%';el.style.top=up/PLACE_H*100+'%'}
 // Os amigos que acompanham o herói na mata e chegam com ele ao porto; no porto, a névoa os leva.
 function escort(n){if(!V.escort)return[];const at=i=>V.trail[i]||[0,7+i],k=V.fog?Math.max(0,1-(n-V.fog)/1800):1;
  V.shown||=[];return FRIENDS.filter(f=>f.id!=V.char).map((f,i)=>{const goalAt=V.place=='porto'?[[6,9],[9,9],[7,10]][i]:at(i),s=V.shown[i]||=[goalAt[0]*T,goalAt[1]*T];s[0]+=(goalAt[0]*T-s[0])*.22;s[1]+=(goalAt[1]*T-s[1])*.22;return{img:faceOf(f.id),x:s[0],y:s[1],alpha:k}}).filter(u=>u.alpha>0)}
