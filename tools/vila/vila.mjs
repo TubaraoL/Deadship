@@ -325,6 +325,9 @@ function praca() {
   ilumina(fixo, amb, luzes, (x, y) => !eCeu.has(y * W + x));
   for (const [k, c] of vidros) fixo.px[k] = c;
   const mAcima = acima.px.slice(); ilumina(acima, amb, luzes, (x, y) => !!(mAcima[y * W + x] >>> 24));
+  // Quem está atrás do monumento aparece atrás dele: a parte alta da âncora vai também na camada da frente. Dali para baixo é o lado de quem passa.
+  const alto = new P.Buf(W, H); ancora(alto); if (MAL) estragoNaPraca(alto);
+  for (let y = 0; y < MONUMENTO.y - 9; y++) for (let x = MONUMENTO.x - 28; x < MONUMENTO.x + 28; x++) if (alto.px[y * W + x] >>> 24 === 255) acima.px[y * W + x] = fixo.px[y * W + x];
   const fumaca = new P.Smoke({ height: 26, width: 2, cols: [[120, 70, 120], [206, 130, 130]], swayAmp: 4, warp: 14, seed: 4 });
   const quadro = (buf, f) => {
     buf.px.set(fixo.px);
