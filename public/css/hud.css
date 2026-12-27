@@ -1,6 +1,7 @@
 /* HUD amaldiçoada: um portátil fantasma em pixel art. Entra depois de game.css e só muda a aparência; as medidas do tabuleiro ficam.
-   As molduras são imagens de 24×24 pixels de arte (tools/hud/hud.mjs), com bordas de 8, e cada pixel vale 2 na tela. */
-:root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
+   As molduras são imagens de 24×24 pixels de arte (tools/hud/hud.mjs), com bordas de 8, e cada pixel vale 2 na tela.
+   O jogo é sempre escuro: o `:not` está ali para vencer o tema claro do aparelho, que game.css ainda atende. */
+:root,:root:not([data-theme="dark"]),:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
  --roxo:#6a3fc4;--lilas:#bb97ff;--azul:#1fa3f5;--gelo:#b4f1ff;--agua:#62efcb;--noite:#080412}
 body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%) no-repeat}
 .hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}

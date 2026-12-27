@@ -11,7 +11,7 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 ## Nick e ranking
 - Antes de jogar, é preciso confirmar um Nick de 2 a 16 caracteres. Ele fica lembrado neste navegador: com um Nick válido salvo, o jogo abre direto na tela inicial, e "Trocar Nick" (na tela inicial e no menu da vila) permite mudá-lo.
 - O Nick aparece publicamente no placar; não solicitar nome real, e-mail ou outros dados pessoais.
-- O ranking fica no mural da praça da vila, no menu da vila e no menu de uma viagem. Mostra a lista geral (não separada por classe): sprite da classe, Nick, andar, salas limpas e nível. Sem resultados, a lista fica vazia, sem mensagem ou linha artificial.
+- O ranking fica num mural na casa da Setealém, ao lado do caldeirão, no menu da vila e no menu de uma viagem. Mostra a lista geral (não separada por classe): sprite da classe, Nick, andar, salas limpas e nível. Sem resultados, a lista fica vazia, sem mensagem ou linha artificial.
 - Abaixo do Top 10, uma comparação visual por classe mostra apenas classes com partidas: barra do melhor andar alcançado, marca da média de andares e quantidade de partidas. Não é um ranking separado por classe; sem partidas, o comparativo fica vazio.
 - Cada Nick normalizado mantém apenas seu melhor resultado. Critério de ordenação: andar mais alto (campo `cycle` no sistema); em empate, mais salas limpas; depois, nível mais alto. O resultado da viagem é enviado ao final da partida.
 - Cada partida tem um identificador único para deduplicar reenvios e manter corretas as estatísticas agregadas por classe.
@@ -20,14 +20,21 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 ## Tela inicial e vila (Fase 8)
 - A tela inicial mostra o nome do jogo e "Jogar", que abre a viagem em andamento se ela foi a última coisa jogada, ou a vila. Na primeira vez, o jogador escolhe o herói num carrossel (as classes bloqueadas aparecem com cadeado).
 - **A vila é a base do jogo e não dá para pular.** Sem turnos nem inimigos, o herói anda livre; encostar numa pessoa ou objeto só mostra o botão do que dá para fazer ali (Falar, Ver, Olhar, Dormir, Subir…); a ação começa com um toque nele ou com o A. Vida, mana e cartas ficam escondidas.
-- **Lugares:** casa do herói (cama e baú), praça (mural do ranking, mercador, os outros heróis e o boneco de treino), casa da maga (caldeirão) e porto (navio ou barquinho). A Floresta de Xarompson só é atravessada na primeira ida ao porto.
-- **Arcade:** começa na cama, como um pesadelo. Ao cair, o herói acorda em casa com pérolas negras, conforme salas limpas, andares e blocos concluídos.
-- **História:** o Arco 1 sai do navio, no porto; concluído, o navio some e o Arco 2 sai do barquinho. Ao cair, o amuleto da maga traz o herói de volta à casa dela.
-- **Personagens:** um por classe aberta. Cada um tem a própria história, a própria viagem do Arcade, as próprias pérolas e melhorias. Falar com outro herói na praça troca de personagem, sem apagar nada.
-- **Caldeirão da maga:** melhorias permanentes do personagem, compradas com pérolas (vida, ATQ, mana, poções, dobrões, cartas de ação e um Último Fôlego). **Valem só no Arcade.** O mercador troca pérolas por poções para o próximo pesadelo.
-- **Primeira visita,** uma vez por jogador: os sonhos, acordar em casa, o mercador (que ensina a comprar), a maga (que explica os dois caminhos e dá o amuleto). Os modos abrem depois da conversa com a maga. Uma seta e um texto no alto mostram o próximo passo. Na primeira ida ao porto, os amigos (Bardo, Assassino e Ladino) acompanham o herói e somem na névoa.
-- **Treino:** o boneco da praça abre uma luta de mentira com as regras de verdade, em seis passos. Não é salva, não rende pérolas e não vai para o ranking. É opcional; a cama e o navio lembram dela a quem ainda não treinou.
-- "Voltar à vila", no menu de uma viagem, a deixa salva. Começar outro pesadelo com um em andamento pede confirmação; o abandonado envia o resultado ao ranking e rende as pérolas dele.
+- **Lugares:** casa do herói (cama e baú), praça (as passagens, com as placas suspensas por hastes, e o Fantasma), Rua do Mercado (loja do Seu Oscar e a forja do Tião Bigorna), Pátio de Treino (o General Lisado, o boneco e os outros heróis), casa da Setealém (caldeirão e mural do ranking) e porto (navio ou barquinho). A Floresta de Xarompson só é atravessada na primeira ida ao porto.
+- **Arcade:** começa na cama, como um pesadelo. Ao cair, o herói acorda em casa com dobrões negros, conforme salas limpas, andares e blocos concluídos.
+- **História:** o Arco 1 sai do navio, no porto; concluído, o navio some e o Arco 2 sai do barquinho. Ao cair, o amuleto da Setealém traz o herói de volta à casa dela.
+- **Personagens:** um por classe aberta. Cada um tem a própria história, a própria viagem do Arcade, os próprios dobrões negros e melhorias. Falar com outro herói no pátio, ou escolher na tabela do General, troca de personagem, sem apagar nada.
+- **Caldeirão da Setealém:** melhorias permanentes do personagem, compradas com dobrões negros (vida, ATQ, mana, poções, dobrões, cartas de ação e um Último Fôlego). **Valem só no Arcade.** O Seu Oscar troca dobrões negros por poções para o próximo pesadelo.
+- **Primeira visita,** uma vez por jogador, de morador em morador, com uma seta e um texto no alto mostrando o próximo: os sonhos, acordar em casa, o **Fantasma** da praça (controles), o Seu Oscar (comprar as duas poções), o Tião Bigorna (vestir duas armas de faixas diferentes), o General Lisado (resumo e luta de treino) e a Setealém (os dois caminhos e o amuleto). Os modos abrem depois da conversa com ela. Na primeira ida ao porto, os amigos (Bardo, Assassino e Ladino) acompanham o herói e somem na névoa.
+- **O Fantasma** é o do console. Ele fala com quem está do outro lado da tela, pergunta "computador ou celular?" (com o palpite do jogo) e pede um botão por vez, com uma frase para o acerto e outra para o erro; no terceiro erro no mesmo botão, uma luz aponta o certo. "Já sei jogar" pula tudo e entrega o amuleto. Depois ele fica na praça, soltando alfinetadas em balão a cada 12 segundos, nunca durante uma conversa. A resposta sobre o aparelho decide se as dicas falam em teclas ou em botões (`usesKeys`, em `device.js`).
+- **Pão do Seu Oscar:** mesmo preço e mesma bolsa da poção de vida; conta como uma.
+- **Explicações:** Seu Oscar, Tião Bigorna e o General respondem perguntas num menu que dá para rever (`TOPICS`, em `data/vila.js`), com a tecla ou o botão do aparelho em uso. O General compara as classes abertas (`CLASS_GUIDE`).
+- **Forja do Tião:** por 20 dobrões negros, uma peça ao acaso da classe, para pegar ou vender por 10. A forja pode ser melhorada três vezes e passa a entregar peças fortes e épicas.
+- **Baú de peças:** 8 por personagem. Antes de dormir, o jogador escolhe até uma por lugar do corpo. Morrer, ou abandonar o pesadelo, perde o que foi junto.
+- **Andar seguro:** a cada 4 andares do pesadelo, depois do chefe grande, uma sala sem inimigos com uma cama (acordar: o pesadelo acaba, o que está vestido vai para o baú e o resultado vai para o ranking) e uma escada (continuar).
+- **Teste de builds:** o General monta uma luta com classe, subclasse, cartas, equipamento e fase à escolha, contra um boneco, uma sala comum ou um miniboss, e mostra o resultado. Não rende nada.
+- **Treino:** o boneco do pátio abre uma luta de mentira com as regras de verdade, em seis passos. Não é salva, não rende dobrões negros e não vai para o ranking. É opcional; a cama e o navio lembram dela a quem ainda não treinou.
+- "Voltar à vila", no menu de uma viagem, a deixa salva. Começar outro pesadelo com um em andamento pede confirmação; o abandonado envia o resultado ao ranking e rende os dobrões negros dele.
 
 ## Modo História
 - A história pertence ao personagem. "Recomeçar esta história do zero", no porto, pede confirmação e apaga só o progresso da história dele.
@@ -100,7 +107,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - No História, o Vesbend também some pelo portal no fim do arco. No Arcade, ele continua se desfazendo em névoa.
 
 ## Cenas de introdução e de transição
-- A abertura foi dividida pela primeira visita à vila: os sonhos (o navio e o pirata chamando o Nick) tocam antes de o herói acordar; a da maga, na casa dela; a do porto, na primeira chegada. Cair na História toca a cena do amuleto.
+- A abertura foi dividida pela primeira visita à vila: os sonhos (o navio e o pirata chamando o Nick) tocam antes de o herói acordar; a da Setealém, na casa dela; a do porto, na primeira chegada. Cair na História toca a cena do amuleto.
 - A entrada na sala de um miniboss mostra uma cena curta, com o nome e o título dele, e segue sozinha. A entrada na sala do Vesbend tem dois quadros com fala. As duas tocam sempre que a luta começa, nos dois modos.
 - A cena ocupa o lugar do tabuleiro. As falas aparecem numa caixa de texto, letra por letra; um toque completa a fala e o seguinte avança. O botão "Pular" encerra a sequência.
 - O herói que aparece nas cenas é o do jogador, com a classe e o equipamento dele.
@@ -155,7 +162,8 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
 
 ### Tela cheia do PC
-- **Quando aparece:** janela com pelo menos 1100×620 px e mouse como apontador principal (`PC_QUERY`, em `device.js`). A troca é na hora, nos dois sentidos, sem recarregar nem perder a luta. Celular, tablet e janela menor seguem com a tela do celular.
+- **Celular deitado:** o console não cabe; um aviso do Fantasma pede para desvirar (`#gira`).
+- **Quando aparece:** janela com pelo menos 1100×540 px e mouse como apontador principal (`PC_QUERY`, em `device.js`). A troca é na hora, nos dois sentidos, sem recarregar nem perder a luta. Celular, tablet e janela menor seguem com a tela do celular.
 - **O mapa vai sempre de ponta a ponta** da janela. As informações ficam num bloco central de no máximo 1600×900, que cresce inteiro para 1,5× e 2× quando cabe (2560×1440 e 4K).
 - **Lutas:** herói, vida, mana e poções à esquerda; minimapa, inimigo na mira e diário de bordo à direita; cartas com o texto inteiro, a recarga e os comandos embaixo. A sala aparece inteira; se não couber com casas de 48 px, a câmera segue o herói.
 - **Vila:** o desenho no centro, em escala inteira, e ele mesmo, desfocado, até as bordas.

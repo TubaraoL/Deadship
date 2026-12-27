@@ -6,30 +6,34 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 26/12/2026, com os lotes 1 a 7 dos sons no jogo.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 27/12/2026, com os sons aprovados pelo autor.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Efeitos sonoros, lote 8: a mistura final.** O autor joga com som e diz o que está alto, baixo, repetitivo ou fora de hora; aí se ajusta `vol` nas receitas. O guia é `docs/guias/6-efeitos-sonoros.md`.
+**As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
+
+**Encerramento (a antiga Fase 7): parado até o autor pedir.** Não começar nem propor antes disso. Quando ele pedir, inclui um balanceamento novo.
+
+**Efeitos sonoros: concluídos.** Em 27/12/2026 o autor disse que está bom assim. Falta só ouvir em celular de verdade. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
 1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
 2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
 
 ### Também em aberto
-- **Ele jogar com som** e com os ajustes da vila, da recarga e da mana, e dizer o que achou.
+- **O que ele achou** dos ajustes da vila, da recarga e da mana.
 - **Ouvir num celular de verdade,** principalmente num iPhone com a chave no silencioso (deve ficar mudo).
-- **Pausado da Fase 7:** conferência curta com lutas jogadas e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
+- **Guardado para o Encerramento:** balanceamento novo, conferência com lutas jogadas e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
 - **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
 
 O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi escolhido sem o autor, como foi construído e o que falta. O que ficou para depois está em `docs/feats-pendentes.md`.
 
-**Tela baixa (375×553, iPhone SE com as barras do Safari):** na vila cabe tudo. Nas lutas, não: a gaveta CARTAS (a partir de 507 px) cobre parte do A, do B e do ▼. Caminhos a perguntar: recolher a gaveta nessas telas (recomendado) ou encurtar o tabuleiro.
+**Tela baixa, encerrado em 27/12/2026: o autor decidiu deixar como está.** Só no iPhone SE pelo Safari (375×553) a gaveta CARTAS cobre o ▼ e parte do A e do B nas lutas; rolar a página ou instalar o jogo resolve. Em 390×664 e 375×667 fica tudo livre; em 360×616, só o ▼ perde um pedaço.
 
 ### O que está sem commit
-Em 25/12/2026 faltava o commit dos sons (motor, dez sons, janela de volume, ateliê e documentos); os comandos foram entregues ao autor. Confira o `git status` ao retomar.
+Neste documento, a decisão sobre a tela baixa e o novo nome do Encerramento. O resto que aparecer sem commit é da alteração em andamento na vila. Os consertos de 27/12/2026 foram commitados e enviados: um passo por toque fora de combate (`27d8c3d`), a âncora da praça (`7a5a53c`) e o ícone do fantasminha (`88884cd`). Confira o `git status` ao retomar.
 
 ### Onde estamos
-- **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a Fase 7 até o balanceamento, a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão) e o guia de sons (`6b9887d`). Tudo isso commitado e enviado.
+- **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a primeira parte do Encerramento (até o balanceamento), a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
+- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão), o guia de sons (`6b9887d`) e os efeitos sonoros (`554ec25`). Tudo isso commitado e enviado.
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
@@ -56,12 +60,12 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 
 **Em 24/12/2026**
 1. Fase 6.5, com a revisão conjunta de Guerreiro, Arqueiro, Mago e cartas de equipamento.
-2. Fase 7: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
+2. Encerramento, primeira parte: conferência geral, com a correção das partidas salvas antigas que travavam; 72 itens por classe, com visual no herói; seis cenas de subclasse; balanceamento do História e do Arcade; régua nova e a viagem inteira no simulador.
 3. HUD amaldiçoada (ver a seção dela).
-4. Mana nova, com rebalanceamento das classes e dos inimigos (ver a seção dela, na Fase 7).
+4. Mana nova, com rebalanceamento das classes e dos inimigos (ver a seção dela, no Encerramento).
 
 **Em 25/12/2026**
-1. Projéteis: 28 desenhos novos, com voo, rastro e choque (ver a seção deles, na Fase 7).
+1. Projéteis: 28 desenhos novos, com voo, rastro e choque (ver a seção deles, no Encerramento).
 2. Portas das salas fora do tabuleiro, na moldura, a pedido do autor.
 3. **Fase 8, a vila como base do jogo:** seis cenários e uma cena novos, um personagem por classe com o próprio progresso, primeira visita, melhorias do Arcade com pérolas negras, treino e tela inicial nova. O recuo do Arqueiro caiu de 2 para 1 casa (ver `fase-8-vila.md`).
 
@@ -72,12 +76,12 @@ Os detalhes de cada decisão estão na seção "Fase 5 — Arco 2: a ilha", incl
 - **Selo** (`CONFIG_SEAL`): seis D12, três tentativas, aos 50% da vida; rompido tira 5%, resistindo devolve 25% do dano; no máximo três por luta.
 - **Arcade** (`CONFIG_ARCADE`): lugar muda a cada 20 andares; a Fênix ganha 90 de vida por bloco e +1 de ATQ a cada dois.
 - **Vila** (`CONFIG_VILA`): pérolas, melhorias e provisões, na tabela de `fase-8-vila.md`. Dificuldade medida com a vila: passar de primeira em 62% no Arco 1 e 66% no Arco 2; Arcade com mediana no andar 13, ou 15 com todas as melhorias.
-- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Mana nova", na Fase 7.
+- **Inimigos comuns do Arco 1 e do Arcade:** ver a tabela em "Mana nova", no Encerramento.
 - Os números dos inimigos comuns e da Fênix saíram da viagem inteira no simulador (`npm run balancear -- viagem historia`). Os das XABLAU!! e do Selo ainda são os das simulações de duelo da Fase 5. Nenhum foi confirmado por uma pessoa jogando.
 
 ### Pendências do autor
 - Jogar os dois arcos com os números novos e dizer se a dificuldade está certa.
-- Testar num celular de verdade, com a lista de passos que será entregue no fim da Fase 7.
+- Testar num celular de verdade, com a lista de passos que será entregue no fim do Encerramento.
 - Dizer se aprova os desenhos da vila e as melhorias escolhidas sem ele.
 - Revisar com o amigo os textos das cenas (`public/js/data/cutscenes.js`) e as falas da vila (`public/js/data/vila.js`), que continuam rascunho. Os textos do final da história são os dele, sem mudança.
 
@@ -115,7 +119,7 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 11 | Fase 5A — Arco 2, a ilha (implementada) | `feat/beta0.1` | Fases 3 e 4 |
 | 12 | Fase 5B — A Fênix, o Selo, o final e a ilha no Arcade (implementada) | `feat/beta0.1` | Fase 5A |
 | 13 | Fase 6.5 — Subclasses e cartas por classe (implementada e revisada em 24/12/2026) | `feat/beta0.1` | Fase 5B |
-| 14 | Fase 7 — Fechamento (em andamento) | `feat/beta0.1` | Fase 6.5 |
+| 14 | Encerramento, a antiga Fase 7 (primeira parte feita; o resto espera o autor pedir) | `feat/beta0.1` | Fase 6.5 |
 | — | Controle do jogo: veio com a HUD amaldiçoada, em 24/12/2026. Falta medir o encaixe em telas baixas e confirmar com o autor se ainda quer mudar algo no controle | `feat/beta0.1` | — |
 
 ### Estrutura em módulos (feita em 22/12/2026)
@@ -196,8 +200,8 @@ As fases 0, 1, 2A e 2B podem ser implementadas antes da Fase 3 e não dependem d
 | 5A | Arco 2, a ilha: transição, cenário, estética de fogo, inimigos e minibosses "xablau" | G | 3, 4 |
 | 5B | Minsay, a Fênix: o Selo (enigma), a Pena da Fênix, o final da história, o retrato e a ilha no Arcade (absorve a antiga Fase 6) | G | 5A |
 | 6.5 | Subclasses (3 classes, 2 subclasses cada), cartas de habilidade por classe e 30 cartas de equipamento por faixa | G | 5B |
-| 7 | Fechamento: balanceamento, ranking do História, documentação e regressão | M | 6.5 |
-| 8 | A vila como base do jogo, com o prólogo como primeira visita (ver `fase-8-vila.md`) | G | 7 |
+| 8 | A vila como base do jogo, com o prólogo como primeira visita (ver `fase-8-vila.md`) | G | 6.5 |
+| — | Encerramento (a antiga Fase 7): balanceamento, documentação e conferência final. Só começa quando o autor pedir | M | todas |
 
 Tamanho: P = pequeno, M = médio, G = grande. As fases 0 e 1 são independentes; a ordem decidida é **Fase 1 primeiro**, depois a Fase 0. A fase 4 pode ser feita em paralelo com a 3.
 
@@ -380,7 +384,7 @@ do CAPITÃO!! Vesbend
   - crescimento dividido igualmente entre as salas.
 - "Mais agressivos": a chance de acerto dos inimigos sobe até 100% e, no terço final do arco, eles ganham +1 de movimento.
 - O "calor" (dificuldade que reage ao desempenho) fica **desligado** no História.
-- Os números ficam em `CONFIG_STORY`, marcados `// BALANCE`, e são revistos na Fase 7.
+- Os números ficam em `CONFIG_STORY`, marcados `// BALANCE`, e são revistos no Encerramento.
 
 **Morte e checkpoint (modelo híbrido)**
 - Fechar o app, nos dois modos, continua da sala em que o jogador estava (regra de salvamento da Fase 0).
@@ -479,7 +483,7 @@ do CAPITÃO!! Vesbend
 
 ### Decisões fechadas na implementação (22/12/2026)
 - **Dobrão Amaldiçoado:** passou a +2 de ataque e +4 de vida, por 42 dobrões, na faixa forte.
-- **Pesos dos efeitos novos:** movimento 24, mana máxima 12, cura ao abater 10 e alcance 30. Ajuste fino na Fase 7.
+- **Pesos dos efeitos novos:** movimento 24, mana máxima 12, cura ao abater 10 e alcance 30. Ajuste fino no Encerramento.
 - **Épico da Minsay:** não há, por enquanto.
 - **Ícones:** substituem os emojis de todos os itens equipáveis, com o brilho da faixa. Poções, rum e cartas não mudam.
 - **Tela de equipamentos:** grade 2×2 (arma, armadura, amuleto e bota) e a mochila agrupada por tipo.
@@ -1081,7 +1085,7 @@ Comparação dos cinco pontos lado a lado; contraste de vida, alcance e ameaças
 - **Modos:** o sistema vale igual no Arcade e no História.
 - **Visual:** o herói não ganha desenho novo por subclasse nesta fase, só o nome e um emblema na tela.
 - **Equipamentos por faixa:** continuam nesta fase, depois das habilidades. Seguem as faixas dos itens (inicial, intermediário, forte e épico), com pelo menos 30 opções; quanto maior a faixa, maior o bônus e menor a penitência.
-- **Dificuldade:** fica para a fase de balanceamento (Fase 7), com o retorno dos testers. Os números das cartas são ponto de partida.
+- **Dificuldade:** fica para a fase de balanceamento (o Encerramento), com o retorno dos testers. Os números das cartas são ponto de partida.
 
 ### Como a fase anda
 
@@ -1414,7 +1418,9 @@ Passo Rápido fica para o Arqueiro. Curativo vira a Oração do Templário.
 
 ---
 
-## Fase 7 — Fechamento
+## Encerramento (antiga Fase 7)
+
+**Parado desde 27/12/2026, por decisão do autor:** ainda há muitas alterações a fazer. Só recomeça quando ele pedir. O que está abaixo foi feito em 24/12/2026; o que mudou depois pede conferência e balanceamento novos.
 
 **Escopo decidido com o autor em 24/12/2026.**
 
@@ -1480,7 +1486,7 @@ Feita com roteiros temporários, que não ficaram no repositório: um jogador au
 - **Partidas em andamento:** o item equipado que deixou de servir fica até o jogador trocar; depois de tirado não volta, e só serve para vender. Assassino, Bardo e Ladino, em viagens antigas, continuam usando tudo.
 - **Aprovados pelo autor em 24/12/2026 e já no jogo:** 11 arcos, 11 cajados e 8 armaduras (72 itens no total), com o visual no herói. A lista é a de `tools/atelie/rascunhos.json`. Cada classe tem duas armaduras em cada faixa, até a forte.
 - **Onde está:** `cls` e `ITEM_LOOK` em `data/item-list.js`; `itemFits` em `data/items.js`; as peças do herói em `HERO_GEAR` (`art/sprites.js`).
-- **Diferença entre itens da mesma faixa:** os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater rendem bem mais que a média, e os iniciais que só dão vida, menos. Não foi mexido no balanceamento da Fase 7.
+- **Diferença entre itens da mesma faixa:** os intermediários de +2 ATQ e os de +1 ATQ com cura ao abater rendem bem mais que a média, e os iniciais que só dão vida, menos. Não foi mexido no balanceamento de 24/12/2026.
 
 ### Balanceamento (24/12/2026)
 

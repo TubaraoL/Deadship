@@ -40,11 +40,18 @@ function view() {
   return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some(cardReady), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
 }
 // Humor do fantasminha. Os sustos e as festas duram um instante; o resto segue o jogo.
-function setMood(m, ms) { mood = m; moodUntil = performance.now() + ms; }
+export function setMood(m, ms) { mood = m; moodUntil = performance.now() + ms; }
 function readMood() {
   if (!G) return; const hp = G.h.hp, foes = G.es.length;
   if (lastHp != null && hp < lastHp) setMood('susto', 650); else if (lastFoes > 0 && !foes && hp > 0) setMood('festa', 2200);
   lastHp = hp; lastFoes = foes;
+}
+// O mesmo fantasminha mora na praça da vila: o desenho e o humor são estes.
+const faces = {};
+export function ghostFace() {
+  if (!sheet || !sheet.complete || !sheet.naturalWidth) return null; const m = face(performance.now());
+  if (!faces[m]) { const [x, y, w, h] = ATLAS['g_' + m], c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(sheet, x, y, w, h, 0, 0, w, h); faces[m] = c; }
+  return faces[m];
 }
 function face(n) {
   if (n < moodUntil) return mood; if (!G) return n % 3600 < 160 ? 'pisca' : 'calmo';
@@ -70,7 +77,7 @@ function draw() {
   const m = face(n), bob = still ? 0 : m === 'medo' ? 0 : m === 'festa' ? -Math.abs(Math.round(Math.sin(n / 110) * 3)) : m === 'dorme' ? Math.round(Math.sin(n / 700)) : Math.round(Math.sin(n / 420)), shake = m === 'medo' && !still ? Math.floor(n / 70) % 2 : 0;
   put('g_' + m, lay.ghost[0] - 1 + shake, lay.ghost[1] + T - 3 + bob);
   if (m === 'dorme') { const z = still ? 1 : Math.floor(n / 500) % 3; cx.fillStyle = '#b4f1ff'; for (let k = 0; k <= z; k++) { const X = lay.ghost[0] + 15 + k * 3, Y = lay.ghost[1] + T - k * 3; cx.fillRect(X, Y, 2, 1); cx.fillRect(X, Y + 1, 1, 1); cx.fillRect(X, Y + 2, 2, 1); } }
-  const names = V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? verbOf(target().t).toUpperCase() : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
+  const names = V && V.drill ? { X: 'TROCAR', Y: 'POÇÃO', B: 'CARTA', A: 'FALAR' } : V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? verbOf(target().t).toUpperCase() : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
   for (const k of ['X', 'Y', 'B', 'A']) {
     const [bx, by] = lay.bt[k], gone = V ? !names[k] : (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
     put(k + (down === k ? 1 : gone ? 2 : lit && (still || Math.floor(n / 260) % 3) ? 3 : 0), bx - 15, by + T - 14);
@@ -118,6 +125,6 @@ export function mountConsole() {
   const gb = $('#gb'); cv = $('#ctl'); cx = cv.getContext('2d');
   gb.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; down = b.dataset.k; draw(); });
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { if (down) { down = null; draw(); } });
-  sheet = new Image(); sheet.onload = draw; sheet.src = '/css/hud/console.png'; addEventListener('resize', fit); fit();
+  sheet = new Image(); sheet.onload = () => { draw(); const g = $('#gira canvas'); if (g) g.getContext('2d').drawImage(sheet, ...ATLAS.g_susto, 0, 0, 18, 20); }; sheet.src = '/css/hud/console.png'; addEventListener('resize', fit); fit();
   setInterval(() => { if (!document.hidden && gb.offsetParent && !gb.classList.contains('sealOn')) draw(); }, 100);
 }

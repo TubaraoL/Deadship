@@ -6,6 +6,7 @@ import { setDeck, toggleDeck } from './screens/deck.js';
 import { R } from './screens/hud.js';
 import { openEq, openMap, openMenu } from './screens/menu.js';
 import { sealOpen } from './screens/seal.js';
+import { drillPress } from './screens/ghost.js';
 import { closeWin } from './screens/vila.js';
 import { skill, tapCard } from './skills.js';
 import { snd } from './sound.js';
@@ -16,14 +17,15 @@ import { V, vilaPress, vilaStep } from './vila.js';
 
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 // Andar, atacar, cartas e poções têm som próprio (ou ainda vão ter); os outros botões do console fazem o toque.
-function press(k){if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+function press(k){if(V&&V.drill)return drillPress(k,null);if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+const TAP_MS=220; // um toque é um passo: só depois disso segurar passa a repetir (fora de combate)
 let hold=null;
 let holdTimer=null;
 let lastPointer=0;
 function startHold(k){hold={k,t0:performance.now(),last:0};if(!holdTimer)holdTimer=setInterval(holdTick,16)}
 export function stopHold(){hold=null;if(holdTimer){clearInterval(holdTimer);holdTimer=null}}
 function holdTick(){if(hold&&V)return vilaStep(...DK[hold.k]);if(!hold||!G||G.modal||G.turn!='p')return;const d=DK[hold.k],n=performance.now();
-if(ex()){const h=G.h;if(Math.abs(h.x-h.vx)+Math.abs(h.y-h.vy)<=.55)step(d[0],d[1])}
+if(ex()){const h=G.h;if(n-hold.t0>=TAP_MS&&Math.abs(h.x-h.vx)+Math.abs(h.y-h.vy)<=.15)step(d[0],d[1])} // o passo seguinte só sai com o herói já na casa
 else if(n-hold.t0>320&&n-hold.last>=160){hold.last=n;step(d[0],d[1])}}
 const stop=stopHold;
 $('#gb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();lastPointer=Date.now();const k=b.dataset.k,shut=$('#m').hidden;press(k);if(shut&&!$('#m').hidden)armedAt=Date.now()+WINDOW_REST;if(DK[k]){stop();startHold(k)}});
@@ -51,7 +53,8 @@ const deckOpen=()=>$('#deck').classList.contains('open');
 function back(){opened=null;if(!$('#m').hidden){if(V)return closeWin();const b=[...document.querySelectorAll('#m button')].find(x=>/^(Fechar|Voltar|Voltar à loja|Continuar aqui)$/.test(x.textContent.trim()));if(b)b.click();return}
  if(deckOpen())return setDeck(false);if(G&&G.skillPreview){G.skillPreview=false;return R()}openMenu()}
 // Janela aberta: as setas e as teclas de andar passam pelos botões. Enter e espaço já apertam o que está em foco.
-function windowKey(e,act){if(act&&act===opened){e.preventDefault();return back()}
+function windowKey(e,act){if(document.activeElement&&document.activeElement.tagName=='SELECT')return; // a lista de escolha usa as próprias setas
+ if(act&&act===opened){e.preventDefault();return back()}
  const list=[...document.querySelectorAll('#m button:not(:disabled)')].filter(b=>b.offsetParent),at=list.indexOf(document.activeElement);if(!list.length)return;
  const d=act=='down'||act=='right'?1:act=='up'||act=='left'?-1:0;
  if(d){e.preventDefault();const from=at>=0?at:Math.min(lastFocus,list.length)-(lastFocus>=0?d:0);lastFocus=at<0&&lastFocus<0?0:(from+d+list.length)%list.length;list[lastFocus].focus();return}
@@ -64,6 +67,7 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.al
  opened=null;lastFocus=-1;
  if(deckOpen()){if(act=='deck'){e.preventDefault();if(!e.repeat)toggleDeck()}return}
  if(sealOpen()){const b=/^[1-9]$/.test(k)?document.querySelectorAll('#sealDice button')[k-1]:k=='enter'?$('#sealGo'):null;if(b&&!e.repeat){e.preventDefault();b.click()}return} // o Selo: 1 a 6 escolhem as brasas, Enter tenta
+ if(V&&V.drill){if(/^(shift|control|alt|meta|capslock|dead|f\d+)$/.test(k))return;e.preventDefault();if(!e.repeat)drillPress(null,act,k);return} // o Fantasma quer ouvir cada tecla, inclusive as erradas
  if(V&&k=='enter'){e.preventDefault();if(!e.repeat)press('A');return}
  if(!act||(!V&&!G))return;e.preventDefault();if(e.repeat)return; // segurar só vale para andar, que repete por conta própria
  if(DK[act]){press(act);stopHold();startHold(act)}

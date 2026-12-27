@@ -8,6 +8,9 @@ export const blockOf = (floor, A) => Math.ceil(floor / A.blockFloors);
 // O último andar de cada bloco é o do chefe grande.
 export const isBigFloor = (floor, A) => floor % A.blockFloors === 0;
 
+// Depois do chefe deste andar vem um andar seguro, em que o jogador escolhe acordar ou continuar.
+export const isSafeFloor = (floor, A) => floor % A.safeEvery === 0;
+
 // Lugar do andar: o Arcade alterna os lugares em ciclos de A.placeFloors andares (1 a 20 no navio, 21 a 40 na ilha,
 // 41 a 60 de volta ao navio, e assim por diante). 1 = o navio, 2 = a ilha.
 export const placeOfFloor = (floor, A) => (Math.floor((floor - 1) / A.placeFloors) % 2 ? 2 : 1);

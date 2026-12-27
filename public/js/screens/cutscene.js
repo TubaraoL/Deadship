@@ -26,7 +26,7 @@ const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motio
 let cur=null; // a sequência que está tocando: {steps,i,scene,sc,frame,ended,line,shown,actors,done,g,timer,typer,hold}
 export const cutActive=()=>!!cur;
 
-// Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois dos amigos e a maga da vila.
+// Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois dos amigos e a Setealém (`maga`).
 // Cada um é copiado para uma imagem própria, porque heroSprite reaproveita a mesma a cada chamada.
 function cast(){const copy=h=>{const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(heroSprite(h),0,0);return c};
  const bare=id=>copy({classId:id,eq:{}}),me=G?copy(G.h):bare(V.char); // na vila não há viagem: vale o personagem em uso

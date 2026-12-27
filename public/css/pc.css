@@ -66,3 +66,4 @@ body[data-pc]{overflow:hidden}
 [data-pc].vila #pcTips{display:flex;gap:24px;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;font-size:calc(12px*var(--pc-k));color:#ece6ff;text-shadow:1px 1px 0 #000;background:#080412cc;padding:7px 12px;white-space:nowrap}#pcTips kbd{margin-right:3px;font-size:calc(8px*var(--pc-k))}
 [data-pc] #vlText{font-size:calc(14px*var(--pc-k))}[data-pc] #vlWho{font-size:calc(10px*var(--pc-k));top:calc(-14px*var(--pc-k))}[data-pc] #vlGoal{font-size:calc(11px*var(--pc-k));padding:8px 12px}[data-pc] #vlAct{font-size:calc(11px*var(--pc-k));padding:5px 9px 5px 5px}[data-pc] #vlAct i{padding:4px 5px}
 @media(prefers-reduced-motion:reduce){#pcCards .cd{transition:none}}
+[data-pc] #vlBubble{font-size:11px;padding:8px 10px}[data-pc] #vlKey{font-size:22px}

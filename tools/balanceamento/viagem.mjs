@@ -52,13 +52,14 @@ export async function criaViajante(M, J) {
     for (let n = 0; n < 60 && S.G && S.G.modal; n++) { const g = S.G, m = g.modal;
       if (/applyUpgrade/.test(m)) { const l = [...m.matchAll(/applyUpgrade\('(\w+)'\)/g)].map((x) => x[1]); W.applyUpgrade(l.includes('attacks') ? 'attacks' : l[g.h.level % l.length]); }
       else if (/pickSub/.test(m)) { W.pickSub(sub); W.confirmSub(); Cena.skipCutscene(); }
-      else if (/loop\(\)/.test(m)) { if (g.cy + 1 >= ate) return 'andar'; W.loop(); Cena.skipCutscene(); } else if (/Arco \d conclu/.test(m)) return 'arco'; else g.modal = null; }
+      else if (/loop\(\)|safeFloor\(\)/.test(m)) { if (g.cy + 1 >= ate) return 'andar'; W.loop(); Cena.skipCutscene(); } else if (/Arco \d conclu/.test(m)) return 'arco'; else g.modal = null; }
     return null;
   }
   // Devolve { arcos: [{arco, tentativa}], mortes: [{onde, sala, ponto}], salas: [[onde, tipo, dano em fração da vida, turnos]], andar, travou }.
-  return async function viagem(semente, modo, sub, { ate = 40, tentativas = 12, melhorias = false } = {}) {
+  return async function viagem(semente, modo, sub, { ate = 40, tentativas = 12, melhorias = false, pecas = '' } = {}) {
     semear(semente); limpaFila(); localStorage.removeItem('shipdeadSave'); const cls = Subs.SUBS[sub].cls;
     if (melhorias) { Salvo.useChar(cls); Salvo.change((s) => { for (const u of Ups.UPGRADES) s.me.ups[u.id] = Ups.upMax(u.id); }); }
+    if (pecas) { const Itens = await import('../../public/js/data/items.js'), sorteia = (l) => l[Math.floor(Math.random() * l.length)]; Salvo.useChar(cls); Salvo.change((s) => { s.me.chest = Itens.SLOTS.map((sl) => sorteia(Itens.ITEMS.filter((i) => i.sl === sl && i.tier === pecas && i.n !== Itens.PENA && Itens.itemFits(i, { classId: cls })))).filter(Boolean).map((i) => ({ n: i.n, f: 1, on: 1 })); }); } // forja: quatro peças da faixa pedida
     const out = { arcos: [], mortes: [], salas: [], andar: 1 }, hist = modo === 'historia', onde = () => (hist ? S.G.arc : S.G.cy + 1);
     if (hist) Run.startArc(cls); else S.newGame(cls); Cena.skipCutscene(); let tent = 1;
     for (let passo = 0; passo < 6000; passo++) {

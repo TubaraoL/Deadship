@@ -3,15 +3,15 @@
 // `who` é o nome de quem fala, mostrado numa etiqueta sobre a caixa.
 // Sem `text`, a cena toca uma vez, espera SCENE_HOLD e segue sozinha.
 export const SEQUENCES={
- // Primeira visita à vila (Fase 8): os sonhos, a conversa com a maga e a chegada ao porto com os amigos.
+ // Primeira visita à vila (Fase 8): os sonhos, a conversa com a Setealém e a chegada ao porto com os amigos.
  abertura:[
   {scene:'abertura-1',text:['Cem anos se passaram.','Então vieram os sonhos: um navio na névoa, noite após noite...']},
   {scene:'abertura-2',text:['...e um pirata chamando o seu nome.','«{nick}...»']}
  ],
- maga:[{scene:'abertura-4',who:'Maga',text:['«Um navio fantasma foi visto perto do porto. O mesmo dos seus sonhos.»','«Há cem anos ele procura quem responda ao chamado.»']}],
+ maga:[{scene:'abertura-4',who:'Setealém',text:['«Um navio fantasma foi visto perto do porto. O mesmo dos seus sonhos.»','«Há cem anos ele procura quem responda ao chamado.»']}],
  porto:[{scene:'abertura-5',text:['Vocês cruzam a Floresta de Xarompson e chegam ao porto.','O navio está lá. Esperando por você.']}],
- // Caiu na História: o amuleto da maga traz o herói de volta.
- amuleto:[{scene:'amuleto',text:['O escuro se fecha...','...e o amuleto da maga acende.']}],
+ // Caiu na História: o amuleto da Setealém traz o herói de volta.
+ amuleto:[{scene:'amuleto',text:['O escuro se fecha...','...e o amuleto da Setealém acende.']}],
  'mini-midna':[{scene:'entrada-midna'}],
  'mini-nayru':[{scene:'entrada-nayru'}],
  'mini-luna':[{scene:'entrada-luna'}],

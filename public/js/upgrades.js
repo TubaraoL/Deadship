@@ -30,7 +30,7 @@ export function buyKit(me, kind) {
   me.pearls -= K[kind]; me.kit[kind]++;
   return true;
 }
-// Pérolas de um pesadelo que acabou no andar `floor` (o andar em que o herói caiu não conta como concluído).
+// Dobrões negros de um pesadelo que acabou no andar `floor` (o andar em que o herói caiu não conta como concluído).
 export function pearlsFor({ floor, rooms }, blockFloors) {
   const C = CONFIG_VILA.pearls, done = Math.max(0, floor - 1);
   return Math.max(0, Math.floor(rooms) || 0) * C.room + done * C.floor + Math.floor(done / blockFloors) * C.block;

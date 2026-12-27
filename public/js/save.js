@@ -5,7 +5,7 @@ import { PLAYER_NICK } from './screens/nick.js';
 import { G } from './state.js';
 
 // ---- Progresso salvo (só neste aparelho). `arcade` e `historia` de readStore() são as gavetas do personagem em uso;
-// `me` é ele inteiro (melhorias, pérolas, provisões). 'arcade' guarda a viagem em andamento; 'historia', viagem, checkpoint e status.
+// `me` é ele inteiro (melhorias, dobrões negros, provisões). 'arcade' guarda a viagem em andamento; 'historia', viagem, checkpoint e status.
 // A viagem é gravada FORA de combate (ao entrar na sala, ao limpá-la e em compras, equipamentos, descanso, cartas e melhorias).
 // Fechar o jogo no meio de uma luta volta à entrada da sala. Só entram os campos de RUN_KEYS: inimigos, portas,
 // Sets, janelas e efeitos são recriados por enter() ao continuar.
