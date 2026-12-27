@@ -2,7 +2,7 @@
 
 Leia antes `0-contexto-base.md`. Este documento diz **o que precisa de som no jogo, onde cada som se liga no código e em que ordem fazer**. O levantamento é de 25/12/2026. Hoje o jogo não tem nenhum som.
 
-**Estado (26/12/2026):** os lotes 1 a 7 estão no jogo: 278 receitas, com volumes de Efeitos e de Ambiente e o mudo. Falta só o lote 8, a mistura final. **Os dados não têm som:** o autor tirou, porque abafavam os golpes e, na magia, soavam depois dela. **Ambientes são por código,** em laço de 12 segundos; ele aprovou assim.
+**Estado (26/12/2026):** os lotes 1 a 7 estão no jogo: 278 receitas, com volumes de Efeitos e de Ambiente e o mudo. O autor aprovou a mistura em 27/12/2026; falta ouvir em celular de verdade. **Os dados não têm som:** o autor tirou, porque abafavam os golpes e, na magia, soavam depois dela. **Ambientes são por código,** em laço de 12 segundos; ele aprovou assim.
 
 **Decidido pelo autor em 25/12/2026** (aceitou as cinco recomendações):
 - **Fonte:** mista. Síntese por código para interface, golpes e magias; arquivos CC0 para ambientes e criaturas.
@@ -526,7 +526,7 @@ Cada lote é uma entrega que se ouve, aprovada no ateliê antes da seguinte.
 5. **Ambientes** (6.8). *Feito em 26/12/2026.*
 6. **Cartas** (6.4). *Feito em 26/12/2026.*
 7. **Prioridades 2 e 3.** *Feito em 26/12/2026.* Os lotes 4 a 7 foram avaliados de uma vez: 137 fichas, uma recusada.
-8. **Mistura final:** jogar com fone e no alto-falante do celular, e igualar volumes. Conferir num iPhone e num Android de verdade.
+8. **Mistura final.** *Aprovada pelo autor em 27/12/2026.* Falta conferir num iPhone e num Android de verdade.
 
 **Ao criar algo novo no jogo** (carta, inimigo, item, cena), acrescentar a linha aqui.
 

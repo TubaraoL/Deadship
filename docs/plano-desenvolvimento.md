@@ -6,16 +6,18 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 26/12/2026, com os lotes 1 a 7 dos sons no jogo.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 27/12/2026, com os sons aprovados pelo autor.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Efeitos sonoros, lote 8: a mistura final.** O autor joga com som e diz o que está alto, baixo, repetitivo ou fora de hora; aí se ajusta `vol` nas receitas. O guia é `docs/guias/6-efeitos-sonoros.md`.
+**Terminar a Fase 7,** que estava pausada: a tela baixa (abaixo), a conferência curta com lutas jogadas e a lista de passos para testar num celular de verdade. Começar perguntando ao autor sobre a tela baixa.
+
+**Efeitos sonoros: concluídos.** Em 27/12/2026 o autor disse que está bom assim. Falta só ouvir em celular de verdade. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
 1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
 2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
 
 ### Também em aberto
-- **Ele jogar com som** e com os ajustes da vila, da recarga e da mana, e dizer o que achou.
+- **O que ele achou** dos ajustes da vila, da recarga e da mana.
 - **Ouvir num celular de verdade,** principalmente num iPhone com a chave no silencioso (deve ficar mudo).
 - **Pausado da Fase 7:** conferência curta com lutas jogadas e a lista de passos para testar num celular. Da documentação, falta conferir a HUD.
 - **Ranking, decidido em 25/12/2026:** os recordes antigos ficam junto com os novos.
@@ -25,11 +27,11 @@ O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi es
 **Tela baixa (375×553, iPhone SE com as barras do Safari):** na vila cabe tudo. Nas lutas, não: a gaveta CARTAS (a partir de 507 px) cobre parte do A, do B e do ▼. Caminhos a perguntar: recolher a gaveta nessas telas (recomendado) ou encurtar o tabuleiro.
 
 ### O que está sem commit
-Em 25/12/2026 faltava o commit dos sons (motor, dez sons, janela de volume, ateliê e documentos); os comandos foram entregues ao autor. Confira o `git status` ao retomar.
+Em 27/12/2026: um toque no direcional dá um passo só fora de combate (`TAP_MS`, em `input.js`), a âncora da praça cobre quem passa atrás dela, o ícone do jogo é o fantasminha com as chamas, e os documentos. Os comandos foram entregues ao autor. Os sons foram no commit `554ec25`. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a Fase 7 até o balanceamento, a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão) e o guia de sons (`6b9887d`). Tudo isso commitado e enviado.
+- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão), o guia de sons (`6b9887d`) e os efeitos sonoros (`554ec25`). Tudo isso commitado e enviado.
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.
