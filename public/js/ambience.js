@@ -17,7 +17,7 @@ export function placeSound() {
     if (isle) return stageOf(look) ? ['amb-ilha-fogo', 0.5 + 0.5 * look] : ['amb-ilha', 1];
     return stageOf(look) ? ['amb-navio-maldito', 1] : ['amb-navio', 1];
   }
-  if (V) return [V.place === 'praca' ? ['amb-praca', 'amb-praca-1', 'amb-praca-2'][curse()] : 'amb-' + V.place, 1];
+  if (V) return [['praca', 'mercado', 'patio'].includes(V.place) ? ['amb-praca', 'amb-praca-1', 'amb-praca-2'][curse()] : 'amb-' + V.place, 1];
   return ['amb-porto', 0.6]; // tela inicial
 }
 if (globalThis.AudioContext) setInterval(() => { const p = placeSound(); if (p) ambience(p[0], p[1] * (cutActive() ? 0.25 : 1)); else ambience(null); }, 500); // na cena, quem fala é ela

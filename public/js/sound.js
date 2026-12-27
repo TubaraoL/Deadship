@@ -5,7 +5,7 @@ import { HEAVY_CARDS, OWN_FLIGHT, OWN_HIT, SHOT_SOUNDS, SOUNDS } from './data/so
 import { SR, soundOf } from './synth.js';
 
 const STORE = 'shipdeadSound', AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-const SAME = 3, MANY = { 'selo-para': 6 }, GAP = 0.04, DETUNE = 0.06; // cópias do mesmo som ao mesmo tempo (os seis dados do Selo param quase juntos), intervalo mínimo entre elas (s) e quanto o tom varia
+const SAME = 3, MANY = { 'selo-para': 6, 'letra-fantasma': 8 }, GAP = 0.04, DETUNE = 0.06; // cópias do mesmo som ao mesmo tempo (os seis dados do Selo param quase juntos; o eco do Fantasma dura várias letras), intervalo mínimo entre elas (s) e quanto o tom varia
 export const VOL_MAX = 10;
 const clean = (raw) => { let s = null; try { s = JSON.parse(raw); } catch { /* guardado com defeito: vale o padrão */ } const vol = (k, std) => { const v = Number(s && s[k]); return s && s[k] != null && Number.isFinite(v) ? Math.min(VOL_MAX, Math.max(0, Math.round(v))) : std; }; return { on: !(s && s.on === false), fx: vol('fx', 7), amb: vol('amb', 5) }; };
 export const readSound = clean;
@@ -78,10 +78,11 @@ export function foeSnd(e, what, o = {}) {
   if (x && what === 'ataque') snd('camada-chama', { delay: (o.delay || 0) + 0.04, vol: 0.7 });
 }
 // As letras de uma fala: uma em cada três, com o timbre de quem fala e o tom balançando.
-const VOICES = { Mercador: 'mercador', Maga: 'maga', Bardo: 'bardo', Assassino: 'assassino', Ladino: 'ladino', Dorma: 'dorma', '???': 'vesbend' }, SWAY = [1, 1.06, 0.95, 1.12, 1, 0.9, 1.02], HEROES = { Guerreiro: 0.82, Arqueiro: 1.15, Mago: 0.95 };
+const VOICES = { 'Seu Oscar': 'mercador', 'Setealém': 'maga', 'Tião Bigorna': 'mercador', 'General Lisado': 'bardo', Fantasma: 'fantasma', Bardo: 'bardo', Assassino: 'assassino', Ladino: 'ladino', Dorma: 'dorma', '???': 'vesbend' }, SWAY = [1, 1.06, 0.95, 1.12, 1, 0.9, 1.02], HEROES = { Guerreiro: 0.82, Arqueiro: 1.15, Mago: 0.95, 'Tião Bigorna': 0.74, 'General Lisado': 0.8 };
+const GHOST_SWAY = [1, 1.12, 0.94, 1.2, 1, 0.88, 1.06, 1.16, 0.96, 1.24, 1.04, 0.9, 1.1, 0.82]; // o Fantasma fala mais cantado que os outros
 export function letter(who, i, every = 3) {
   if (i % every) return; const name = who || '', v = VOICES[name] || (/Vesbend/.test(name) ? 'vesbend' : /Minsay/.test(name) ? 'minsay' : 'narracao');
-  snd(`letra-${v}`, { rate: SWAY[Math.floor(i / every) % 7] * (HEROES[name] || 1) });
+  snd(`letra-${v}`, { rate: (v === 'fantasma' ? GHOST_SWAY[Math.floor(i / every) % 14] : SWAY[Math.floor(i / every) % 7]) * (HEROES[name] || 1) });
 }
 // O som de uma cena: um por vez, e some em 0,2 s quando ela é pulada (`cue(null)`).
 let scene = null, sceneId = null;

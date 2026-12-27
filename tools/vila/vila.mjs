@@ -154,7 +154,7 @@ function navioLonge(buf, cx, wl, s) {
 // ---------- Praça ----------
 // Mapa de casas, de 16×12: `#` não passa, `.` é livre e letra é algo com que o herói interage (ver `legenda`). Porta e passagem ficam na borda.
 const PRACA = ['################', '################', '################', '################', '###H###PP###M###',
-  'RRR.............', '.....#....#.###.', '.##A...##...VVV.', '#......##..#VVV.', '#...............', '#..TG.....Z#...#', '......#..#......'];
+  '#..............#', '#....#....#....#', '#......##......#', 'E......##......D', 'E..............D', '#..............#', '#.....#..#....##'];
 const PORTO = ['################', '################', '################', '################', '################', '################', '#######NN#######',
   '######....######', '####.......##.#.', '####.#....#...#.', '######....##.#.#', '#######SS#######'];
 const RUA = 80; // onde o chão começa: as casas ficam da linha 0 à 4 e o herói anda da 5 à 11
@@ -186,10 +186,9 @@ function casaMaga(buf) {
   chapa(buf, [[220, 56], [230, 43], [254, 46], [258, 58]], telhas(5, 4, 8), TELHA_MAGA);
   chapa(buf, [[174, 36], [190, 22], [201, 12], [211, 2], [221, 1], [214, 8], [222, 19], [241, 32], [208, 38]], telhas(6, 5, 11), TELHA_MAGA, { shade: (x, y) => 0.85 + 0.45 * P.clamp((y - 4) / 30) });
   buf.line(175, 36, 208, 37, rgb(TELHA_MAGA[1]), 2); buf.line(208, 37, 240, 32, rgb(TELHA_MAGA[1]), 2);
-  janela(buf, 203, 40, 10, 11, [214, 120, 255]); janela(buf, 237, 61, 9, 8, [214, 120, 255]);
+  janela(buf, 203, 40, 10, 11, [214, 120, 255]);
   porta(buf, 194, RUA, 12, 22, rampa(280, 0.35, 0.08, 0.46));
-  // placa com a lua e ervas penduradas
-  buf.line(216, 58, 226, 58, ESCURO); buf.rect(217, 60, 227, 69, ESCURO); buf.rect(218, 61, 226, 68, rgb(MAD[3])); buf.blob(222, 64.5, 3, [214, 196, 255], 1); buf.blob(223.6, 63.6, 2.4, rgb(MAD[3]), 1);
+  // ervas penduradas
   for (const x of [186, 189]) { buf.line(x, 46, x, 52, rgb(MUSGO[2])); buf.rect(x - 1, 50, x + 2, 55, rgb(MUSGO[3])); }
 }
 function arco(buf) { // passagem para o porto: dois pilares de pedra, viga e placa com a âncora
@@ -213,9 +212,8 @@ function ancora(buf) { // monumento: âncora do tamanho de um homem sobre um deg
   for (const [vx, vy] of VELAS) { buf.rect(vx - 1, vy, vx + 2, vy + 4, [236, 224, 196]); buf.rect(vx - 1, vy + 3, vx + 3, vy + 5, [206, 180, 150]); }
 }
 const VELAS = [[111, 133], [117, 138], [140, 138], [146, 133], [128, 141]];
-function mural(buf) { // quadro do ranking
-  sombra(buf, 24, 99, 20, 4);
-  for (const x of [8, 38]) { buf.rect(x - 1, 62, x + 4, 100, ESCURO); buf.rect(x, 62, x + 3, 99, rgb(MAD[4])); }
+function mural(alvo, dx, dy) { // quadro do ranking, preso na parede
+  const buf = new P.Buf(W, H);
   chapa(buf, [[5, 68], [43, 67], [44, 91], [6, 92]], tabuas(5, 15, true), MAD_CLARA);
   chapa(buf, [[1, 66], [24, 56], [48, 65], [48, 68], [24, 60], [1, 69]], telhas(5, 4, 5), TELHA);
   for (const [x, y, w, h, t] of [[9, 74, 8, 10, 0], [19, 72, 11, 15, 1], [32, 74, 8, 11, 0]]) { buf.rect(x, y + 1, x + w + 1, y + h + 1, rgb(MAD[1])); buf.rect(x, y, x + w, y + h, t ? [246, 226, 172] : [224, 206, 168]); for (let k = 3; k < h - 1; k += 2) buf.rect(x + 1, y + k, x + w - 1 - (k % 3), y + k + 1, [128, 92, 78]); buf.pset(x + (w >> 1), y, [220, 50, 44]); }
@@ -224,17 +222,7 @@ function mural(buf) { // quadro do ranking
   chapa(buf, [[4, 53], [45, 52], [44, 65], [5, 66]], tabuas(5, 13, true), MAD_CLARA); buf.rect(7, 66, 8, 70, ESCURO); buf.rect(40, 65, 41, 69, ESCURO);
   P.text(buf, 11, 57, 'RANKING', ESCURO); P.text(buf, 10, 56, 'RANKING', [255, 240, 200]);
   buf.blob(24, 49, 3.6, [240, 232, 214], 1); buf.rect(22, 51, 27, 53, [240, 232, 214]); buf.rect(22, 48, 24, 50, ESCURO); buf.rect(25, 48, 27, 50, ESCURO); // caveira
-}
-const BANCA = { x: 194, y: 102, w: 44 };
-function banca(buf, frente) { // barraca do mercador, em duas partes: o fundo, antes do mercador, e a frente, por cima dele
-  const { x, y, w } = BANCA;
-  if (!frente) { sombra(buf, x + w / 2, y + 41, w / 2 + 5, 6); buf.rect(x + 2, y + 2, x + w - 2, y + 30, [44, 26, 40]); for (const i of [x + 1, x + w - 4]) { buf.rect(i - 1, y, i + 4, y + 41, ESCURO); buf.rect(i, y, i + 3, y + 40, rgb(MAD[4])); } return; }
-  // balcão com as mercadorias
-  chapa(buf, [[x - 2, y + 28], [x + w + 1, y + 28], [x + w, y + 41], [x - 1, y + 41]], tabuas(6, 19), MAD); buf.rect(x - 3, y + 25, x + w + 3, y + 28, rgb(MAD_CLARA[5])); buf.rect(x - 3, y + 24, x + w + 3, y + 25, ESCURO);
-  const frasco = (i, c, d) => { buf.rect(i, y + 18, i + 5, y + 25, ESCURO); buf.rect(i + 1, y + 19, i + 4, y + 24, c); buf.rect(i + 1, y + 19, i + 2, y + 22, d); buf.rect(i + 1, y + 16, i + 4, y + 18, rgb(MAD_CLARA[5])); };
-  frasco(x + 3, [216, 50, 48], [255, 150, 130]); frasco(x + 9, [58, 111, 216], [150, 200, 255]); frasco(x + 30, [216, 50, 48], [255, 150, 130]); frasco(x + 36, [58, 180, 90], [170, 255, 180]);
-  // toldo listrado com a barra em ondas
-  for (let j = 0; j < 17; j++) { const k = j / 16, e = Math.round(3 + k * 5); for (let i = -e; i < w + e; i++) { const f = Math.floor((i + e) / ((w + 2 * e) / 9)), barra = j > 12 && Math.abs((((i + e) / ((w + 2 * e) / 9)) % 1) - 0.5) > 0.5 - (16.5 - j) * 0.03 - (j > 14 ? 0.12 : 0) + 0.12; if (j > 13 && barra) continue; const cor = f % 2 ? [240, 222, 186] : [206, 48, 52]; buf.pset(x + i, y - 9 + j, P.mix(cor, ESCURO, j < 1 ? 1 : j < 3 ? 0.05 : j > 12 ? 0.32 : 0.16)); } }
+  alvo.sprite(buf, dx, dy);
 }
 const alvo = (buf, x, base) => { // alvo de palha: o canto do Arqueiro
   sombra(buf, x + 8, base, 10, 3); buf.line(x + 2, base, x + 6, base - 12, ESCURO, 3); buf.line(x + 14, base, x + 10, base - 12, ESCURO, 3); buf.line(x + 2, base, x + 6, base - 12, rgb(MAD[4])); buf.line(x + 14, base, x + 10, base - 12, rgb(MAD[4]));
@@ -251,6 +239,45 @@ const boneco = (buf, x, base) => { // boneco de treino: o canto do Guerreiro
   buf.rect(x + 3, base - 19, x + 13, base - 6, ESCURO); buf.rect(x + 4, base - 18, x + 12, base - 7, [204, 160, 88]); buf.rect(x + 4, base - 13, x + 12, base - 12, rgb(MAD[2])); buf.line(x + 5, base - 17, x + 10, base - 9, [150, 108, 58]);
   buf.blob(x + 8, base - 22, 5, ESCURO, 1); buf.blob(x + 8, base - 22, 4, [222, 186, 110], 1); buf.rect(x + 5, base - 23, x + 11, base - 22, [214, 56, 50]);
 };
+// Lado de um lugar ao ar livre (`lado` -1 esquerda, 1 direita): mureta de pedra e, no vão das linhas 8 e 9, a passagem entre dois pilares. Fechada, é só a mureta.
+const VAO = [128, 160];
+function lateral(buf, lado, y0 = RUA + 4, fechada = false) {
+  const x0 = lado < 0 ? 0 : W - 9, x1 = x0 + 9, pedra = P.rockHeight({ sx: 8, sy: 6, seed: 31, crack: 0.2 });
+  for (const [a, b] of fechada ? [[y0, H]] : [[y0, VAO[0] - 8], [VAO[1] + 10, H]]) {
+    P.surface(buf, { height: pedra, cols: PEDRA, relief: 2, x0, x1, y0: a, y1: b, moss: MUSGO, mossCut: 0.5 });
+    const q = lado < 0 ? x1 : x0 - 1; buf.rect(q, a, q + 1, b, ESCURO); buf.rect(lado < 0 ? x1 - 2 : x0, a, lado < 0 ? x1 : x0 + 2, b, rgb(PEDRA[6]));
+  }
+  if (fechada) return;
+  for (const base of [VAO[0], VAO[1] + 14]) { const x = lado < 0 ? 0 : W - 12; sombra(buf, x + 6, base, 9, 3); chapa(buf, [[x, base], [x, base - 17], [x + 11, base - 17], [x + 11, base]], pedra, PEDRA, { relief: 2, moss: MUSGO, mossCut: 0.6 }); buf.rect(x - 1, base - 20, x + 13, base - 17, rgb(PEDRA[6])); buf.rect(x - 1, base - 21, x + 13, base - 20, ESCURO); buf.rect(x - 1, base - 17, x + 13, base - 16, ESCURO); }
+  for (let y = VAO[0]; y < VAO[1] - 3; y++) for (let k = 0; k < 14; k++) P.blend(buf, lado < 0 ? k : W - 1 - k, y, [255, 178, 104], 0.42 * (1 - k / 14)); // a luz da rua ao lado entra pelo vão
+}
+const lanternasDoVao = (lado) => [VAO[0] - 25, VAO[1] - 11].map((y) => ({ x: lado < 0 ? 5 : W - 6, y }));
+// As duas tábuas de uma placa, no estilo das do porto e do ranking: letras claras e uma seta para o lado da passagem. `x0` e `y` são o canto de cima.
+const largura = (texto) => texto.length * 4 + 15;
+function tabuasDaPlaca(buf, x0, y, texto, lado) {
+  const x1 = x0 + largura(texto);
+  for (const [a, b, c, d, q] of [[x0, x1 - 2, y, y + 6, 61], [x0 + 2, x1, y + 7, y + 13, 67]]) chapa(buf, [[a, c], [b, c], [b, d], [a, d]], tabuas(8, q, true), MAD_CLARA); // tábuas desencontradas
+  for (const [a, b] of [[x0 + 1, y + 2], [x1 - 4, y + 2], [x0 + 3, y + 10], [x1 - 2, y + 10]]) buf.pset(a, b, rgb(FERRO[1])); // pregos
+  const tx = x0 + (lado < 0 ? 12 : 4), sx = lado < 0 ? x0 + 4 : x1 - 6, limpo = texto.replace('Ç', 'C'), ced = texto.indexOf('Ç');
+  for (const [d, c] of [[1, ESCURO], [0, [255, 240, 200]]]) {
+    P.text(buf, tx + d, y + 4 + d, limpo, c); if (ced >= 0) buf.rect(tx + d + 1 + ced * 4, y + 9 + d, tx + d + 2 + ced * 4, y + 11 + d, c);
+    for (let k = 0; k < 3; k++) buf.rect((lado < 0 ? sx + k : sx + 2 - k) + d, y + 6 - k + d, (lado < 0 ? sx + k : sx + 2 - k) + d + 1, y + 7 + k + d, c);
+  }
+}
+function placa(buf, cx, base, texto, lado) { // num poste central
+  const y = base - 24;
+  sombra(buf, cx, base, 7, 2.4); buf.rect(cx - 2, y - 4, cx + 2, base, ESCURO); buf.rect(cx - 1, y - 3, cx + 1, base - 1, rgb(MAD[5])); buf.rect(cx, y - 3, cx + 1, base - 1, rgb(MAD[3])); buf.rect(cx - 3, y - 4, cx + 3, y - 2, ESCURO); buf.rect(cx - 2, y - 4, cx + 2, y - 3, rgb(MAD_CLARA[5]));
+  tabuasDaPlaca(buf, cx - (largura(texto) >> 1), y, texto, lado);
+}
+// A mesma placa, suspensa por correntes numa haste alta que sai do pilar da passagem: fica acima da rua (linha 80) e ninguém esbarra nela.
+function placaAlta(buf, lado, texto, y = 62) {
+  const w = largura(texto), x0 = lado < 0 ? 5 : W - 5 - w, px = lado < 0 ? 3 : W - 4, braco = y - 6, pe = VAO[0] - 21, [a, b] = lado < 0 ? [px, x0 + w - 2] : [x0 + 2, px];
+  buf.rect(px - 3, braco - 4, px + 3, pe, ESCURO); buf.rect(px - 2, braco - 3, px + 2, pe, rgb(MAD[5])); buf.rect(px, braco - 3, px + 2, pe, rgb(MAD[3])); buf.rect(px - 3, braco - 5, px + 3, braco - 3, rgb(MAD_CLARA[5])); // haste
+  buf.rect(a, braco - 2, b + 1, braco + 2, ESCURO); buf.rect(a, braco - 1, b, braco + 1, rgb(MAD_CLARA[4])); buf.rect(a, braco - 1, b, braco, rgb(MAD_CLARA[6])); // braço
+  buf.line(px, braco + 11, px - lado * 10, braco + 1, ESCURO, 3); buf.line(px, braco + 11, px - lado * 10, braco + 1, rgb(MAD[5])); // escora
+  for (const x of [x0 + 7, x0 + w - 8]) for (let j = braco + 1; j < y; j++) buf.rect(x - (j % 2), j, x + 1 + (j % 2), j + 1, rgb(FERRO[j % 2 ? 5 : 2])); // correntes
+  tabuasDaPlaca(buf, x0, y, texto, lado);
+}
 // Varal de lanternas entre dois pontos: devolve onde fica cada uma.
 const varal = (x0, y0, x1, y1, flecha, n) => Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n; return [Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t + flecha * 4 * t * (1 - t))]; });
 const VARAIS = [[82, 40, 102, 36, 14, 3], [155, 36, 184, 42, 15, 4]], NAVIO = [127, 61, 0.36];
@@ -269,7 +296,7 @@ function estragoNoChao(buf) {
   const l = [[96, 128, 34, 2.7, 3], [158, 146, 30, 0.5, 8]]; if (MAL === 2) l.push([128, 156, 34, 1.9, 5], [60, 104, 36, 0.2, 11], [196, 176, 34, 2.9, 14], [30, 150, 26, 0.7, 17], [172, 100, 24, 0.1, 21]);
   return l.flatMap((a) => rachadura(buf, ...a));
 }
-// Tentáculos que sobem pelas casas. Vêm antes do mural: a placa do ranking continua legível.
+// Tentáculos que sobem pelas casas. Vêm antes das placas, que continuam legíveis.
 function estragoNasCasas(buf) {
   if (MAL === 1) {
     tentaculo(buf, [[238, 78], [228, 64], [236, 52], [230, 42]], 2.8); tentaculo(buf, [[14, 79], [8, 60], [15, 48], [9, 36], [15, 27]], 3);
@@ -309,15 +336,14 @@ function praca() {
   casaHeroi(fixo); casaMaga(fixo); arco(fixo);
   const fendas = MAL ? estragoNoChao(fixo) : [];
   // árvore e mato nas pontas de baixo, fechando a praça
-  barrilP(fixo, 1, 152); caixote(fixo, 0, 168); barrilP(fixo, 240, 176);
-  if (MAL) estragoNasCasas(fixo); mural(fixo); ancora(fixo); if (MAL) estragoNaPraca(fixo); banca(fixo, false); alvo(fixo, 24, 128); livros(fixo, 177, 172); boneco(fixo, 48, 176); caixote(fixo, 178, 145, 13, 10);
+  lateral(fixo, -1); lateral(fixo, 1); barrilP(fixo, 228, 188);
+  if (MAL) estragoNasCasas(fixo); ancora(fixo); if (MAL) estragoNaPraca(fixo); placaAlta(fixo, -1, 'MERCADO'); placaAlta(fixo, 1, 'TREINO');
   const postes = [poste(fixo, 92, 112, 30, -1), poste(fixo, 164, 112, 30, 1), poste(fixo, 104, 184, 30, -1), poste(fixo, 152, 184, 30, 1)];
-  banca(acima, true);
-  const parede = [{ x: 45, y: 62 }, { x: 212, y: 62 }]; // lanternas junto das portas
+  const parede = [{ x: 69, y: 62 }, { x: 188, y: 64 }, ...lanternasDoVao(-1), ...lanternasDoVao(1)]; // lanternas junto das portas e das saídas
   for (const l of parede) LANTERNA(fixo, l.x, l.y);
   const lampadas = VARAIS.flatMap((v) => varal(...v));
-  const luzes = [...luzDosPostes(postes, 24, 1.2), { x: 45, y: 74, r: 36, forca: 0.95 }, { x: 212, y: 66, r: 30, forca: 0.5 },
-    { x: 206, y: 78, r: 44, forca: 0.8, cor: [0.8, 0.4, 1.1] }, { x: 24, y: 66, r: 32, forca: 1 }, { x: 41, y: 34, r: 24, forca: 0.7 }, { x: 128, y: 140, r: 36, forca: 0.9 }, { x: 221, y: 132, r: 42, forca: 1.1 }, { x: 128, y: 74, r: 34, forca: 0.8, cor: [1.2, 0.6, 0.3] }, ...lampadas.map(([x, y]) => ({ x, y: y + 6, r: 20, forca: 0.35 }))];
+  const luzes = [...luzDosPostes(postes, 24, 1.2), { x: 62, y: 74, r: 36, forca: 0.95 }, { x: 188, y: 68, r: 30, forca: 0.5 }, ...[28, 228].map((x) => ({ x, y: 68, r: 30, forca: 0.7 })),
+    { x: 206, y: 78, r: 44, forca: 0.8, cor: [0.8, 0.4, 1.1] }, { x: 24, y: 66, r: 32, forca: 1 }, { x: 41, y: 34, r: 24, forca: 0.7 }, { x: 128, y: 140, r: 36, forca: 0.9 }, ...[4, 252].map((x) => ({ x, y: 142, r: 46, forca: 1.1 })), { x: 128, y: 74, r: 34, forca: 0.8, cor: [1.2, 0.6, 0.3] }, ...lampadas.map(([x, y]) => ({ x, y: y + 6, r: 20, forca: 0.35 }))];
   const amb = (x, y) => [y < RUA ? [0.62, 0.48, 0.74] : [0.58, 0.47, 0.8], [0.42, 0.58, 0.64], [0.6, 0.34, 0.46]][MAL];
   // o céu e o mar não recebem o anoitecer: já nascem com as cores dele
   const eCeu = mascaraDoFundo((b) => { casaHeroi(b); casaMaga(b); arco(b); if (!MAL) navioLonge(b, ...NAVIO); for (const [a, c] of [[0, 20], [230, W]]) for (let y = 40; y < RUA; y++) for (let x = a; x < c; x++) if (y > 46 + P.fbm(x * 0.2, 1, 2, 5) * 12) b.pset(x, y, ESCURO); for (const [a, c] of [[78, 104], [152, 188]]) b.rect(a, 63, c, RUA, ESCURO); b.rect(111, 67, 146, RUA, ESCURO); b.rect(0, RUA, W, H, ESCURO); for (const l of [[92, -1], [164, 1]]) poste(b, l[0], 112, 30, l[1]); });
@@ -336,20 +362,160 @@ function praca() {
     if (!MAL) navioLuz(buf, ...NAVIO, f);
     for (const l of [...postes, ...parede]) chama(buf, l.x, l.y, f, l.x);
     for (const [x, y] of VELAS) { const k = (f + x) % 4; buf.pset(x, y - 1, [255, 240, 170]); buf.pset(x, y - 2, k === 1 ? [255, 160, 60] : [255, 214, 110]); if (k > 1) buf.pset(x, y - 3, [255, 140, 50]); cresce(buf, x, y - 1, 6, [255, 170, 80], 0.28 + 0.06 * (k % 2)); }
-    cresce(buf, 184, 153, 12 + Math.round(Math.sin((f / LOOP) * TAU)), [170, 110, 255], 0.42); // a bola de cristal pulsa
     for (const v of VARAIS) { let a = [v[0], v[1]]; for (const b of [...varal(v[0], v[1], v[2], v[3], v[4], 24), [v[2], v[3]]]) { buf.line(a[0], a[1], b[0], b[1], [40, 22, 44]); a = b; } }
     lampadas.forEach(([x, y], i) => { if (MAL === 2 && i % 3 === 1) return; const c = fatuo(i) ? FOGO_FATUO : [[255, 190, 80], [255, 120, 70], [255, 226, 130]][i % 3], v = (f + i * 5) % LOOP; buf.rect(x - 1, y, x + 2, y + 1, ESCURO); buf.rect(x - 2, y + 1, x + 3, y + 5, c); buf.rect(x - 1, y + 2, x + 2, y + 4, [255, 246, 206]); buf.rect(x - 1, y + 5, x + 2, y + 6, ESCURO); cresce(buf, x, y + 3, 9, c, v < 6 ? 0.36 : 0.3); });
     fumacaEm(buf, fumaca, 78, 3, f);
     for (const [x, w, y] of [[34, 60, 182], [214, 58, 186], [128, 70, 192]]) P.mist(buf, { x, y, w, h: 15 + MAL * 5, below: 9, t: f, T: LOOP, col: NEVOA(), strength: 0.62 + MAL * 0.06, rise: 0.04 });
     P.mist(buf, { x: 128, y: 82, w: 34, h: 13 + MAL * 5, below: 7, t: f, T: LOOP, col: MAL ? NEVOA() : [226, 150, 150], strength: 0.75, rise: 0.05 }); // névoa que sobe do porto pelo arco
     if (MAL) {
-      pulsa(buf, fendas, f); olho(buf, 41, 34, f); olho(buf, 241, 65, f, 11); if (MAL === 2) olho(buf, 208, 45, f, 5);
+      pulsa(buf, fendas, f); olho(buf, 41, 34, f); olho(buf, 208, 45, f, 11);
       for (const [x, y, q] of [[58, 7, 0], [160, 26, 9], [100, 26, 15], ...(MAL === 2 ? [[30, 10, 5], [236, 44, 12], [48, 52, 18], [228, 93, 3]] : [])]) corvo(buf, x, y, f, q);
       if (MAL === 2) cinzas(buf, f);
     }
   };
-  return { quadro, frente: acima, nome: 'Praça' + FASE(), mapa: PRACA, legenda: { H: 'Casa do herói (Arcade)', P: 'Caminho do porto', M: 'Casa da maga', R: 'Mural do ranking', V: 'Mercador', A: 'Arqueiro', Z: 'Mago', G: 'Lugar do Guerreiro', T: 'Boneco de treino' },
-    nota: 'O centro da vila: casa do herói à esquerda, casa da maga à direita e, no arco, o navio diante do sol.', atores: [{ quem: 'mercador', x: 208, y: 112 }, { quem: 'archer', x: 48, y: 112 }, { quem: 'mage', x: 160, y: 160 }, { quem: 'warrior', x: 112, y: 160 }] };
+  return { quadro, frente: acima, nome: 'Praça' + FASE(), mapa: PRACA, legenda: { H: 'Casa do herói (Arcade)', P: 'Caminho do porto', M: 'Casa da Setealém', E: 'Rua do Mercado', D: 'Pátio de Treino' },
+    nota: 'O centro da vila, só com a âncora e as passagens: casas e porto ao fundo, a Rua do Mercado à esquerda e o Pátio de Treino à direita, com as placas suspensas.', atores: [{ quem: 'warrior', x: 112, y: 160 }] };
+}
+
+// ---------- Rua do Mercado e Pátio de Treino ----------
+// Monta um lugar ao ar livre: `ceu` é pintado com as cores do poente (não recebe o anoitecer) e `pecas` devolve { postes, parede, fendas }.
+function arLivre({ ceu, pecas, frente, luzes, anima, nome, ...resto }) {
+  const fundo = new P.Buf(W, H), fixo = new P.Buf(W, H), acima = frente && new P.Buf(W, H);
+  P.sky(fundo, { cols: CEU, y0: 0, y1: 62 }); ceu(fundo);
+  const { postes = [], parede = [], fendas = [] } = pecas(fixo); for (const l of parede) LANTERNA(fixo, l.x, l.y);
+  const amb = (x, y) => [y < RUA ? [0.62, 0.48, 0.74] : [0.58, 0.47, 0.8], [0.42, 0.58, 0.64], [0.6, 0.34, 0.46]][MAL], todas = [...luzDosPostes(postes, 24, 1.2), ...luzDosPostes(parede, 12, 0.8), ...luzes];
+  const escurece = (b) => { const m = b.px.slice(), v = acesos(b); ilumina(b, amb, todas, (x, y) => !!(m[y * W + x] >>> 24)); for (const [k, c] of v) b.px[k] = c; };
+  escurece(fixo); if (frente) { frente(acima); escurece(acima); }
+  return { ...resto, nome: nome + FASE(), frente: acima || null, quadro(buf, f) {
+    buf.px.set(fundo.px); buf.sprite(fixo, 0, 0);
+    for (const l of [...postes, ...parede]) chama(buf, l.x, l.y, f, l.x);
+    anima(buf, f);
+    for (const [x, w, y] of [[34, 60, 184], [214, 58, 188], [128, 70, 194]]) P.mist(buf, { x, y, w, h: 13 + MAL * 5, below: 8, t: f, T: LOOP, col: NEVOA(), strength: 0.55 + MAL * 0.08, rise: 0.04 });
+    pulsa(buf, fendas, f); if (MAL === 2) cinzas(buf, f);
+  } };
+}
+const beiral = (buf) => { for (let y = RUA; y < RUA + 5; y++) for (let x = 0; x < W; x++) P.blend(buf, x, y, [18, 12, 34], 0.55 * (1 - (y - RUA) / 5)); }; // sombra das casas no chão
+const casasLonge = (buf, lista) => { const c = [[52, 28, 78], [28, 50, 74], [44, 10, 32]][MAL]; for (const [x, w, h] of lista) { buf.rect(x, 80 - h, x + w, 80, c); buf.poly([[x - 3, 80 - h], [x + w / 2, 70 - h], [x + w + 3, 80 - h]], P.mix(c, ESCURO, 0.3)); if (w > 12) buf.rect(x + (w >> 1) - 1, 86 - h, x + (w >> 1) + 2, 90 - h, fatuo(x >> 3) ? FOGO_FATUO : [255, 196, 96]); } };
+const calcadaReta = (x, y) => { const j = Math.floor(y / 7), b = (y / 7) % 1, u = x / 12 + (j % 2) * 0.5 + P.hash(j, 1, 9) * 0.3, i = Math.floor(u), a = u - i, borda = Math.min(a * 11, (1 - a) * 11, b * 7, (1 - b) * 7); return P.hash(i + 50, j, 14) * 0.3 + Math.min(1, borda / 1.6) * 0.42 + (P.fbm(x * 0.2, y * 0.25, 2, 16) - 0.5) * 0.35; };
+
+const MERCADO = ['################', '################', '################', '################', '##########VVV###',
+  '##...........###', '#..B...........#', '#..............#', '...............S', '#..............S', '###............#', '####..#..#.....#'].map((l) => l.replace(/^\./, '#'));
+const ARDOSIA = rampa(222, 0.22, 0.08, 0.46), TELHA_VERDE = rampa(150, 0.36, 0.08, 0.44), CARVAO = rampa(250, 0.1, 0.05, 0.34, 5);
+const FORNO = { x: 34, y: 80, w: 44, h: 34 };
+function forja(buf) {
+  chapa(buf, [[12, RUA], [14, 36], [104, 34], [106, RUA]], P.rockHeight({ sx: 10, sy: 7, seed: 41, crack: 0.2 }), PEDRA, { relief: 2, moss: MUSGO, mossCut: 0.65 });
+  chapa(buf, [[82, 26], [83, 2], [98, 2], [99, 26]], P.rockHeight({ sx: 7, sy: 5, seed: 43, crack: 0.2 }), PEDRA, { relief: 2 }); buf.rect(80, 0, 101, 3, rgb(PEDRA[5])); buf.rect(80, 3, 101, 4, ESCURO); // chaminé
+  chapa(buf, [[4, 39], [22, 16], [90, 13], [114, 36], [108, 39], [8, 42]], telhas(7, 5, 23), ARDOSIA, { shade: (x, y) => 0.8 + 0.45 * P.clamp((y - 12) / 26) }); buf.line(5, 41, 112, 38, rgb(ARDOSIA[1]), 2); buf.line(22, 16, 90, 13, rgb(ARDOSIA[6]));
+  // boca da oficina: escura, com o forno aceso no fundo
+  const { x, y, w, h } = FORNO; buf.rect(x - 4, y - h - 4, x + w + 4, y, ESCURO); buf.rect(x - 3, y - h - 3, x + w + 3, y - h + 1, rgb(MAD[4])); buf.rect(x - 3, y - h, x, y, rgb(MAD[3])); buf.rect(x + w, y - h, x + w + 3, y, rgb(MAD[3])); buf.rect(x, y - h + 1, x + w, y, [38, 22, 30]);
+  chapa(buf, [[x + 8, y], [x + 8, y - 22], [x + 14, y - 28], [x + 30, y - 28], [x + 36, y - 22], [x + 36, y]], P.rockHeight({ sx: 6, sy: 4, seed: 47, crack: 0.22 }), TELHA, { relief: 1.8, shade: () => 0.62 });
+  for (let j = 0; j < 14; j++) for (let i = -9; i < 9; i++) if (j < 8 || Math.hypot(i + 0.5, j - 8) < 9) buf.pset(x + 22 + i, y - 4 - j, [60, 14, 12]); buf.rect(x + 12, y - 4, x + 32, y - 2, rgb(PEDRA[5]));
+  // ferramentas na parede e placa com a bigorna
+  const ferramenta = (px, t) => { buf.rect(px, 50, px + 1, 64, rgb(MAD_CLARA[5])); if (t) buf.rect(px - 2, 49, px + 4, 53, rgb(FERRO[5])); else { buf.line(px - 1, 50, px - 2, 56, rgb(FERRO[5])); buf.line(px + 2, 50, px + 3, 56, rgb(FERRO[4])); } };
+  buf.rect(15, 47, 30, 49, rgb(MAD[4])); ferramenta(18, 1); ferramenta(25, 0);
+  chapa(buf, [[84, 46], [101, 46], [101, 60], [84, 60]], tabuas(5, 33, true), MAD_CLARA); buf.rect(88, 50, 98, 53, ESCURO); buf.rect(86, 50, 88, 52, ESCURO); buf.rect(91, 53, 95, 55, ESCURO); buf.rect(89, 55, 97, 57, ESCURO);
+}
+const bigorna = (buf, x, base) => { sombra(buf, x + 8, base, 9, 3); chapa(buf, [[x + 3, base - 6], [x + 13, base - 6], [x + 14, base], [x + 2, base]], tabuas(3, 51), MAD); // cepo e bigorna
+  buf.poly([[x - 2, base - 13], [x + 1, base - 15], [x + 16, base - 15], [x + 16, base - 11], [x + 11, base - 10], [x + 12, base - 6], [x + 4, base - 6], [x + 5, base - 10], [x + 1, base - 11]], ESCURO); buf.rect(x + 1, base - 14, x + 15, base - 12, rgb(FERRO[5])); buf.rect(x - 1, base - 13, x + 2, base - 12, rgb(FERRO[4])); buf.rect(x + 6, base - 12, x + 11, base - 7, rgb(FERRO[3])); buf.rect(x + 1, base - 14, x + 15, base - 13, rgb(FERRO[6])); buf.rect(x + 7, base - 16, x + 14, base - 14, [255, 150, 60]); buf.rect(x + 8, base - 16, x + 12, base - 15, [255, 236, 150]); };
+function lojaOscar(buf) {
+  chapa(buf, [[150, RUA], [152, 42], [238, 40], [240, RUA]], tabuas(6, 27), MAD);
+  chapa(buf, [[147, 44], [150, 24], [240, 22], [244, 43]], tabuas(5, 29, true), REBOCO); for (const [a, b, c, d] of [[148, 43, 243, 42], [168, 24, 167, 43], [222, 23, 223, 42]]) buf.line(a, b, c, d, rgb(MAD[2]), 2);
+  chapa(buf, [[140, 28], [160, 8], [230, 5], [252, 26], [246, 28], [145, 31]], telhas(6, 5, 37), TELHA_VERDE, { shade: (x, y) => 0.8 + 0.45 * P.clamp((y - 4) / 26) }); buf.line(142, 30, 250, 27, rgb(TELHA_VERDE[1]), 2); buf.line(160, 8, 230, 5, rgb(TELHA_VERDE[6]));
+  // vão da loja, com a prateleira no fundo; o balcão vem depois, por cima do Seu Oscar (ver balcao)
+  const { x, y, w, h } = LOJA; buf.rect(x - 4, y - 3, x + w + 4, y + h, ESCURO); buf.rect(x - 3, y - 2, x + w + 3, y + h, rgb(MAD_CLARA[3])); buf.rect(x, y, x + w, y + h, [58, 34, 44]);
+  for (const k of [13]) { buf.rect(x, y + k, x + w, y + k + 1, rgb(MAD_CLARA[4])); buf.rect(x, y + k + 1, x + w, y + k + 2, ESCURO); for (let i = 0; i < 10; i++) { const c = [[216, 50, 48], [58, 111, 216], [58, 170, 90], [226, 170, 60], [150, 80, 200]][(i * 3 + k) % 5], a = x + 2 + i * 4, q = 4 + (i * 7 + k) % 3; if (a > x + 9 && a < x + 31) continue; buf.rect(a, y + k - q, a + 2, y + k, P.mix(c, ESCURO, 0.25)); buf.pset(a, y + k - q, P.mix(c, [255, 255, 255], 0.4)); } }
+  for (let j = 0; j < 7; j++) for (let i = -4; i < w + 4; i++) { const f = Math.floor((i + 4) / 5.2), borda = Math.abs((((i + 4) / 5.2) % 1) - 0.5); if (j > 5 && borda > 0.3) continue; buf.pset(x + i, y - 3 + j, j === 0 ? ESCURO : P.mix(f % 2 ? [240, 222, 186] : [206, 48, 52], ESCURO, j > 4 ? 0.3 : 0.1)); } // toldo curto
+  chapa(buf, [[162, 30], [206, 29], [206, 41], [162, 42]], tabuas(5, 39, true), MAD_CLARA); P.text(buf, 167, 34, 'SEU OSCAR', ESCURO); P.text(buf, 166, 33, 'SEU OSCAR', [255, 240, 200]);
+}
+const LOJA = { x: 163, y: 48, w: 42, h: 32 };
+function balcao(buf) { // na própria casa, embaixo da placa: cobre o Seu Oscar da cintura para baixo
+  const { x, w } = LOJA, y = 70; buf.rect(x - 6, y - 1, x + w + 6, RUA + 1, ESCURO); P.surface(buf, { height: tabuas(6, 19), cols: MAD, relief: 1.6, x0: x - 5, x1: x + w + 5, y0: y + 2, y1: RUA }); buf.rect(x - 5, y, x + w + 5, y + 2, rgb(MAD_CLARA[6]));
+  for (const [i, c, d] of [[1, [216, 50, 48], [255, 150, 130]], [7, [58, 111, 216], [150, 200, 255]], ]) { buf.rect(x + i, y - 7, x + i + 5, y, ESCURO); buf.rect(x + i + 1, y - 6, x + i + 4, y - 1, c); buf.rect(x + i + 1, y - 6, x + i + 2, y - 3, d); buf.rect(x + i + 1, y - 9, x + i + 4, y - 7, rgb(MAD_CLARA[5])); }
+  // cesto de pães, do outro lado
+  for (const [i, j] of [[31, 6], [36, 7], [33, 9]]) { buf.blob(x + i + 1.5, y - j, 3.6, ESCURO, 1, 0, 0.72); buf.blob(x + i + 1.5, y - j, 2.8, [214, 148, 78], 1, 0, 0.72); buf.pset(x + i, y - j - 1, [250, 206, 140]); buf.pset(x + i + 2, y - j - 1, [250, 206, 140]); }
+  buf.rect(x + 27, y - 6, x + 43, y, ESCURO); for (let i = 0; i < 14; i++) for (let j = 0; j < 4; j++) buf.pset(x + 28 + i, y - 5 + j, rgb(MAD_CLARA[(i + j * 2) % 4 < 2 ? 5 : 3]));
+}
+const b2 = (buf, x, y, c, g) => { buf.poly([[x - 2 - g, y - 9 - g], [x + 2 + g, y - 9 - g], [x, y - 4]], c); for (let j = -6 - g; j <= 6 + g; j++) for (let i = -2 - g; i <= 2 + g; i++) if ((i / (2.3 + g)) ** 2 + (j / (6.2 + g)) ** 2 < 1) buf.pset(x + i, y + j, c); }; // corpo e rabo de um peixe
+const peixes = (buf, x, base) => { // varal de peixe secando
+  sombra(buf, x + 17, base, 20, 3); for (const i of [x, x + 32]) { buf.rect(i - 1, base - 25, i + 3, base, ESCURO); buf.rect(i, base - 24, i + 2, base - 1, rgb(MAD[5])); } buf.rect(x - 2, base - 25, x + 37, base - 22, ESCURO); buf.rect(x - 1, base - 24, x + 36, base - 23, rgb(MAD_CLARA[5]));
+  for (let k = 0; k < 4; k++) { const a = x + 7 + k * 7, c = k % 2 ? [150, 186, 206] : [224, 160, 130], y = base - 13; // pendurados pelo rabo
+    b2(buf, a, y, ESCURO, 1); b2(buf, a, y, c, 0); buf.rect(a - 1, y - 4, a, y + 3, P.mix(c, [255, 255, 255], 0.5)); buf.pset(a + 1, y + 3, ESCURO); } };
+function mercado() {
+  return arLivre({ nome: 'Rua do Mercado', mapa: MERCADO, legenda: { S: 'Voltar à praça', B: 'Bigorna: aqui fica a forja', V: 'Balcão do Seu Oscar' },
+    nota: 'À esquerda da praça: a forja do Tião Bigorna e a loja do Seu Oscar, que atende no balcão da própria casa.', atores: [{ quem: 'oscar', x: 176, y: 57, flat: true }, { quem: 'ferreiro', x: 64, y: 96 }, { quem: 'warrior', x: 128, y: 128 }],
+    ceu(b) { P.clouds(b, { base: 24, h: 16, cols: NUVEM, t: 0, T: LOOP, amount: 0.9, seed: 33, sun: [0, 0.9] }); b.rect(0, 58, W, 82, MAR[0]); for (const [a, c] of [[0, 20], [236, W]]) P.surface(b, { height: (x, y) => P.fbm(x * 0.25, y * 0.25, 2, 17) * 1.6, cols: MUSGO.map((c) => P.mix(rgb(c), [52, 34, 82], 0.45)), relief: 2.4, x0: a, x1: c, y0: 40, y1: 82, mask: (x, y) => y > 46 + P.fbm(x * 0.2, 1, 2, 5) * 12 }); casasLonge(b, [[104, 14, 26], [121, 10, 34], [134, 16, 22]]); },
+    pecas(b) {
+      P.surface(b, { height: calcadaReta, cols: PISO, relief: 1.7, dither: 0.12, gain: 1.12, y0: RUA, y1: H, moss: MUSGO, mossCut: 0.7, mossUp: 0.34 });
+      P.surface(b, { height: P.rockHeight({ sx: 10, sy: 6, seed: 9, crack: 0.2 }), cols: PEDRA, relief: 2, x0: 100, x1: 154, y0: 66, y1: RUA + 1, moss: MUSGO, mossCut: 0.5 }); b.rect(100, 64, 154, 67, rgb(PEDRA[6])); b.rect(100, 63, 154, 64, ESCURO);
+      beiral(b); forja(b); lojaOscar(b);
+      if (MAL === 1) { tentaculo(b, [[8, 80], [4, 62], [12, 50], [6, 40]], 3); tentaculo(b, [[246, 80], [238, 66], [246, 52], [240, 42]], 3); }
+      if (MAL === 2) { tentaculo(b, [[4, 82], [12, 64], [4, 50], [14, 34], [8, 20]], 5); tentaculo(b, [[118, 82], [124, 66], [114, 52], [122, 38], [116, 26]], 4.6); tentaculo(b, [[250, 82], [240, 66], [250, 50], [240, 34], [246, 18]], 5); }
+      const fendas = MAL ? [[110, 130, 32, 2.8, 3], [150, 150, 30, 0.4, 8], ...(MAL === 2 ? [[80, 160, 34, 0.2, 11], [180, 170, 30, 2.6, 14]] : [])].flatMap((a) => rachadura(b, ...a)) : [];
+      lateral(b, -1, RUA + 4, true); lateral(b, 1); placaAlta(b, 1, 'PRAÇA');
+      P.surface(b, { height: (x, y) => P.fbm(x * 0.4, y * 0.4, 2, 53) * 2, cols: CARVAO, relief: 2.6, x0: 0, x1: 26, y0: 84, y1: 104, mask: (x, y) => ((x - 8) / 17) ** 2 + ((y - 100) / 14) ** 2 < 1 && y < 102 }); // monte de carvão
+      bigorna(b, 48, 111); barrilP(b, 1, 124); caixote(b, 0, 142, 13, 10); if (MAL < 2) peixes(b, 8, 184); else tentaculo(b, [[10, 190], [4, 174], [18, 164], [10, 152]], 4.4); barrilP(b, 228, 95); caixote(b, 210, 94, 14, 11);
+      return { fendas, postes: [poste(b, 104, 186, 30, -1), poste(b, 152, 186, 30, 1)], parede: [{ x: 110, y: 56 }, { x: 146, y: 56 }, ...lanternasDoVao(1)] };
+    },
+    frente(b) { balcao(b); },
+    luzes: [{ x: 56, y: 78, r: 58, forca: 1.5, cor: MAL === 2 ? [1.5, 0.5, 0.2] : [1.4, 0.66, 0.22] }, { x: 184, y: 82, r: 50, forca: 1.15 }, { x: 184, y: 40, r: 38, forca: 0.6 }, { x: 230, y: 68, r: 30, forca: 0.7 }, { x: 24, y: 168, r: 34, forca: 0.45 }, { x: 252, y: 142, r: 46, forca: 1.1 }],
+    anima(b, f) {
+      const { x, y } = FORNO; for (let j = 0; j < 14; j++) for (let i = -8; i < 8; i++) { const n = P.loopNoise(i * 0.28, j * 0.24 + 40, f, LOOP, 0.5, 2, 7), v = n + 0.62 - j / 15 - Math.abs(i) / 22; if (v > 0.42) b.pset(x + 22 + i, y - 5 - j, v > 0.92 ? [255, 244, 180] : v > 0.74 ? [255, 190, 70] : v > 0.56 ? [246, 112, 40] : [170, 42, 26]); }
+      cresce(b, x + 22, y - 8, 24 + (f % 4 === 2 ? 1 : 0), [255, 130, 50], 0.4);
+      for (let k = 0; k < 7; k++) { const q = (f + k * 7) % LOOP; if (q < 7) b.pset(57 + (P.hash(k, 1, 3) - 0.3) * q * 3.4, 95 - q * (1.6 + P.hash(k, 2, 3)) + q * q * 0.32, q < 3 ? [255, 246, 190] : [255, 160, 60]); } // faíscas da peça quente
+      fumacaEm(b, FUMACA_FORJA, 90, 1, f); if (MAL) { corvo(b, 178, 7, f, 4); if (MAL === 2) corvo(b, 44, 15, f, 13); }
+    } });
+}
+const FUMACA_FORJA = new P.Smoke({ height: 24, width: 3, cols: [[96, 62, 96], [180, 120, 120]], swayAmp: 4, warp: 12, seed: 9 });
+
+const PATIO = ['################', '################', '################', '################', '################',
+  '#..............#', '#..........#..##', '#..............#', 'E..............#', 'E..T...........#', '#...........#..#', '#......#.#....##'];
+const AREIA = rampa(36, 0.3, 0.16, 0.66), LONA = rampa(220, 0.46, 0.1, 0.52), LONA_CLARA = rampa(40, 0.3, 0.2, 0.8);
+function muralha(buf) { // muro do forte, com ameias, e as bandeiras
+  const p = P.rockHeight({ sx: 13, sy: 8, seed: 71, crack: 0.18 });
+  P.surface(buf, { height: p, cols: PEDRA, relief: 2.2, x0: 0, x1: W, y0: 42, y1: RUA, moss: MUSGO, mossCut: 0.6 });
+  for (let x = -4; x < W; x += 20) { chapa(buf, [[x, 43], [x, 32], [x + 11, 32], [x + 11, 43]], p, PEDRA, { relief: 2 }); buf.rect(x, 31, x + 12, 33, rgb(PEDRA[6])); buf.rect(x, 30, x + 12, 31, ESCURO); } buf.rect(0, 42, W, 44, rgb(PEDRA[6])); buf.rect(0, 44, W, 45, ESCURO);
+  for (const x of [72, 172]) { buf.rect(x - 1, 44, x + 15, 45, ESCURO); chapa(buf, [[x, 46], [x + 14, 46], [x + 14, 72], [x + 7, 67], [x, 72]], (a, b) => Math.sin(a * 0.8) * 0.3, LONA, { relief: 1.4 }); buf.rect(x - 2, 44, x + 17, 46, OURO); buf.rect(x + 7, 51, x + 8, 62, OURO); buf.rect(x + 4, 53, x + 11, 54, OURO); buf.rect(x + 6, 49, x + 9, 51, OURO); for (const [a, b] of [[3, 58], [4, 60], [5, 61], [9, 61], [10, 60], [11, 58]]) buf.rect(x + a, b, x + a + 1, b + 2, OURO); }
+}
+function tenda(buf) { // tenda de comando do General
+  sombra(buf, 136, 82, 40, 5); const listra = (x, y) => Math.sin(x * 0.5 + y * 0.05) * 0.25;
+  chapa(buf, [[104, RUA + 1], [106, 46], [166, 46], [168, RUA + 1]], listra, LONA_CLARA, { relief: 1.4 });
+  for (let k = 0; k < 6; k += 2) buf.poly([[104 + k * 10.7, RUA + 1], [106 + k * 10, 46], [116 + k * 10, 46], [114.7 + k * 10.7, RUA + 1]], rgb(LONA[4]));
+  chapa(buf, [[98, 48], [136, 12], [174, 48], [168, 52], [104, 52]], (x, y) => Math.sin(Math.atan2(x - 136, y - 4) * 14) * 0.4, LONA, { relief: 1.8, shade: (x) => 1.15 - 0.3 * P.clamp((x - 100) / 72) });
+  for (let i = 100; i < 172; i += 8) buf.poly([[i, 51], [i + 8, 51], [i + 4, 56]], (i >> 3) % 2 ? OURO : rgb(LONA_CLARA[6]));
+  buf.poly([[136, 50], [122, RUA + 1], [150, RUA + 1]], ESCURO); buf.poly([[136, 53], [125, RUA + 1], [147, RUA + 1]], [44, 26, 40]); buf.line(136, 51, 123, RUA, rgb(LONA_CLARA[6])); buf.line(136, 51, 149, RUA, rgb(LONA_CLARA[4]));
+  buf.rect(135, 2, 137, 14, rgb(MAD_CLARA[5]));
+}
+function armas(buf, x, base) { // cavalete com espadas, lanças e arco
+  sombra(buf, x + 20, base, 24, 3); for (const i of [x, x + 38]) { buf.rect(i - 1, base - 26, i + 4, base, ESCURO); buf.rect(i, base - 25, i + 3, base - 1, rgb(MAD[5])); }
+  for (const j of [base - 20, base - 8]) { buf.rect(x - 2, j - 1, x + 44, j + 3, ESCURO); buf.rect(x - 1, j, x + 43, j + 2, rgb(MAD_CLARA[4])); }
+  for (const i of [x + 6, x + 12, x + 18]) { buf.rect(i - 1, base - 28, i + 3, base - 9, ESCURO); buf.rect(i, base - 27, i + 2, base - 13, rgb(FERRO[6])); buf.rect(i + 1, base - 27, i + 2, base - 13, rgb(FERRO[4])); buf.rect(i - 2, base - 13, i + 4, base - 11, OURO); buf.rect(i, base - 11, i + 2, base - 7, rgb(MAD[3])); }
+  for (const i of [x + 25]) { buf.rect(i, base - 34, i + 2, base - 3, rgb(MAD_CLARA[5])); buf.poly([[i - 2, base - 32], [i + 1, base - 40], [i + 4, base - 32]], ESCURO); buf.poly([[i - 1, base - 33], [i + 1, base - 38], [i + 3, base - 33]], rgb(FERRO[6])); }
+  for (let k = 0; k <= 24; k++) { const a = (k / 24 - 0.5) * 2.5; buf.rect(x + 29 + Math.cos(a) * 7, base - 17 + Math.sin(a) * 12, x + 31 + Math.cos(a) * 7, base - 15 + Math.sin(a) * 12, rgb(MAD_CLARA[5])); } buf.line(x + 32, base - 28, x + 32, base - 5, [236, 226, 200]);
+}
+const feno = (buf, x, base) => { sombra(buf, x + 9, base, 11, 3); chapa(buf, [[x, base - 11], [x + 18, base - 11], [x + 18, base], [x, base]], (a, b) => P.fbm(a * 0.25, b * 0.9, 2, 5) * 1.4, rampa(42, 0.5, 0.2, 0.68)); for (const i of [x + 5, x + 13]) buf.rect(i, base - 11, i + 1, base, rgb(MAD[2])); };
+const RINGUE = { x: 68, y: 152, rx: 37, ry: 22 };
+function patio() {
+  return arLivre({ nome: 'Pátio de Treino', mapa: PATIO, legenda: { E: 'Voltar à praça', T: 'Boneco de treino' },
+    nota: 'À direita da praça: a tenda do General Lisado, o ringue com o boneco e o canto de cada herói que não está em uso.', atores: [{ quem: 'general', x: 128, y: 80 }, { quem: 'warrior', x: 80, y: 144 }, { quem: 'archer', x: 160, y: 96 }, { quem: 'mage', x: 176, y: 160 }],
+    ceu(b) { P.clouds(b, { base: 22, h: 16, cols: NUVEM, t: 0, T: LOOP, amount: 0.9, seed: 57, sun: [0, 0.9] }); astro(b, 212, 22, 10, 24); },
+    pecas(b) {
+      P.surface(b, { height: (x, y) => P.fbm(x * 0.05, y * 0.1, 3, 81) * 1.5 + (P.voronoi(x / 21, y / 13, 6).f1 < 0.1 ? 0.4 : 0), cols: AREIA, relief: 2, dither: 0.15, y0: RUA, y1: H, moss: MUSGO, mossCut: 0.8 });
+      const { x, y, rx, ry } = RINGUE; for (let k = 0; k < 34; k++) { const a = k / 34 * TAU, px = x + Math.cos(a) * rx, py = y + Math.sin(a) * ry; b.blob(px, py, 3.2, ESCURO, 1, 0, 0.7); b.blob(px, py - 0.6, 2.4, rgb(PEDRA[P.hash(k, 1, 6) > 0.5 ? 5 : 4]), 1, 0, 0.7); } // ringue de pedras rentes ao chão
+      muralha(b); beiral(b); tenda(b); armas(b, 206, 82);
+      if (MAL === 1) { tentaculo(b, [[8, 80], [14, 64], [6, 52], [12, 40]], 3); tentaculo(b, [[226, 80], [234, 66], [226, 54], [232, 42]], 3); }
+      if (MAL === 2) { tentaculo(b, [[6, 82], [14, 64], [4, 48], [14, 32], [8, 18]], 5); tentaculo(b, [[92, 82], [98, 66], [90, 52], [98, 38]], 4); tentaculo(b, [[206, 82], [198, 64], [208, 50], [200, 34], [206, 20]], 4.6); tentaculo(b, [[250, 82], [242, 64], [252, 46], [242, 30]], 5); }
+      const fendas = MAL ? [[126, 118, 32, 0.5, 3], [190, 140, 30, 2.7, 8], ...(MAL === 2 ? [[60, 116, 30, 0.1, 11], [140, 172, 34, 0.2, 14]] : [])].flatMap((a) => rachadura(b, ...a)) : [];
+      lateral(b, -1); lateral(b, 1, RUA + 4, true);
+      placaAlta(b, -1, 'PRAÇA');
+      alvo(b, 176, 111); alvo(b, 224, 111); feno(b, 236, 188); livros(b, 193, 174); boneco(b, 48, 160);
+      return { fendas, postes: [poste(b, 120, 186, 30, -1), poste(b, 152, 186, 30, 1)], parede: [{ x: 92, y: 60 }, { x: 195, y: 60 }, ...lanternasDoVao(-1)] };
+    },
+    luzes: [{ x: 136, y: 78, r: 44, forca: 1.1 }, { x: 228, y: 70, r: 40, forca: 0.7 }, { x: 24, y: 68, r: 30, forca: 0.7 }, { x: 206, y: 100, r: 48, forca: 0.9 }, { x: 4, y: 142, r: 46, forca: 1.1 }, { x: 72, y: 150, r: 44, forca: 0.5 }],
+    anima(b, f) {
+      for (let i = 0; i < 20; i++) { const o = Math.round(Math.sin((f / LOOP) * TAU - i * 0.4) * (i / 9)), h = 9 - Math.floor(i / 5); for (let j = 0; j < h; j++) b.pset(137 + i, 2 + o + j + (9 - h) / 2, j === 0 || j === h - 1 || i === 19 ? ESCURO : j === 4 ? OURO : rgb(LONA[4])); } // bandeira ao vento
+      cresce(b, 200, 155, 12 + Math.round(Math.sin((f / LOOP) * TAU)), [170, 110, 255], 0.42); // a bola de cristal pulsa
+      if (MAL) { corvo(b, 60, 30, f, 4); corvo(b, 224, 30, f, 15); olho(b, 136, 64, f, 9); }
+    } });
 }
 // ---------- Porto ----------
 // O navio do Vesbend atracado, de lado e de perto: casco de tábuas, castelo de popa com janelas acesas, velas rasgadas e caveira na proa.
@@ -568,19 +734,20 @@ function casa() {
       if (MAL) { pulsa(buf, fendas, f); olho(buf, 110, 70, f, 4); P.mist(buf, { x: 128, y: 178, w: 54, h: 12 + MAL * 4, below: 6, t: f, T: LOOP, col: NEVOA(), strength: 0.6, rise: 0.04 }); }
     } };
 }
-const MAGA = ['################', '################', '################', '################', '################',
+const MAGA = ['################', '################', '################', '################', '##RRR###########',
   '##.....M....####', '##..........CCC#', '............CCC.', '................', '##.............#', '##............##', '#######SS#######'];
 function maga() {
   const roxo = MAL === 2 ? [255, 90, 90] : [196, 120, 255], verde = [120, 255, 160], parede = P.rockHeight({ sx: 16, sy: 9, seed: 41, crack: 0.16 });
   let fendas = [];
-  return comodo({ nome: 'Casa da maga' + FASE(), mapa: MAGA, legenda: { M: 'Maga', C: 'Caldeirão (melhorias do Arcade)', S: 'Sair para a praça' }, nota: 'Frascos, ervas e o caldeirão onde as pérolas do pesadelo viram força.',
+  return comodo({ nome: 'Casa da Setealém' + FASE(), mapa: MAGA, atores: [{ quem: 'maga', x: 112, y: 80 }, { quem: 'gato', x: 48, y: 112 }], legenda: { M: 'Setealém', C: 'Caldeirão (melhorias do Arcade)', R: 'Ranking do pesadelo', S: 'Sair para a praça' }, nota: 'O caldeirão, onde os dobrões negros do pesadelo viram força, e o ranking do pesadelo, na parede do fundo.',
     parede, chao: P.rockHeight({ sx: 22, sy: 14, seed: 44, crack: 0.1, tilt: 0.4 }), colsParede: LADRILHO, colsChao: LADRILHO, amb: [[0.46, 0.38, 0.66], [0.38, 0.5, 0.6], [0.56, 0.32, 0.46]][MAL],
     luzes: [{ x: 216, y: 100, r: 80, forca: 1.1, cor: [0.4, 1.1, 0.6] }, { x: 120, y: 112, r: 74, forca: 0.8, cor: [0.85, 0.45, 1.1] }, { x: 34, y: 70, r: 60, forca: 0.95 }, { x: 160, y: 50, r: 46, forca: 0.8 }],
     pecas(b) {
       for (const x of [2, 86, 170, 248]) { b.rect(x - 1, 0, x + 7, RUA - 5, ESCURO); b.rect(x, 0, x + 6, RUA - 5, rgb(MAD[4])); b.rect(x, 0, x + 2, RUA - 5, rgb(MAD[5])); } b.rect(0, 4, W, 11, ESCURO); b.rect(0, 5, W, 10, rgb(MAD[4]));
       // estantes cheias
       const cores = [[128, 44, 60], [48, 76, 142], [70, 120, 74], [150, 96, 40], [104, 60, 150]], frascos = [[214, 70, 80], [90, 180, 230], [120, 220, 130], [220, 150, 60], [190, 110, 250]];
-      for (const [x0, y0, s] of [[12, 32, 1], [12, 52, 2], [178, 30, 3]]) estante(b, x0, y0, 70, (x, y) => { let i = x + 2; for (let k = 0; i < x + 64; k++) { if (P.hash(k, s, 3) > 0.45) { livro(b, i, y, cores[Math.floor(P.hash(k, s, 5) * 5)], 9 + Math.floor(P.hash(k, s, 7) * 5)); i += 3; } else { pote(b, i + 1, y, frascos[Math.floor(P.hash(k, s, 9) * 5)], 6 + Math.floor(P.hash(k, s, 4) * 3)); i += 7; } } });
+      for (const [x0, y0, s] of [[178, 30, 3]]) estante(b, x0, y0, 70, (x, y) => { let i = x + 2; for (let k = 0; i < x + 64; k++) { if (P.hash(k, s, 3) > 0.45) { livro(b, i, y, cores[Math.floor(P.hash(k, s, 5) * 5)], 9 + Math.floor(P.hash(k, s, 7) * 5)); i += 3; } else { pote(b, i + 1, y, frascos[Math.floor(P.hash(k, s, 9) * 5)], 6 + Math.floor(P.hash(k, s, 4) * 3)); i += 7; } } });
+      mural(b, 22, -21);
       // janela redonda com a lua
       b.blob(128, 36, 19, ESCURO, 1); b.blob(128, 36, 17, rgb(MAD_CLARA[5]), 1); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) if (Math.hypot(i, j) < 14) b.pset(128 + i, 36 + j, j < -5 ? [52, 30, 88] : j < 2 ? [110, 48, 116] : [180, 70, 110]); b.blob(131, 33, 7, [255, 246, 214], 1); b.blob(134, 31, 6, [80, 40, 102], 1); b.rect(127, 22, 129, 50, rgb(MAD[3])); b.rect(114, 35, 142, 37, rgb(MAD[3]));
       // ervas e ossos pendurados
@@ -625,7 +792,7 @@ function floresta() {
   for (const [x, y, r] of [[88, 104, 8], [232, 108, 9], [140, 100, 7], [6, 168, 9]]) { sombra(fixo, x, y + r * 0.55, r + 3, 3); chapa(fixo, Array.from({ length: 11 }, (_, k) => { const t = k / 11 * TAU, q = r * (0.78 + 0.34 * P.hash(k, x, 4)); return [x + Math.cos(t) * q * 1.15, Math.min(y + r * 0.5, y + Math.sin(t) * q * 0.75)]; }), pedra, PEDRA, { relief: 2.6, moss: MUSGO, mossCut: 0.5 }); }
   // cogumelos que brilham e a placa do porto
   for (const [x, y, c] of COGUMELOS) { fixo.rect(x - 1, y - 3, x + 1, y + 1, [226, 232, 220]); fixo.blob(x, y - 4, 3.4, ESCURO, 1, 0, 0.8); fixo.blob(x, y - 4, 2.7, c, 1, 0, 0.8); fixo.pset(x - 1, y - 5, [255, 255, 255]); }
-  fixo.rect(214, 84, 218, 116, ESCURO); fixo.rect(215, 84, 217, 115, rgb(MAD[5])); fixo.poly([[196, 80], [228, 80], [236, 87], [228, 94], [196, 94]], ESCURO); fixo.poly([[197, 81], [227, 81], [234, 87], [227, 92], [197, 92]], rgb(MAD_CLARA[5])); P.text(fixo, 202, 85, 'PORTO', [70, 36, 30]);
+  placa(fixo, 212, 116, 'PORTO', 1);
   ilumina(fixo, (x, y) => { const k = P.clamp((y - 60) / 50); return [0.95 - 0.3 * k, 0.86 - 0.3 * k, 1 - 0.12 * k]; }, [{ x: 150, y: 128, r: 96, forca: 0.45, cor: [1, 0.55, 0.4] }, ...COGUMELOS.map(([x, y, c]) => ({ x, y: y + 2, r: 22, forca: 0.8, cor: c.map((v) => v / 230) }))]);
   // copas em primeiro plano, embaixo
   for (const [x, s] of [[14, 3], [74, 7], [200, 11], [250, 5]]) P.branchTree(acima, { x, base: H + 26, trunk: 18, width: 4, depth: 4, spread: 0.7, up: 0.1, clumpR: [8, 12], cols: [[12, 14, 32], [18, 26, 46], [28, 42, 58]], bark: casca, seed: s });
@@ -649,8 +816,8 @@ const navioLuz = (buf, cx, wl, s, f) => { for (const [lx, ly] of [[-28, 18], [6,
 const fumacaEm = (buf, s, x, y, f) => { const t = new P.Buf(W, H + 40); t.oy = -40; s.draw(t, x, y + 0.01, (f / LOOP) * TAU); t.px.forEach((c, i) => { const a = c >>> 24; if (a) { const px = i % W, py = ((i / W) | 0) - 40; if (py >= 0) P.blend(buf, px, py, P.unpack(c), 0.4); } }); };
 
 // O porto com o barquinho só existe depois do Arco 1, então já nasce com a primeira maldição.
-const CENARIOS = { praca, casa, maga, floresta, 'porto-navio': () => porto(true), 'porto-barquinho': [1, () => porto(false)],
-  'praca-1': [1, praca], 'casa-1': [1, casa], 'maga-1': [1, maga], 'praca-2': [2, praca], 'casa-2': [2, casa], 'maga-2': [2, maga], 'porto-barquinho-2': [2, () => porto(false)] };
+const CENARIOS = { praca, mercado, patio, casa, maga, floresta, 'porto-navio': () => porto(true), 'porto-barquinho': [1, () => porto(false)],
+  'praca-1': [1, praca], 'mercado-1': [1, mercado], 'patio-1': [1, patio], 'casa-1': [1, casa], 'maga-1': [1, maga], 'praca-2': [2, praca], 'mercado-2': [2, mercado], 'patio-2': [2, patio], 'casa-2': [2, casa], 'maga-2': [2, maga], 'porto-barquinho-2': [2, () => porto(false)] };
 
 // ---------- personagens de exemplo, só nas prévias ----------
 const { P: PAL, SP, HERO_BODY, HERO_ARMOR, HERO_SHIELD, HERO_HELMET, HERO_WEAPONS } = await import(new URL('../../public/js/art/sprites.js', import.meta.url));
@@ -663,7 +830,7 @@ function heroi(classe) {
   return b;
 }
 const VALIDACAO = aqui + '../atelie/validacao.js';
-const SPRITES = { warrior: heroi('warrior'), mage: heroi('mage'), archer: heroi('archer'), mercador: linhas(SP.mercador), maga: linhas(SP.maga) };
+const SPRITES = { warrior: heroi('warrior'), mage: heroi('mage'), archer: heroi('archer'), ...Object.fromEntries(['oscar', 'ferreiro', 'general', 'maga', 'gato'].map((id) => [id, linhas(SP[id])])) };
 
 // ---------- saída ----------
 const args = process.argv.slice(2), filtro = args.find((a) => !a.startsWith('--')) || '';
@@ -687,7 +854,7 @@ function folhas(c) {
 const noAtelie = [], noJogo = {};
 for (const [id, cria] of Object.entries(CENARIOS)) {
   if (!id.startsWith(filtro)) continue;
-  maldicao(cria[0] || 0); const c = (cria[1] || cria)(), quadros = Array.from({ length: LOOP }, (_, f) => { const b = new P.Buf(W, H); c.quadro(b, f); for (const a of c.atores) { if (a.quem !== 'mercador') sombra(b, a.x + 8, a.y + 15, 7, 2.6, 0.5); b.sprite(SPRITES[a.quem], a.x, a.y); } if (c.frente) b.sprite(c.frente, 0, 0); return b; });
+  maldicao(cria[0] || 0); const c = (cria[1] || cria)(), quadros = Array.from({ length: LOOP }, (_, f) => { const b = new P.Buf(W, H); c.quadro(b, f); for (const a of c.atores) { if (!a.flat) sombra(b, a.x + 8, a.y + 15, 7, 2.6, 0.5); b.sprite(SPRITES[a.quem], a.x, a.y); } if (c.frente) b.sprite(c.frente, 0, 0); return b; });
   P.save(quadros[0].scaled(4), aqui + `previa/${id}.png`);
   const muda = quadros.map((q, f) => { const n = quadros[(f + 1) % LOOP]; let k = 0; for (let i = 0; i < q.px.length; i++) if (q.px[i] !== n.px[i]) k++; return Math.round(100 * k / q.px.length); });
   P.save(P.sheet([0, 8, 16, 23].map((f) => ({ buf: quadros[f], label: `${id} ${f}` })), { cols: 2, scale: 2 }), aqui + `previa/${id}-quadros.png`);

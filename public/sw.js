@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v30';
+const VERSION = 'v31';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -52,6 +52,7 @@ const GAME_FILES = [
   '/js/data/classes.js',
   '/js/data/cutscenes.js',
   '/js/data/foes.js',
+  '/js/data/ghost.js',
   '/js/data/item-list.js',
   '/js/data/items.js',
   '/js/data/map.js',
@@ -79,6 +80,7 @@ const GAME_FILES = [
   '/js/screens/cutscene.js',
   '/js/screens/deck.js',
   '/js/screens/finale.js',
+  '/js/screens/ghost.js',
   '/js/screens/hud.js',
   '/js/screens/menu.js',
   '/js/screens/nick.js',
@@ -154,6 +156,21 @@ const VILA_FILES = [
   '/vila/maga-2.png',
   '/vila/maga-mov.png',
   '/vila/maga.png',
+  '/vila/mercado-1-frente.png',
+  '/vila/mercado-1-mov.png',
+  '/vila/mercado-1.png',
+  '/vila/mercado-2-frente.png',
+  '/vila/mercado-2-mov.png',
+  '/vila/mercado-2.png',
+  '/vila/mercado-frente.png',
+  '/vila/mercado-mov.png',
+  '/vila/mercado.png',
+  '/vila/patio-1-mov.png',
+  '/vila/patio-1.png',
+  '/vila/patio-2-mov.png',
+  '/vila/patio-2.png',
+  '/vila/patio-mov.png',
+  '/vila/patio.png',
   '/vila/porto-barquinho-2-mov.png',
   '/vila/porto-barquinho-2.png',
   '/vila/porto-barquinho-mov.png',

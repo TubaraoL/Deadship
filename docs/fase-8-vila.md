@@ -99,6 +99,47 @@ O resto da Fase 7 (conferência curta, documentação e lista de testes no celul
 
 **Como a maldição é desenhada:** `MAL` (0, 1 ou 2), em `tools/vila/vila.mjs`, troca as paletas do céu e do mar (`TONS`), a cor das lanternas (`fatuo`) e liga as peças (`tentaculo`, `rachadura`, `olho`, `corvo`, `cinzas`).
 
+## Moradores e lugares novos (decidido em 27/12/2026)
+Pedido do autor, com os nomes dele e do amigo. **Entrega 1:** desenhos no ateliê; aprovados, lugares, personagens, falas, explicações, moeda e escolha de classe no jogo. **Entrega 2,** com rodada própria de perguntas: a forja e o teste de classes e builds.
+
+- **Lugares:** a praça ganha uma saída de cada lado. À esquerda, a **Rua do Mercado** (Seu Oscar e a forja); à direita, o **Pátio de Treino** (o General, o boneco, o alvo e os heróis que não estão em uso). Na praça ficam o mural, a âncora, as portas e os três amigos da primeira visita.
+- **Seu Oscar** (careca, bigode): entra no lugar do Mercador. Vende poções extras e explica como usar. Os mercadores do navio não mudam.
+- **Setealém** (bruxa negra e ruiva, com um gato preto): entra no lugar da Maga em tudo (casa, caldeirão, amuleto, primeira visita e cenas). O jogo passa a dizer "bruxa". Vende as sete melhorias de hoje, com os mesmos preços, só no Arcade.
+- **Tião Bigorna, o Ferreiro** (forte, barba grisalha, avental de couro, martelo): explica itens, raridade e os status que eles dão. Na entrega 2, fabrica por dobrões negros um equipamento aleatório para começar a aventura.
+- **General Lisado** (loiro de olhos azuis, casaca azul com ombreiras douradas): explica o combate com os nomes que estão na tela (movimento, ataque, mana, alcance e estados) e mostra as classes abertas lado a lado; dali já dá para trocar. Falar com ele é opcional, e a Setealém manda procurá-lo. O carrossel continua só na primeira vez. Na entrega 2, testa classes e builds.
+- **Explicações:** um menu de assuntos com respostas curtas, que dá para rever quando quiser.
+- **Moeda:** as pérolas negras viram **dobrões negros**, sempre com o nome completo, com ícone de moeda escura. Quem já tem pérolas mantém a quantidade.
+- **Trocadilho do General (pedido do autor, 27/12/2026):** toda fala do General Lisado, inclusive as explicações, tem uma variação de "geral": em geral, no geral, geralmente, de modo geral, regra geral, visão geral, generalizar, generalizado, generalização.
+- **Primeira rodada de ajustes dos desenhos (27/12/2026):** o Seu Oscar atende no balcão da própria casa, embaixo da placa (a tenda saiu); o General perdeu as ombreiras e ganhou braços da largura dos outros; as placas têm poste no centro e o estilo das do porto e do ranking.
+
+**Rascunho das falas do General, para o autor revisar** (cada linha é um balão)
+- *Primeira vez:* "General Lisado. No geral, me chamam de senhor." / "Vou dar uma visão geral. O resto se aprende apanhando."
+- *Saudações:* "Geralmente eu começo o dia às cinco. Você se atrasou." / "Sem generalizar, mas todo pirata que conheci era mau." / "Em geral, quem treina volta. Quem não treina vira história do Bardo."
+- *Turno:* "Em geral, o turno é assim: ande, ataque e use cartas, na ordem que quiser." / "Atacar não encerra o turno. Geralmente quem esquece disso perde metade dele. Para encerrar, use PULAR TURNO."
+- *Movimento:* "Regra geral: as casas verdes são até onde você chega." / "Geralmente vale guardar um passo para sair de perto depois do golpe."
+- *Ataque:* "De modo geral, é um ataque por turno, seu dado contra o dele." / "Quem apanha geralmente devolve, se você estiver no alcance dele. Tirou 1 no dado? Errou."
+- *Alcance:* "Em geral, só se acerta em linha reta." / "Guerreiro bate encostado, Mago a 2 casas, Arqueiro a 3. Atirar de perto geralmente sai pior: um dado só, e com menos 1."
+- *Mana e cartas:* "No geral, mana não se guarda: ela volta cheia todo turno, e a sobra se perde." / "Carta usada geralmente precisa de uns turnos para voltar. A principal volta sempre."
+- *Estados:* "Em geral, um inimigo queimando ou sangrando perde vida sozinho." / "Lento anda metade; preso não anda; atordoado e congelado perdem o turno. Com chefe não dá para generalizar: alguns nem sentem."
+- *Guerreiro:* "Regra geral para quem está começando: Guerreiro. Aguenta erro e gosta de estar cercado."
+- *Arqueiro:* "O Arqueiro geralmente resolve de longe. Se encostarem nele, complica."
+- *Mago:* "O Mago, em geral, vence pela ordem das cartas. Cai rápido, mas leva muita gente junto."
+- *Despedida:* "Dispensado. E, de modo geral, tente não morrer."
+
+- **Onde parou (27/12/2026):** a entrega 1 está no jogo: lugares, moradores, falas, explicações, dobrões negros e tabela de classes. No código, os nomes antigos ficaram de propósito, para não perder o que já foi salvo: `mercador` e `maga` são os passos da primeira visita e quem fala; `pearls` é a moeda; `SP.maga` é a Setealém e `SP.oscar`, o Seu Oscar (`SP.mercador` é o das lojas do navio). Vozes e ambientes novos ainda não existem: Tião usa a do mercador, mais grave; o General, a do Bardo, mais grave; mercado e pátio usam o ambiente da praça.
+- **Fantasma tutor (decidido e feito em 27/12/2026):** o fantasminha do console na praça, com o mesmo desenho e o mesmo humor (`ghostFace`, em `screens/console.js`): acerto faz festa, erro dá susto, nos dois lugares. Decisões do autor: ele pergunta o aparelho e a resposta vale para as dicas; ensina um botão por vez, sem luta; no terceiro erro aponta o certo; dá para pular tudo; chama-se só "Fantasma". Ordem: Fantasma, Seu Oscar, Tião, General, Setealém (`STEP_ORDER`, em `data/vila.js`). Quem já tinha a vila livre não é obrigado a nada.
+- **Pães do Seu Oscar (pedido do autor):** contam como poção de vida, sem mecânica nova, e ele comenta que já foi dono de padaria. É uma homenagem do autor a uma pessoa real: manter.
+- **Placas suspensas e ranking na casa da Setealém (pedido do autor, 27/12/2026):** as placas com poste no chão travavam o caminho. O desenho é o mesmo, agora pendurado por correntes numa haste alta que sai do pilar da passagem (`placaAlta`), acima da rua. O mural do ranking foi para a parede do fundo da casa da bruxa, à esquerda dela, porque ranking e caldeirão são do pesadelo. Regra que fica: nada de enfeite no meio do caminho. Para dar lugar à placa, a janela e a plaquinha da lua do anexo da Setealém saíram, a loja do Seu Oscar andou uma casa para a esquerda e o cavalete de armas foi para a direita do pátio.
+- **Escolhido sem o autor, para ele rever:** todas as falas do Fantasma (`data/ghost.js`), as das lições (`data/vila.js`) e o desenho do pão (`SP.pao`).
+- **Voz do Fantasma:** escolhida por ele no ateliê em 27/12/2026: o assobio fino, tremido e com eco (`letra-fantasma`).
+
+### Checkup dos controles (27/12/2026)
+Treino jogado inteiro no navegador, só com teclado no PC e só com toque no celular em pé e no tablet; a primeira visita até a Setealém, nos dois.
+- **Corrigido:** com o aparelho no tema claro, o texto das janelas ficava escuro sobre fundo escuro (a regra de `game.css` vencia a de `hud.css`).
+- **Notebook de tela baixa:** a Tela cheia passou a valer a partir de 1100×540 (era 620). Abaixo disso, ou em janela estreita, vem a tela do celular, e as dicas falam em teclas se a pessoa disse "computador" ao Fantasma.
+- **Celular deitado:** aviso do Fantasma pedindo para desvirar.
+- **Primeira visita inteira,** da tela inicial até a Setealém, jogada no navegador por toque (390×844), por teclado (1440×900) e por teclado na janela estreita (1000×820), errando de propósito. Não conferido em celular de verdade.
+
 ## Em aberto
 - **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. **Decidido pelo autor em 25/12/2026:** os recordes antigos ficam junto com os novos. Zerar no lançamento foi só sugestão, ainda sem decisão.
 - **Não conferido:** celular de verdade, Android, e uma partida inteira jogada por uma pessoa.

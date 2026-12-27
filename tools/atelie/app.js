@@ -277,8 +277,9 @@ async function montaSons() {
 const V = window.VALIDACAO;
 // Cenário em validação (16×12 casas): animado, com os personagens nos lugares, em tamanho grande e no do celular.
 function cartaoCenario(c) {
+  const novos = Object.fromEntries(V.desenhos.filter((d) => d.linhas).map((d) => [d.id, d.linhas])); // morador ainda em validação vale mais que o do jogo
   const LARG = 256, ALT = 192, imagem = (src) => { if (!src) return null; const i = new Image(); i.src = src; return i; }, fundo = imagem(c.fundo), mov = imagem(c.mov), frente = imagem(c.frente);
-  const atores = c.atores.map((a) => [a, J.SP[a.quem] ? pinta(document.createElement('canvas'), J.SP[a.quem]) : copiaDe(16, J.heroSprite({ classId: a.quem, eq: {} }))]);
+  const atores = c.atores.map((a) => [a, novos[a.quem] ? pinta(document.createElement('canvas'), novos[a.quem]) : J.SP[a.quem] ? pinta(document.createElement('canvas'), J.SP[a.quem]) : copiaDe(16, J.heroSprite({ classId: a.quem, eq: {} }))]);
   const cv = el('canvas', { class: 'px grande', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome }), mini = el('canvas', { class: 'px celular', width: LARG * 3, height: ALT * 3, 'aria-label': c.nome + ', no tamanho do celular' });
   const casas = el('button', { class: 'bt', type: 'button', text: 'Mostrar por onde anda', 'aria-pressed': 'false' });
   casas.addEventListener('click', () => { casas.setAttribute('aria-pressed', String(casas.getAttribute('aria-pressed') !== 'true')); desenha(); });
@@ -288,7 +289,7 @@ function cartaoCenario(c) {
     if (!fundo.complete || !mov.complete || (frente && !frente.complete)) return;
     const cx = cv.getContext('2d'); cx.setTransform(3, 0, 0, 3, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(fundo, 0, 0);
     if (f) cx.drawImage(mov, ((f - 1) % c.colunas) * LARG, Math.floor((f - 1) / c.colunas) * ALT, LARG, ALT, 0, 0, LARG, ALT);
-    for (const [a, img] of atores) { if (a.quem !== 'mercador') { cx.fillStyle = 'rgba(18,12,34,.5)'; cx.beginPath(); cx.ellipse(a.x + 8, a.y + 15, 7, 2.6, 0, 0, 7); cx.fill(); } cx.drawImage(img, a.x, a.y, 16, 16); }
+    for (const [a, img] of atores) { if (!a.flat) { cx.fillStyle = 'rgba(18,12,34,.5)'; cx.beginPath(); cx.ellipse(a.x + 8, a.y + 15, 7, 2.6, 0, 0, 7); cx.fill(); } cx.drawImage(img, a.x, a.y, 16, 16); }
     if (frente) cx.drawImage(frente, 0, 0);
     mini.getContext('2d').drawImage(cv, 0, 0);
     if (casas.getAttribute('aria-pressed') === 'true') c.mapa.forEach((linha, y) => [...linha].forEach((ch, x) => { if (ch === '#') return; const letra = ch !== '.';
@@ -455,19 +456,29 @@ const TELAS = [
   ['A vila', 'vila-casa', 'Casa do herói', 'vila.js', 'paint'],
   ['A vila', 'vila-praca', 'Praça', 'vila.js', 'paint e actors'],
   ['A vila', 'vila-praca-primeira', 'Praça · primeira visita', 'vila.js', 'goal'],
-  ['A vila', 'vila-maga', 'Casa da maga', 'vila.js', 'paint'],
+  ['A vila', 'vila-fantasma', 'Fantasma · qual é o aparelho', 'screens/ghost.js', 'askDevice'],
+  ['A vila', 'vila-controles', 'Fantasma · os controles', 'screens/ghost.js', 'startDrill'],
+  ['A vila', 'vila-mercado', 'Rua do Mercado', 'vila.js', 'paint e actors'],
+  ['A vila', 'vila-bancada', 'Tião Bigorna · a lição', 'screens/vila.js', 'bench'],
+  ['A vila', 'vila-patio', 'Pátio de Treino', 'vila.js', 'paint e actors'],
+  ['A vila', 'vila-mercado-2', 'Rua do Mercado · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-patio-2', 'Pátio de Treino · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-ferreiro', 'Tião Bigorna · perguntas', 'screens/vila.js', 'topics'],
+  ['A vila', 'vila-general', 'General Lisado · perguntas', 'screens/vila.js', 'topics'],
+  ['A vila', 'vila-classes', 'General Lisado · as classes', 'screens/vila.js', 'classTable'],
+  ['A vila', 'vila-maga', 'Casa da Setealém', 'vila.js', 'paint'],
   ['A vila', 'vila-floresta', 'Floresta de Xarompson', 'vila.js', 'escort'],
   ['A vila', 'vila-porto', 'Porto', 'vila.js', 'paint'],
   ['A vila', 'vila-porto-barquinho', 'Porto · depois do Arco 1', 'vila.js', 'mapId'],
   ['A vila', 'vila-praca-1', 'Praça · depois do navio', 'vila.js', 'curse'],
   ['A vila', 'vila-praca-2', 'Praça · depois da ilha', 'vila.js', 'curse'],
   ['A vila', 'vila-casa-2', 'Casa do herói · depois da ilha', 'vila.js', 'curse'],
-  ['A vila', 'vila-maga-2', 'Casa da maga · depois da ilha', 'vila.js', 'curse'],
+  ['A vila', 'vila-maga-2', 'Casa da Setealém · depois da ilha', 'vila.js', 'curse'],
   ['A vila', 'vila-porto-2', 'Porto · depois da ilha', 'vila.js', 'curse'],
   ['A vila', 'vila-fala', 'Conversa', 'vila.js', 'talk'],
-  ['A vila', 'vila-licao', 'Mercador · primeira compra', 'screens/vila.js', 'lesson'],
-  ['A vila', 'vila-provisoes', 'Mercador · provisões', 'screens/vila.js', 'provisions'],
-  ['A vila', 'vila-caldeirao', 'Caldeirão da maga', 'screens/vila.js', 'cauldron'],
+  ['A vila', 'vila-licao', 'Seu Oscar · primeira compra', 'screens/vila.js', 'lesson'],
+  ['A vila', 'vila-provisoes', 'Seu Oscar · provisões', 'screens/vila.js', 'provisions'],
+  ['A vila', 'vila-caldeirao', 'Caldeirão da Setealém', 'screens/vila.js', 'cauldron'],
   ['A vila', 'vila-cama', 'Cama · dormir', 'screens/vila.js', 'bed'],
   ['A vila', 'vila-cama-viagem', 'Cama · pesadelo em andamento', 'screens/vila.js', 'bed'],
   ['A vila', 'vila-navio', 'Navio', 'screens/vila.js', 'ship'],
@@ -522,7 +533,7 @@ const TELAS = [
   ['Em jogo', 'baralho', 'Baralho', 'screens/deck.js', 'renderDeck'],
   ['Em jogo', 'sair', 'Voltar à vila no meio da luta', 'screens/menu.js', 'exitRun'],
   ['Cenas', 'cena-abertura', 'Abertura · os sonhos', 'screens/vila.js e data/cutscenes.js', 'enterVila'],
-  ['Cenas', 'cena-maga', 'A maga conta do navio', 'screens/vila.js e data/cutscenes.js', 'meetMage'],
+  ['Cenas', 'cena-maga', 'A Setealém conta do navio', 'screens/vila.js e data/cutscenes.js', 'meetMage'],
   ['Cenas', 'cena-porto', 'Chegada ao porto', 'screens/vila.js e data/cutscenes.js', 'firstPort'],
   ['Cenas', 'cena-amuleto', 'O amuleto traz o herói', 'screens/vila.js e data/cutscenes.js', 'amuletHome'],
   ['Cenas', 'cena-barquinho', 'A ida à ilha no barquinho', 'screens/vila.js e data/cutscenes.js', 'startArc'],

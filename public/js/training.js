@@ -1,9 +1,9 @@
 // Treino da vila (Fase 8): uma luta de mentira com as regras de verdade, em que cada passo ensina um comando.
-// Usa o modo 'treino', que não é salvo, não dá pérolas e não vai para o ranking. O Marujo de palha só pode cair no último passo.
+// Usa o modo 'treino', que não é salvo, não dá dobrões negros e não vai para o ranking. O Marujo de palha só pode cair no último passo.
 import { tgt } from './combat.js';
 import { CONFIG_CLASSES } from './config.js';
 import { CLASSES } from './data/classes.js';
-import { hint, isPC } from './device.js';
+import { hint, isPC, usesKeys } from './device.js';
 import { keyLabel } from './keys.js';
 import { enter } from './map.js';
 import { setFL, setFX } from './render.js';
@@ -20,7 +20,7 @@ const STEPS=[
  {t:()=>`${hint('atk','A')} ataca.`,d:()=>`São os seus dados contra os dele.${isPC()?' Clicar nele também ataca.':''}`,done:s=>G.attacksLeft<s.atk||G.t>s.t},
  {t:()=>`${hint('c1','B')} mostra a carta. ${hint('c1','B')} de novo usa.`,d:()=>`Custa ${CONFIG_CLASSES[G.h.classId].skillCost} de mana, que volta cheia a cada turno.`,done:s=>s.hit},
  {t:()=>`${hint('wait','R')} pula o turno.`,d:()=>'Aí é a vez dele. Quem fica encostado apanha.',done:s=>G.t>s.t},
- {t:()=>isPC()?`${keyLabel('hp')} bebe a poção de vida.`:'Y escolhe a poção. Y de novo bebe.',d:()=>isPC()?`Ela cura e gasta o turno. A de mana é ${keyLabel('mp')}, e não gasta.`:'A de vida cura e gasta o turno. X troca de poção.',prep:()=>{G.pots.hp=Math.max(1,G.pots.hp);G.h.hp=Math.min(G.h.hp,Math.ceil(G.h.max/2))},done:s=>G.pots.hp<s.hp},
+ {t:()=>usesKeys()?`${keyLabel('hp')} bebe a poção de vida.`:'Y escolhe a poção. Y de novo bebe.',d:()=>usesKeys()?`Ela cura e gasta o turno. A de mana é ${keyLabel('mp')}, e não gasta.`:'A de vida cura e gasta o turno. X troca de poção.',prep:()=>{G.pots.hp=Math.max(1,G.pots.hp);G.h.hp=Math.min(G.h.hp,Math.ceil(G.h.max/2))},done:s=>G.pots.hp<s.hp},
  {t:()=>'Agora acabe com ele!',d:()=>'Vazia a sala, as portas abrem.',prep:()=>{const e=G.es[0];if(e)e.hp=6},done:()=>false}
 ];
 let step=0,from=null;

@@ -250,4 +250,5 @@ export const BANK={
  'letra-vesbend':{vol:.05,c:[{o:'saw',f:131,d:.02,v:.6,a:.004,s:.025,lp:2600,hp:250}]},
  'letra-minsay':{vol:.05,room:.45,c:[{o:'tri',f:392,d:.02,v:.6,a:.004,s:.025,lp:2600}]},
  'letra-dorma':{vol:.03,c:[{o:'sin',f:294,d:.02,v:.6,a:.004,s:.025,lp:2600}]},
+ 'letra-fantasma':{vol:.05,room:.4,c:[{o:'sin',f:620,d:.03,v:.7,a:.006,s:.03,vib:[22,3]}]},
 };

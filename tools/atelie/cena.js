@@ -28,6 +28,8 @@ function naVila(lugar, de, vila = { step: 'livre', porto: true, treinou: true, p
   Sv.useChar(classe); Sv.change((s) => { s.vila = vila; s.me.pearls = perolas; s.me.best = 7; }); Ti.showTitle(); Vl.openVila(lugar, de); Vl.V.fade = null;
 }
 const usa = (coisa) => Vs.useThing(coisa);
+// Conversa com quem explica, já no menu de perguntas.
+function explica(lugar, quem) { naVila(lugar, 'praca'); usa(quem); for (let i = 0; i < 6 && Vl.V.talk; i++) Vl.vilaPress('A'); }
 const sala = (tipo) => Object.keys(G().rooms).find((k) => G().rooms[k].t === tipo);
 const item = (nome) => I.ITEM_BY_NAME[nome];
 // Toda tela do História começa de uma história zerada: várias molduras do Ateliê abrem ao mesmo tempo e dividem o mesmo armazenamento.
@@ -103,7 +105,17 @@ const CENAS = {
   // A vila (Fase 8).
   'vila-casa': () => naVila('casa', 'cama'),
   'vila-praca': () => naVila('praca', 'casa'),
-  'vila-praca-primeira': () => naVila('praca', 'casa', { step: 'mercador' }),
+  'vila-praca-primeira': () => naVila('praca', 'casa', { step: 'fantasma' }),
+  'vila-fantasma': () => { naVila('praca', 'casa', { step: 'fantasma' }); usa('fantasma'); for (let i = 0; i < 12 && Vl.V.talk; i++) Vl.vilaPress('A'); },
+  'vila-controles': () => { naVila('praca', 'casa', { step: 'fantasma' }); usa('fantasma'); for (let i = 0; i < 12 && Vl.V.talk; i++) Vl.vilaPress('A'); botao('meu palpite').click(); for (let i = 0; i < 8 && Vl.V.talk; i++) Vl.vilaPress('A'); },
+  'vila-bancada': () => { naVila('mercado', 'praca', { step: 'ferreiro' }); usa('ferreiro'); for (let i = 0; i < 9 && Vl.V.talk; i++) Vl.vilaPress('A'); },
+  'vila-mercado': () => naVila('mercado', 'praca'),
+  'vila-patio': () => naVila('patio', 'praca'),
+  'vila-mercado-2': () => amaldicoada(2, 'mercado', 'praca'),
+  'vila-patio-2': () => amaldicoada(2, 'patio', 'praca'),
+  'vila-ferreiro': () => explica('mercado', 'ferreiro'),
+  'vila-general': () => explica('patio', 'general'),
+  'vila-classes': () => { explica('patio', 'general'); document.querySelector('#m [data-act="classe"]').click(); },
   'vila-maga': () => naVila('maga', 'porta'),
   'vila-praca-1': () => amaldicoada(1, 'praca', 'casa'),
   'vila-praca-2': () => amaldicoada(2, 'praca', 'casa'),
@@ -118,10 +130,10 @@ const CENAS = {
   'vila-cama-viagem': () => { S.newGame(classe); G().cy = 4; G().cleared = 31; Sv.saveRun(true); naVila('casa', 'cama'); usa('casa:B'); },
   'vila-navio': () => { naVila('porto', 'praca'); usa('porto:N'); },
   'vila-barquinho': () => { comeca(); exemplo(); derrotaMinis(); venceChefe(); naVila('porto', 'praca'); usa('porto:N'); },
-  'vila-licao': () => { naVila('praca', 'casa', { step: 'mercador', dobroes: 10, compras: [] }); usa('mercador'); },
-  'vila-provisoes': () => { naVila('praca', 'casa'); usa('mercador'); },
+  'vila-licao': () => { naVila('mercado', 'praca', { step: 'mercador', dobroes: 10, compras: [] }); usa('mercador'); },
+  'vila-provisoes': () => { naVila('mercado', 'praca'); usa('mercador'); },
   'vila-caldeirao': () => { naVila('maga', 'porta'); usa('maga:C'); },
-  'vila-troca': () => { naVila('praca', 'casa'); usa(classe === 'archer' ? 'warrior' : 'archer'); for (let i = 0; i < 6; i++) Vl.vilaPress('A'); },
+  'vila-troca': () => { naVila('patio', 'praca'); usa(classe === 'archer' ? 'warrior' : 'archer'); for (let i = 0; i < 6; i++) Vl.vilaPress('A'); },
   'vila-bau': () => { naVila('casa', 'cama'); usa('casa:D'); },
   'som': async () => { naVila('praca', 'casa'); (await import('/js/screens/sound.js')).openSound(); },
   'vila-menu': () => { naVila('praca', 'casa'); Vs.vilaMenu(); },
@@ -256,7 +268,7 @@ if (params.get('tema') != null) Rn.setThemePreview(Number(params.get('tema')), l
 // Conta ao Ateliê que dados montaram a tela.
 function resumo() {
   const g = G();
-  if (Vl.V) { const e = Sv.readStore(); return { 'Lugar': Vl.V.place, 'Personagem': Vl.V.char, 'Passo da primeira visita': Vl.V.vila.step || 'começo', 'Pérolas': e.me.pearls }; }
+  if (Vl.V) { const e = Sv.readStore(); return { 'Lugar': Vl.V.place, 'Personagem': Vl.V.char, 'Passo da primeira visita': Vl.V.vila.step || 'começo', 'Dobrões negros': e.me.pearls }; }
   if (!g) return { 'Nick': localStorage.getItem('shipdeadNick') || '(nenhum)', 'Viagem': 'nenhuma em andamento na tela' };
   const h = g.h, nomes = (lista) => lista.map((x) => x.n).join(', ') || 'nada';
   return {

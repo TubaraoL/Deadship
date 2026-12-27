@@ -2,7 +2,8 @@
 
 // Letra maiúscula = sombra da cor de mesma letra minúscula; T é a madeira clara.
 export const P={k:'#0b0b0f',w:'#f4f4f4',s:'#f2b98a',r:'#d93a32',b:'#3a6fd8',c:'#5ad2ea',g:'#3fb04a',y:'#f2d230',o:'#ee8a22',p:'#8a44c8',d:'#555b6a',l:'#b9bfcc',n:'#7d4e26',m:'#df5aa0',
- S:'#cf8f5f',R:'#9e2a24',B:'#27509f',G:'#2b7d36',Y:'#c29a1c',N:'#553319',L:'#8a91a1',D:'#353a4b',P:'#5f2e8f',T:'#a8733f'};
+ S:'#cf8f5f',R:'#9e2a24',B:'#27509f',G:'#2b7d36',Y:'#c29a1c',N:'#553319',L:'#8a91a1',D:'#353a4b',P:'#5f2e8f',T:'#a8733f',
+ e:'#9a5c36',E:'#6b3c22',a:'#d9552b',A:'#96311c',f:'#1d1928',F:'#46405e'}; // pele negra, cabelo ruivo e pelo preto: os moradores da vila
 // tarq é o corpo do herói sem as camadas; os outros são inimigos, minibosses e objetos de cenário.
 export const SP={
 tarq:[
@@ -354,7 +355,7 @@ SP.bolaFogo=[
  "................",
  "................"
 ];
-// Moradores da vila (Fase 8): o mercador da praça e a maga.
+// Moradores da vila (Fase 8). `mercador` é o das lojas do navio; `maga` é a Setealém.
 SP.mercador=[
  "................",
  ".....kkkkkk.....",
@@ -373,6 +374,79 @@ SP.mercador=[
  "..kkkwwwwwlkkk..",
  "...kkkkkkkkkk..."
 ];
+// O pão do Seu Oscar: na bolsa, é uma poção de vida.
+SP.pao=[
+ "................",
+ "................",
+ "................",
+ ".....kkkkkk.....",
+ "...kkTTTTTTkk...",
+ "..kTTsTTsTTTnk..",
+ ".kTTsTTsTTsTTnk.",
+ ".kTsTTsTTsTTTnk.",
+ ".kTTTTTTTTTTnnk.",
+ ".knTTTTTTTTnnNk.",
+ "..knnnnnnnnnNk..",
+ "...kkNNNNNNkk...",
+ ".....kkkkkk.....",
+ "................",
+ "................",
+ "................"
+];
+SP.oscar=[
+ "................",
+ ".....kkkkkk.....",
+ "....kswwssSk....",
+ "...kswssssSSk...",
+ "...ksssssssSk...",
+ "...ksksssskSk...",
+ "..kknssSSssNkk..",
+ "..kSnnnnnnnNSk..",
+ "...ksnnssnNSk...",
+ "...ksssRRsSSk...",
+ ".kggkssssSSkGGk.",
+ ".kggwkkkkkkwGGk.",
+ ".ksskwwwwwwkSSk.",
+ "..kkkwwwwwlkkk..",
+ "...kkkkkkkkkk...",
+ "................"
+];
+SP.ferreiro=[
+ "................",
+ "....kkkkkkk.....",
+ "...klllllLLk....",
+ "...krrrrrrRk....",
+ "...ksssssSSkkkkk",
+ "...ksksskSSkwldk",
+ "...klsssSlLklldk",
+ "...klllllLLkkkkk",
+ ".kkkllSSlLLkknk.",
+ "kssskllllLkskNk.",
+ "ksssTkllLkTSsnk.",
+ "ksSkTTkkkTTkSSk.",
+ "ksSknTTTTTnkkk..",
+ ".kkknTTTTTnk....",
+ "...kNnkkNnNk....",
+ "...kkkk.kkkk...."
+];
+SP.general=[
+ ".....kkkkkk.....",
+ "....kyywyyYk....",
+ "...kywyyyyyYk...",
+ "...kyyyyyyyYk...",
+ "...kyyssssyYk...",
+ "...kysbssbsYk...",
+ "...kyssssSsYk...",
+ "...kysSssSSYk...",
+ "...kYkssSSkYk...",
+ "..kkbbwwwwBBkk..",
+ ".kbbbbbywBBBBBk.",
+ ".kbbkbbyYBBkBBk.",
+ ".kbbkbbywBBkBBk.",
+ ".kwwkrryyRRkwwk.",
+ "..kkkbbkkBBkkk..",
+ "....kkk..kkk...."
+];
 SP.maga=[
  ".......kkk......",
  "......kppPk.....",
@@ -380,52 +454,52 @@ SP.maga=[
  "....kpyypppPk...",
  "..kkkpppppPPkkk.",
  ".kPPPPPPPPPPPPPk",
- "..kkwsssssSwkk..",
- "..kwwsgssgSwwk..",
- "..kwwsssssSwwk..",
- "..kwwssmmsSwwk..",
- "..kwwkssSSkwwk..",
- "..kwkppyyppkwk..",
- ".kskpppyypPPksk.",
+ "..kaaaeeeeaaAk..",
+ ".kaaaeyeeyeaaAk.",
+ ".kaaaeeeeeEaaAk.",
+ ".kaaaeerreEaAAk.",
+ ".kaaAkeeEEkaAAk.",
+ "..kakppyyppkAk..",
+ ".kekpppyypPPkEk.",
  ".kkpppppppPPPkk.",
  "..kppppppppPPk..",
  "..kkkkkkkkkkkk.."
 ];
-// O gato da maga, sentado; de vez em quando pisca e mexe o rabo.
+// O gato da Setealém, sentado; de vez em quando pisca e mexe o rabo.
 SP.gato=[
  "................",
- "..kk....kk......",
- "..kdk..kdk......",
- "..kDdkkDdk......",
- "..kDDDDDDk......",
- "..kDgkDgDk......",
- "..kDDDmDDk...kk.",
- "...kDDDDk...kDk.",
- "...kppypkk..kDk.",
- "..kdDDDDDDkkDDk.",
- "..kdDDDDDDDDDk..",
- "..kDDDDDDDDDk...",
- "..kDDDdDDDDk....",
- "..kDDkDDkDDk....",
- "..kddkddkddk....",
+ "..FF....FF......",
+ "..FfF..FfF......",
+ "..FffFFfff......",
+ "..Ffffffff......",
+ "..Ffyfffyf......",
+ "..FfffmffF...FF.",
+ "...Fffff....Ffk.",
+ "...FppypF...Ffk.",
+ "..FffffffFFFffk.",
+ "..Ffffffffffffk.",
+ "..Fffffffffffk..",
+ "..FfffFffffk....",
+ "..FffkFffkfk....",
+ "..FffkFffkfk....",
  "...kk.kk.kk....."
 ];
 SP.gatoRabo=[
  "................",
- "..kk....kk......",
- "..kdk..kdk......",
- "..kDdkkDdk......",
- "..kDDDDDDk......",
- "..kDkkDkDk......",
- "..kDDDmDDk......",
- "...kDDDDk.......",
- "...kppypkk....k.",
- "..kdDDDDDDkkkkDk",
- "..kdDDDDDDDDDDDk",
- "..kDDDDDDDDDkkk.",
- "..kDDDdDDDDk....",
- "..kDDkDDkDDk....",
- "..kddkddkddk....",
+ "..FF....FF......",
+ "..FfF..FfF......",
+ "..FffFFfff......",
+ "..Ffffffff......",
+ "..FfFffFff......",
+ "..FfffmffF......",
+ "...Fffff........",
+ "...FppypF.....F.",
+ "..FffffffFFFFFfk",
+ "..Ffffffffffffk.",
+ "..Ffffffffkkkk..",
+ "..FfffFffffk....",
+ "..FffkFffkfk....",
+ "..FffkFffkfk....",
  "...kk.kk.kk....."
 ];
 SP.mascate=[

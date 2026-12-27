@@ -1,8 +1,9 @@
 /* A vila (Fase 8): cobre o tabuleiro com o próprio desenho e troca o painel do topo e a barra de ferramentas. */
 #vila{position:absolute;left:0;top:0;bottom:0;right:-6px;z-index:2;line-height:normal;overflow:hidden;background:#0a0616;border:3px solid var(--noite);box-shadow:0 0 0 2px var(--lilas),0 0 0 4px var(--bd),0 0 22px #ff9a4a66;touch-action:manipulation}
-#vila[hidden],#vlBox[hidden],#vlGoal[hidden],#vlAct[hidden],#vlWho[hidden],#vlHud,#coach[hidden]{display:none}
+#vila[hidden],#vlBox[hidden],#vlGoal[hidden],#vlBubble[hidden],#vlKey[hidden],#vlAct[hidden],#vlWho[hidden],#vlHud,#coach[hidden]{display:none}
 #vl{width:100%;height:100%;display:block;image-rendering:pixelated}
 #vlBox{position:absolute;left:2%;right:2%;bottom:2%;min-height:22%;box-sizing:border-box;display:flex;align-items:center;padding:6px 22px 6px 10px;background:#0b1218;border:3px solid #f4f4f4;box-shadow:inset 0 0 0 2px #0b1218,inset 0 0 0 4px #5a6a78,0 0 0 2px #000;cursor:pointer}
+#vlBox.alto{top:7%;bottom:auto} /* o Fantasma fica embaixo na praça: a fala dele vai para o alto, para ele aparecer */
 #vlText{margin:0;font:clamp(7px,2.5vw,10px)/1.75 'Press Start 2P',monospace;color:#f4f4f4;text-align:left}
 #vlWho{position:absolute;left:8px;top:-11px;font:7px/1 'Press Start 2P',monospace;color:var(--ac);background:#0b1218;border:2px solid #f4f4f4;padding:4px 6px;white-space:nowrap}
 #vlNext{position:absolute;right:8px;bottom:5px;font:8px/1 'Press Start 2P',monospace;color:var(--ac);animation:cutBlink .8s steps(2,end) infinite}
@@ -12,8 +13,17 @@
 #vlAct:active{background:#2a1840}
 body.vila #vlHud{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-family:'Press Start 2P',monospace}
 #vlHud b{display:block;font-size:11px;line-height:1.7;color:#fff}#vlHud small{font-size:8px;color:var(--gelo)}#vlPearls{display:flex;align-items:center;gap:6px;font-size:9px;color:#fff;white-space:nowrap}
-.pearl{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e8dcff 0 14%,#6a4a9a 22%,#1c1030 70%);box-shadow:0 0 0 1px #000,0 0 6px #b27aff99;vertical-align:-2px}
+.pearl{display:inline-block;width:12px;height:12px;border-radius:50%;background:linear-gradient(#b27aff,#b27aff) center/2px 6px no-repeat,radial-gradient(circle at 34% 30%,#5a4a78 0 18%,#2a1f3d 45%,#140c22 72%);box-shadow:inset 0 0 0 1px #7d5fb0,0 0 0 1px #000,0 0 6px #b27aff99;vertical-align:-2px} /* dobrão negro */
 body.vila #hl,body.vila #mmw,body.vila #quickItems,body.vila #zoomCtl,body.vila #deck{display:none}
+/* O Fantasma: o balão das alfinetadas, a tecla que ele aponta e a luz sobre o botão do console. */
+#vlBubble{position:absolute;left:34.5%;top:72%;transform:translate(-34%,-100%);width:max-content;max-width:54%;box-sizing:border-box;background:#f4f4f4;color:#14101f;border:2px solid #080412;padding:5px 7px;font:clamp(6px,1.9vw,8px)/1.6 'Press Start 2P',monospace;text-align:left;pointer-events:none}
+#vlBubble::after{content:'';position:absolute;left:34%;bottom:-8px;border:4px solid transparent;border-top-color:#080412;transform:translateX(-50%)}
+#vlKey{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);padding:14px 20px;background:#b4f1ff;color:#080412;border:3px solid #080412;box-shadow:0 5px 0 #1fa3f5,0 0 0 3px #080412,0 0 26px #7be4ff;font:16px/1 'Press Start 2P',monospace;white-space:nowrap;animation:apontaKey .7s steps(2,end) infinite;pointer-events:none}
+#gb button[data-k].aponta{z-index:3;border-radius:10px;outline:3px solid #fff;box-shadow:0 0 14px 5px #7be4ff!important;animation:aponta .7s steps(2,end) infinite!important}
+@keyframes aponta{50%{outline-color:#1fa3f5;outline-offset:-4px}}@keyframes apontaKey{50%{background:#fff;transform:translate(-50%,calc(-50% + 4px))}}
+/* Celular deitado: o console não cabe. A proporção mínima deixa de fora o celular em pé com o teclado aberto. */
+#gira{display:none}
+@media (min-aspect-ratio:3/2) and (max-height:480px) and (hover:none) and (pointer:coarse){#gira{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:22px;padding:20px;background:#0b0618;color:#fff;font:10px/1.9 'Press Start 2P',monospace}#gira canvas{width:108px;height:120px;image-rendering:pixelated;flex:none}#gira p{max-width:360px;margin:0}}
 /* Tela inicial: o porto ao fundo e o nome do jogo. */
 #m.titulo{background:#0a0616 url(/vila/porto-navio.png) center top/auto 100% no-repeat;image-rendering:pixelated;align-items:flex-end}
 #m.titulo .card{margin:auto auto 3vh}
@@ -22,10 +32,11 @@ body.vila #hl,body.vila #mmw,body.vila #quickItems,body.vila #zoomCtl,body.vila 
 #playBtn{font-size:13px}
 /* Janelas da vila */
 .vlRow{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0}.vlRow>span{flex:1;min-width:0}.vlRow b{display:block}.vlRow small{display:block}
+.vlClass{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:10px 0;padding-top:10px;border-top:1px solid #ffffff22}.vlClass .vlFace{width:56px;height:56px;flex:none;margin:0}.vlClass>div{flex:1;min-width:0}.vlClass small{display:block;margin:3px 0}.vlClass .sty,.vlClass .now{color:var(--ac)}.vlClass .say{font-style:italic;opacity:.85}
 .card .vlRow button{width:auto;min-width:92px;margin:0;flex:none}
 .pips{letter-spacing:2px;color:var(--ac)}.vlFace{width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto}
 /* Treino: a instrução fica sobre o tabuleiro, nunca sobre os botões. */
 #coach{position:absolute;left:3px;right:-3px;top:3px;z-index:2;box-sizing:border-box;line-height:1.7;background:#0a0616e6;border-bottom:2px solid var(--ac);padding:7px 10px;font:clamp(7px,2.4vw,9px)/1.7 'Press Start 2P',monospace;color:#fff;text-align:center;pointer-events:none}
 #coach small{display:block;color:var(--gelo);font:inherit;font-size:.85em}
 @media(max-height:600px){body.vila #vlHud{min-height:44px}}
-@media(prefers-reduced-motion:reduce){#vlNext{animation:none}}
+@media(prefers-reduced-motion:reduce){#vlNext,#vlKey,#gb button[data-k].aponta{animation:none!important}}
