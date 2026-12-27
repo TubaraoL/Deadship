@@ -17,13 +17,14 @@ import { V, vilaPress, vilaStep } from './vila.js';
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 // Andar, atacar, cartas e poções têm som próprio (ou ainda vão ter); os outros botões do console fazem o toque.
 function press(k){if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+const TAP_MS=220; // um toque é um passo: só depois disso segurar passa a repetir (fora de combate)
 let hold=null;
 let holdTimer=null;
 let lastPointer=0;
 function startHold(k){hold={k,t0:performance.now(),last:0};if(!holdTimer)holdTimer=setInterval(holdTick,16)}
 export function stopHold(){hold=null;if(holdTimer){clearInterval(holdTimer);holdTimer=null}}
 function holdTick(){if(hold&&V)return vilaStep(...DK[hold.k]);if(!hold||!G||G.modal||G.turn!='p')return;const d=DK[hold.k],n=performance.now();
-if(ex()){const h=G.h;if(Math.abs(h.x-h.vx)+Math.abs(h.y-h.vy)<=.55)step(d[0],d[1])}
+if(ex()){const h=G.h;if(n-hold.t0>=TAP_MS&&Math.abs(h.x-h.vx)+Math.abs(h.y-h.vy)<=.15)step(d[0],d[1])} // o passo seguinte só sai com o herói já na casa
 else if(n-hold.t0>320&&n-hold.last>=160){hold.last=n;step(d[0],d[1])}}
 const stop=stopHold;
 $('#gb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();lastPointer=Date.now();const k=b.dataset.k,shut=$('#m').hidden;press(k);if(shut&&!$('#m').hidden)armedAt=Date.now()+WINDOW_REST;if(DK[k]){stop();startHold(k)}});
