@@ -92,7 +92,7 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 // mudam quando fecham um inteiro).
 // O lugar muda a cada placeFloors andares: 1 a 20 no navio, 21 a 40 na ilha, e segue alternando. Na ilha os chefes de andar são as
 // minibosses XABLAU!! e o chefe grande é a Fênix, que ganha fenixHpPerBlock de vida por bloco e +1 de dano a cada fenixAtkEveryBlocks blocos.
-export const CONFIG_ARCADE={blockFloors:4,placeFloors:20,bossHpPerBlock:27,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
+export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:27,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
  foes:{slow:4,hp:[3,8],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo
@@ -112,4 +112,7 @@ export const CONFIG_COMBAT={heroDie:6,noDefBonus:2,counterDiv:2,skillDefDiv:2,do
 // kit = provisões do Seu Oscar para o próximo pesadelo: preço de cada poção e quantas cabem na bolsa. lesson = a compra ensinada na primeira visita.
 export const CONFIG_VILA={pearls:{room:1,floor:4,block:12}, // BALANCE
  ups:{vida:{step:4,cost:[25,45,70,105,150]},forca:{step:1,cost:[110,240]},mente:{step:1,cost:[200]},bolsos:{step:1,cost:[35,80]},bolsa:{step:6,cost:[15,30,50]},baralho:{step:1,cost:[70,150]},folego:{step:30,cost:[260]}}, // BALANCE
- kit:{hp:10,mp:6,max:3},lesson:{gold:10,price:5}}; // BALANCE
+ kit:{hp:10,mp:6,max:3},lesson:{gold:10,price:5}, // BALANCE
+ // Forja do Tião: preço da peça, quanto ela devolve se vendida, quanto vale a que veio do pesadelo, espaços do baú, preço de cada melhoria da forja
+ // e, por nível dela, a chance (%) de sair inicial, intermediária, forte e épica.
+ forge:{price:20,sell:10,scrap:5,chest:8,up:[80,200,400],odds:[[65,35,0,0],[45,45,10,0],[30,45,22,3],[15,40,37,8]]}}; // BALANCE

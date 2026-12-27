@@ -1,6 +1,6 @@
 // Loja, redes de descanso e a janela de equipamentos.
 import { itemIconHTML, spriteURL } from '../art/canvas.js';
-import { CONFIG_LOOT } from '../config.js';
+import { CONFIG_ARCADE, CONFIG_LOOT } from '../config.js';
 import { CLASSES } from '../data/classes.js';
 import { HP_POTION, ITEM_BY_NAME, MP_POTION, RUM, SLN, SLN_PLURAL, SLOTS, itemFits, mdesc } from '../data/items.js';
 import { rollShopItems } from '../loot.js';
@@ -16,6 +16,8 @@ import { toast } from './deck.js';
 // A loja sorteia 4 itens iniciais ou intermediários que o jogador ainda não tem, mais as poções e o rum.
 export function interact(o){const r=G.rooms[G.cur];
 if(o.k=='retrato'){snd('retrato');G.modal='<div class="gbBox"><p>Uma imagem do CAPITÃO!! Preso em um objeto mágico</p></div><button onclick="G.modal=null;R()">Fechar</button>';return R()} // texto do autor
+if(o.k=='cama'){const on=Object.values(G.h.eq).filter(Boolean);snd('vila-cama');G.modal=`<h2>Uma cama no meio do pesadelo</h2><p>Se você deitar aqui, acorda em casa. O pesadelo acaba, e o que você está vestindo vai junto para o baú.</p>${on.length?`<p>${on.map(it=>itemIconHTML(it)+it.n).join('<br>')}</p>`:'<p><small>Você não está vestindo nada.</small></p>'}<p><small>O que está na mochila fica. Dá para trocar o equipamento antes de deitar.</small></p><button onclick="wake()">Acordar</button><button onclick="G.modal=null;R()">Ainda não</button>`;return R()}
+if(o.k=='escada'){snd('ui-confirma');G.modal=`<h2>A escada continua</h2><p>O andar ${G.cy+2} é mais fundo que tudo até aqui. O próximo lugar seguro fica ${CONFIG_ARCADE.safeEvery} andares adiante.</p><button onclick="loop()">Subir para o andar ${G.cy+2}</button><button onclick="G.modal=null;R()">Ainda não</button>`;return R()}
 if(o.k=='mer'){if(!r.stock)r.stock=rollShopItems(r,4).concat([HP_POTION,MP_POTION,RUM]);G.stock=r.stock;snd(placeOf()==2?'loja-ilha':'loja-navio');shop()}
 else if(!r.used){r.used=1;G.penaSpent=false;petRest();snd(placeOf()==2?'descansa-fogueira':'descansa-rede');snd('cura',{delay:.35});G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.6));L(placeText().rested);saveRun();R()}
 else{snd('ui-negado');const m=placeText().restUsed;if(G.log[G.log.length-1]!==m)L(m);R()}}

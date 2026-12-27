@@ -32,6 +32,12 @@ body.vila #hl,body.vila #mmw,body.vila #quickItems,body.vila #zoomCtl,body.vila 
 #playBtn{font-size:13px}
 /* Janelas da vila */
 .vlRow{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0}.vlRow>span{flex:1;min-width:0}.vlRow b{display:block}.vlRow small{display:block}
+.vlRow.on{background:#7be4ff14;box-shadow:-6px 0 0 #7be4ff14,6px 0 0 #7be4ff14,inset 3px 0 0 var(--ac);padding-left:6px}.vlBtns{display:flex;flex-direction:column;gap:5px;flex:none!important}.warn{color:var(--no)}
+.vlOdds{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.vlOdds span{background:#ffffff0d;padding:6px 2px}.vlOdds b,.vlOdds small{display:block}.vlOdds small{font-size:.72em}.vlOdds .none{opacity:.35}
+.vlPiece .ico{width:72px;height:72px;margin:6px auto;display:block;image-rendering:pixelated}.card h3{margin:14px 0 4px;font-size:1em;text-align:center}
+.seg{display:flex;gap:6px;margin:8px 0}.card .seg button{flex:1;margin:0;padding:9px 2px;font-size:8px;opacity:.6}.card .seg button.on{opacity:1;outline:2px solid var(--ac);outline-offset:-2px}.seg .ico{display:block;margin:0 auto 4px}
+.bdRow{display:grid;grid-template-columns:84px 1fr;gap:2px 8px;align-items:center;text-align:left;margin:8px 0;font-size:12px}.bdRow select{min-width:0;width:100%;height:36px;background:#1d1238;color:var(--tx);border:2px solid var(--roxo);border-radius:0;font:16px system-ui;padding:0 6px}.bdRow small{grid-column:2}.bdRow small:empty{display:none}.bdRow .ico{width:20px;height:20px;vertical-align:-5px}
+.bdRes{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #ffffff22}.bdRes b{color:var(--ac)}
 .vlClass{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:10px 0;padding-top:10px;border-top:1px solid #ffffff22}.vlClass .vlFace{width:56px;height:56px;flex:none;margin:0}.vlClass>div{flex:1;min-width:0}.vlClass small{display:block;margin:3px 0}.vlClass .sty,.vlClass .now{color:var(--ac)}.vlClass .say{font-style:italic;opacity:.85}
 .card .vlRow button{width:auto;min-width:92px;margin:0;flex:none}
 .pips{letter-spacing:2px;color:var(--ac)}.vlFace{width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto}

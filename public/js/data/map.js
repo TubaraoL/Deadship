@@ -5,7 +5,7 @@ export const DIRS=[[-1,0,0,5,'◀'],[1,0,15,5,'▶'],[0,-1,7,0,'▲'],[0,1,7,11,
 export const ANC={w:[1,5],e:[14,5],n:[7,1],s:[7,10]};
 export const SIDE={'1,0':'w','-1,0':'e','0,-1':'s','0,1':'n'};
 export const SECN=['Proa','Meio','Popa'];
-export const RN={start:'Entrada',fight:'Combate',double:'Sala dupla',shop:'Loja',rest:'Redes',boss:'Cabine do Capitão',mini:'Guardião'};
+export const RN={start:'Entrada',fight:'Combate',double:'Sala dupla',shop:'Loja',rest:'Redes',boss:'Cabine do Capitão',mini:'Guardião',safe:'Andar seguro'};
 // Nomes e falas que mudam com o lugar: 1 = o navio, 2 = a ilha.
 export const PLACE_TEXT={
  1:{sec:SECN,rooms:RN,gate:'A porta da popa se destrancou!',goal:'o caminho até o CAPITÃO!! Vesbend está aberto',shop:'Loja da Lojista Espectral',seller:'A lojista',rest:'Redes',rested:'Você descansa nas redes: +60% de vida.',restUsed:'As redes já foram usadas.',fall:'foi arrastado para o fundo do mar',whole:'o navio inteiro',renew:'o navio se refaz'},

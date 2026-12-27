@@ -17,6 +17,8 @@ import { showTitle } from './screens/title.js';
 import { snd } from './sound.js';
 import { storyArcDone } from './story/run.js';
 import { applyUps } from './upgrades.js';
+import { packUp } from './forge.js';
+import { app } from './screens/shop.js';
 import { covers, rnd } from './util.js';
 
 export let G=null;
@@ -30,7 +32,7 @@ export const placeOf=()=>!G?1:G.mode=='historia'?(G.arc||1):placeOfFloor(G.cy+1,
 export const placeText=()=>PLACE_TEXT[placeOf()]||PLACE_TEXT[1]; // nomes e falas do lugar
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
 export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
-export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r&&r.o&&r.o.x==x&&r.o.y==y?r.o:null};
+export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r?[r.o,r.o2].find(o=>o&&o.x==x&&o.y==y)||null:null}; // `o2`: só o andar seguro tem dois objetos
 // O lobo do Caçador, se estiver de pé nesta sala.
 export const petUp=()=>G&&G.pet&&!G.pet.down?G.pet:null;
 const at=(x,y)=>[G.h,...G.es,...(petUp()?[G.pet]:[])].find(u=>covers(u,x,y));
@@ -66,7 +68,7 @@ for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny
 export const skillSlots=()=>G&&G.h.sub?4:3;
 export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,used:{},cd:{},uses:{},dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null,null],equips:[null,null],life:[0,0]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],penaSpent:false,breath:0,burn:0,seal:null,traps:[],zones:[],pet:null,tb:{},pb:{},runId:makeRunId()}}
 export function newGame(classId='warrior'){if(!nickConfirmed)return showNickPrompt();setFL([]);setFX([]);const cls=CLASSES[classId]?classId:'warrior';useChar(cls);G=freshState(cls);
- const me=readStore().me;applyUps(G,me.ups,me.kit,skillPool(G.h),rnd);if(me.kit.hp||me.kit.mp)change(s=>{s.me.kit={hp:0,mp:0}}); // melhorias e provisões da vila: só no Arcade
+ const me=readStore().me;applyUps(G,me.ups,me.kit,skillPool(G.h),rnd);if(me.kit.hp||me.kit.mp||me.chest.some(e=>e.on))change(s=>{s.me.kit={hp:0,mp:0};for(const it of packUp(s.me)){app(G.h,it.m,1);G.h.eq[it.sl]=it}});G.h.hp=G.h.max; // melhorias, provisões e peças do baú: só no Arcade
  genMap();enter(G.cur,'w')}
 // Continuar: restaura a viagem e entra de novo na sala salva, pelo mesmo lado. Sala ainda não limpa: os inimigos nascem de novo.
 // Janelas obrigatórias (melhoria de nível, "Andar concluído" ou "Arco concluído") reabrem; as opcionais voltam fechadas.

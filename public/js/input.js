@@ -53,7 +53,8 @@ const deckOpen=()=>$('#deck').classList.contains('open');
 function back(){opened=null;if(!$('#m').hidden){if(V)return closeWin();const b=[...document.querySelectorAll('#m button')].find(x=>/^(Fechar|Voltar|Voltar à loja|Continuar aqui)$/.test(x.textContent.trim()));if(b)b.click();return}
  if(deckOpen())return setDeck(false);if(G&&G.skillPreview){G.skillPreview=false;return R()}openMenu()}
 // Janela aberta: as setas e as teclas de andar passam pelos botões. Enter e espaço já apertam o que está em foco.
-function windowKey(e,act){if(act&&act===opened){e.preventDefault();return back()}
+function windowKey(e,act){if(document.activeElement&&document.activeElement.tagName=='SELECT')return; // a lista de escolha usa as próprias setas
+ if(act&&act===opened){e.preventDefault();return back()}
  const list=[...document.querySelectorAll('#m button:not(:disabled)')].filter(b=>b.offsetParent),at=list.indexOf(document.activeElement);if(!list.length)return;
  const d=act=='down'||act=='right'?1:act=='up'||act=='left'?-1:0;
  if(d){e.preventDefault();const from=at>=0?at:Math.min(lastFocus,list.length)-(lastFocus>=0?d:0);lastFocus=at<0&&lastFocus<0?0:(from+d+list.length)%list.length;list[lastFocus].focus();return}

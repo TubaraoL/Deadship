@@ -4,7 +4,7 @@
 //   node tools/vila/vila.mjs           gera as prévias (folha de quadros e GIF) em tools/vila/previa/, que não vai para o git
 //   node tools/vila/vila.mjs praca     só um cenário, ou todos os que começam com o texto
 //   ... --jogo                         gera os arquivos do jogo: public/vila/*.png e public/js/data/vila-places.js
-//   ... --atelie                       grava também os cenários em tools/atelie/validacao.js, para a seção "Em validação"
+//   ... praca --atelie                 põe os cenários com esse começo na seção "Em validação" do ateliê; sem nome, esvazia a seção
 //
 // Cada cenário tem 16×12 casas de 16 pixels: na escala de 40 px por casa, ocupa exatamente o tabuleiro de 640×480.
 // Heróis e moradores não entram no desenho: quem os põe por cima é o jogo (ou o ateliê), a partir de `atores`.
@@ -871,10 +871,10 @@ for (const [id, cria] of Object.entries(CENARIOS)) {
   }
   console.log(id, cores.size, 'cores; pontos que mudam por quadro (%):', muda.join(' '));
 }
-if (args.includes('--atelie') && !filtro) { // com filtro, só as prévias: o ateliê guarda sempre todos
-  const MARCA = '// Cenários da vila, gerados por "node tools/vila/vila.mjs --atelie". Não editar à mão.\n', texto = readFileSync(VALIDACAO, 'utf8').split(MARCA)[0];
-  writeFileSync(VALIDACAO, `${texto}${MARCA}window.VALIDACAO.cenarios = [\n${noAtelie.map((c) => '  ' + JSON.stringify(c)).join(',\n')},\n];\n`);
-  console.log('validacao.js:', noAtelie.map((c) => `${c.id} ${Math.round((c.fundo.length + c.mov.length + (c.frente || '').length) / 1024)} KB`).join(', '));
+if (args.includes('--atelie')) { // com nome, põe só esses "Em validação"; sem nome, esvazia: o que já foi aprovado está no jogo
+  const MARCA = '// Cenários em validação, gerados por "node tools/vila/vila.mjs <nome> --atelie". Não editar à mão.\n', texto = readFileSync(VALIDACAO, 'utf8').split(MARCA)[0];
+  writeFileSync(VALIDACAO, filtro ? `${texto}${MARCA}window.VALIDACAO.cenarios = [\n${noAtelie.map((c) => '  ' + JSON.stringify(c)).join(',\n')},\n];\n` : texto);
+  console.log('validacao.js:', filtro ? noAtelie.map((c) => c.id).join(', ') : 'nenhum cenário em validação');
 }
 if (args.includes('--jogo') && !filtro) {
   const linhas = Object.entries(noJogo).map(([id, c]) => ` '${id}':{nome:'${c.nome}',frente:${c.frente},mapa:[\n${c.mapa.map((l) => `  '${l}',\n`).join('')} ]},\n`).join('');

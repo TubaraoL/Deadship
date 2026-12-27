@@ -28,6 +28,10 @@ function naVila(lugar, de, vila = { step: 'livre', porto: true, treinou: true, p
   Sv.useChar(classe); Sv.change((s) => { s.vila = vila; s.me.pearls = perolas; s.me.best = 7; }); Ti.showTitle(); Vl.openVila(lugar, de); Vl.V.fade = null;
 }
 const usa = (coisa) => Vs.useThing(coisa);
+// Vila livre com `n` peças no baú, as `on` primeiras marcadas para o próximo pesadelo.
+function comBau(n, on = 0) { naVila('casa', 'cama'); Vl.closeVila(); const l = I.ITEMS.filter((i) => I.itemFits(i, { classId: classe }) && i.n !== I.PENA), usados = new Set(), escolha = []; for (let k = 0; escolha.length < n; k++) { const it = l[(k * 7) % l.length]; if (!usados.has(it.n)) { usados.add(it.n); escolha.push(it); } } const espacos = new Set(); let marcadas = 0; Sv.change((s) => { s.me.forge = 1; s.vila.ouviu = ['ferreiro', 'general']; s.me.chest = escolha.map((it, k) => { const vai = marcadas < on && !espacos.has(it.sl); if (vai) { espacos.add(it.sl); marcadas++; } return { n: it.n, ...(k % 2 ? {} : { f: 1 }), ...(vai ? { on: 1 } : {}) }; }); }); }
+function abreForja() { usa('ferreiro'); for (let i = 0; i < 6 && Vl.V.talk; i++) Vl.vilaPress('A'); document.querySelector('#m [data-act="forja"]').click(); }
+function noAndarSeguro() { S.newGame(classe); exemplo(); G().cy = 3; G().cleared = 29; C.safeFloor(); }
 // Conversa com quem explica, já no menu de perguntas.
 function explica(lugar, quem) { naVila(lugar, 'praca'); usa(quem); for (let i = 0; i < 6 && Vl.V.talk; i++) Vl.vilaPress('A'); }
 const sala = (tipo) => Object.keys(G().rooms).find((k) => G().rooms[k].t === tipo);
@@ -109,6 +113,15 @@ const CENAS = {
   'vila-fantasma': () => { naVila('praca', 'casa', { step: 'fantasma' }); usa('fantasma'); for (let i = 0; i < 12 && Vl.V.talk; i++) Vl.vilaPress('A'); },
   'vila-controles': () => { naVila('praca', 'casa', { step: 'fantasma' }); usa('fantasma'); for (let i = 0; i < 12 && Vl.V.talk; i++) Vl.vilaPress('A'); botao('meu palpite').click(); for (let i = 0; i < 8 && Vl.V.talk; i++) Vl.vilaPress('A'); },
   'vila-bancada': () => { naVila('mercado', 'praca', { step: 'ferreiro' }); usa('ferreiro'); for (let i = 0; i < 9 && Vl.V.talk; i++) Vl.vilaPress('A'); },
+  'vila-builds': () => { explica('patio', 'general'); document.querySelector('#m [data-act="builds"]').click(); },
+  'teste-boneco': () => { explica('patio', 'general'); document.querySelector('#m [data-act="builds"]').click(); document.querySelector('#m [data-act="phase"][data-id="fim"]').click(); document.querySelector('#m [data-act="luta"][data-id="boneco"]').click(); },
+  'vila-forja': () => { comBau(3); Vl.openVila('mercado', 'praca'); Vl.V.fade = null; abreForja(); },
+  'vila-forja-peca': () => { comBau(3); Sv.change((s) => { s.me.bench = { warrior: 'Machadinha de Abordagem', archer: 'Arco de Tentáculo', mage: 'Cajado de Lampião' }[classe]; }); Vl.openVila('mercado', 'praca'); Vl.V.fade = null; abreForja(); },
+  'vila-cama-pecas': () => { comBau(5, 2); Vl.openVila('casa', 'cama'); Vl.V.fade = null; usa('casa:B'); },
+  'vila-bau-cheio': () => { comBau(10); Vl.openVila('casa', 'cama'); Vl.V.fade = null; usa('casa:D'); },
+  'andar-seguro': () => noAndarSeguro(),
+  'andar-seguro-cama': () => { noAndarSeguro(); Sh.interact(G().rooms[G().cur].o); },
+  'andar-seguro-acordou': () => { noAndarSeguro(); C.wake(); },
   'vila-mercado': () => naVila('mercado', 'praca'),
   'vila-patio': () => naVila('patio', 'praca'),
   'vila-mercado-2': () => amaldicoada(2, 'mercado', 'praca'),

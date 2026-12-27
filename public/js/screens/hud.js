@@ -27,5 +27,5 @@ $('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTota
 renderDeck();paintConsole();coach();
 {const fxs=heroEffects().map(([t,c])=>`<span style="color:${c}">${t}</span>`).join(''),el=$('#fxs');if(el.dataset.s!==fxs){el.innerHTML=fxs;el.dataset.s=fxs}} // efeitos de carta e passivas valendo agora, sobre o tabuleiro
 
-$('#mml').textContent=G.mode=='treino'?'Boneco de treino':`${placeText().sec[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;
+$('#mml').textContent=G.mode=='treino'?(G.test?'Teste de build':'Boneco de treino'):`${placeText().sec[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;
 $('#m').innerHTML=G.modal?`<div class="card">${G.modal}</div>`:'';$('#m').hidden=!G.modal}

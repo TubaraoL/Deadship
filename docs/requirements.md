@@ -29,6 +29,10 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 - **O Fantasma** é o do console. Ele fala com quem está do outro lado da tela, pergunta "computador ou celular?" (com o palpite do jogo) e pede um botão por vez, com uma frase para o acerto e outra para o erro; no terceiro erro no mesmo botão, uma luz aponta o certo. "Já sei jogar" pula tudo e entrega o amuleto. Depois ele fica na praça, soltando alfinetadas em balão a cada 12 segundos, nunca durante uma conversa. A resposta sobre o aparelho decide se as dicas falam em teclas ou em botões (`usesKeys`, em `device.js`).
 - **Pão do Seu Oscar:** mesmo preço e mesma bolsa da poção de vida; conta como uma.
 - **Explicações:** Seu Oscar, Tião Bigorna e o General respondem perguntas num menu que dá para rever (`TOPICS`, em `data/vila.js`), com a tecla ou o botão do aparelho em uso. O General compara as classes abertas (`CLASS_GUIDE`).
+- **Forja do Tião:** por 20 dobrões negros, uma peça ao acaso da classe, para pegar ou vender por 10. A forja pode ser melhorada três vezes e passa a entregar peças fortes e épicas.
+- **Baú de peças:** 8 por personagem. Antes de dormir, o jogador escolhe até uma por lugar do corpo. Morrer, ou abandonar o pesadelo, perde o que foi junto.
+- **Andar seguro:** a cada 4 andares do pesadelo, depois do chefe grande, uma sala sem inimigos com uma cama (acordar: o pesadelo acaba, o que está vestido vai para o baú e o resultado vai para o ranking) e uma escada (continuar).
+- **Teste de builds:** o General monta uma luta com classe, subclasse, cartas, equipamento e fase à escolha, contra um boneco, uma sala comum ou um miniboss, e mostra o resultado. Não rende nada.
 - **Treino:** o boneco do pátio abre uma luta de mentira com as regras de verdade, em seis passos. Não é salva, não rende dobrões negros e não vai para o ranking. É opcional; a cama e o navio lembram dela a quem ainda não treinou.
 - "Voltar à vila", no menu de uma viagem, a deixa salva. Começar outro pesadelo com um em andamento pede confirmação; o abandonado envia o resultado ao ranking e rende os dobrões negros dele.
 

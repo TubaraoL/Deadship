@@ -140,6 +140,45 @@ Treino jogado inteiro no navegador, só com teclado no PC e só com toque no cel
 - **Celular deitado:** aviso do Fantasma pedindo para desvirar.
 - **Primeira visita inteira,** da tela inicial até a Setealém, jogada no navegador por toque (390×844), por teclado (1440×900) e por teclado na janela estreita (1000×820), errando de propósito. Não conferido em celular de verdade.
 
+## Forja do Tião e teste de builds (rodadas de 27/12/2026)
+**Decidido pelo autor**
+- **Forja:** peça aleatória entre os quatro lugares do corpo, sempre da classe, por 20 dobrões negros. Saiu a peça, o jogador **pega ou vende pela metade** (10) e forja de novo: insistir nunca sai de graça.
+- **Melhoria da forja:** paga em dobrões negros, sempre; o Tião passa a entregar peças melhores, até épicas. O autor prevê mais itens no futuro.
+- **Baú do personagem:** 8 peças, forjadas ou trazidas do pesadelo. Vai uma por lugar do corpo, até 4, e já entram vestidas. Só no pesadelo.
+- **Perder:** quem morre perde tudo o que levou, mesmo o que foi para a mochila. Começar outro pesadelo com um em andamento também perde.
+- **Andar seguro a cada 4 andares** (depois do chefe grande), numa sala pequena com cama e escada. **Acordar** encerra o pesadelo, leva para o baú o que estiver **vestido** (inclusive forte e épico), paga os dobrões negros juntados e manda o resultado ao ranking. "Voltar à vila" continua sendo a pausa. Ele não cura: subir de andar já devolve metade da vida.
+- **Teste de builds, com o General:** classe, subclasse, cartas, equipamentos e fase, a partir de uma build sugerida; tudo liberado das classes abertas; contra um boneco que não morre, uma sala comum ou um miniboss (Vesbend e Fênix, não). Mostra dano por turno, melhor turno, turnos e vida que sobrou. Não rende nada, não vai para o ranking e guarda a última build de cada personagem.
+
+**Escolhido sem o autor, para ele rever**
+- As chances e os preços da melhoria (`CONFIG_VILA.forge`):
+
+| Forja | Preço | Inicial | Intermediária | Forte | Épica |
+|---|---|---|---|---|---|
+| De fábrica | — | 65% | 35% | — | — |
+| 1ª melhoria | 80 | 45% | 45% | 10% | — |
+| 2ª melhoria | 200 | 30% | 45% | 22% | 3% |
+| 3ª melhoria | 400 | 15% | 40% | 37% | 8% |
+
+- **Peça que veio do pesadelo vende por 5,** não por 10: senão acordar com quatro itens quaisquer renderia 40 dobrões negros por noite.
+- A forja não repete peça que já está no baú e nunca entrega a Pena da Fênix, que só vem do Selo.
+- **Baú cheio ao acordar:** as peças entram mesmo assim, e o jogador vende até caber antes de dormir ou forjar.
+- As fases do teste: começo (nível 1, D6, andar 1), meio (nível 10, D8, andar 6) e fim (nível 16, D12, andar 13); as builds sugeridas (`data/builds.js`); o boneco apanha por 10 turnos.
+- As falas novas do Tião e do General.
+
+**Cama e escada do andar seguro:** aprovadas no ateliê em 27/12/2026 (`SP.cama` e `SP.escada`).
+
+**Onde está:** `forge.js` (contas da forja e do baú), `safeFloor` e `wake` (`combat.js`), janelas em `screens/vila.js`, `screens/builds.js` e `data/builds.js`. O teste usa o modo `treino` com `G.test`.
+
+**Medido no simulador** (27/12/2026, 30 pesadelos por linha, sem melhorias do caldeirão, até o andar 13; amostra pequena, ±17 pontos), com quatro peças levadas de uma vez:
+
+| Leva | Caem até o andar 8 | Chegam ao 13 |
+|---|---|---|
+| Nada | 24% | 37% |
+| 4 iniciais | 20% | 40% |
+| 4 intermediárias | 6% | 50% |
+| 4 fortes | 10% | 43% |
+
+As peças facilitam os primeiros andares e quase não mudam o fim, porque o próprio pesadelo já dá itens pelo caminho. Repetir com `node tools/balanceamento/simular.mjs viagem arcade --passos 1 --ate 13 --pecas forte`.
 ## Em aberto
 - **O ranking** passa a premiar também quem jogou mais tempo, porque as melhorias valem no Arcade. **Decidido pelo autor em 25/12/2026:** os recordes antigos ficam junto com os novos. Zerar no lançamento foi só sugestão, ainda sem decisão.
 - **Não conferido:** celular de verdade, Android, e uma partida inteira jogada por uma pessoa.
@@ -207,5 +246,5 @@ As portas das salas saíram do tabuleiro: ficam uma casa para fora, na moldura, 
 
 ## Onde está no código
 - `public/js/vila.js` (motor), `screens/vila.js` (o que cada coisa faz e as janelas), `data/vila.js` (falas, entradas, cantos), `upgrades.js`, `training.js`, `chars.js` (progresso por personagem), `public/css/vila.css`.
-- Cenários: `tools/vila/vila.mjs`. `--jogo` gera `public/vila/` e `data/vila-places.js`; `--atelie` atualiza "Em validação". A cena do amuleto está em `tools/cenas/cenas.mjs`.
+- Cenários: `tools/vila/vila.mjs`. `--jogo` gera `public/vila/` e `data/vila-places.js`; `praca --atelie` põe esses cenários em "Em validação" e `--atelie` sozinho esvazia a seção. A cena do amuleto está em `tools/cenas/cenas.mjs`.
 - Ateliê: grupo "A vila", em "Telas e menus". Se ele já estava ligado, precisa ser reiniciado uma vez para mostrar as imagens da vila.

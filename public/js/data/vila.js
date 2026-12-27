@@ -92,10 +92,11 @@ export const TOPICS={
  ],
  ferreiro:[
   {q:'Como funcionam os equipamentos?',l:[[F,'São quatro lugares no corpo: arma, armadura, amuleto e bota. Um de cada.'],[F,'O que você acha vai para a mochila. {equip}']]},
-  {q:'O que é raridade?',l:[[F,'São quatro faixas: inicial, intermediário, forte e épico.'],[F,'As duas primeiras aparecem nas salas e nas lojas. Quanto mais longe, melhor o que cai.'],[F,'Item forte só sai da mão de guardião. O épico é do Capitão, e ele não empresta.']]},
+  {q:'O que é raridade?',l:[[F,'São quatro faixas: inicial, intermediário, forte e épico.'],[F,'As duas primeiras aparecem nas salas e nas lojas. Quanto mais longe, melhor o que cai.'],[F,'Item forte sai da mão de guardião, ou da minha forja, quando ela melhora. O épico é do Capitão, e ele não empresta.']]},
   {q:'O que um item me dá?',l:[[F,'Ataque, vida, redução de dano, movimento, alcance ou cura a cada abate. Alguns dão dois de uma vez.'],[F,'Item só soma. Quem cobra um preço são as cartas de equipamento.']]},
   {q:'Qualquer um usa qualquer item?',l:[[F,'Arma, cada classe tem a sua. Arco na mão de mago é lenha.'],[F,'Fique tranquilo: só cai o que serve para você.']]},
-  {q:'Você forja algo para mim?',l:[[F,'Ainda não. O forno está aquecendo.'],[F,'Junte dobrões negros. Quando ele estiver no ponto, eu aviso.']]}
+  {q:'Como funciona a forja?',l:[[F,'Vinte dobrões negros, uma peça. O que sai, quem decide é o ferro.'],[F,'Não gostou? Eu compro de volta pela metade e bato outra.'],[F,'A peça dura até você morrer com ela no pesadelo. Se acordar num andar seguro, ela volta com você.']]},
+  {q:'Como a peça fica melhor?',l:[[F,'Forno melhor, ferro melhor. Pague a melhoria e eu passo a tirar peça forte daqui. Com sorte, até épica.']]}
  ],
  general:[
   {q:'Como é um turno?',l:[[N,'Em geral, o turno é assim: ande, ataque e use cartas, na ordem que quiser.'],[N,'Atacar não encerra o turno. Geralmente quem esquece disso perde metade dele. {fim}']]},

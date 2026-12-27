@@ -84,10 +84,10 @@ npm run cenas:jogo
 A praça, o porto, as casas e a floresta saem de `tools/vila/vila.mjs`, com a skill `codixel`: 16×12 casas de 16 pixels (o tabuleiro inteiro, a 40 px por casa), 24 quadros de 120 ms. O anoitecer e a luz das lanternas são somados por cima das cores de dia, em `ilumina()`.
 
 ```bash
-node tools/vila/vila.mjs --atelie
+node tools/vila/vila.mjs praca --atelie
 ```
 
-Gera as prévias em `tools/vila/previa/` e grava os cenários no fim de `validacao.js`, onde o ateliê os mostra animados, com o mapa de casas (`#` não passa, `.` é livre, letra é interação).
+Gera as prévias em `tools/vila/previa/`. Com um nome, `--atelie` põe esses cenários em "Em validação", animados e com o mapa de casas (`#` não passa, `.` é livre, letra é interação); sem nome, esvazia a seção, depois de aprovados.
 
 ```bash
 node tools/vila/vila.mjs --jogo

@@ -4,7 +4,9 @@ import { enemyTurn } from './ai.js';
 import { addZone, bonusVs, fullCounter, furyHeal, inflict, parryChance } from './effects.js';
 import { petFollow, petRoomHeal, petSwap, petTurn } from './pet.js';
 import { checkPickup, expireEquips, spawnDrops } from './cards.js';
-import { blockOf } from './arcade-floors.js';
+import { itemIconHTML } from './art/canvas.js';
+import { blockOf, isSafeFloor } from './arcade-floors.js';
+import { bringHome } from './forge.js';
 import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_MANA, CONFIG_STATES } from './config.js';
 import { CLASSES } from './data/classes.js';
 import { FOES } from './data/foes.js';
@@ -15,13 +17,14 @@ import { bossLootHTML, grantBossReward } from './loot.js';
 import { H, W, enter, genMap, hasVesbend, hazardHit, useDoor, updateHeat } from './map.js';
 import { submitRunScore } from './ranking.js';
 import { fd, fl, fx } from './render.js';
-import { clearRun, saveRun } from './save.js';
+import { change, clearRun, saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { R } from './screens/hud.js';
 import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { payDream, pearlText } from './screens/vila.js';
 import { endTraining } from './training.js';
+import { testDone } from './screens/builds.js';
 import { cardUsable } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
 import { fly, hitAt, shotOf } from './shots.js';
@@ -181,13 +184,14 @@ if(G.es.length){
 const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else petFollow(ox,oy);if(G.es.length)G.mvLeft=Math.max(0,G.mvLeft-1);
 if(G.es.length&&G.tb.trail)snd('carta-rastro-casa'),addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
-export function lose(){if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
-G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);
-G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p><p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
+export function lose(){if(G.test){if(!revive())testDone('caiu');return}if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
+G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G),lost=[...Object.values(G.h.eq),...G.inv].filter(it=>it&&it.b);
+G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p>${lost.length?`<p><small>Ficou no pesadelo: ${lost.map(it=>it.n).join(', ')}.</small></p>`:''}<p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
  const r=G.rooms[G.cur],big=r.t=='boss';snd(big?G.mode=='historia'?'arco-concluido':'andar-concluido':'sala-limpa',{delay:.45}); // depois do último inimigo cair
  r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ if(G.test)return testDone('venceu');
  if(G.mode=='treino')return endTraining(true);
  if(G.pendingUps>0)snd('nivel',{delay:big?2.2:1.5}); // com a janela de nível, depois da frase de vitória
  const story=G.mode=='historia';
@@ -202,7 +206,13 @@ export function win(){const wait=(G.portalEnd||0)-now();
 // Fim de um andar do Arcade: o chefe do andar caiu (um miniboss, um grupo deles ou o Vesbend com ou sem guardiões).
 export function cycleDone(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;
  const who=plan.includes('fenix')?(group?'Minsay, a Fênix se desfaz em chamas e as guardiãs somem com ela.':'Minsay, a Fênix se desfaz em chamas.'):hasVesbend(r)?(group?'O CAPITÃO!! Vesbend se desfaz em névoa e os guardiões somem com ele.':'O CAPITÃO!! Vesbend se desfaz em névoa.'):group?'Os três guardiões são arrastados pelos portais.':`${FOES[plan[0]].n} é arrastada pelo portal.`;
- G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`;R()}
+ G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}${isSafeFloor(G.cy+1,CONFIG_ARCADE)?'<button onclick="safeFloor()">Subir para o andar seguro</button>':`<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`}`;R()}
+// Andar seguro, depois do chefe grande: uma sala sem inimigos com uma cama (acordar) e uma escada (o próximo andar). Não cura: quem sobe a escada recebe a metade da vida de sempre.
+export function safeFloor(){snd('andar-sobe');G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();
+ G.rooms={'0,0':{t:'safe',cleared:true,plan:[],obs:[],spikes:[],dim:[7,5],look:0,o:{k:'cama',x:1,y:1},o2:{k:'escada',x:5,y:1}}};enter('0,0','s')}
+// Acordar por escolha: o pesadelo acaba bem. O que está vestido vai para o baú, os dobrões negros são os que ele juntou e o resultado vai para o ranking.
+export function wake(){const room=G.rooms[G.cur];if(room.t!='safe'||G.over)return;G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);let kept=[];change(s=>{kept=bringHome(s.me,G.h.eq)});snd('vila-acorda');
+ G.modal=`<h2>Você acordou</h2><p>${G.h.n} saiu do pesadelo com ${G.cy+1} andares vencidos.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p>${kept.length?`<p>${kept.map(it=>itemIconHTML(it)+it.n).join('<br>')}<br><small>no seu baú</small></p>`:''}<p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls},true)">Abrir os olhos</button>`;R();submitRunScore()}
 export function loop(){snd('andar-sobe');const was=placeOf();G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
  if(arrived&&placeOf()==2)playCutscene('ilha')} // chegada à ilha: a mesma cena de transição do História
 // A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.

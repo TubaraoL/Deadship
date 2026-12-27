@@ -374,6 +374,43 @@ SP.mercador=[
  "..kkkwwwwwlkkk..",
  "...kkkkkkkkkk..."
 ];
+// Andar seguro do pesadelo: a cama acorda o herói e a escada leva ao próximo andar.
+SP.cama=[
+ "................",
+ "..kkkkkkkkkkkk..",
+ "..kTTTTTTTTTnk..",
+ "..kTnnnnnnnnNk..",
+ "..kkkkkkkkkkkk..",
+ "..kwwwwwwwwwlk..",
+ "..kwlwwwwwwlLk..",
+ "..kkkkkkkkkkkk..",
+ "..kpppppppppPk..",
+ "..kpppyypppPPk..",
+ "..kppyypppPPPk..",
+ "..kpppyypppPPk..",
+ "..kpppppppPPPk..",
+ "..kPPPPPPPPPPk..",
+ "..kTTTTTTTTnNk..",
+ "..kkkkkkkkkkkk.."
+];
+SP.escada=[
+ ".....kkkkkk.....",
+ "....kwyyyywk....",
+ "....kyyyyyyk....",
+ "...kkkkkkkkkk...",
+ "...kTTTTTTTnk...",
+ "...kNNNNNNNNk...",
+ "..kkkkkkkkkkkk..",
+ "..kTTTTTTTTTnk..",
+ "..kNNNNNNNNNNk..",
+ ".kkkkkkkkkkkkkk.",
+ ".kTTTTTTTTTTTnk.",
+ ".kNNNNNNNNNNNNk.",
+ "kkkkkkkkkkkkkkkk",
+ "kTTTTTTTTTTTTTnk",
+ "kNNNNNNNNNNNNNNk",
+ "kkkkkkkkkkkkkkkk"
+];
 // O pão do Seu Oscar: na bolsa, é uma poção de vida.
 SP.pao=[
  "................",
