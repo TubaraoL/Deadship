@@ -19,7 +19,7 @@ import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js'
 import { openCells } from './status.js';
 import { storyPlan } from './story/run.js';
 import { clamp, rnd } from './util.js';
-import { roomStart } from './weapons.js';
+import { roomStart, undying } from './weapons.js';
 
 export let W=16;
 export let H=12;
@@ -107,7 +107,7 @@ if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mi
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 // O que o chão faz a quem acabou de pisar: armadilha e chão em chamas (só inimigos) e espinhos. Devolve true se algo aconteceu.
 export function hazardHit(u){if(u===G.pet)return false; // o lobo não dispara armadilhas nem pisa em espinhos
- const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;snd('espinhos');const d=CONFIG_HAZARD.spikeDmg,hero=u===G.h;fx({k:'flash',u,c:'r',d:240});
+ const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;snd('espinhos');const hero=u===G.h,d=hero&&undying()?0:CONFIG_HAZARD.spikeDmg;fx({k:'flash',u,c:'r',d:240});
  if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
  else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}
 // Porta: leva à sala vizinha. A porta trancada do História só abre com todos os minibosses derrotados;

@@ -14,7 +14,7 @@ import { foeSnd, snd } from './sound.js';
 import { R } from './screens/hud.js';
 import { G, L, cmv, free, objAt, petUp, reach } from './state.js';
 import { man, rnd, sleep, toward } from './util.js';
-import { wolfBonus } from './weapons.js';
+import { mauled, moonUp, wolfBonus } from './weapons.js';
 
 const P = CONFIG_PET, C = CONFIG_COMBAT;
 const hasWolf = () => !!G && G.h.sub === 'cacador';
@@ -75,7 +75,7 @@ const dice = (r, mode) => `dado${r.rolls.length > 1 ? 's' : ''} ${r.rolls.join('
 const show = (u, r) => { fx({ k: 'dice', d: 520 }); fd(u, r.rolls.map((v, i) => ({ v, on: i === r.pick, bad: i === r.pick && r.miss }))); };
 
 // O dano do lobo. G.byPet diz a quem o abate pertence (weapons.js).
-function maul(e, v) { G.byPet = 1; v = dealFoe(e, v, '#d8b48a'); G.byPet = 0; return v; }
+function maul(e, v) { G.byPet = 1; v = dealFoe(e, v, '#d8b48a'); G.byPet = 0; mauled(e, v); return v; }
 // Mordida do lobo: um ataque básico (duelo de dados) contra o inimigo, com o contra-ataque dele.
 // `o.mult` troca o duelo por um golpe de skill (Mordida Feroz); `o.counter` é o lobo contra-atacando.
 function bite(e, o = {}) {
@@ -150,7 +150,7 @@ export async function petAct() {
     const best = cells.sort((a, b) => d(a) - d(b) || a[2] - b[2])[0];
     if (best && (best[0] !== w.x || best[1] !== w.y)) { w.x = best[0]; w.y = best[1]; R(); await sleep(240); }
   }
-  for (let i = 0; i < (w.alpha ? P.alphaAttacks : 1); i++) {
+  for (let i = 0; i < (w.alpha ? P.alphaAttacks : 1) + (moonUp() ? 1 : 0); i++) {
     if (!petUp() || !G.es.includes(e)) { e = prey(); if (!e) break; }
     if (man(w, e) !== 1) break;
     bite(e); R();

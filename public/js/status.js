@@ -17,12 +17,13 @@ import { man } from './util.js';
 export const tough = (e) => !!(e.boss || e.mini);
 
 // Põe um estado no inimigo. Devolve o estado que ficou de fato ('burn', 'bleed', 'blind', 'root', 'stun', 'ice', 'slow',
-// 'mark' ou 'vuln') ou null, se ele é imune. Repetir um estado renova a duração, sem somar o dano.
+// 'mark' ou 'vuln') ou null, se ele é imune. Repetir um estado renova a duração, sem somar o dano, a menos que a arma mande somar
+// (`o.add` por aplicação, até `o.cap`: Arco da Hemorragia e Grimório Proibido).
 export function applyState(e, kind, o, S) {
   const turns = o.turns || 1;
   if (kind === 'burn' || kind === 'bleed') {
     const dmg = o.dmg || S[kind], was = e[kind];
-    e[kind] = { dmg: Math.max(dmg, was ? was.dmg : 0), turns: Math.max(turns, was ? was.turns : 0) };
+    e[kind] = { dmg: Math.max(dmg, was ? was.dmg : 0, was && o.add ? Math.min(o.cap, was.dmg + o.add) : 0), turns: Math.max(turns, was ? was.turns : 0) };
     return kind;
   }
   if (kind === 'poison') { e.poison = { dmg: e.poison ? Math.max(e.poison.dmg, Math.min(o.cap || 1, e.poison.dmg + 1)) : o.dmg || 1, turns: Math.max(turns, e.poison ? e.poison.turns : 0) }; return kind; }

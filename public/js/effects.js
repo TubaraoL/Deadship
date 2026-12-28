@@ -10,7 +10,7 @@ import { snd } from './sound.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
 import { applyState, hindered, surrounded, tickStates } from './status.js';
 import { covers, man } from './util.js';
-import { burnUp, healHero, shieldNow, stateGiven, stateTurns, trapMax, weaponEffects } from './weapons.js';
+import { bledOut, burnUp, fireStays, healHero, phaseEnd, shieldNow, stateGiven, stateMix, stateTurns, trapMax, weaponEffects } from './weapons.js';
 
 const S = CONFIG_STATES;
 // Aviso que sobe do inimigo, a cor e o que vai para o registro (sem gênero: os nomes dos inimigos variam).
@@ -29,7 +29,7 @@ const rounds = (n) => `${n} rodada${n > 1 ? 's' : ''}`;
 // Chefes e minibosses: imunes a atordoamento e a cego; no lugar de presos ou congelados, ficam lentos.
 export function inflict(e, kind, o = {}) {
   if (!G.es.includes(e)) return null;
-  o = { ...o, turns: stateTurns(kind, o.turns || 1) };
+  o = { ...o, ...stateMix(kind), turns: stateTurns(kind, o.turns || 1) };
   // Estado posto durante a fase inimiga (uma armadilha que dispara): a contagem do fim desta mesma fase não pode comer uma rodada dele.
   // Queimadura e sangramento ficam como estão (a primeira perda de vida já acontece no fim desta fase), e o atordoamento
   // também: ele é contado no começo do turno do inimigo, não no fim.
@@ -39,7 +39,7 @@ export function inflict(e, kind, o = {}) {
   if (!got) { snd('est-imune', { delay: 0.2 }); fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune${e.noStun > 0 ? ': acabou de perder um turno' : ''}.`); return null; }
   const [word, color, text] = TEXT[got];
   fl(e, word, color); snd(HEARD[got], { delay: AFTER[got] || 0.2 }); // depois do golpe que o causou
-  L(`${e.n} ${text}${['burn', 'bleed', 'poison'].includes(got) ? `: −${e[got].dmg + (got === 'burn' ? burnUp() : 0)} de vida por rodada, por ${rounds(e[got].turns)}` : ` por ${rounds((o.turns || 1) - (late ? 1 : 0))}`}.`);
+  L(`${e.n} ${text}${['burn', 'bleed', 'poison'].includes(got) ? `: −${e[got].dmg + (got === 'burn' ? burnUp() : 0)} de vida por rodada, ${e[got].turns > 50 ? 'até cair' : `por ${rounds(e[got].turns)}`}` : ` por ${rounds((o.turns || 1) - (late ? 1 : 0))}`}.`);
   stateGiven(got);
   return got;
 }
@@ -105,7 +105,7 @@ export function groundHit(e) {
 // Em ordem: o chão marcado age em quem terminou o turno nele; os estados tiram vida (queimadura, sangramento e, com o Mago de
 // Fogo, o calor de um vizinho queimando); as durações andam. Quem cai aqui é abatido normalmente.
 export function endOfEnemyPhase() {
-  const h = G.h;
+  const h = G.h; let bled = 0; phaseEnd();
   for (const e of [...G.es]) {
     if (e.under || !G.es.includes(e)) continue;
     if (zonesUnder(e, 'fire').length && !e.burn) inflict(e, 'burn', { turns: S.zoneBurnTurns });
@@ -117,8 +117,9 @@ export function endOfEnemyPhase() {
     snd('chao-sagrado'); fl(h, '+' + heal, '#5aff7a'); L(`Chão consagrado: +${heal} de vida.`);
   }
   const LABEL = { burn: 'Queimadura', bleed: 'Sangramento', poison: 'Veneno', spread: 'Calor das chamas' }, COLOR = { burn: '#ff9a4a', bleed: '#ff6a6a', poison: '#7ddc6a', spread: '#ffb86a' };
-  for (const hit of tickStates(G.es, S, { spread: h.sub === 'fogo' })) if (G.es.includes(hit.e)) { hit.e.lastHurt = hit.kind; foeLoses(hit.e, hit.dmg + (hit.kind === 'burn' ? burnUp() : 0), LABEL[hit.kind], COLOR[hit.kind]); delete hit.e.lastHurt; } // lastHurt: de que ele caiu (weapons.js)
-  for (const z of G.zones) z.t--;
+  for (const hit of tickStates(G.es, S, { spread: h.sub === 'fogo' })) if (G.es.includes(hit.e)) { if (hit.kind === 'bleed') bled += hit.dmg; hit.e.lastHurt = hit.kind; foeLoses(hit.e, hit.dmg + (hit.kind === 'burn' ? burnUp() : 0), LABEL[hit.kind], COLOR[hit.kind]); delete hit.e.lastHurt; } // lastHurt: de que ele caiu (weapons.js)
+  bledOut(bled);
+  for (const z of G.zones) if (z.k !== 'fire' || !fireStays()) z.t--;
   G.zones = G.zones.filter((z) => z.t > 0);
 }
 

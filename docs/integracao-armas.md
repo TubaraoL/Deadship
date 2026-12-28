@@ -1,55 +1,32 @@
 # Integração das armas: levantamento
 
-Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **A onda 1 está no jogo** (ver "Onda 1", no fim); as ondas 2 e 3, não. As seções 1 a 5 descrevem o jogo de antes dela.
+Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **As ondas 1 e 2 estão no jogo** (ver o fim do documento); a onda 3, não. As seções 1 a 5 descrevem o jogo de antes dela.
 
 São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fortes e épicas, que têm efeito próprio (108 novas e 12 que já estão no jogo).
 
-## Ponto de retomada (28/12/2026, fim da onda 1)
+## Ponto de retomada (28/12/2026, fim da onda 2)
 
-**Quem continuar começa por aqui.** Leia esta seção, "Decisões" e "Onda 1"; o resto é consulta.
+**Quem continuar começa por aqui.** Leia esta seção, "Decisões" e "Onda 2"; o resto é consulta.
 
 ### Onde paramos
-- **Feito:** catálogo de 240 armas aprovado pelo autor (nomes, atributos, efeitos, ícones e desenho na mão); onda 1 no jogo, com 150 armas novas e efeito nas 60 fortes; medição, ajuste de números e documentos.
-- **Conferido:** 97 testes sem banco passando, tipos sem erro, telas vistas no navegador em 320, 390, 1280 e 1440 de largura.
-- **Sem commit:** toda a onda 1, sobre o `30f06a4`. O commit é do autor. Antes de começar a onda 2, confira com `git status` se ele já commitou.
-- **Não conferido:** celular de verdade, uma viagem inteira jogada por gente, e o retorno do autor sobre a onda 1.
-
-### Como continuar: onda 2 (42 épicas)
-1. **Separar as ondas no exportador.** Hoje `NO_JOGO`, em `tools/atelie/exporta-armas.mjs`, filtra por faixa, e as épicas se dividem em duas ondas: precisa filtrar por arma. O Arco Fantasma do CAPITÃO!! ganha efeito nesta onda; o Sabre e o Cajado Fantasma, na terceira.
-2. **Programar por mecanismo**, na ordem abaixo, em `public/js/weapons.js`, cada arma com um caso em `test/armas-em-jogo.mjs` (o teste passa a exigir as épicas da onda).
-3. **Telas:** mira e prévia do ataque básico novo (`attackCells`, `tgt`), etiquetas dos contadores (`weaponEffects`).
-4. **Medir** (`--faixa epico --espaco w --classe ...`), com alvo de até uma vez e meia a média das épicas de hoje (régua: 19,9 pontos). Depois, a viagem inteira.
-5. **Atualizar** testes de contagem, `regras-de-combate.md`, `requirements.md`, guia 2 e a `VERSION` do `sw.js`.
-
-| Mecanismo | Armas (id) |
-|---|---|
-| Forma do ataque básico (11) | volta, faroleterno, ancoranavio, canhao, pararaios, chuvadeferro, arcofantasma, dragaomarinho, avalanche, siamesa, furacao |
-| Estado que acumula ou não acaba (6) | lampreia, hemorragia, proibido, rainhagelo, infernoliquido, setemares |
-| Contador na sala ou no turno (7) | sino, megalodonte, obcecado, tita, fimdomundo, frioabsoluto, tempestadeorbe |
-| Contador salvo por andar (2) | ultimaonda, cacadareal. Guardar em `G.h`, que já vai para a viagem salva, como o `reef` da Espada de Coral Vivo |
-| Dados (2) | apostador, juizo |
-| Mover inimigos (4) | leviata, reidosmares, krakengelo, buraconegro |
-| Explosão na morte (2) | vulcao, inverno |
-| Defesa e cura (5) | maresanta, ultimovoto, cofre, semfim, santoafogado |
-| Regra própria (3) | lobisomem, aranha, medusa |
-
-**Perguntar ao autor antes:** quando o ataque básico acerta vários, quem contra-ataca? ➡️ Só o alvo principal.
+- **Feito:** catálogo de 240 armas aprovado; onda 1 (150 armas) no commit `2915032`; onda 2 no jogo, com as 42 épicas que não pedem sistema próprio. São 224 armas no jogo.
+- **Conferido:** testes sem banco passando, um caso para cada arma com efeito; as formas novas de ataque vistas no navegador em 390 de largura.
+- **Sem commit:** a onda 2. O commit é do autor: confira com `git status`.
+- **Não conferido:** celular de verdade, uma viagem inteira jogada por gente, e o retorno do autor sobre as duas ondas.
 
 ### Como continuar: onda 3 (18 épicas)
-Rodada de perguntas antes do código. A lista está na seção 4, por sistema.
+Rodada de perguntas antes do código. A lista está na seção 4, por sistema. Quem entra no jogo é decidido por `ONDA_3`, em `tools/atelie/exporta-armas.mjs`: tirar o nome curto dali leva a arma ao jogo, e o teste passa a exigir um caso para ela. O Sabre e o Cajado Fantasma já estão no jogo, sem o efeito.
 
 ### Ajustes pendentes nos itens
 
 | Ajuste | Situação |
 |---|---|
-| Som próprio de veneno e de raio | Usam os de sangramento e de dano. Som novo passa pelo ouvido do autor (guia 6) |
+| Som próprio de veneno e de raio | Usam os de sangramento e de dano. Som novo passa pelo ouvido do autor (guia 6). O sino, o canhão e a onda do Tridente também saem com sons que já existiam |
 | Projétil das bestas | Ainda disparam flecha. O virote é desenho novo: passa pelo ateliê |
-| Projétil do Guerreiro com alcance | `basicShot` só conhece o Arpão de Baleeiro, pelo nome. Remo do Barqueiro, Arpão do Obcecado e Tridente do Rei dos Mares saem com o corte comum |
-| Épicas do jogo | Continua uma por classe, a do Vesbend, até a onda 2. Por isso o sorteio do épico ainda não se nota, nem no Vesbend nem na forja |
-| Força das épicas | Nunca medida. Os números do catálogo são ponto de partida |
+| Projétil do Remo do Barqueiro | Sai com o corte comum. As outras armas de alcance do Guerreiro já usam arpão, machado, bala de canhão ou flecha dourada, desenhos que já estavam no jogo |
 | Armas de dobrões e de movimento | O simulador não as avalia: julgar jogando (Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração) |
+| Épicas que o jogador automático não sabe usar | Grimório Proibido, Orbe do Inferno Líquido, Varinha do Frio Absoluto e Besta do Caça-Leviatãs dependem de montar a jogada; a nota delas é um piso |
 | Comuns do Guerreiro | Ainda abaixo das outras classes (1,4 contra 2,0 e 2,2). Rever depois de jogar |
-| Arqueiro no Arco 2 | Passa em 43% das vezes, perto do piso de 40%. Já era assim antes das armas |
 | Estados em todo golpe | Vigiar Emboscada e Frio Cortante, que ficam quase sempre ligados com essas armas |
 | Régua do simulador | `referencia.json` é de 24/12/2026, anterior às armas. Regravar (`--gravar`) só com o ok do autor |
 | Arma cobrindo o inimigo à direita | Aceito por enquanto. Alternativa: desenhar o inimigo por cima. Esperando o autor ver em jogo |
@@ -197,3 +174,35 @@ A resposta "sim" aceita a recomendação.
 - **A viagem inteira não mudou de dificuldade** (História, 40 viagens por subclasse, passar de primeira, ±6): Arco 1 em 52% (46% antes) e Arco 2 em 54% (67% antes). A diferença do Arco 2 se concentrou no Arqueiro, e com mais 240 viagens dele por versão as duas empataram: 43% agora e 46% antes. O Arqueiro já era o mais fraco no Arco 2, perto do piso de 40% que o autor definiu.
 - **O que o simulador não vê:** dobrões (Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota...) e movimento (Gancho de Amarração). A nota delas é um piso.
 - **Fica para a onda 2:** som próprio de veneno e de raio (hoje usam os de sangramento e de dano), que precisa do ouvido do autor; e o projétil de virote para as bestas, que ainda disparam flecha.
+
+## Onda 2: o que entrou (28/12/2026)
+
+- **Armas:** 41 épicas novas e o efeito do Arco Fantasma do CAPITÃO!!. Efeitos em `public/js/weapons.js`; a forma do ataque (linha, leque, três casas) em `public/js/attack-shape.js`.
+- **Ataque que acerta vários:** uma rolagem de ataque vale para todos, e cada inimigo rola a própria defesa. Só o alvo principal contra-ataca. A mira vermelha marca todos os que serão atingidos.
+- **Interpretações do texto**, para o autor corrigir se quiser:
+  - "Metade do dano" em volta (Chuva de Ferro, Olho do Furacão, Teia) e o salto do Para-Raios partem do dano que o alvo principal levou, sem dado novo. Se o golpe erra, não acontecem.
+  - "1× ATQ" de explosão, sino, estilhaço e batida na parede é direto, sem dado nem armadura.
+  - Canhão: só nos turnos 2, 5, 8...; se o turno passar sem ataque, espera o próximo.
+  - Leque do Dragão Marinho: 1, 3 e 5 casas de largura.
+  - Besta do Caça-Leviatãs: o inimigo puxado não contra-ataca naquele golpe.
+  - Cajado do Kraken: o tentáculo age sozinho no começo do turno.
+  - Tridente: a onda não move chefes nem guardiões, e eles não levam a batida.
+  - Troféus e a Recusa a Morrer ficam na viagem salva (`G.h.trophy` e `G.h.wave`) e zeram no andar ou arco novo; a Recusa volta também no descanso.
+- **Números ajustados depois de medir (Q10):** 28 das 42 mudaram; o catálogo já está com os valores novos, e nenhum texto de efeito mudou. Desceram cinco, para caber no teto: Porta do Cofre Real, Sino dos Afogados, Machado que Sempre Volta, Arco do Lobisomem e Arco do Olho do Furacão. As outras 23 subiram, quase sempre em ATQ. Varinha do Frio Absoluto, Varinha do Dragão Marinho, Grimório Proibido e Grimório do Santo Afogado não tinham ATQ e ganharam, porque só com dano de carta ficavam no nível das intermediárias.
+- **Força medida**, em pontos de nota de classe (régua das épicas de antes: 19,9; teto combinado: 30):
+
+| Classe | Média | Mais fortes | Mais fracas |
+|---|---|---|---|
+| Guerreiro | 18,7 | Porta do Cofre Real 30,0; Machado que Sempre Volta 27,8; Sino dos Afogados 26,4 | Lança do Farol Eterno 13,4; Machado do Inverno Eterno 13,5 |
+| Arqueiro | 19,1 | Arco do Lobisomem 29,6; Arco do Olho do Furacão 28,0; Arco do Nevoeiro Sem Fim 25,1 | Arco da Hemorragia 11,0; Besta do Caça-Leviatãs 14,0 |
+| Mago | 19,5 | Cajado da Medusa 23,6; Cajado do Kraken Congelado 22,9; Vulcão Engarrafado 22,6 | Orbe do Inferno Líquido 15,4; Grimório Proibido 15,7 |
+
+  Medido com `npm run balancear -- referencia itens --faixa epico --espaco w --classe warrior --passos 40`. Margem de uns ±4 por arma. Desde esta onda, arma de subclasse é medida só na subclasse dela. O Arco Fantasma não entra nas médias: vale 21 com o Caçador e 27 com o Patrulheiro.
+- **A viagem inteira** (História, 100 viagens por subclasse, passar de primeira, ±10 por subclasse):
+
+| | Bárbaro | Templário | Caçador | Patrulheiro | Mago de Fogo | Mago de Gelo |
+|---|---|---|---|---|---|---|
+| Arco 1 | 53% | 50% | 67% | 65% | 50% | 52% |
+| Arco 2 | 56% | 58% | 56% | 46% | 46% | 44% |
+
+  Todas acima do piso de 40%, e o Arco 2 fica em 51% na média. **O Mago é quem mais mudou:** antes da onda 2 passava o Arco 2 em 69% das vezes, porque o Vesbend sempre lhe dava o Cajado Fantasma (25,7 pontos); agora recebe uma épica sorteada. Se ele parecer fraco no Arco 2 ao jogar, o caminho é subir as épicas dele.

@@ -9,7 +9,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 28/12/2026, com a primeira onda das armas.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Armas (28/12/2026).** O catálogo de 240 armas está aprovado, e a primeira das três ondas está no jogo: atributos, marcadores das cartas, veneno, raio, 120 comuns e intermediárias e 60 fortes com efeito. Faltam 42 épicas (segunda onda) e 18 com sistema próprio (terceira, com rodada de perguntas antes). **O ponto exato em que paramos, a ordem da onda 2 e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+**Armas (28/12/2026).** O catálogo de 240 armas está aprovado, e duas das três ondas estão no jogo: atributos, marcadores das cartas, veneno, raio, 120 comuns e intermediárias, 60 fortes e 42 épicas com efeito. Faltam 18 épicas com sistema próprio (terceira onda, com rodada de perguntas antes). **O ponto exato em que paramos e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
 
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 

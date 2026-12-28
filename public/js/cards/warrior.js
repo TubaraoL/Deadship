@@ -8,7 +8,7 @@ import { hazardHit, H, W } from '../map.js';
 import { fl, fx } from '../render.js';
 import { G, L, foeAt, free } from '../state.js';
 import { man, toward } from '../util.js';
-import { cardRange, giveShield, overflows } from '../weapons.js';
+import { cardRange, giveShield, healsWhenFull } from '../weapons.js';
 import { adjTarget, around8, beside, fade, foes, heal, lineTarget, moreCards, none, pay, push, strike, sweep } from './kit.js';
 
 // Casas de 1 a `n` à frente do herói, na direção em que ele está virado.
@@ -111,7 +111,7 @@ export const AIM = {
 export const CAN = {
   investida: () => !!charge(cardRange('investida')),
   sacrificio: () => G.h.hp > 5 && moreCards('sacrificio'),
-  oracao: () => G.h.hp < G.h.max || overflows(),
+  oracao: () => G.h.hp < G.h.max || healsWhenFull(),
   salto_selvagem: () => !!leap(),
   golpe_circular: () => around8(G.h).length > 0,
   martelo_justica: () => beside(G.h).length > 0,

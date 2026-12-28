@@ -20,7 +20,7 @@ import { applyUps } from './upgrades.js';
 import { packUp } from './forge.js';
 import { app } from './screens/shop.js';
 import { covers, rnd } from './util.js';
-import { reefWith, weaponAtk } from './weapons.js';
+import { moonUp, reefWith, weaponAtk } from './weapons.js';
 
 export let G=null;
 export let M={best:0};
@@ -57,7 +57,7 @@ export const heroRange=()=>Math.max(1,CLASSES[G.h.classId||'warrior'].range+cmv(
 // Luta à distância? É da classe, não do alcance: o Guerreiro com uma lança longa continua corpo a corpo, sem a punição de quem atira.
 export const heroRanged=()=>CLASSES[G.h.classId||'warrior'].range>1;
 export const heroMov=()=>Math.max(1,Math.floor((G.h.mov+cmv('mov'))*(1+cmv('movPct')/100)));
-export const attacksPerTurn=()=>Math.max(1,(G.h.attacks||1)+cmv('attacks'));
+export const attacksPerTurn=()=>Math.max(1,(G.h.attacks||1)+cmv('attacks')+(moonUp()?1:0));
 // Mana (ver mana.js). `syncMana` refaz o máximo quando muda o nível; `turnMana` começa um turno do herói: mana cheia, as cartas em recarga
 // (G.cd) um turno mais perto e as outras liberadas (G.used = as que ele já usou neste turno). G.wt são os contadores da arma no turno (weapons.js).
 export function syncMana(){const h=G.h,was=h.maxMp;h.maxMp=maxMana(h);h.mp=G.es.length?h.mp+Math.max(0,h.maxMp-was):h.maxMp;return h.maxMp-was}

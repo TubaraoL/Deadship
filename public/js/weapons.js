@@ -3,18 +3,20 @@
 // Os atributos simples (dano das cartas, no contra-ataque, no primeiro golpe...) são números no herói, somados por `app` (screens/shop.js).
 //   G.wt = o que vale até o fim do turno (zerado em turnMana)      G.wp = o que vale até o fim da sala (zerado em enter)
 // Regra geral: efeito não puxa efeito. Raio, estilhaço e espinho causam dano direto (`foeLoses`), sem dado nem armadura, e não contam como golpe.
-import { foeLoses, gainMana } from './combat.js';
+import { cannonReady } from './attack-shape.js';
+import { foeLoses, gainMana, slideUnit } from './combat.js';
 import { CONFIG_STATES } from './config.js';
 import { CARDS } from './data/cards.js';
 import { CLASSES } from './data/classes.js';
 import { ITEM_BY_NAME } from './data/items.js';
 import { addZone, inflict } from './effects.js';
-import { petMend } from './pet.js';
+import { H, W, hazardHit } from './map.js';
+import { petBasic, petMend } from './pet.js';
 import { fl, fx } from './render.js';
-import { G, L, petUp } from './state.js';
+import { G, L, atkNow, free, petUp } from './state.js';
 import { tough } from './status.js';
-import { gearMax, man, mid } from './util.js';
-import { away, push } from './cards/kit.js';
+import { covers, gearMax, man, mid } from './util.js';
+import { around8, away, push } from './cards/kit.js';
 
 const weaponId = () => { const w = G && G.h.eq && G.h.eq.w; return w ? (ITEM_BY_NAME[w.n] || {}).id : null; };
 export const armed = (...ids) => ids.includes(weaponId());
@@ -23,15 +25,22 @@ const weak = (e) => e.hp <= e.max / 2; // "ferido": metade da vida ou menos
 const alive = (e) => G.es.includes(e) && e.hp > 0;
 const others = (e, r) => G.es.filter((o) => o !== e && !o.under && o.hp > 0 && man(o, e) <= r);
 const nearest = (e, r) => others(e, r).sort((a, b) => man(a, e) - man(b, e) || a.hp - b.hp)[0];
+const half = (v) => Math.ceil(v / 2);
+const boom = (u) => fx({ k: 'boom', x: mid(u, 'x'), y: mid(u, 'y'), d: 380 });
+// Explosões e estilhaços das épicas: "1× ATQ" é o ATQ de agora, direto.
+const blast = (list, v, label, color = '#ffb86a') => { for (const o of list) if (alive(o)) foeLoses(o, v, label, color); };
 
 // ---- Vida e escudo do herói: toda cura e todo escudo em combate passam por aqui ----
 // Dois escudos: `ward` é o do turno (Escudo Arcano), gasto primeiro e perdido no fim da fase inimiga; G.shield dura até o fim da sala.
 export const shieldNow = () => (G.shield || 0) + (G.ward || 0);
-export function giveShield(v, ward = false) { if (armed('capelao')) v += 5; if (ward) G.ward = (G.ward || 0) + v; else G.shield = (G.shield || 0) + v; return v; }
+const FAITH = 20; // Grimório do Santo Afogado: todo escudo dura até o fim da sala, e até quanto eles acumulam
+export function giveShield(v, ward = false) { if (armed('capelao')) v += 5; if (armed('santoafogado')) { ward = false; v = Math.max(0, Math.min(v, FAITH - shieldNow())); } if (ward) G.ward = (G.ward || 0) + v; else G.shield = (G.shield || 0) + v; return v; }
 const GRACE = 8; // Espada do Juramento: até quanto a cura que sobra vira escudo
 export const overflows = () => armed('juramento') && (G.shield || 0) < GRACE;
+export const healsWhenFull = () => overflows() || (armed('ultimovoto') && G.es.length > 0); // curar com a vida cheia ainda serve para algo
 export function healHero(v) {
-  const h = G.h, got = Math.max(0, Math.min(h.max - h.hp, v)), extra = v - got; h.hp += got;
+  const h = G.h; if (v > 0 && armed('ultimovoto') && !G.vow) { const o = nearest(h, 99); if (o) { G.vow = 1; foeLoses(o, Math.min(20, v), 'Cura que Fere', '#ffe9a0'); G.vow = 0; } } // a cura que vier desse golpe não fere de novo
+  const got = Math.max(0, Math.min(h.max - h.hp, v)), extra = v - got; h.hp += got;
   if (extra > 0 && G.es.length && overflows()) { const s = Math.min(extra, GRACE - (G.shield || 0)); G.shield = (G.shield || 0) + s; fl(h, `ESCUDO +${s}`, '#5ad2ea', 200); L(`Graça que Sobra: +${s} de escudo.`); }
   return got;
 }
@@ -43,6 +52,8 @@ export function weaponAtk() {
   if (armed('raiva') && weak({ hp: h.hp, max: h.max })) return 3;
   if (armed('fornalha') && G.es.filter((e) => e.burn).length >= 2) return 3;
   if (armed('agiota')) return Math.min(3, Math.floor(G.gold / 40));
+  if (armed('megalodonte')) return G.wp.meat || 0;
+  if (armed('cacadareal')) return h.trophy || 0;
   return 0;
 }
 // Vale para todo golpe do herói: ataque básico, contra-ataque e carta.
@@ -52,8 +63,11 @@ function anyHit(e) {
   if (man(G.h, e) === 1) b += attr('perto');
   if (armed('baleeiro') && tough(e)) b += 3;
   if (armed('carrasco') && tough(e) && doomed(e)) b += 3;
+  if (armed('obcecado') && prey() === e) b += Math.min(8, G.wp.whale || 0);
   return b;
 }
+// Arpão do Obcecado: a presa é o inimigo com mais vida da sala, até ela cair.
+function prey() { if (!G.es.includes(G.wp.prey)) G.wp.prey = G.es.filter((o) => !o.under && o.hp > 0).sort((a, b) => b.hp - a.hp)[0]; return G.wp.prey; }
 const opening = () => (G.wp.open ? 0 : attr('abre'));
 const streak = (e) => (G.wp.last === e ? Math.min(3, G.wp.row || 0) : 0);
 export function basicBonus(e, counter) {
@@ -68,6 +82,8 @@ export function basicBonus(e, counter) {
   if (armed('costela')) b += streak(e);
   if (armed('artilheiro') && man(G.h, e) >= 3) b += 2;
   if (armed('albatroz') && G.wt.steps >= 2) b += 3;
+  if (armed('leviata') && !G.wt.hook && tough(e)) b += 3;
+  if (armed('avalanche')) b += G.wp.ball || 0;
   return b;
 }
 export function cardBonus(e, id) {
@@ -81,6 +97,7 @@ export function cardBonus(e, id) {
   if (armed('brasa') && c.el === 'fogo') b += 3;
   if (armed('moreia') && e.bleed) b += 3;
   if (armed('paginas') && nth > 2) b += (nth - 2) * 2;
+  if (armed('santoafogado')) b += Math.floor(shieldNow() / 5);
   return b;
 }
 export const counterBonus = () => attr('contra');
@@ -90,7 +107,12 @@ export const burnUp = () => (armed('chamuscado') ? 2 : 0);
 export const wolfBonus = (e) => (armed('espinhos') && e.bleed ? 1 : 0);
 // Cajado de Geleira: inimigo lento causa 2 a menos no herói. Arco de Gelo Fino: inimigo lento não contra-ataca.
 export const chilledHit = (e) => (armed('geleira') && e.slow ? 2 : 0);
-export const cantCounter = (e) => armed('gelofino') && !!e.slow;
+export const cantCounter = (e) => (armed('gelofino') && !!e.slow) || courted(e) || G.wt.pulled === e;
+// Cajado da Rainha do Gelo: a até 3 casas do herói, o lento não acaba, e inimigo lento não recua nem contra-ataca.
+export const courted = (e) => armed('rainhagelo') && !!e.slow && man(G.h, e) <= 3;
+// Arco do Nevoeiro Sem Fim: dentro da névoa, só quem está encostado alcança o herói.
+export const foggy = () => armed('semfim') && G.wp.fog > 0;
+export const foeReach = (e) => (foggy() ? Math.min(1, e.rng) : e.rng);
 
 // ---- Regras que a arma muda no golpe ----
 const doomed = (e) => !!e.bleed && e.hp <= e.max / 4;
@@ -98,7 +120,22 @@ const doomed = (e) => !!e.bleed && e.hp <= e.max / 4;
 export const finish = (e, v) => (armed('carrasco') && !tough(e) && doomed(e) ? Math.max(v, e.hp) : v);
 export const ignoresDefense = (e) => armed('suspiro') && weak(e);
 // Cutelo do Capitão: dois números iguais também são crítico, com qualquer dado (1 e 1 continua sendo erro).
-export const pairCrit = (r) => armed('cutelo') && !r.miss && r.rolls.length > 1 && r.rolls[0] === r.rolls[1];
+// O Martelo do Apostador faz o mesmo com os três dados dele.
+export const pairCrit = (r) => armed('cutelo', 'apostador') && !r.miss && new Set(r.rolls).size < r.rolls.length;
+export const threeDice = () => armed('apostador');
+export function critHit() { if (armed('apostador') && (G.wt.luck || 0) < 2) { G.wt.luck = (G.wt.luck || 0) + 1; G.attacksLeft++; fl(G.h, '+1 ATQ', '#ffe45a', 300); L('Tudo no Maior: o crítico dá mais 1 ataque.'); } }
+// Besta do Juízo Final: o primeiro ataque básico em cada inimigo acerta e é crítico.
+export function sentenced(e) { if (!armed('juizo') || e.judged) return false; e.judged = 1; return true; }
+// Parte do dano que o ataque básico leva a este alvo.
+export const basicMult = (e) => (armed('dragaomarinho') ? 0.5 : armed('faroleterno') && (e.blind > 0 || e.stun > 0) ? 2 : 1);
+// Projétil próprio de algumas armas; as outras usam o da classe (basicShot).
+export function weaponShot() {
+  if (cannonReady()) return 'balaCanhao';
+  if (armed('avalanche') && G.wp.ball) return 'estilhacar';
+  return { volta: 'machado', obcecado: 'arpao', reidosmares: 'arpao', faroleterno: 'flechaCerteira', dragaomarinho: 'fogoBola' }[weaponId()];
+}
+// Lobisomem: com metade da vida ou menos, um ataque a mais para o herói e para o lobo, e metade do dano volta como vida.
+export const moonUp = () => armed('lobisomem') && weak(G.h);
 export const sureCard = (id) => armed('estelar') && !G.wt.shot && !!(CARDS[id] || {}).dano; // a primeira carta de dano do turno
 
 // ---- Cartas: custo, alcance e mira ----
@@ -114,6 +151,7 @@ export const seesThrough = () => armed('tudove'); // as cartas em linha reta pas
 const bolt = (a, b) => fx({ k: 'bolt', x0: mid(a, 'x'), y0: mid(a, 'y'), x1: mid(b, 'x'), y1: mid(b, 'y'), d: 320 });
 function zap(e, v, label) { const o = nearest(e, 2); if (!o) return; bolt(e, o); foeLoses(o, v, label, '#ffe45a'); }
 const poison = (e, turns, dmg, cap) => { if (alive(e)) inflict(e, 'poison', { turns, dmg, cap }); }; // `dmg` na primeira vez; depois, mais 1 por aplicação, até `cap`
+const flames = (e) => put(e, 'burn', 2);
 const put = (e, kind, turns) => { if (alive(e)) inflict(e, kind, { turns }); };
 // Ataque básico (ou contra-ataque) do herói que acertou. Chamado antes de o alvo ser dado como abatido; `was` são os estados que ele tinha antes.
 const ON_HIT = {
@@ -135,29 +173,82 @@ const ON_HIT = {
   enguiaarco: (e) => zap(e, 3, 'Choque'),
   santopescador() { G.wp.fish = (G.wp.fish || 0) + 1; if (G.wp.fish % 3 === 0) mend(3, 'Pesca Milagrosa'); },
   cajadofarol(e) { if (man(G.h, e) >= 3) put(e, 'blind', 1); },
+  // ---- épicas ----
+  vulcao: (e) => flames(e), dragaomarinho: (e) => flames(e),
+  avalanche: (e) => { if (G.wp.ball) put(e, 'slow', 2); },
+  hemorragia: (e) => put(e, 'bleed', 2),
+  ancoranavio: (e) => put(e, tough(e) ? 'slow' : 'root', tough(e) ? 2 : 1),
+  inverno: (e, was) => put(e, was.slow && !tough(e) && !(e.noStun > 0) ? 'ice' : 'slow', was.slow && !tough(e) && !(e.noStun > 0) ? 1 : 2),
+  pararaios(e, was, v) { const hit = [e]; let at = e; while (--v > 0) { const o = others(at, 1).find((x) => !hit.includes(x)); if (!o) break; bolt(at, o); hit.push(o); at = { x: o.x, y: o.y, size: o.size }; foeLoses(o, v, 'Corrente', '#ffe45a'); } },
+  chuvadeferro(e, was, v) { if (v > 0) blast(around8(e), half(v), 'Céu Fechado', '#c8d0d8'); },
+  furacao(e, was, v) { if (v > 0) for (const o of others(e, 99).sort((a, b) => man(G.h, b) - man(G.h, a)).slice(0, 2)) if (alive(o)) { bolt({ x: o.x, y: o.y - 2 }, o); foeLoses(o, half(v), 'Raio Distante', '#ffe45a'); } },
+  cacadareal(e) { if (!G.wp.hunt) { G.wp.hunt = 1; put(e, 'mark', 3); } },
+  setemares(e) { const n = (G.wp.wheel || 0) % 4; G.wp.wheel = n + 1; if (n === 0) flames(e); else if (n === 1) put(e, 'slow', 2); else if (n === 2) poison(e, 3, 2, 5); else zap(e, 5, 'Maré de Raios'); },
+  leviata(e) { if (!G.wt.hook) { G.wt.hook = 1; G.wt.pull = e; } },
+  tita(e) { const v = G.wp.titan; if (!v) return; G.wp.titan = 0; fx({ k: 'guard', d: 500 }); blast([e, ...around8(G.h).filter((o) => o !== e)], v, 'Devolução', '#ffe9a0'); },
 };
-export function basicHit(e, counter) {
-  const id = weaponId(), was = { bleed: !!e.bleed, slow: !!e.slow };
+// Vale para todo golpe do herói que acerta: ataque básico, contra-ataque e carta. `v` = o dano que ele causou.
+function anyLanded(e, v) {
+  if (armed('lampreia')) put(e, 'bleed', 2);
+  if (armed('obcecado') && prey() === e) G.wp.whale = Math.min(8, (G.wp.whale || 0) + 1);
+  if (armed('frioabsoluto') && e.slow && alive(e)) {
+    e.cracks = (e.cracks || 0) + 1; fl(e, `RACHADURA ${e.cracks}/4`, '#9fe8ff', 260);
+    if (e.cracks >= 4) { const near = others(e, 1), a = atkNow(); e.cracks = 0; boom(e); foeLoses(e, a * 4, 'Partiu-se', '#9fe8ff'); blast(near, a, 'Estilhaços de gelo', '#9fe8ff'); }
+  }
+  if (armed('sino') && (G.wp.bell = (G.wp.bell || 0) + 1) % 4 === 0) {
+    fx({ k: 'screen', d: 260 }); fl(G.h, 'DOOONG', '#ffe9a0'); const near = G.es.filter((o) => alive(o) && !o.under && man(G.h, o) <= 2);
+    blast(near, atkNow(), 'Dobre dos Afogados', '#ffe9a0'); for (const o of near) if (!tough(o)) put(o, 'stun', 1);
+  }
+  if (v > 0 && moonUp()) mend(half(v), 'Lua Cheia');
+}
+export function basicHit(e, counter, v, extra) {
+  const id = weaponId(), was = { bleed: !!e.bleed, slow: !!e.slow }; anyLanded(e, v);
+  if (extra) { if (ON_HIT[id]) ON_HIT[id](e, was, v); return; } // os outros alvos do mesmo ataque: só o efeito da arma
   if (counter) { if (id === 'ferrao') poison(e, 3, 2, 5); if (id === 'santelmo') zap(e, 5, 'Fogo de Santelmo'); return; }
   G.wp.open = 1; G.wp.grudge = 0; G.wp.row = G.wp.last === e ? (G.wp.row || 0) + 1 : 1; G.wp.last = e;
-  if (ON_HIT[id]) ON_HIT[id](e, was);
+  if (ON_HIT[id]) ON_HIT[id](e, was, v);
 }
+// Besta Siamesa: o segundo disparo, no último inimigo que o lobo mordeu; sem ele, no segundo mais próximo, com metade do dano.
+export function secondShot(e) {
+  if (!armed('siamesa')) return null; if (petUp() && alive(G.wp.bitten)) return { e: G.wp.bitten, mult: 1 };
+  const o = G.es.filter((x) => x !== e && !x.under && x.hp > 0).sort((a, b) => man(G.h, a) - man(G.h, b) || a.hp - b.hp)[0]; return o ? { e: o, mult: 0.5 } : null;
+}
+// O ataque inteiro acabou (todos os alvos), antes do contra-ataque: é aqui que as armas movem os inimigos.
+export function basicOver() {
+  const e = G.wt.pull; G.wt.pull = G.wt.pulled = null; if (armed('avalanche')) G.wp.ball = 0;
+  if (e && alive(e) && !tough(e)) { // Besta do Caça-Leviatãs: o puxado não contra-ataca
+    const [dx, dy] = away(e); if (slideUnit(e, -dx, -dy, 3)) { G.wt.pulled = e; fl(e, 'FISGADO', '#ffe0a0', 260); L(`Arpão com Cabo: ${e.n} vem na sua direção.`); hazardHit(e); petBasic(e); }
+  }
+  if (armed('reidosmares') && !G.wt.wave) {
+    const near = G.es.filter((o) => !o.under && !tough(o) && man(G.h, o) <= 2).sort((a, b) => man(G.h, b) - man(G.h, a)); if (!near.length) return; // o mais distante primeiro, para abrir espaço
+    G.wt.wave = 1; fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 }); L('Maré Viva: a onda joga os inimigos para longe.');
+    for (const o of near) { const [dx, dy] = away(o), moved = push(o, dx, dy, 2); if (alive(o) && moved < 2 && !free(o.x + dx, o.y + dy)) foeLoses(o, atkNow(), 'Bateu', '#9cf'); }
+  }
+}
+// Canhão de Abordagem: no lugar do duelo, 3× ATQ em todos da linha.
+export function fireCannon(list) { G.wt.fired = 1; G.wp.open = 1; fx({ k: 'screen', d: 320 }); fl(G.h, 'FOGO!', '#ffb86a'); const a = atkNow() * 3; for (const e of list) { boom(e); foeLoses(e, a, 'Canhão', '#ffb86a'); flames(e); } }
 // Fim do ataque básico, tenha acertado ou não.
 export function basicDone(miss) {
   if (armed('albatroz')) G.wt.steps = 0;
   if (miss && armed('repeticao') && !G.wt.again) { G.wt.again = 1; G.attacksLeft++; fl(G.h, 'DE NOVO', '#ffe45a', 300); L('Engrenagem: o ataque que errou volta.'); }
 }
 // Carta de dano que acertou um alvo.
-export function cardHit(e, id) {
-  const c = CARDS[id]; if (!c) return; G.wp.open = 1;
+export function cardHit(e, id, v) {
+  const c = CARDS[id]; if (!c) return; G.wp.open = 1; G.wt.hole ||= { e, x: e.x, y: e.y, size: e.size }; anyLanded(e, v);
   if (armed('sanguessuga') && c.cost >= 2) put(e, 'bleed', 2);
   if (armed('moreia') && e.bleed) put(e, 'bleed', 3);
   if (armed('cogumelo')) poison(e, 2, 1, 3);
   if (armed('raioengarrafado') && c.dano === 'um') zap(e, 2, 'Faísca Solta');
 }
 // Carta usada, já com o efeito dela resolvido.
-export function cardUsed(id) {
-  const c = CARDS[id];
+export function cardUsed(id, cost) {
+  const c = CARDS[id], hole = G.wt.hole; G.wt.hole = null; G.wt.spent = (G.wt.spent || 0) + cost;
+  if (armed('avalanche')) G.wp.ball = Math.min(12, (G.wp.ball || 0) + 2);
+  if (armed('buraconegro') && c.dano && hole) {
+    const near = G.es.filter((o) => o !== hole.e && !o.under && man(o, hole) <= 2).sort((a, b) => man(a, hole) - man(b, hole));
+    for (const o of near) if (!tough(o) && man(o, hole) > 1) { const x = hole.x - o.x, y = hole.y - o.y, side = Math.abs(x) >= Math.abs(y); if (slideUnit(o, side ? Math.sign(x) : 0, side ? 0 : Math.sign(y), 1)) hazardHit(o); }
+    blast(near.filter((o) => man(o, hole) === 1), 3, 'Horizonte', '#b48aff');
+  }
   if (c.dano) {
     G.wt.shot = 1;
     if (armed('trovao') && (G.wp.storm = (G.wp.storm || 0) + 1) % 3 === 0) { const e = G.es.filter((o) => !o.under).sort((a, b) => b.hp - a.hp)[0]; if (e) { bolt({ x: e.x, y: e.y - 2 }, e); foeLoses(e, 5, 'Trovoada', '#ffe45a'); } }
@@ -169,6 +260,26 @@ export function cardUsed(id) {
 
 // ---- O inimigo contra o herói ----
 // Tirou vida: o Arpão da Vingança guarda.
+// Escudo do Titã Afogado: guarda o dano que o herói segurou (aparado, armadura ou escudo).
+export function stored(v) { if (v > 0 && armed('tita')) G.wp.titan = Math.min(25, (G.wp.titan || 0) + v); }
+// Porta do Cofre Real: o primeiro ataque básico de cada fase inimiga é aparado, e quem o deu paga.
+export function vaultDoor(e) { if (!armed('cofre') || G.turn !== 'e' || G.pb.vault) return false; G.pb.vault = 1; put(e, tough(e) ? 'slow' : 'stun', tough(e) ? 2 : 1); return true; }
+// Machado da Última Onda: uma vez por andar, o golpe que mataria deixa 1 de vida; até o fim do turno seguinte, dano em dobro e nada o fere.
+export const undying = () => armed('ultimaonda') && G.wp.rage > 0;
+export function lastStand() {
+  if (!armed('ultimaonda') || G.h.wave) return false;
+  G.h.wave = 1; G.wp.rage = G.turn === 'e' ? 1 : 2; fx({ k: 'cardpop', x: G.h.x, y: G.h.y, d: 700 }); fl(G.h, 'RECUSO', '#ffe45a', 200); L('Recusa a Morrer: você fica de pé com 1 de vida. Até o fim do próximo turno, seu dano dobra e nada o fere.'); return true;
+}
+// O que recarrega por andar. No História, a recusa volta também no descanso; os troféus duram o arco.
+export function newFloor(rest) { G.h.wave = 0; if (!rest) G.h.trophy = 0; }
+// Arco da Aranha-do-Mar: metade do dano num inimigo lento, preso ou cego passa para os outros assim.
+const webbed = (e) => !!(e.slow || e.root > 0 || e.blind > 0);
+export function shareHurt(e, v) {
+  if (v < 1 || G.web || !armed('aranha') || !webbed(e)) return;
+  G.web = 1; for (const o of [...G.es]) if (o !== e && !o.under && alive(o) && webbed(o)) foeLoses(o, half(v), 'Teia', '#e8e8f0'); G.web = 0;
+}
+// O lobo mordeu: a Besta Siamesa guarda em quem, e o Arco do Lobisomem o cura.
+export function mauled(e, v) { G.wp.bitten = e; if (v > 0 && moonUp()) petMend(half(v)); }
 export function wounded() { if (armed('vinganca')) G.wp.grudge = Math.min(6, (G.wp.grudge || 0) + 3); }
 // Acertou e não tirou vida nenhuma (aparado, armadura ou escudo): o Escudo do Farol cega.
 export function blocked(e) { if (armed('farol') && !tough(e)) put(e, 'blind', 1); }
@@ -180,7 +291,8 @@ export function struckBy(e) {
 
 // ---- Estados, abates, turno e sala ----
 // Ajusta um estado antes de ele entrar no inimigo (inflict, em effects.js).
-export const stateTurns = (kind, turns) => turns + (kind === 'burn' && armed('brasa') && G.byCard && CARDS[G.byCard].el === 'fogo' ? 1 : 0);
+export const stateMix = (kind) => (kind === 'bleed' && armed('hemorragia') ? { add: 2, cap: 8 } : kind === 'burn' && armed('proibido') ? { add: 2, cap: 9 } : null); // estados que acumulam
+export const stateTurns = (kind, turns) => kind === 'bleed' && armed('lampreia') ? 99 : turns + (kind === 'burn' && armed('brasa') && G.byCard && CARDS[G.byCard].el === 'fogo' ? 1 : 0);
 export function stateGiven(kind) {
   if (kind !== 'slow' || !armed('congelado')) return;
   const v = Math.min(2, 6 - (G.wt.frostShield || 0)); if (v > 0) { G.wt.frostShield = (G.wt.frostShield || 0) + v; giveShield(v); fl(G.h, `ESCUDO +${v}`, '#5ad2ea', 260); }
@@ -189,12 +301,19 @@ export function stateGiven(kind) {
 export function killed(e, { byWolf, burning }) {
   if (armed('ossoroido')) { if (byWolf) mend(2, 'Bom Garoto'); else petMend(4); }
   if (armed('fogofatuo') && burning) { const o = nearest(e, 99); if (o) { bolt(e, o); put(o, 'burn', 2); } }
+  if (armed('megalodonte')) { if ((G.wp.meat || 0) < 5) { G.wp.meat = (G.wp.meat || 0) + 1; fl(G.h, '+1 ATQ', '#ffe45a', 200); } if (G.turn !== 'e' && !G.wt.devour) { G.wt.devour = 1; G.attacksLeft++; L('Devorar: o abate devolve 1 ataque.'); } }
+  if (G.wp.prey === e) { G.wp.whale = Math.floor((G.wp.whale || 0) / 2); G.wp.prey = null; }
+  if (armed('cacadareal') && e.mark > 0 && (G.h.trophy || 0) < 5) { G.h.trophy = (G.h.trophy || 0) + 1; fl(G.h, 'TROFÉU', '#ffd27a', 260); L(`Troféu: +1 de ATQ até o fim do andar (${G.h.trophy} de 5).`); }
+  if (armed('vulcao') && burning) { const near = others(e, 1); boom(e); for (const o of near) flames(o); blast(near, atkNow(), 'Reação em Cadeia', '#ff9a4a'); }
+  if (armed('inverno') && e.stun > 0 && e.stunK === 'ice') { boom(e); blast(others(e, 1), atkNow(), 'Estátua de Gelo', '#9fe8ff'); }
+  if (foggy()) G.wp.fog++;
   if (armed('abismo') && G.byCard && !G.wt.feast) { G.wt.feast = 1; gainMana(1, 'Fome do Fundo'); }
 }
 // Entrou numa sala com inimigos.
 export function roomStart() {
   if (attr('escudo')) { const v = giveShield(attr('escudo')); L(`Sua arma dá ${v} de escudo.`); }
   if (armed('globoneve')) for (const e of [...G.es]) put(e, 'slow', 2);
+  if (armed('semfim')) { G.wp.fog = 3; L('Dentro da Névoa: só quem encostar em você consegue atacá-lo.'); }
 }
 export function roomCleared() {
   if (armed('coral') && (G.h.reef || 0) < 6) { G.h.reef = (G.h.reef || 0) + 1; gearMax(G.h, 1); L(`Recife: +1 de vida máxima (${G.h.reef} de 6).`); }
@@ -202,9 +321,39 @@ export function roomCleared() {
 }
 // A vida máxima que o Recife já deu entra e sai junto com a espada.
 export const reefWith = (it, sign) => { if (G.h.reef && (ITEM_BY_NAME[it.n] || {}).id === 'coral') gearMax(G.h, G.h.reef * sign); };
-// Fim do turno do herói: a Âncora de Mão firma quem não andou.
+// Começo do turno do herói (não do primeiro da sala).
+export function turnStart() {
+  if (armed('fimdomundo')) { const n = Math.min(3, G.es.filter((e) => e.burn).length); if (n) gainMana(n, 'Combustível'); }
+  if (armed('krakengelo')) {
+    const h = G.h, e = G.es.filter((o) => o.slow && !o.under && !tough(o)).sort((a, b) => man(h, b) - man(h, a))[0]; if (!e) return;
+    const cells = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (man({ x, y }, h) === 2 && free(x, y)) cells.push([x, y]);
+    const [c] = cells.sort((a, b) => man({ x: a[0], y: a[1] }, e) - man({ x: b[0], y: b[1] }, e));
+    if (man(h, e) > 2 && c) { [e.x, e.y] = c; fl(e, 'TENTÁCULO', '#9fe8ff'); L(`Tentáculo: ${e.n} é arrastado para perto.`); hazardHit(e); }
+    put(e, 'root', 1);
+  }
+}
+// O que acontece no fim da fase inimiga, antes de os estados tirarem vida.
+export function phaseEnd() {
+  if (armed('maresanta')) { const near = around8(G.h); blast(near, 3, 'Altar que Anda', '#ffe9a0'); if (near.length && G.h.hp > 0) mend(near.length, 'Altar que Anda'); }
+  if (armed('medusa')) for (const e of [...G.es]) {
+    if (e.under || !alive(e) || !(covers(e, G.h.x, e.y) || covers(e, e.x, G.h.y))) { e.stare = 0; continue; }
+    poison(e, 2, 2, 2); if (tough(e)) continue;
+    e.stare = (e.stare || 0) + 1; if (e.stare >= 2 && !(e.stun > 0) && !(e.noStun > 0)) { e.stare = 0; put(e, 'stun', 1); fl(e, 'PEDRA', '#c8d0d8', 300); }
+  }
+  if (foggy() && --G.wp.fog === 0) L('A névoa se desfaz.');
+}
+// Lâmina da Lampreia: metade do que a sala sangrou volta como vida.
+export const bledOut = (v) => { if (v > 0 && G.h.hp > 0 && armed('lampreia')) mend(Math.min(5, half(v)), 'Mar de Sangue'); };
+// Orbe do Inferno Líquido: o fogo do chão não apaga, e quem queima deixa chamas nas casas por onde andou.
+export const fireStays = () => armed('infernoliquido');
+export function leavesFire(e, path) { if (fireStays() && e.burn && path.length) addZone('fire', [[e.x, e.y], ...path.slice(0, -1)], 2); }
+// Martelo da Maré Santa: as casas consagradas que andam com o herói, para o desenho do chão.
+export const auraCells = () => { const c = [], h = G.h; if (armed('maresanta') && G.es.length) for (let y = h.y - 1; y <= h.y + 1; y++) for (let x = h.x - 1; x <= h.x + 1; x++) if (x >= 0 && y >= 0 && x < W && y < H && !G.obs.has(x + ',' + y)) c.push({ k: 'holy', x, y }); return c; };
+// Fim do turno do herói.
 export function turnEnd() {
-  if (!armed('ancorademao') || G.wt.steps) return;
+  if (G.wp.rage > 0) G.wp.rage--;
+  if (armed('tempestadeorbe')) for (const e of G.es.filter((o) => !o.under).sort((a, b) => a.hp - b.hp).slice(0, G.wt.spent || 0)) if (alive(e)) { bolt({ x: e.x, y: e.y - 2 }, e); foeLoses(e, 3, 'Descarga', '#ffe45a'); }
+  if (!armed('ancorademao') || G.wt.steps) return; // Âncora de Mão: firma quem não andou
   G.wt.planted = 1; G.cardArmor = (G.cardArmor || 0) + 2; fl(G.h, 'FIRME +2', '#5ad2ea'); L('Ferro no Fundo: +2 de armadura até o fim da fase inimiga.');
 }
 
@@ -218,5 +367,16 @@ export function weaponEffects() {
   if (armed('albatroz') && G.wt.steps >= 2) out.push(['RASANTE +3', '#9cf']);
   if (armed('trovao')) out.push([`TROVOADA ${(p.storm || 0) % 3}/3`, '#ffe45a']);
   if (armed('santopescador')) out.push([`PESCA ${(p.fish || 0) % 3}/3`, '#ffe9a0']);
+  if (armed('sino')) out.push([`SINO ${(p.bell || 0) % 4}/4`, '#ffe9a0']);
+  if (armed('obcecado') && prey()) out.push([`PRESA: ${prey().n} +${Math.min(8, p.whale || 0)}`, '#ff9a4a']);
+  if (armed('tita') && p.titan) out.push([`GUARDADO ${p.titan}`, '#ffe9a0']);
+  if (armed('avalanche') && p.ball) out.push([`BOLA DE NEVE +${p.ball}`, '#9fe8ff']);
+  if (armed('setemares')) out.push([`MARÉ: ${['FOGO', 'GELO', 'VENENO', 'RAIO'][(p.wheel || 0) % 4]}`, ['#ff9a4a', '#9fe8ff', '#7ddc6a', '#ffe45a'][(p.wheel || 0) % 4]]);
+  if (armed('canhao')) out.push(cannonReady() ? ['CANHÃO PRONTO', '#ffb86a'] : [`CANHÃO EM ${(4 - (G.t % 3)) % 3 || 3}`, '#c8d0d8']);
+  if (armed('cofre')) out.push(['TRANCADA', '#d8b48a']);
+  if (armed('ultimaonda')) out.push(p.rage > 0 ? ['DANO EM DOBRO', '#ffe45a'] : [G.h.wave ? 'RECUSA GASTA' : 'RECUSA PRONTA', G.h.wave ? '#c8d0d8' : '#ffe9a0']);
+  if (moonUp()) out.push(['LUA CHEIA', '#ffe9a0']);
+  if (foggy()) out.push([`NÉVOA (${p.fog})`, '#c8d0d8']);
+  if (armed('tempestadeorbe') && G.wt.spent) out.push([`DESCARGA ${G.wt.spent}`, '#ffe45a']);
   return out;
 }

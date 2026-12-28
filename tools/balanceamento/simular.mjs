@@ -181,8 +181,8 @@ function achaItem(D, n) {
   return { n: d.nome, sl: d.slot, tier: d.faixa, cls: d.classe, m: Object.fromEntries(Object.entries(d.efeitos).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)])), p: d.preco };
 }
 // Ganho de cada item, em pontos de nota de classe: a força com ele menos a força com o espaço vazio.
-async function ganhoItens(D, itens, quem, op) { // item com dono é medido só na classe dele
-  const etapa = (it) => op.etapa || (it.tier === 'inicial' || it.tier === 'intermediario' ? 'meio' : 'ilha'), serve = (it) => quem.filter((id) => !it.cls || (D.SUBS[id] ? D.SUBS[id].cls : id) === it.cls), novosItens = itens.filter((it) => !D.ITEM_BY_NAME[it.n]), lista = [], onde = {};
+async function ganhoItens(D, itens, quem, op) { // item com dono é medido só na classe dele, e arma de subclasse só nela, que é onde ela cai
+  const etapa = (it) => op.etapa || (it.tier === 'inicial' || it.tier === 'intermediario' ? 'meio' : 'ilha'), serve = (it) => quem.filter((id) => !it.cls || (D.SUBS[id] ? D.SUBS[id].cls : id) === it.cls).filter((id) => !it.sub || !D.SUBS[id] || it.sub === id), novosItens = itens.filter((it) => !D.ITEM_BY_NAME[it.n]), lista = [], onde = {};
   const pede = (id, e, o) => { const k = [id, e, JSON.stringify(o)].join('|'); if (!(k in onde)) { onde[k] = lista.length; lista.push({ id, etapa: e, prova: 'salas', o, novosItens }); } return onde[k]; };
   const pares = itens.map((it) => serve(it).map((id) => [pede(id, etapa(it), { itens: [it.n] }), pede(id, etapa(it), { semItem: it.sl })])), F = await forcas(lista, op);
   return pares.map((l, i) => { const g = l.map(([c, b]) => ESCALA * (F[c].x - F[b].x)), e = l.map(([c, b]) => 2 * ESCALA * Math.hypot(F[c].erro, F[b].erro)); return { quem: serve(itens[i]), g, e, m: media(g), me: Math.hypot(...e) / l.length }; });

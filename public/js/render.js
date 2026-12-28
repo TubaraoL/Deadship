@@ -2,7 +2,7 @@
 import { CV, RD, WH, drawHero, itemIcon } from './art/canvas.js';
 import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
-import { attackCells, tgt } from './combat.js';
+import { attackCells, basicTargets } from './combat.js';
 import { CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
@@ -13,7 +13,7 @@ import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
-import { shieldNow } from './weapons.js';
+import { auraCells, foeReach, foggy, shieldNow } from './weapons.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
 let CAM_X=0;
@@ -179,7 +179,7 @@ function stateOverlay(e,X,Y,S,n){
 // Armadilhas do Patrulheiro e chão marcado (em chamas ou consagrado), desenhados no chão, por baixo das unidades.
 const TRAP_SPRITE={caca:'armCaca',fumaca:'armFumaca',espinhos:'armEspinhos',rede:'armRede'};
 function drawGroundMarks(n){
- for(const z of G.zones||[]){const X=z.x*T,Y=z.y*T;
+ for(const z of [...auraCells(),...G.zones||[]]){const X=z.x*T,Y=z.y*T;
   if(z.k=='fire'){cx.fillStyle='rgba(255,90,20,.38)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,170,50,.9)';cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+20),fx0=X+3+i*6-(i%2),k=calm()?1:(Math.floor(n/120)+i*3)%4,hh=9+k*3+(q>>3)%5,fy=Y+T-3-((q>>5)%3)*7;
     cx.fillStyle='#d93a32';cx.fillRect(fx0,fy-hh,6,hh);cx.fillStyle='#ee8a22';cx.fillRect(fx0+1,fy-hh+3,4,hh-3);cx.fillStyle='#f2d230';cx.fillRect(fx0+2,fy-Math.max(2,hh-6),2,Math.max(2,hh-6))}}
@@ -190,10 +190,10 @@ function drawGroundMarks(n){
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=u===G.h,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[u.s],X,Y,S,S);if(hero&&G.stealth>0)cx.globalAlpha=.42;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
+const hero=u===G.h,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[u.s],X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
 const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
-export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
+export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,aimed=G.turn!='p'?[]:G.skillPreview?[previewTarget()]:basicTargets();let busy=false;
 useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
@@ -216,7 +216,7 @@ if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);
 drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
-for(const e of G.es)if(e.rng>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,e.y+e.rng);y++)for(let x=Math.max(0,e.x-e.rng);x<=Math.min(W-1,e.x+e.rng);x++)if((x!=e.x||y!=e.y)&&Math.abs(x-e.x)+Math.abs(y-e.y)<=e.rng){const X=x*T,Y=y*T;cx.fillStyle='rgba(255,65,50,.11)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,85,65,.28)';cx.lineWidth=1;cx.strokeRect(X+1.5,Y+1.5,T-3,T-3)}}
+for(const e of G.es)if(foeReach(e)>1){for(let y=Math.max(0,e.y-e.rng);y<=Math.min(H-1,e.y+e.rng);y++)for(let x=Math.max(0,e.x-e.rng);x<=Math.min(W-1,e.x+e.rng);x++)if((x!=e.x||y!=e.y)&&Math.abs(x-e.x)+Math.abs(y-e.y)<=e.rng){const X=x*T,Y=y*T;cx.fillStyle='rgba(255,65,50,.11)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,85,65,.28)';cx.lineWidth=1;cx.strokeRect(X+1.5,Y+1.5,T-3,T-3)}}
 // Jato da Midna pronto para o próximo turno: as casas em linha reta que ele alcança ficam marcadas em azul.
 for(const e of G.es)if(e.warn=='jet')for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=1;i<=CONFIG_MINI.midna.jetRange;i++){const x=e.x+dx*i,y=e.y+dy*i;if(x<0||y<0||x>=W||y>=H||G.obs.has(x+','+y))break;
  cx.fillStyle='rgba(90,210,234,.16)';cx.fillRect(x*T+1,y*T+1,T-2,T-2);cx.strokeStyle='rgba(90,210,234,.55)';cx.lineWidth=1;cx.strokeRect(x*T+1.5,y*T+1.5,T-3,T-3)}
@@ -244,10 +244,10 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
 for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);
-if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)}
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
 if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
-{const[X,Y]=drawU(h);cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
+{const[X,Y]=drawU(h);for(const e of aimed)if(e){const S=T*(e.size||1);cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)} // a mira fica por cima da arma do herói, que passa da casa dele
+cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
 if(G.def||G.armorTmp>0){cx.fillStyle='rgba(90,210,234,.28)';cx.fillRect(h.vx*T,h.vy*T,T,T);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+1,h.vy*T+1,T-2,T-2)}if(shieldNow()>0){cx.fillStyle='rgba(90,210,234,.1)';cx.fillRect(h.vx*T+1,h.vy*T+1,T-2,T-2);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+2,h.vy*T+2,T-4,T-4);cx.fillStyle='#07121b';cx.fillRect(h.vx*T+20,h.vy*T-2,20,12);cx.fillStyle='#8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText('+'+shieldNow(),h.vx*T+30,h.vy*T+7)}
 const bx=h.vx*T,by=h.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#3fb04a';cx.fillRect(bx+5,by+36,Math.max(0,30*h.hp/h.max),3);
 if(G.burn>0){const k=calm()?0:Math.floor(n/140)%2;cx.fillStyle='#d93a32';cx.fillRect(bx+1,by+3+k,6,8-k);cx.fillStyle='#ee8a22';cx.fillRect(bx+2,by+5,4,6);cx.fillStyle='#f2d230';cx.fillRect(bx+3,by+7,2,4);cx.fillStyle='#fff';cx.font='bold 9px monospace';cx.textAlign='left';cx.fillText(G.burn,bx+8,by+11)}} // queimando: a chama e as rodadas que faltam

@@ -256,7 +256,7 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 
 ## Armas (28/12/2026)
 
-São 183 no jogo, 61 por classe: 20 iniciais, 20 intermediárias, 20 fortes e a épica do Vesbend. As outras épicas do catálogo ainda não entraram (`integracao-armas.md`).
+São 224 no jogo: cada classe tem 20 iniciais, 20 intermediárias e 20 fortes, e as épicas são 18 do Guerreiro, 12 do Arqueiro e 14 do Mago. As que faltam pedem um sistema próprio (`integracao-armas.md`).
 
 **Atributos**, além de ATQ, vida, redução, movimento, alcance e cura ao abater:
 
@@ -277,6 +277,10 @@ São 183 no jogo, 61 por classe: 20 iniciais, 20 intermediárias, 20 fortes e a 
 - **Chefes e guardiões** não são empurrados, executados, cegados nem presos por armas.
 - **Contadores** (a cada 3 cartas, a cada 3 acertos) valem na sala, e as etiquetas do tabuleiro mostram quanto falta.
 - O bônus de vida máxima da Espada de Coral Vivo entra e sai junto com ela.
+- **Ataque básico que acerta vários** (linha, leque, três casas à frente): uma rolagem de ataque vale para todos, e cada inimigo rola a própria defesa. Só o alvo principal contra-ataca. A mira marca todos.
+- **"1× ATQ" e "metade do dano"** de explosão, sino, corrente e teia são dano direto. A explosão de quem morre queimando ou congelado pode puxar outra: é a única exceção à regra de cima.
+- **Estados que acumulam** só com duas armas: Arco da Hemorragia (sangramento, até 8) e Grimório Proibido (queimadura, até 9).
+- **"Por andar"** (Recusa a Morrer, Troféus) zera no andar ou arco novo; a Recusa volta também no descanso.
 
 **Elemento das cartas:** fogo, gelo, sagrado, arcano e sangue, com um símbolo no canto da carta. Hoje quatro armas olham para ele: Cajado de Brasa e Varinha de Pavio (fogo), Orbe do Mar Congelado (gelo) e Martelo da Capela Afundada (sagrado).
 

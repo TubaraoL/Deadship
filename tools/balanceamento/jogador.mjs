@@ -8,7 +8,7 @@ const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const semValor = new Set(); // cartas da mão sem linha em cartas.mjs: o simulador avisa no fim
 
 export function criaJogador(M, opcoes = {}) {
-  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos } = M, usos = {}, mana = {}; // mana: por faixa de nível, [turnos com 2 cartas prontas ou mais, em quantos a mana pagou todas, em quantos a mão inteira saía]
+  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos, Forma } = M, usos = {}, mana = {}; // mana: por faixa de nível, [turnos com 2 cartas prontas ou mais, em quantos a mana pagou todas, em quantos a mão inteira saía]
   const G = () => S.G, vivos = () => G().es.filter((e) => !e.under);
   const livre = () => { const g = G(); return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
   let parado = 0; // turnos seguidos em que nenhum inimigo se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
@@ -25,7 +25,7 @@ export function criaJogador(M, opcoes = {}) {
       perto: es.filter((e) => U.man(e, h) === 1), golpes: amea.length, ameaca: amea.reduce((a, e) => a + golpe(e), 0),
       ataques: alvoBasico ? g.attacksLeft : 0, fracos: es.filter((e) => e.hp <= basico && U.man(e, h) <= S.heroRange()).length, vida: es.reduce((a, e) => a + e.hp, 0),
       preso: (e) => !!(e.slow || e.blind || e.root || e.bleed || e.burn),
-      bate(e, mult) { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * (mult + (this.soma || 0))) + Efeitos.bonusVs(e, true) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
+      bate(e, mult) { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * (mult + (this.soma || 0))) + Efeitos.bonusVs(e, true) + (h.carta || 0) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
     };
   }
   // O combo do turno: entre as cartas ainda não usadas, o conjunto que mais rende com a mana que há. Carta que só dá mana vale o que ela
@@ -82,7 +82,7 @@ export function criaJogador(M, opcoes = {}) {
     const marcadas = new Set(g.es.flatMap((e) => (e.area ? e.area.cells : [])));
     const alvo = [...es].sort((a, b) => U.man(a, h) - U.man(b, h))[0], cam = passos(alvo.x, alvo.y); let best = null, bs = -1e9;
     for (const [x, y, custo] of Object.values(S.reach(h, g.mvLeft))) {
-      const aqui = { x, y }, mira = emLinha(x, y, alc), nota0 = mira.length ? Math.max(...mira.map((e) => 6 + (e.hp <= S.atkNow() * 1.4 ? 3 : 0))) : 0;
+      const aqui = { x, y }, forma = Forma.aim(null, aqui), mira = forma ? forma.list : emLinha(x, y, alc), nota0 = mira.length ? Math.max(...mira.map((e) => 6 + (e.hp <= S.atkNow() * 1.4 ? 3 : 0))) + (forma ? (mira.length - 1) * 3 : 0) : 0; // arma que acerta vários: melhor onde pega mais gente
       const dor = es.filter((e) => podeAtacar(e, aqui)).reduce((a, e) => a + golpe(e), 0), colados = es.filter((e) => U.man(e, aqui) === 1).length;
       const medo = parado >= 2 ? 0.05 : 1; let nota = -dor * (longe ? 0.7 : 0.35) * medo - custo * 0.05 - (longe ? colados * 2.5 : 0);
       if (querAlvo) nota += nota0; // com ataque ou carta para usar, ter alvo vale mais que apanhar menos

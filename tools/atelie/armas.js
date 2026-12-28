@@ -1,5 +1,5 @@
 // Catálogo de armas novas (27/12/2026): 80 por classe, 20 por faixa, contando as 11 que cada classe já tem no jogo.
-// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: comuns, intermediárias e fortes (npm run atelie:armas). As épicas esperam as ondas 2 e 3. A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
+// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: todas, menos as 18 épicas da onda 3 (npm run atelie:armas). A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
 // "npm run atelie:itens" leva ao jogo tudo o que está lá. Página: http://127.0.0.1:3131/armas. Regras: node tools/atelie/confere-armas.mjs.
 
 export const TOTAL = { classe: 80, faixa: 20 };
@@ -90,7 +90,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"sino",nome:"Sino dos Afogados",classe:'warrior',faixa:'epico',tipo:'martelo',elemento:"sagrado",sub:"templario",preco:90,lote:'piloto',aprovada:true,
-  efeitos:{"atk":3,"red":1},
+  efeitos:{atk:3},
   especial:{nome:"Dobre dos Afogados",texto:"A cada 4 golpes que acertar (ataque básico, contra-ataque ou carta), o sino toca: todos os inimigos a até 2 casas levam 1× ATQ e ficam atordoados por 1 turno. Chefes e guardiões levam só o dano."},
   nota:"Você passa a contar golpes e a escolher quando o sino toca. Quem contra-ataca muito toca mais.",
   linhas:[
@@ -178,7 +178,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"leviata",nome:"Besta do Caça-Leviatãs",classe:'archer',faixa:'epico',tipo:'besta',elemento:null,sub:null,preco:90,lote:'piloto',aprovada:true,
-  efeitos:{"atk":3,"range":1},
+  efeitos:{atk:5,range:1},
   especial:{nome:"Arpão com Cabo",texto:"Uma vez por turno, o ataque básico crava o arpão e puxa o alvo até 3 casas na sua direção. Se ele passar por uma armadilha, ela dispara; se parar ao lado do lobo, o lobo morde. Chefes e guardiões não saem do lugar e levam +3 de dano."},
   nota:"Muda a posição da luta. Serve às duas subclasses: armadilhas do Patrulheiro e lobo do Caçador.",
   linhas:[
@@ -1323,7 +1323,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"volta",nome:"Machado que Sempre Volta",classe:'warrior',faixa:'epico',tipo:'machado',elemento:null,sub:"barbaro",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:2},
   especial:{nome:"Ida e Volta",texto:"O ataque básico é arremessado em linha reta, até 3 casas, e volta para a mão. Acerta todos no caminho na ida e, com metade do dano, de novo na volta."},
   nota:"O Guerreiro passa a lutar em linha e a enfileirar inimigos.",
   linhas:[
@@ -1345,7 +1345,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"lampreia",nome:"Lâmina da Lampreia",classe:'warrior',faixa:'epico',tipo:'espada',elemento:"sangue",sub:"barbaro",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Mar de Sangue",texto:"Todo golpe seu faz sangrar, e o sangramento só acaba quando o inimigo morre. Metade do que a sala inteira sangra volta para você como vida, até 5 por rodada."},
   nota:"Fira todos e sobreviva ao cerco, em vez de matar um por vez.",
   linhas:[
@@ -1367,7 +1367,7 @@ export const ARMAS = [
    "..k...k........."
   ]},
  {id:"ultimaonda",nome:"Machado da Última Onda",classe:'warrior',faixa:'epico',tipo:'machado',elemento:null,sub:"barbaro",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3,"max":6},
+  efeitos:{atk:4,max:8},
   especial:{nome:"Recusa a Morrer",texto:"Uma vez por andar, o golpe que o mataria deixa você com 1 de vida. Até o fim do turno seguinte, seu dano dobra e nada tira a sua vida."},
   nota:"Vira plano: chegar perto da morte com as cartas certas na mão.",
   linhas:[
@@ -1499,7 +1499,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"ultimovoto",nome:"Espada do Último Voto",classe:'warrior',faixa:'epico',tipo:'espada',elemento:"sagrado",sub:"templario",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3,"limpa":3},
+  efeitos:{atk:4,limpa:4},
   especial:{nome:"Cura que Fere",texto:"Toda cura sua causa o mesmo tanto de dano ao inimigo mais próximo, até 20, mesmo com a vida cheia."},
   nota:"Oração vira a sua melhor carta de ataque.",
   linhas:[
@@ -1521,7 +1521,7 @@ export const ARMAS = [
    ".kYk............"
   ]},
  {id:"faroleterno",nome:"Lança do Farol Eterno",classe:'warrior',faixa:'epico',tipo:'lanca',elemento:"sagrado",sub:"templario",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Facho de Luz",texto:"O ataque básico vira um facho que atravessa todos os inimigos numa linha reta de 3 casas. Contra cego ou atordoado, o dano dobra."},
   nota:"Atordoe, alinhe e atravesse.",
   linhas:[
@@ -1543,7 +1543,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"cofre",nome:"Porta do Cofre Real",classe:'warrior',faixa:'epico',tipo:'escudo',elemento:null,sub:"templario",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"red":1,"max":12},
+  efeitos:{max:6},
   especial:{nome:"Trancada",texto:"O primeiro golpe de cada fase inimiga é sempre aparado, e quem o deu fica atordoado por 1 turno. Chefes e guardiões ficam lentos."},
   nota:"Você escolhe quem bate primeiro pela posição em que termina o turno.",
   linhas:[
@@ -1609,7 +1609,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"pararaios",nome:"Para-Raios",classe:'warrior',faixa:'epico',tipo:'lanca',elemento:"raio",sub:null,preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Corrente",texto:"O ataque básico salta de inimigo em inimigo enquanto houver outro encostado no último atingido, com 1 de dano a menos por salto. Ninguém leva duas vezes."},
   nota:"Junte a sala antes de bater.",
   linhas:[
@@ -1631,7 +1631,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"apostador",nome:"Martelo do Apostador",classe:'warrior',faixa:'epico',tipo:'martelo',elemento:null,sub:null,preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":2,"ouro":4},
+  efeitos:{atk:3,ouro:4},
   especial:{nome:"Tudo no Maior",texto:"Seus ataques básicos rolam três dados, e vale o maior. Dois números iguais são crítico, com qualquer dado, e cada crítico dá mais 1 ataque básico no turno, até 2."},
   nota:"Turnos de sorte absurda, daqueles que se contam depois.",
   linhas:[
@@ -1697,7 +1697,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"inverno",nome:"Machado do Inverno Eterno",classe:'warrior',faixa:'epico',tipo:'machado',elemento:"gelo",sub:null,preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Estátua de Gelo",texto:"O ataque básico deixa lento por 2 turnos. Acertar um inimigo lento o congela por 1 turno, e congelado que morre estilhaça: 1× ATQ em quem estiver ao lado. Chefes e guardiões não congelam."},
   nota:"Dois golpes para congelar, um para estilhaçar.",
   linhas:[
@@ -2776,7 +2776,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"lobisomem",nome:"Arco do Lobisomem",classe:'archer',faixa:'epico',tipo:'arcoLongo',elemento:"sangue",sub:"cacador",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3,"max":6},
+  efeitos:{atk:2,max:4},
   especial:{nome:"Lua Cheia",texto:"Com metade da vida ou menos, você e o lobo ganham 1 ataque a mais por turno e curam metade do dano que causarem."},
   nota:"Ficar ferido vira escolha.",
   linhas:[
@@ -2820,7 +2820,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"siamesa",nome:"Besta Siamesa",classe:'archer',faixa:'epico',tipo:'besta',elemento:null,sub:"cacador",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":2},
+  efeitos:{atk:3},
   especial:{nome:"Dois Gatilhos",texto:"Todo ataque básico dispara de novo, de graça, no último inimigo que o lobo mordeu, a qualquer distância. Sem lobo, dispara no segundo inimigo mais próximo, com metade do dano."},
   nota:"Você cuida de um lado da sala, o lobo mira no outro.",
   linhas:[
@@ -2842,7 +2842,7 @@ export const ARMAS = [
    "..k.......k....."
   ]},
  {id:"hemorragia",nome:"Arco da Hemorragia",classe:'archer',faixa:'epico',tipo:'arcoCurto',elemento:"sangue",sub:"cacador",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Ferida sobre Ferida",texto:"O ataque básico faz sangrar por 2 rodadas, e o sangramento acumula: cada nova ferida soma 2 por rodada, até 8."},
   nota:"Muitos golpes pequenos valem mais que um grande.",
   linhas:[
@@ -2952,7 +2952,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"aranha",nome:"Arco da Aranha-do-Mar",classe:'archer',faixa:'epico',tipo:'arcoLongo',elemento:null,sub:"patrulheiro",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:4},
   especial:{nome:"Teia",texto:"Inimigos lentos, presos ou cegos ficam ligados por fios. Metade do dano que um deles leva passa para todos os outros ligados."},
   nota:"Prenda a sala inteira e bata em um só.",
   linhas:[
@@ -3018,7 +3018,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"setemares",nome:"Arco das Sete Marés",classe:'archer',faixa:'epico',tipo:'arcoLongo',elemento:"arcano",sub:null,preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:4},
   especial:{nome:"Maré Muda",texto:"Cada ataque básico traz o próximo elemento da roda: fogo (queima), gelo (lento), veneno e raio (salta). A roda aparece na tela."},
   nota:"Planeje em quem cai cada maré.",
   linhas:[
@@ -3040,7 +3040,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"furacao",nome:"Arco do Olho do Furacão",classe:'archer',faixa:'epico',tipo:'arcoLongo',elemento:"raio",sub:null,preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3,"range":1},
+  efeitos:{atk:2,range:1},
   especial:{nome:"Raios Distantes",texto:"Cada ataque básico também derruba um raio nos 2 inimigos mais distantes, com metade do dano, a qualquer distância."},
   nota:"Atiradores ao fundo deixam de ser problema.",
   linhas:[
@@ -4207,7 +4207,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"dragaomarinho",nome:"Varinha do Dragão Marinho",classe:'mage',faixa:'epico',tipo:'varinha',elemento:"fogo",sub:"fogo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":4},
+  efeitos:{atk:4,carta:4},
   especial:{nome:"Sopro",texto:"O ataque básico vira um sopro em leque de 3 casas à frente: metade do dano em todos, que ficam queimando por 2 rodadas."},
   nota:"O ataque básico passa a acender a sala.",
   linhas:[
@@ -4229,7 +4229,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"infernoliquido",nome:"Orbe do Inferno Líquido",classe:'mage',faixa:'epico',tipo:'orbe',elemento:"fogo",sub:"fogo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:6},
   especial:{nome:"Maré de Lava",texto:"Casas em chamas não apagam até o fim da sala, e inimigo queimando deixa chamas por onde anda. O seu fogo não fere você."},
   nota:"A sala some debaixo do fogo, turno a turno.",
   linhas:[
@@ -4251,7 +4251,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"proibido",nome:"Grimório Proibido",classe:'mage',faixa:'epico',tipo:'grimorio',elemento:"fogo",sub:"fogo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":4},
+  efeitos:{atk:5,carta:4},
   especial:{nome:"Fogo sobre Fogo",texto:"A queimadura acumula: cada nova soma 2 por rodada, até 9."},
   nota:"Atiçar e Detonar viram golpes de fim de luta.",
   linhas:[
@@ -4273,7 +4273,7 @@ export const ARMAS = [
    "...kkkkkkkkkk..."
   ]},
  {id:"fimdomundo",nome:"Lampião do Fim do Mundo",classe:'mage',faixa:'epico',tipo:'cajado',elemento:"fogo",sub:"fogo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":2,"max":8},
+  efeitos:{atk:5,max:10},
   especial:{nome:"Combustível",texto:"No começo do turno, cada inimigo queimando dá 1 MP a mais, até 3."},
   nota:"Quanto maior o incêndio, mais cartas.",
   linhas:[
@@ -4295,7 +4295,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"rainhagelo",nome:"Cajado da Rainha do Gelo",classe:'mage',faixa:'epico',tipo:'cajado',elemento:"gelo",sub:"gelo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Corte Gelada",texto:"A até 3 casas de você, o lento nunca acaba, e inimigo lento não recua nem contra-ataca."},
   nota:"Você fica perto do perigo para dominá-lo.",
   linhas:[
@@ -4317,7 +4317,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"frioabsoluto",nome:"Varinha do Frio Absoluto",classe:'mage',faixa:'epico',tipo:'varinha',elemento:"gelo",sub:"gelo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":4},
+  efeitos:{atk:5,carta:4},
   especial:{nome:"Rachaduras",texto:"Cada golpe em inimigo lento abre uma rachadura. Na 4ª ele se parte: 4× ATQ nele e 1× em quem estiver ao lado."},
   nota:"Muitos golpes pequenos preparam um enorme.",
   linhas:[
@@ -4405,7 +4405,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"krakengelo",nome:"Cajado do Kraken Congelado",classe:'mage',faixa:'epico',tipo:'cajado',elemento:"gelo",sub:"gelo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3,"red":1},
+  efeitos:{atk:4,red:1},
   especial:{nome:"Tentáculo",texto:"Uma vez por turno, sem gastar mana, um tentáculo traz o inimigo lento mais distante até 2 casas de você e o prende por 1 turno. Chefes e guardiões não saem do lugar."},
   nota:"Atirador não foge mais.",
   linhas:[
@@ -4471,7 +4471,7 @@ export const ARMAS = [
    "...kkkkkkkkkk..."
   ]},
  {id:"buraconegro",nome:"Orbe do Buraco Negro",classe:'mage',faixa:'epico',tipo:'orbe',elemento:"arcano",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:6},
   especial:{nome:"Horizonte",texto:"Cartas de dano puxam para o alvo, 1 casa, todos os inimigos a até 2 casas dele. Quem ficar encostado no alvo leva 3 de dano."},
   nota:"Junte a sala e use uma carta em área.",
   linhas:[
@@ -4515,7 +4515,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"medusa",nome:"Cajado da Medusa",classe:'mage',faixa:'epico',tipo:'cajado',elemento:"veneno",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:4},
   especial:{nome:"Olhar",texto:"Inimigo que termina o turno na sua linha ou coluna é envenenado em 2 por rodada. Quem fica nela por 2 turnos seguidos vira pedra por 1 turno. Chefes e guardiões só levam o veneno."},
   nota:"A sua posição é o ataque.",
   linhas:[
@@ -4537,7 +4537,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"tempestadeorbe",nome:"Orbe da Nuvem Carregada",classe:'mage',faixa:'epico',tipo:'orbe',elemento:"raio",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:5},
   especial:{nome:"Descarga",texto:"No fim do turno, cada MP gasto solta um raio de 3 de dano, cada um num inimigo diferente."},
   nota:"Gastar toda a mana limpa os fracos.",
   linhas:[
@@ -4559,7 +4559,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"santoafogado",nome:"Grimório do Santo Afogado",classe:'mage',faixa:'epico',tipo:'grimorio',elemento:"sagrado",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":2,"max":8},
+  efeitos:{atk:4,carta:3,max:8},
   especial:{nome:"Fé que Fica",texto:"Seus escudos não somem no fim do turno e acumulam até 20 pontos. Cartas de dano causam +1 para cada 5 pontos de escudo."},
   nota:"O Mago vira muralha, e a muralha bate.",
   linhas:[
