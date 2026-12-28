@@ -115,14 +115,17 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 
 ## Itens e recompensas
 - O herói tem quatro espaços de equipamento: arma, armadura, amuleto e bota. A bota aparece no personagem quando equipada.
-- São 72 itens, em quatro faixas: 21 iniciais, 26 intermediários, 21 fortes e 4 épicos. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento e cura ao abater a partir de intermediário (item não dá mana); alcance só em fortes e épicos. Inicial tem 1 efeito; intermediário e forte, até 2; épico, até 3.
-- Armas e armaduras são de uma classe: o Guerreiro usa lâminas e armadura pesada; o Arqueiro, arcos e armadura leve; o Mago, cajados e robes. Amuletos e botas servem para todos. Sorteio, loja e recompensas só mostram o que a classe pode usar.
-- O arco, o cajado, o robe e a armadura equipados aparecem no herói com a cor do item.
+- São 222 itens, em quatro faixas: 72 iniciais, 74 intermediários, 72 fortes e 4 épicos; 183 são armas, 61 por classe. Itens só dão bônus, sem desvantagem: ataque, vida e redução em qualquer faixa; movimento e cura ao abater a partir de intermediário (item não dá mana); alcance só em fortes e épicos. As armas têm ainda oito atributos só delas (dano das cartas, do contra-ataque, do primeiro golpe da sala, em inimigo ferido ou encostado, escudo no começo da sala, vida e dobrões ao limpar a sala). Inicial tem 1 atributo; intermediário e forte, até 2; épico, até 3.
+- Cada arma forte tem também um efeito próprio, escrito junto dos números dela na loja, na mochila, na forja e no aviso de item (regras em `regras-de-combate.md`, "Armas").
+- Armas e armaduras são de uma classe: o Guerreiro usa espadas, machados, lanças, martelos, escudos e armadura pesada; o Arqueiro, arcos, bestas e armadura leve; o Mago, cajados, varinhas, orbes, grimórios e robes. Amuletos e botas servem para todos. Sorteio, loja e recompensas só mostram o que a classe pode usar.
+- Depois da escolha da subclasse, as armas feitas para a outra deixam de aparecer nas recompensas e na loja; quem já tem uma pode usá-la. A forja da vila sorteia entre todas.
+- A arma equipada aparece na mão do herói com o desenho do próprio ícone, passando da casa dele. O robe e a armadura aparecem com a cor do item.
 - Numa viagem começada antes dessa regra, o item de outra classe continua equipado até ser tirado; depois disso só serve para vender.
 - Cada item tem um ícone em pixel art, com um brilho na cor da faixa: branco, verde, roxo ou dourado. Poções e a garrafa de rum mantêm os símbolos.
 - A loja vende 4 itens, só iniciais e intermediários que o jogador ainda não tem, mais as poções e o rum. A chance de intermediário cresce com o avanço: 20%, 50% e 80% (por terço do arco no História; nos três primeiros andares, no Arcade).
 - Itens fortes e o épico nunca são sorteados para a loja nem para sala comum. O item forte só vem de miniboss e o épico, do Vesbend, direto na mochila e anunciado na tela de vitória. No Arcade, o Vesbend que não tem mais o épico para dar entrega uma pilha de dobrões que cresce a cada bloco.
 - No História, as salas de combate comuns seguem um ciclo de quatro: nada, carta, item, nada. A sala dupla dá sempre uma carta e um item e não entra na contagem. O item cai no chão, como as cartas, e vai para a mochila ao ser pego. Toda sala continua dando dobrões e vida.
+- O sorteio escolhe primeiro o espaço do corpo e depois a peça, para as armas, que são a maioria, não tomarem o lugar do resto. O épico do Vesbend é sorteado entre os que o jogador não tem.
 - O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
 - No Arcade, as salas só deixam cartas: uma a cada duas salas comuns limpas (a primeira não dá, a segunda dá). A sala dupla dá sempre uma carta e não entra na contagem.
 - Dobrões: cada sala limpa dá 2 fixos mais o valor de cada inimigo (Marujo 1, Craca 1, Canhoneiro 2, miniboss 5). No Arcade, o fixo e o valor de cada inimigo sobem 1 a cada bloco de andares. A pilha que substitui uma carta vale 5.

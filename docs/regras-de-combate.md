@@ -59,11 +59,11 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 3. **Dano = ATQ + dado de ataque − dado de defesa − armadura**, com mínimo 0.
 
 - **Defensor tira 1:** fica sem defesa e o atacante ganha +2 de dano.
-- **Crítico:** só com 20 num D20. Dobra o dano. Contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo.
+- **Crítico:** só com 20 num D20 (o Cutelo do Capitão abre uma exceção: dois números iguais também são). Dobra o dano. Contra chefe ou miniboss, o golpe crítico não passa de 40% da vida máxima do alvo.
 - **Desvantagem:** dois dados, vale o menor; se o usado for 1, erra. Acontece com os inimigos provocados pelo Guerreiro.
-- **Unidade à distância atacando um alvo encostado:** rola um dado só, com −1 no resultado. Vale para o herói e para os inimigos.
+- **Unidade à distância atacando um alvo encostado:** rola um dado só, com −1 no resultado. Vale para o herói e para os inimigos. Quem luta à distância é a classe (Arqueiro e Mago), não o alcance: o Guerreiro com +1 de alcance continua corpo a corpo.
 - **Barril de Rum:** os inimigos somam +1 ao dado de ataque.
-- **Armadura do herói:** redução dos itens e cartas, mais a armadura temporária de Provocar e do Escudo de Madeira. O escudo de pontos absorve o que sobrar. Os inimigos não têm armadura.
+- **Armadura do herói:** redução dos itens e cartas, mais a armadura temporária de Provocar e do Escudo de Madeira. O escudo de pontos absorve o que sobrar. São dois: o do turno (Escudo Arcano), gasto primeiro e perdido no fim da fase inimiga, e o da sala (Escudo da Fé e armas). Os inimigos não têm armadura.
 - A chance de acerto em porcentagem deixou de existir. O erro é o 1 no dado.
 
 ## Contra-ataque
@@ -182,6 +182,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 |---|---|---|
 | Queimadura | Perde 3 de vida no fim de cada fase inimiga | Vale (ninguém é imune, nem a Fênix) |
 | Sangramento | Perde 2 de vida no fim de cada fase inimiga | Vale |
+| Veneno | Perde vida no fim de cada fase inimiga. Só vem de armas. Cada aplicação soma 1 ao dano, até o limite da arma | Vale |
 | Lento | Movimento reduzido (metade) | Vale |
 | Cego | Ataca com desvantagem; quem luta à distância só alcança a casa ao lado | Imunes |
 | Preso | Ataca, mas não anda | Ficam lentos |
@@ -192,7 +193,7 @@ Os números ficam em `public/js/config.js` (`CONFIG_STATES`, `CONFIG_TRAPS`, `CO
 | Acuado | Ataca com desvantagem (Uivo do lobo) | Vale |
 
 - **Imune no turno seguinte:** quem perdeu um turno atordoado, congelado ou dançando não pode perder outro logo em seguida. Volta a valer um turno depois.
-- Repetir um estado **renova a duração**, sem somar o dano. Uma carta mais forte sobe o dano (a Chama Viva leva a queimadura a 4).
+- Repetir um estado **renova a duração**, sem somar o dano; só o veneno acumula. Uma carta mais forte sobe o dano (a Chama Viva leva a queimadura a 4).
 - O dano da queimadura e do sangramento acontece no fim da fase inimiga, sem dado e sem armadura. Quem cai assim é abatido normalmente: dá XP e, se era o último, a sala é dada como limpa.
 - Estado posto durante a fase inimiga (por uma armadilha) começa a contar na rodada seguinte: "lento por 2 turnos" vale dois turnos do inimigo.
 
@@ -252,6 +253,32 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 | Primeiro terço | 70% | 30% | — | — |
 | Segundo terço | 30% | 50% | 20% | — |
 | Último terço | 10% | 35% | 40% | 15% |
+
+## Armas (28/12/2026)
+
+São 183 no jogo, 61 por classe: 20 iniciais, 20 intermediárias, 20 fortes e a épica do Vesbend. As outras épicas do catálogo ainda não entraram (`integracao-armas.md`).
+
+**Atributos**, além de ATQ, vida, redução, movimento, alcance e cura ao abater:
+
+| Atributo | Como conta |
+|---|---|
+| Dano das cartas | Cheio em carta de um alvo; metade, arredondada para cima, por alvo nas de área. Armadilhas, lobo, Atiçar e chão marcado não ganham |
+| Dano no contra-ataque | Soma depois da divisão por dois |
+| Dano no primeiro golpe da sala | O primeiro ataque básico que acerta ou a primeira carta de dano; contra-ataque não conta |
+| Dano em inimigo ferido | O alvo está com metade da vida ou menos antes do golpe. Vale em ataque básico, contra-ataque e carta |
+| Dano em inimigo encostado | O alvo está na casa ao lado. Vale nos mesmos golpes |
+| Escudo no começo da sala | Só em sala com inimigos; dura até o fim dela |
+| Vida ao limpar a sala | Junto com os 8 de sempre, sem passar do máximo; sala de chefe não conta |
+| Dobrões por sala | Somados antes do bônus em porcentagem das cartas de equipamento |
+
+**Efeito próprio:** cada arma forte e épica tem um, escrito abaixo dos números dela. As regras comuns:
+- **Efeito não puxa efeito.** Raio, estilhaço e espinho causam dano direto, sem dado nem armadura, e não contam como golpe.
+- **Raio** salta para o inimigo mais próximo a até 2 casas do alvo.
+- **Chefes e guardiões** não são empurrados, executados, cegados nem presos por armas.
+- **Contadores** (a cada 3 cartas, a cada 3 acertos) valem na sala, e as etiquetas do tabuleiro mostram quanto falta.
+- O bônus de vida máxima da Espada de Coral Vivo entra e sai junto com ela.
+
+**Elemento das cartas:** fogo, gelo, sagrado, arcano e sangue, com um símbolo no canto da carta. Hoje quatro armas olham para ele: Cajado de Brasa e Varinha de Pavio (fogo), Orbe do Mar Congelado (gelo) e Martelo da Capela Afundada (sagrado).
 
 ## Resolução e apresentação
 

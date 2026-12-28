@@ -14,6 +14,7 @@ import { foeSnd, snd } from './sound.js';
 import { R } from './screens/hud.js';
 import { G, L, cmv, free, objAt, petUp, reach } from './state.js';
 import { man, rnd, sleep, toward } from './util.js';
+import { wolfBonus } from './weapons.js';
 
 const P = CONFIG_PET, C = CONFIG_COMBAT;
 const hasWolf = () => !!G && G.h.sub === 'cacador';
@@ -73,13 +74,15 @@ function petHurt(v, label) {
 const dice = (r, mode) => `dado${r.rolls.length > 1 ? 's' : ''} ${r.rolls.join(' e ')}${mode === 'dis' ? ' (desvantagem)' : ''}`;
 const show = (u, r) => { fx({ k: 'dice', d: 520 }); fd(u, r.rolls.map((v, i) => ({ v, on: i === r.pick, bad: i === r.pick && r.miss }))); };
 
+// O dano do lobo. G.byPet diz a quem o abate pertence (weapons.js).
+function maul(e, v) { G.byPet = 1; v = dealFoe(e, v, '#d8b48a'); G.byPet = 0; return v; }
 // Mordida do lobo: um ataque básico (duelo de dados) contra o inimigo, com o contra-ataque dele.
 // `o.mult` troca o duelo por um golpe de skill (Mordida Feroz); `o.counter` é o lobo contra-atacando.
 function bite(e, o = {}) {
-  const w = G.pet, bonus = e.mark > 0 ? CONFIG_STATES.markBonus : 0, [dx, dy] = toward(w, e);
+  const w = G.pet, bonus = (e.mark > 0 ? CONFIG_STATES.markBonus : 0) + wolfBonus(e), [dx, dy] = toward(w, e);
   fx({ k: 'lunge', u: w, dx, dy, d: 220 }); snd('lobo-mordida', { rate: o.mult ? 0.82 : 1 });
   if (o.mult) {
-    const def = rollDefense(e.die || 4, rnd), base = Math.ceil(w.atk * o.mult) + bonus, v = dealFoe(e, skillDamage(base, def, e.red || 0, C), '#d8b48a');
+    const def = rollDefense(e.die || 4, rnd), base = Math.ceil(w.atk * o.mult) + bonus, v = maul(e, skillDamage(base, def, e.red || 0, C));
     L(`${o.label || 'Mordida'} → ${e.n}: ${base} − metade da defesa ${def.v} = ${v} de dano.`);
     return v;
   }
@@ -87,7 +90,7 @@ function bite(e, o = {}) {
   show(w, atk);
   if (atk.miss) { fl(w, 'ERROU', '#c8d0d8', 260); L(`Lobo → ${e.n}: ${dice(atk)} · ERROU.`); return 0; }
   let v = basicDamage(w.atk + bonus, atk, def, e.red || 0, C, e); if (o.counter) v = counterDamage(v, C);
-  v = dealFoe(e, v, '#d8b48a');
+  v = maul(e, v);
   L(`Lobo → ${e.n}${o.counter ? ' (contra-ataque)' : ''}: ${dice(atk)} · defesa ${def.v} = ${v} de dano.`);
   return v;
 }
@@ -173,6 +176,8 @@ export const petAdjFoe = () => { const w = petUp(); if (!w) return null; const l
 export function petBite(e, mult, label) { return petUp() && G.es.includes(e) ? bite(e, { mult, label }) : 0; }
 export function petBasic(e) { if (petUp() && G.es.includes(e) && man(G.pet, e) === 1) bite(e); }
 export function petHeal() { const w = petUp(); if (!w) return 0; refresh(w); const v = Math.min(w.max - w.hp, Math.ceil(w.max * P.healPct / 100)); w.hp += v; if (v) snd('cura'); fl(w, '+' + v, '#5aff7a'); return v; }
+// Cura o lobo em `n` de vida (Besta de Osso Roído).
+export function petMend(n) { const w = petUp(); if (!w) return; const v = Math.min(w.max - w.hp, n); if (v > 0) { w.hp += v; fl(w, '+' + v, '#5aff7a'); L(`O lobo recupera ${v} de vida.`); } }
 export function petCallBack() { if (G.pet && G.pet.down) G.pet.back = true; }
 export function petAlpha() { const w = petUp(); if (!w) return false; w.alpha = true; refresh(w); fl(w, 'FERA ALFA', '#ffd27a'); return true; }
 export function petTrade() { const w = petUp(), h = G.h; if (!w) return false; [w.x, w.y, h.x, h.y] = [h.x, h.y, w.x, w.y]; fx({ k: 'poof', x: w.x, y: w.y, d: 320 }); fx({ k: 'poof', x: h.x, y: h.y, d: 320 }); return true; }

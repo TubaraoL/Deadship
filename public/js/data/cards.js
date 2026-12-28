@@ -136,7 +136,17 @@ export const CARDS={
  bussola_vesbend:{t:'equip',tier:'epico',n:'Bússola do Vesbend',ic:'✪',rar:4,mods:{mov:2,attacks:1,hpPct:-25},pro:'+2 movimento e +1 ataque básico por turno',con:'−25% da vida máxima'},
  coroa:{t:'equip',tier:'epico',n:'Coroa do Afogado',ic:'♚',rar:4,mods:{recharge:2,atk:2,takeMore:2},pro:'Cartas recarregam 2 turnos antes (mín. 1) e +2 ATQ',con:'Sofre +2 de dano por golpe'}
 };
+// Marcadores, lidos pelas armas (weapons.js) e pela tela. `el`: elemento da carta, com nome, cor e símbolo em ELEMENTS (veneno e raio só existem em armas). `dano`: 'um' ou 'area', só em carta que fere na hora; o que
+// fere depois ou por outro meio (Atiçar, armadilhas, chão marcado, lobo) fica sem ele.
+export const ELEMENTS={fogo:['Fogo','#ff8a3a','▲'],gelo:['Gelo','#9fe8ff','✱'],sagrado:['Sagrado','#ffe45a','✚'],arcano:['Arcano','#c79bff','◆'],sangue:['Sangue','#ff6a6a','●']};
+const EL={sagrado:'oracao punicao_divina escudo_fe onda_sagrada fe_inabalavel consagrar_chao martelo_justica',arcano:'skill_mage escudo_arcano piscar meditar explosao_arcana',
+ sangue:'sede_sangue sacrificio cravar_machado flecha_sangrenta armadilha_espinhos'};
+const DANO={um:'golpe_pesado investida arremesso_machado cravar_machado salto_selvagem decapitar tudo_ou_nada golpe_escudo punicao_divina skill_archer tiro_certeiro flecha_sangrenta ataque_coordenado tiro_incapacitante tiro_mortal flecha_impacto skill_mage bola_fogo faisca chama_viva lanca_gelo estilhaco_gelo lanca_glacial estilhacar zero_absoluto',
+ area:'golpe_circular onda_sagrada martelo_justica flecha_perfurante chuva_flechas tiro_leque flecha_explosiva tempestade_flechas explosao_arcana explosao_chamas detonar meteoro'};
 for(const id of CLASS_IDS){const c=CLASSES[id];CARDS['skill_'+id]={t:'skill',cls:id,n:c.skill,ic:'★',cost:c.skillCost,rar:0,desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)}} // carta de classe: sempre na mão
+for(const id in CARDS)if(['fogo','gelo'].includes(CARDS[id].sub))CARDS[id].el=CARDS[id].sub;
+for(const[el,l]of Object.entries(EL))for(const id of l.split(' '))CARDS[id].el=el;
+for(const[d,l]of Object.entries(DANO))for(const id of l.split(' '))CARDS[id].dano=d;
 // A carta serve para este herói? Equipamento serve para todos; carta de ação, só para a classe ou a subclasse dona.
 export const cardFits=(id,h)=>{const c=CARDS[id];return !!c&&(c.t=='equip'||(c.cls?c.cls==h.classId:c.of?c.of==h.classId:!!h.sub&&c.sub==h.sub))};
 // O que está no chão de uma sala numa partida salva antiga: sai a carta que deixou de existir ou que não é deste herói.

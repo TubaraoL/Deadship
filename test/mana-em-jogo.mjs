@@ -60,7 +60,7 @@ const passa = async () => { const t = G().t; C.wait(); await espera(() => G().t 
 }
 { // Partida salva com item que dava mana: fica com o efeito de hoje, sem perder nem ganhar nada além dele
   const { g, h } = await luta('mage', 'inicio', ['skill_mage']), vida = h.max, atq = h.atk; h.eq = {}; h.atk += 1; h.eq.w = { n: 'Cajado de Concha', sl: 'w', m: { atk: 1, maxMp: 1 }, p: 24 }; g.inv = [{ n: 'Pérola Turva', sl: 't', m: { maxMp: 2 }, p: 24 }];
-  Cd.dropManaGear(g); assert.deepEqual(h.eq.w.m, { atk: 1, max: 3 }); assert.equal(h.max, vida + 3); assert.equal(h.atk, atq + 1); assert.deepEqual(g.inv[0].m, { max: 6 });
+  Cd.refreshGear(g); assert.deepEqual(h.eq.w.m, { atk: 1, max: 3 }); assert.equal(h.max, vida + 3); assert.equal(h.atk, atq + 1); assert.deepEqual(g.inv[0].m, { max: 6 });
 }
 { // Partida salva antiga, com a mana da regra velha: acerta ao entrar na sala
   const { g, h } = await luta('mage', 'meio', ['skill_mage']);

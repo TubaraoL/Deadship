@@ -9,7 +9,8 @@ import { hitAt } from '../shots.js';
 import { snd } from '../sound.js';
 import { G, L, attacksPerTurn, free } from '../state.js';
 import { covers, man } from '../util.js';
-import { away, beside, body, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
+import { burnUp, giveShield } from '../weapons.js';
+import { away, beside, body, cardTarget, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
 
 const M = CONFIG_CLASSES.mage;
 const inRoom = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !G.obs.has(x + ',' + y);
@@ -46,7 +47,7 @@ function ignite(cells, turns) {
 
 export const FX = {
   // ---- base ----
-  escudo_arcano(c) { pay(c); G.shield = (G.shield || 0) + 6; G.pb.ward = 1; fx({ k: 'guard', d: 500 }); L(`${c.n}: +6 pontos de escudo até o fim da fase inimiga.`); return true; },
+  escudo_arcano(c) { pay(c); const v = giveShield(6, true); fx({ k: 'guard', d: 500 }); L(`${c.n}: +${v} pontos de escudo até o fim da fase inimiga.`); return true; },
   piscar(c) {
     const cell = blinkCell(), h = G.h; if (!cell) return none(c, 'sem casa livre à frente.');
     pay(c); fx({ k: 'poof', x: h.x, y: h.y, d: 320 }); h.x = h.vx = cell[0]; h.y = h.vy = cell[1]; fx({ k: 'poof', x: h.x, y: h.y, d: 320 });
@@ -63,7 +64,7 @@ export const FX = {
   bola_fogo(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, 1.5, c.n, true); inflict(e, 'burn', { turns: 3 }); return true; },
   faisca(c) { const e = shot(c); if (!e) return false; pay(c); strike(e, 1, c.n, true); inflict(e, 'burn', { turns: 2 }); return true; },
   rastro_chamas(c) { pay(c); G.tb.trail = 2; fl(G.h, 'RASTRO', '#ff9a4a'); L(`${c.n}: as casas que você deixar neste turno ficam em chamas por 2 rodadas.`); return true; },
-  aticar(c) { const list = burning(); if (!list.length) return none(c, 'nenhum inimigo queimando.'); pay(c); for (const e of list) foeLoses(e, e.burn.dmg * e.burn.turns, c.n, '#ff9a4a'); return true; },
+  aticar(c) { const list = burning(); if (!list.length) return none(c, 'nenhum inimigo queimando.'); pay(c); for (const e of list) foeLoses(e, (e.burn.dmg + burnUp()) * e.burn.turns, c.n, '#ff9a4a'); return true; },
   explosao_chamas(c) { const e = shot(c); if (!e) return false; pay(c); const list = [e, ...beside(e)]; for (const o of list.slice(1)) hitAt('explosaoChamas', o); strike(e, 1, c.n, true); sweep(list.slice(1), 1, c.n); for (const o of list) inflict(o, 'burn', { turns: 2 }); return true; },
   propagar(c) { const t = spreadFrom(); if (!t) return none(c, 'nenhum inimigo queimando com outro ao lado.'); pay(c); fx({ k: 'boom', x: t.e.x, y: t.e.y, d: 380 }); for (const o of t.near) inflict(o, 'burn', { turns: t.e.burn.turns, dmg: t.e.burn.dmg }); return true; },
   parede_fogo(c) { const cells = wallCells(); if (!cells.length) return none(c, 'sem espaço à frente.'); pay(c); ignite(cells, 3); L(`${c.n}: as casas à frente ficam em chamas por 3 rodadas.`); return true; },
@@ -96,17 +97,17 @@ export const FX = {
 };
 
 // Casas que a prévia acende antes de confirmar. Sem alvo, null: a prévia volta para a de `kind` (a linha de tiro ou a casa do herói).
-const onTarget = (range, cells) => () => { const e = lineTarget(range); return e ? cells(e) : null; };
+const onTarget = (id, cells) => () => { const e = cardTarget(id); return e ? cells(e) : null; };
 const bodies = (list) => (list.length ? list.flatMap(body) : null);
 export const AREA = {
   piscar: () => { const cell = blinkCell(); return cell ? [cell] : null; },
   explosao_arcana: () => cellsNear(G.h, 2),
   aticar: () => bodies(burning()),
-  explosao_chamas: onTarget(4, (e) => [...body(e), ...cellsNear(e, 1)]),
+  explosao_chamas: onTarget('explosao_chamas', (e) => [...body(e), ...cellsNear(e, 1)]),
   propagar: () => { const t = spreadFrom(); return t ? bodies([t.e, ...t.near]) : null; },
   parede_fogo: () => wallCells(),
   detonar: () => bodies(burning()),
-  meteoro: onTarget(4, meteorCells),
+  meteoro: onTarget('meteoro', meteorCells),
   frio_profundo: () => bodies(slowed()),
   nevasca: () => cellsNear(G.h, 3),
 };
@@ -116,7 +117,7 @@ export const AIM = {
 };
 
 export const CAN = {
-  prisao_gelo: () => { const e = lineTarget(4); return !!e && !(e.noStun > 0); }, // quem acabou de sair do gelo está imune
+  prisao_gelo: () => { const e = cardTarget('prisao_gelo'); return !!e && !(e.noStun > 0); }, // quem acabou de sair do gelo está imune
   piscar: () => !!blinkCell(),
   meditar: () => moreCards('meditar') && G.attacksLeft >= attacksPerTurn(), // só antes de atacar: a penitência é abrir mão dos ataques
   explosao_arcana: () => within(G.h, 2).length > 0,
@@ -126,6 +127,6 @@ export const CAN = {
   detonar: () => burning().length > 0,
   frio_profundo: () => slowed().length > 0,
   nevasca: () => within(G.h, 3).length > 0,
-  estilhacar: () => { const e = lineTarget(4); return !!e && !!e.slow; },
-  cristalizar: () => { const e = lineTarget(4); return !!e && !!e.slow; },
+  estilhacar: () => { const e = cardTarget('estilhacar'); return !!e && !!e.slow; },
+  cristalizar: () => { const e = cardTarget('cristalizar'); return !!e && !!e.slow; },
 };

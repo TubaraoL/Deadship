@@ -9,6 +9,7 @@ import { faded } from '../mana.js';
 import { snd } from '../sound.js';
 import { G, L, atkNow, cardReady } from '../state.js';
 import { covers, man, sizeOf, toward } from '../util.js';
+import { cardRange, healHero, seesThrough } from '../weapons.js';
 
 export const pay = (c) => { G.h.mp -= c.cost; };
 // Encadear, a passiva do Mago: da segunda carta do turno em diante, o multiplicador das cartas de dano sobe. A carta em uso só entra em
@@ -31,7 +32,9 @@ export function adjTarget() {
   return list.find((e) => covers(e, G.h.x + G.face[0], G.h.y + G.face[1])) || list.sort((a, b) => a.hp - b.hp)[0];
 }
 // Inimigo em linha reta, a até `range` casas: o que está na frente, senão o mais perto.
-export const lineTarget = (range) => rangedTarget(range);
+export const lineTarget = (range) => rangedTarget(range, seesThrough());
+// O alvo de uma carta em linha reta, com o alcance que ela tem agora (a arma pode somar).
+export const cardTarget = (id) => lineTarget(cardRange(id));
 // Distância contando as diagonais (1 = uma das 8 casas em volta), de unidade a unidade.
 const gap = (a, sa, b, sb) => (a > b + sb - 1 ? a - (b + sb - 1) : b > a + sa - 1 ? b - (a + sa - 1) : 0);
 export const cheb = (a, b) => Math.max(gap(a.x, sizeOf(a), b.x, sizeOf(b)), gap(a.y, sizeOf(a), b.y, sizeOf(b)));
@@ -47,8 +50,8 @@ export const cellsNear = (u, r) => cellsIf((c) => !covers(u, c.x, c.y) && man(u,
 export const cells8 = (u) => cellsIf((c) => !covers(u, c.x, c.y) && cheb(u, c) <= 1);
 // Cura o herói, sem passar do máximo. Devolve o quanto curou.
 export function heal(v, label) {
-  const h = G.h, got = Math.max(0, Math.min(h.max - h.hp, v));
-  if (got) { h.hp += got; snd('cura', { delay: 0.12 }); fl(h, '+' + got, '#5aff7a'); L(`${label}: +${got} de vida.`); }
+  const h = G.h, got = healHero(v);
+  if (got) { snd('cura', { delay: 0.12 }); fl(h, '+' + got, '#5aff7a'); L(`${label}: +${got} de vida.`); }
   return got;
 }
 // Empurra um inimigo `n` casas. Quem ocupa 4 casas não é empurrado. Devolve quantas casas ele andou.

@@ -1,5 +1,5 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
-import { CV, RD, WH, heroSprite, itemIcon } from './art/canvas.js';
+import { CV, RD, WH, drawHero, itemIcon } from './art/canvas.js';
 import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
 import { attackCells, tgt } from './combat.js';
@@ -13,6 +13,7 @@ import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
+import { shieldNow } from './weapons.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
 let CAM_X=0;
@@ -164,9 +165,10 @@ const STATE_ICON={
  bleed:['...r...','...r...','..rrr..','.rrRrr.','.rwrRr.','.rrrRr.','..rrr..'],
  blind:['p.....p','.pwwwp.','wwpkpww','wwkpkww','wwpkpww','.pwwwp.','p.....p'],
  root:['TTTTTTT','T..T..T','T..T..T','TTTTTTT','T..T..T','T..T..T','TTTTTTT'],
+ poison:['.......','..ggg..','.ggggg.','.gkgkg.','.ggggg.','..ggg..','..g.g..'],
  stun:['.y...y.','yyy.yyy','.y...y.','...y...','..yyy..','...y...','.......']};
 // Quais estados a unidade tem agora, na ordem em que aparecem. A dança do Bardo continua com a nota musical.
-export const statesOf=e=>[e.burn&&'burn',e.bleed&&'bleed',e.blind>0&&'blind',e.root>0&&'root',e.stun>0&&e.stunK=='stun'&&'stun'].filter(Boolean);
+export const statesOf=e=>[e.burn&&'burn',e.bleed&&'bleed',e.poison&&'poison',e.blind>0&&'blind',e.root>0&&'root',e.stun>0&&e.stunK=='stun'&&'stun'].filter(Boolean);
 function stateRow(e,X,Y){const list=statesOf(e),U=2,step=list.length>2?13:16;list.forEach((k,i)=>{const x0=X+i*step,y0=Y-3;cx.fillStyle='rgba(0,0,0,.72)';cx.fillRect(x0-1,y0-1,7*U+2,7*U+2);
   STATE_ICON[k].forEach((row,j)=>[...row].forEach((ch,c)=>{if(P[ch]){cx.fillStyle=P[ch];cx.fillRect(x0+c*U,y0+j*U,U,U)}}))})}
 // Congelado: bloco de gelo por cima da unidade. Marcado (Caçador): mira vermelha nos cantos.
@@ -181,13 +183,14 @@ function drawGroundMarks(n){
   if(z.k=='fire'){cx.fillStyle='rgba(255,90,20,.38)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,170,50,.9)';cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+20),fx0=X+3+i*6-(i%2),k=calm()?1:(Math.floor(n/120)+i*3)%4,hh=9+k*3+(q>>3)%5,fy=Y+T-3-((q>>5)%3)*7;
     cx.fillStyle='#d93a32';cx.fillRect(fx0,fy-hh,6,hh);cx.fillStyle='#ee8a22';cx.fillRect(fx0+1,fy-hh+3,4,hh-3);cx.fillStyle='#f2d230';cx.fillRect(fx0+2,fy-Math.max(2,hh-6),2,Math.max(2,hh-6))}}
+  else if(z.k=='thorn'){for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+40),x=X+4+(i%3)*12+q%4,y=Y+12+(i>2?14:0)+(q>>3)%5;cx.fillStyle='#0b0b0f';cx.fillRect(x-1,y-8,6,10);cx.fillStyle='#8a44c8';cx.fillRect(x,y-5,4,6);cx.fillStyle='#df5aa0';cx.fillRect(x+1,y-7,2,4)}}
   else{const p=calm()?.5:.5+.5*Math.sin(n/260+z.x+z.y);cx.fillStyle=`rgba(255,228,120,${.16+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(255,228,120,${.55+.3*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    cx.fillStyle=`rgba(255,244,190,${.5+.4*p})`;cx.fillRect(X+18,Y+11,4,18);cx.fillRect(X+12,Y+16,16,4)}}
  for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4)}}
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=u===G.h,sprite=hero?heroSprite(u):CV[u.s];if(hero&&G.stealth>0)cx.globalAlpha=.42;cx.drawImage(sprite,X,Y,S,S);cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;cx.drawImage(hero?heroSprite(u,fc=='r'?'r':'w'):(fc=='r'?RD:WH)[u.s],X,Y,S,S);cx.globalAlpha=1}
+const hero=u===G.h,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[u.s],X,Y,S,S);if(hero&&G.stealth>0)cx.globalAlpha=.42;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
 const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
 export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,t0=G.turn=='p'?(G.skillPreview?previewTarget():tgt()):null;let busy=false;
@@ -245,7 +248,7 @@ if(e===t0){cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
 if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
 {const[X,Y]=drawU(h);cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
-if(G.def||G.armorTmp>0){cx.fillStyle='rgba(90,210,234,.28)';cx.fillRect(h.vx*T,h.vy*T,T,T);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+1,h.vy*T+1,T-2,T-2)}if(G.shield>0){cx.fillStyle='rgba(90,210,234,.1)';cx.fillRect(h.vx*T+1,h.vy*T+1,T-2,T-2);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+2,h.vy*T+2,T-4,T-4);cx.fillStyle='#07121b';cx.fillRect(h.vx*T+20,h.vy*T-2,20,12);cx.fillStyle='#8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText('+'+G.shield,h.vx*T+30,h.vy*T+7)}
+if(G.def||G.armorTmp>0){cx.fillStyle='rgba(90,210,234,.28)';cx.fillRect(h.vx*T,h.vy*T,T,T);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+1,h.vy*T+1,T-2,T-2)}if(shieldNow()>0){cx.fillStyle='rgba(90,210,234,.1)';cx.fillRect(h.vx*T+1,h.vy*T+1,T-2,T-2);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+2,h.vy*T+2,T-4,T-4);cx.fillStyle='#07121b';cx.fillRect(h.vx*T+20,h.vy*T-2,20,12);cx.fillStyle='#8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText('+'+shieldNow(),h.vx*T+30,h.vy*T+7)}
 const bx=h.vx*T,by=h.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#3fb04a';cx.fillRect(bx+5,by+36,Math.max(0,30*h.hp/h.max),3);
 if(G.burn>0){const k=calm()?0:Math.floor(n/140)%2;cx.fillStyle='#d93a32';cx.fillRect(bx+1,by+3+k,6,8-k);cx.fillStyle='#ee8a22';cx.fillRect(bx+2,by+5,4,6);cx.fillStyle='#f2d230';cx.fillRect(bx+3,by+7,2,4);cx.fillStyle='#fff';cx.font='bold 9px monospace';cx.textAlign='left';cx.fillText(G.burn,bx+8,by+11)}} // queimando: a chama e as rodadas que faltam
 cx.fillStyle='rgba(80,230,230,.06)';cx.fillRect(0,0,W*T,H*T);
@@ -258,6 +261,7 @@ if(f.k=='hit')drawHit(cx,f.id,[f.x*T+20,f.y*T+20],p);
 if(f.k=='muzzle'){cx.fillStyle=`rgba(255,220,120,${1-p})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,24*(1-p*.4),0,7);cx.fill()}
 if(f.k=='boom'){cx.strokeStyle=`rgba(255,170,60,${1-p})`;cx.lineWidth=5;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*28,0,7);cx.stroke();cx.fillStyle=`rgba(255,230,140,${.8*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,15*(1-p),0,7);cx.fill()}
 if(f.k=='cardpop'){const X=f.x*T+20,Y=f.y*T+20;cx.strokeStyle=`rgba(255,226,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,8+p*30,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=10+p*28;cx.fillStyle=`rgba(255,240,170,${1-p})`;cx.fillRect(X+Math.cos(a)*rr-2,Y+Math.sin(a)*rr-2,4,4)}}
+if(f.k=='bolt'){const x0=f.x0*T+20,y0=f.y0*T+20,x1=f.x1*T+20,y1=f.y1*T+20,nx=y1-y0,ny=x0-x1,l=Math.hypot(nx,ny)||1;for(const[w,c]of[[7,`rgba(242,210,48,${.5*(1-p)})`],[3,`rgba(255,255,255,${1-p})`]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);for(let i=1;i<5;i++){const k=i/5,j=(i%2?1:-1)*(5+hs(i,Math.floor(p*6),9)%6);cx.lineTo(x0+(x1-x0)*k+nx/l*j,y0+(y1-y0)*k+ny/l*j)}cx.lineTo(x1,y1);cx.stroke()}}
 if(f.k=='poof'){cx.strokeStyle=`rgba(190,120,255,${1-p})`;cx.lineWidth=4;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,6+p*26,0,7);cx.stroke();cx.fillStyle=`rgba(60,30,90,${.6*(1-p)})`;cx.beginPath();cx.arc(f.x*T+20,f.y*T+20,16*(1-p*.5),0,7);cx.fill()}
 if(f.k=='jet'){const x0=f.x0*T+20,y0=f.y0*T+20,x1=f.x1*T+20,y1=f.y1*T+20,q=Math.min(1,p*2.2),xe=x0+(x1-x0)*q,ye=y0+(y1-y0)*q,a=1-Math.max(0,(p-.6)/.4);
  cx.lineCap='round';cx.strokeStyle=`rgba(58,111,216,${.8*a})`;cx.lineWidth=14;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(xe,ye);cx.stroke();cx.strokeStyle=`rgba(90,210,234,${a})`;cx.lineWidth=8;cx.stroke();cx.strokeStyle=`rgba(244,244,244,${a})`;cx.lineWidth=3;cx.stroke();cx.lineCap='butt';

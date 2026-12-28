@@ -6,7 +6,7 @@ import { CONFIG_LEVEL, CONFIG_PET } from '../config.js';
 import { DUEL, DUMMY_TURNS, PHASES, ROOM, cardChoices, equipChoices, gearChoices, suggest, tidy } from '../data/builds.js';
 import { CARDS } from '../data/cards.js';
 import { CLASSES, OPEN_CLASSES } from '../data/classes.js';
-import { ITEM_BY_NAME, SLN, SLOTS, mdesc } from '../data/items.js';
+import { ITEM_BY_NAME, SLN, SLOTS, fxHTML, mdesc } from '../data/items.js';
 import { SUBS, subsOf } from '../data/subclasses.js';
 import { enter } from '../map.js';
 import { petSummon } from '../pet.js';
@@ -35,7 +35,7 @@ export function openBuilds(cls) {
   if (cls || !build) { const id = cls || V.char; build = tidy(saved(id) || suggest(OPEN_CLASSES.includes(id) ? id : 'warrior', 'comeco')); }
   const b = build, P = PHASES[b.phase], seg = (act, list, now) => `<div class="seg">${list.map(([id, n]) => btn(act, n, { id, cls: id === now ? 'on' : '' })).join('')}</div>`, main = CARDS[b.sub ? SUBS[b.sub].main : 'skill_' + b.cls];
   const cards = cardChoices(b), card = (i) => { const now = b.cards[i] || '', l = cards.filter((id) => id === now || !b.cards.includes(id)); return pick('cards', i, `Carta ${i + 2}`, l.map((id) => opt(id, `${CARDS[id].n} (${CARDS[id].cost})`, now)).join(''), now && CARDS[now].desc); };
-  const gear = (sl) => { const now = b.gear[sl] || ''; return pick('gear', sl, SLN[sl], byTier(gearChoices(b, sl), (i) => i.tier, (i) => i.n, (i) => `${i.n} · ${mdesc(i)}`, now), now && itemIconHTML(ITEM_BY_NAME[now]) + mdesc(ITEM_BY_NAME[now])); };
+  const gear = (sl) => { const now = b.gear[sl] || ''; return pick('gear', sl, SLN[sl], byTier(gearChoices(b, sl), (i) => i.tier, (i) => i.n, (i) => `${i.n} · ${mdesc(i)}`, now), now && itemIconHTML(ITEM_BY_NAME[now]) + mdesc(ITEM_BY_NAME[now]) + fxHTML(ITEM_BY_NAME[now])); };
   const eq = (i) => { const now = b.equips[i] || ''; return pick('equips', i, `Especial ${i + 1}`, byTier(equipChoices().filter((id) => id === now || !b.equips.includes(id)), (id) => CARDS[id].tier, (id) => id, (id) => CARDS[id].n, now), now && `${CARDS[now].pro}<br>${CARDS[now].con || ''}`); };
   win(`<h2>Teste de build</h2>${seg('cls', OPEN_CLASSES.map((id) => [id, CLASSES[id].n]), b.cls)}${seg('phase', Object.entries(PHASES).map(([id, p]) => [id, p.n]), b.phase)}<p><small>Nível ${P.level}, D${P.die}, inimigos do andar ${P.floor}.</small></p>${P.sub ? seg('sub', subsOf(b.cls).map((id) => [id, `<img class="ico" src="${spriteURL(SUBS[id].emb)}" alt="">${SUBS[id].n}`]), b.sub) : '<p><small>A subclasse chega no nível 9.</small></p>'}
 <h3>Cartas</h3><p><small>Principal: <b>${main.n}</b>, sempre na mão.</small></p>${Array.from({ length: P.hand }, (_, i) => card(i)).join('')}<h3>Equipamento</h3>${SLOTS.map(gear).join('')}<h3>Cartas de equipamento</h3>${eq(0)}${eq(1)}${btn('sugere', 'Voltar à build sugerida')}

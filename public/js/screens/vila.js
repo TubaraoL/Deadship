@@ -14,9 +14,9 @@ import { startTraining } from '../training.js';
 import { UPGRADES, buyKit, buyUp, pearlsFor, upCost, upLevel, upMax } from '../upgrades.js';
 import { $ } from '../util.js';
 import { V, closeVila, curse, faceOf, go, hud, mark, openVila, say, startFog, talk } from '../vila.js';
-import { ITEMS, ITEM_BY_NAME, SLN, mdesc } from '../data/items.js';
+import { ITEMS, ITEM_BY_NAME, SLN, fxHTML, mdesc } from '../data/items.js';
 import { TIERS, TIER_NAMES, chestFull, forgeLevel, forgeOdds, forgePiece, forgeUpCost, pieceValue, sellBench, sellPiece, takeBench, togglePiece, upForge } from '../forge.js';
-import { heroSprite, itemIconHTML } from '../art/canvas.js';
+import { drawHero, itemIconHTML } from '../art/canvas.js';
 import { openBuilds } from './builds.js';
 import { openControls } from './controls.js';
 import { meetGhost, noteFall } from './ghost.js';
@@ -100,7 +100,7 @@ function smithLesson(){const heard=V.vila.ouviu||[];say('ferreiroOi',()=>{if(!he
 function bench(tried,on){const cls=CLASSES[V.char],arms=['inicial','forte'].map(t=>ITEMS.find(i=>i.sl=='w'&&i.tier==t&&i.m.atk&&(!i.cls||i.cls==V.char))),it=arms[on],TIER={inicial:'inicial',forte:'forte'};
  win(`<h2>Bancada do Tião</h2><canvas class="vlFace" width="80" height="80"></canvas><p>Ataque: <b>${cls.atk}${it?` + ${it.m.atk} = ${cls.atk+it.m.atk}`:''}</b></p><p><small>${tried.length<2?'Vista as duas e compare.':'A faixa mais alta dá mais. O brilho em volta do item diz qual é a dele.'}</small></p>${arms.map((a,i)=>`<div class="vlRow">${itemIconHTML(a)}<span><b>${a.n}</b><small>${TIER[a.tier]} · ${mdesc(a)}</small></span>${btn('veste',on===i?'Vestida':'Vestir',{id:String(i),off:on===i})}</div>`).join('')}${btn('pronto',tried.length<2?'Depois eu vejo':'Entendi')}`,
  {veste:i=>{snd('equipa-arma');bench([...new Set([...tried,i])],+i)},pronto:()=>{closeWin();if(tried.length>1)say('ferreiroFim',()=>mark({step:'general'}),hints())}});
- const x=$('#m .vlFace').getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(heroSprite({classId:V.char,eq:it?{w:it}:{}}),0,0,80,80)}
+ const x=$('#m .vlFace').getContext('2d');x.imageSmoothingEnabled=false;drawHero(x,{classId:V.char,eq:it?{w:it}:{}},4,20,48)}
 // General: o resumo e a luta de treino, que termina a lição (ver trainingDone).
 function generalLesson(){const heard=V.vila.ouviu||[],again=heard.includes('general');say(again?'general':'generalOi',()=>{if(!again)mark({ouviu:[...heard,'general']});say('generalResumo',()=>win(`<h2>Luta de treino</h2><p>Contra um Marujo de palha, com as regras de verdade. Você não tem como perder.</p>${btn('treina','Lutar')}${V.vila.treinou?btn('feito','Já treinei com o boneco'):''}${btn('fecha','Agora não')}`,
  {treina:()=>start(()=>startTraining(readStore().char)),feito:()=>{closeWin();say('generalFim',()=>mark({step:'maga'}))}}))})}
@@ -160,7 +160,7 @@ function classTable(){const row=id=>{const c=CLASSES[id],g=CLASS_GUIDE[id];retur
 
 // ---- o baú de peças e a forja ----
 const FC=CONFIG_VILA.forge,crowded=me=>me.chest.length>FC.chest;
-const pieceRow=(e,i,buttons)=>{const it=ITEM_BY_NAME[e.n];return`<div class="vlRow${e.on?' on':''}">${itemIconHTML(it)}<span><b>${it.n}</b><small>${SLN[it.sl]} · ${TIER_NAMES[it.tier]}</small><small>${mdesc(it)}</small></span><span class="vlBtns">${buttons}</span></div>`};
+const pieceRow=(e,i,buttons)=>{const it=ITEM_BY_NAME[e.n];return`<div class="vlRow${e.on?' on':''}">${itemIconHTML(it)}<span><b>${it.n}</b><small>${SLN[it.sl]} · ${TIER_NAMES[it.tier]}</small><small>${mdesc(it)}${fxHTML(it)}</small></span><span class="vlBtns">${buttons}</span></div>`};
 const takeBtn=(e,i)=>btn('leva',e.on?'✔ Vai junto':'Levar',{id:String(i)});
 const RISK='<p><small>Se você morrer, o que foi junto fica no pesadelo. Se acordar num andar seguro, volta para o baú.</small></p>';
 function packHTML(me){if(crowded(me))return`<p><small>O baú passou do limite: ${me.chest.length} de ${FC.chest}. Venda alguma peça antes de dormir.</small></p>`;
@@ -172,7 +172,7 @@ function forge(){const me=readStore().me,l=forgeLevel(me),up=forgeUpCost(me);if(
  {forja:()=>{change(s=>forgePiece(s.me,V.char,Math.random));for(const t of[0,.24,.48])snd('equipa-arma',{delay:t,rate:.7});bench2()},melhora:()=>{change(s=>upForge(s.me));snd('vila-caldeirao');forge()},bau:chest,volta:()=>topics('ferreiro')})}
 // A peça que acabou de sair: pegar ou vender pela metade. Fica guardada assim até o jogador decidir.
 function bench2(){const me=readStore().me,it=ITEM_BY_NAME[me.bench];if(!it)return forge();
- win(`<h2>Saiu da forja</h2><div class="vlPiece t-${it.tier}">${itemIconHTML(it)}</div><p><b>${it.n}</b><br><small>${SLN[it.sl]} · ${TIER_NAMES[it.tier]}</small></p><p>${mdesc(it)}</p>${btn('pega','Pegar',{off:chestFull(me)})}${btn('vende',`Vender · ${PEARL} +${FC.sell}`)}<p><small>${chestFull(me)?'O baú está cheio.':`Você tem ${me.pearls} dobrões negros. Outra peça custa ${FC.price}.`}</small></p>`,
+ win(`<h2>Saiu da forja</h2><div class="vlPiece t-${it.tier}">${itemIconHTML(it)}</div><p><b>${it.n}</b><br><small>${SLN[it.sl]} · ${TIER_NAMES[it.tier]}</small></p><p>${mdesc(it)}${fxHTML(it)}</p>${btn('pega','Pegar',{off:chestFull(me)})}${btn('vende',`Vender · ${PEARL} +${FC.sell}`)}<p><small>${chestFull(me)?'O baú está cheio.':`Você tem ${me.pearls} dobrões negros. Outra peça custa ${FC.price}.`}</small></p>`,
  {pega:()=>{change(s=>takeBench(s.me));snd('vila-bau');forge()},vende:()=>{change(s=>sellBench(s.me));snd('vende');forge()}})}
 
 // ---- treino ----

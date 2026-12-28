@@ -5,6 +5,7 @@
 //   arrived    = último arco em que o jogador já chegou (a cena de chegada toca só na primeira vez);
 //   checkpoint = o que o jogador leva de um arco concluído para o próximo: cartas de habilidade, itens, dobrões, poções e o dado.
 import { CONFIG_ARCS, CONFIG_MAP, CONFIG_STORY } from '../config.js';
+import { gearNow } from '../cards.js';
 import { CARDS, cardFits } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
 import { SUBS } from '../data/subclasses.js';
@@ -56,8 +57,8 @@ function applyCheckpoint(g, cp) {
   g.own = (cp.skills || []).filter(known);
   const hand = (cp.hand || []).filter((id, i) => i > 0 && known(id) && g.own.includes(id)).slice(0, h.sub ? 3 : 2);
   g.hand.skills = [g.hand.skills[0], hand[0] || null, hand[1] || null, hand[2] || null]; // a carta principal fica sempre na primeira posição; o quarto espaço só existe com a subclasse
-  g.inv = [...(cp.inv || [])];
-  for (const [slot, item] of Object.entries(cp.eq || {})) if (item && item.m) { app(h, item.m, 1); h.eq[slot] = item; }
+  g.inv = (cp.inv || []).map(gearNow);
+  for (const [slot, item] of Object.entries(cp.eq || {})) if (item && item.m) { const it = gearNow(item); app(h, it.m, 1); h.eq[slot] = it; }
   h.hp = h.max;
   if (DICE.includes(cp.die)) h.die = cp.die; // o dado do herói é o do último arco concluído
   g.gold = cp.gold || 0; g.pots = { hp: 1, mp: 1, ...(cp.pots || {}) };

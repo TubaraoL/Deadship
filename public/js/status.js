@@ -2,6 +2,7 @@
 // marcado e vulnerável. Funções puras (sem tela e sem estado do jogo), para poderem ser testadas.
 // `S` é CONFIG_STATES. Um inimigo é `{x, y, size, boss, mini, rng, ...}`; os estados ficam nele:
 //   burn / bleed = {dmg, turns}   dano no fim de cada fase inimiga
+//   poison       = {dmg, turns}   o mesmo, mas começa em `dmg` e cada nova aplicação soma 1, até `cap` (só as armas envenenam)
 //   blind        = turnos         ataca com desvantagem e, se luta à distância, só alcança a casa ao lado (`rng0` guarda o alcance)
 //   root         = turnos         ataca, mas não anda
 //   stun, stunK  = turnos, tipo   perde o turno; `stunK` é 'stun' (atordoado) ou 'ice' (congelado). Sem `stunK` é a dança do Bardo
@@ -24,6 +25,7 @@ export function applyState(e, kind, o, S) {
     e[kind] = { dmg: Math.max(dmg, was ? was.dmg : 0), turns: Math.max(turns, was ? was.turns : 0) };
     return kind;
   }
+  if (kind === 'poison') { e.poison = { dmg: e.poison ? Math.max(e.poison.dmg, Math.min(o.cap || 1, e.poison.dmg + 1)) : o.dmg || 1, turns: Math.max(turns, e.poison ? e.poison.turns : 0) }; return kind; }
   if (kind === 'blind') {
     if (tough(e)) return null;
     e.blind = Math.max(e.blind || 0, turns);
@@ -45,17 +47,17 @@ export function applyState(e, kind, o, S) {
 }
 
 // O inimigo tem algum estado negativo? (É o que a Emboscada do Patrulheiro e a Tempestade de Flechas procuram.)
-export const hindered = (e) => !!(e.slow || e.blind > 0 || e.root > 0 || e.bleed || e.burn || (e.stun > 0 && e.stunK));
+export const hindered = (e) => !!(e.slow || e.blind > 0 || e.root > 0 || e.bleed || e.burn || e.poison || (e.stun > 0 && e.stunK));
 
 // Fim da fase inimiga: o dano por rodada e a contagem das durações. Devolve os danos, na ordem em que acontecem,
-// como [{e, dmg, kind}], com kind 'burn', 'bleed' ou 'spread'; quem chama aplica e mostra.
+// como [{e, dmg, kind}], com kind 'burn', 'bleed', 'poison' ou 'spread'; quem chama aplica e mostra.
 // `spread` liga a Combustão do Mago de Fogo: quem termina o turno ao lado de um inimigo queimando leva `S.burnSpread`,
 // uma vez só, e não pega fogo. Quem já está queimando não leva o dano do vizinho.
 export function tickStates(es, S, { spread = false } = {}) {
   const hits = [], burning = es.filter((e) => e.burn);
   if (spread) for (const e of es) if (!e.burn && !e.under && burning.some((b) => !b.under && man(e, b) === 1)) hits.push({ e, dmg: S.burnSpread, kind: 'spread' });
   for (const e of es) {
-    for (const kind of ['burn', 'bleed']) {
+    for (const kind of ['burn', 'bleed', 'poison']) {
       if (!e[kind]) continue;
       hits.push({ e, dmg: e[kind].dmg, kind });
       if (--e[kind].turns <= 0) delete e[kind];

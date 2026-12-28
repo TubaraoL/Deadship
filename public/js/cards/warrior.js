@@ -8,6 +8,7 @@ import { hazardHit, H, W } from '../map.js';
 import { fl, fx } from '../render.js';
 import { G, L, foeAt, free } from '../state.js';
 import { man, toward } from '../util.js';
+import { cardRange, giveShield, overflows } from '../weapons.js';
 import { adjTarget, around8, beside, fade, foes, heal, lineTarget, moreCards, none, pay, push, strike, sweep } from './kit.js';
 
 // Casas de 1 a `n` à frente do herói, na direção em que ele está virado.
@@ -50,7 +51,7 @@ export const FX = {
   acao_dupla(c) { pay(c); G.attacksLeft = (G.attacksLeft || 0) + 1; fl(G.h, '+1 ATQ', '#ffe45a'); L(`${c.n}: +1 ataque neste turno.`); return true; },
   investida(c) {
     const h = G.h, t = charge(c.range);
-    if (!t) return none(c, lineTarget(c.range) ? 'o caminho até o inimigo está bloqueado.' : 'nenhum inimigo em linha reta a até 4 casas.');
+    if (!t) return none(c, lineTarget(c.range) ? 'o caminho até o inimigo está bloqueado.' : 'nenhum inimigo em linha reta e no alcance.');
     pay(c); G.face = [t.dx, t.dy]; h.x = t.x; h.y = t.y;
     L(`${c.n}: você avança sobre ${t.e.n}.`);
     if (hazardHit(h) && h.hp <= 0) return true;
@@ -76,7 +77,7 @@ export const FX = {
   muralha(c) { pay(c); G.cardArmor = (G.cardArmor || 0) + 4; G.mvLeft = 0; fx({ k: 'guard', d: 500 }); L(`${c.n}: +4 de armadura até o fim da fase inimiga; sem movimento neste turno.`); return true; },
   represalia(c) { pay(c); G.pb.reprisal = 1; fl(G.h, 'REPRESÁLIA', '#ffe45a'); L(`${c.n}: até o próximo turno, seus contra-ataques causam dano inteiro.`); return true; },
   punicao_divina(c) { const e = adjTarget(); if (!e) return none(c, 'nenhum inimigo adjacente.'); pay(c); const v = strike(e, 1.5, c.n); heal(Math.ceil((v * CONFIG_STATES.smiteHeal) / 100), c.n); return true; },
-  escudo_fe(c) { pay(c); const v = fade('escudo_fe', 10); G.shield = (G.shield || 0) + v; fx({ k: 'guard', d: 500 }); L(`${c.n}: +${v} ponto${v > 1 ? 's' : ''} de escudo até o fim da sala.`); return true; },
+  escudo_fe(c) { pay(c); const v = giveShield(fade('escudo_fe', 10)); fx({ k: 'guard', d: 500 }); L(`${c.n}: +${v} ponto${v > 1 ? 's' : ''} de escudo até o fim da sala.`); return true; },
   onda_sagrada(c) {
     const cells = ahead(3), list = cells.map(([x, y]) => foeAt(x, y)).filter((e, i, a) => e && !e.under && a.indexOf(e) === i);
     if (!list.length) return none(c, 'nenhum inimigo nas 3 casas à frente.');
@@ -94,7 +95,7 @@ export const FX = {
 
 // Casas que a prévia acende antes de confirmar, nas cartas que acertam uma área ou mudam o herói de lugar.
 export const AREA = {
-  investida: () => { const t = charge(4); return t ? [[t.x, t.y], [t.e.x, t.e.y]] : []; },
+  investida: () => { const t = charge(cardRange('investida')); return t ? [[t.x, t.y], [t.e.x, t.e.y]] : []; },
   salto_selvagem: () => { const t = leap(); return t ? [t.cell, [t.e.x, t.e.y]] : []; },
   golpe_circular: () => ring(false),
   consagrar_chao: () => ring(true),
@@ -103,14 +104,14 @@ export const AREA = {
 };
 // Alvo que a prévia destaca, nas cartas que escolhem o inimigo de um jeito próprio.
 export const AIM = {
-  investida: () => { const t = charge(4); return t ? t.e : null; },
+  investida: () => { const t = charge(cardRange('investida')); return t ? t.e : null; },
   salto_selvagem: () => { const t = leap(); return t ? t.e : null; },
 };
 
 export const CAN = {
-  investida: () => !!charge(4),
+  investida: () => !!charge(cardRange('investida')),
   sacrificio: () => G.h.hp > 5 && moreCards('sacrificio'),
-  oracao: () => G.h.hp < G.h.max,
+  oracao: () => G.h.hp < G.h.max || overflows(),
   salto_selvagem: () => !!leap(),
   golpe_circular: () => around8(G.h).length > 0,
   martelo_justica: () => beside(G.h).length > 0,

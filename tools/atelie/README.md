@@ -48,6 +48,9 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | `build.mjs` | Copia dos módulos do jogo (`public/js`) as declarações de arte e de dados e gera `jogo.js` |
 | `validacao.js` | Desenhos em validação, ainda fora do jogo |
 | `sons.js`, `mede-sons.mjs` | Sons em validação, a lista dos aprovados e a medição de todos |
+| `armas.html`, `armas.js`, `confere-armas.mjs` | Catálogo de armas novas (`/armas`), ainda fora do jogo, e o comando que confere as regras dele |
+| `exporta-armas.mjs` | Leva ao jogo as faixas já integradas do catálogo (`npm run atelie:armas`) |
+| `armas-revisao.json` | O que o autor marcou em `/armas`: aprovada ou mudar, com a descrição. A página grava sozinha |
 | `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida |
 | `exporta-itens.mjs` | Gera a lista de itens do jogo a partir de `rascunhos.json` (`npm run atelie:itens`) |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |

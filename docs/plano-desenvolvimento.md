@@ -6,9 +6,11 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 27/12/2026, com os sons aprovados pelo autor.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 28/12/2026, com a primeira onda das armas.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
+**Armas (28/12/2026).** O catálogo de 240 armas está aprovado, e a primeira das três ondas está no jogo: atributos, marcadores das cartas, veneno, raio, 120 comuns e intermediárias e 60 fortes com efeito. Faltam 42 épicas (segunda onda) e 18 com sistema próprio (terceira, com rodada de perguntas antes). **O ponto exato em que paramos, a ordem da onda 2 e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 
 **Encerramento (a antiga Fase 7): parado até o autor pedir.** Não começar nem propor antes disso. Quando ele pedir, inclui um balanceamento novo.
@@ -29,7 +31,7 @@ O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi es
 **Tela baixa, encerrado em 27/12/2026: o autor decidiu deixar como está.** Só no iPhone SE pelo Safari (375×553) a gaveta CARTAS cobre o ▼ e parte do A e do B nas lutas; rolar a página ou instalar o jogo resolve. Em 390×664 e 375×667 fica tudo livre; em 360×616, só o ▼ perde um pedaço.
 
 ### O que está sem commit
-Neste documento, a decisão sobre a tela baixa e o novo nome do Encerramento. O resto que aparecer sem commit é da alteração em andamento na vila. Os consertos de 27/12/2026 foram commitados e enviados: um passo por toque fora de combate (`27d8c3d`), a âncora da praça (`7a5a53c`) e o ícone do fantasminha (`88884cd`). Confira o `git status` ao retomar.
+Em 28/12/2026, toda a primeira onda das armas, sobre o `30f06a4`: jogo, ateliê, simulador, testes e documentos. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a primeira parte do Encerramento (até o balanceamento), a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.

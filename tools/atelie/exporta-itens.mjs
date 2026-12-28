@@ -46,11 +46,11 @@ const saida = `// GERADO por tools/atelie/exporta-itens.mjs a partir de tools/at
 
 // Itens equipáveis. sl = tipo (w arma, a armadura, t amuleto, b bota); tier = faixa (inicial, intermediario, forte, epico);
 // cls = classe que pode equipar (sem cls, todas); m = efeitos, sempre bônus (atk, max, red, mov, healKill, range; revive = % da vida com que o herói renasce); p = preço na loja.
-export const ITEMS=[
+export const BASE_ITEMS=[
 ${itens.map(linhaItem).join(',\n')}
 ];
 // Ícone de cada item, em pixel art de 16×16 (mesma paleta dos sprites).
-export const ITEM_ART={
+export const BASE_ART={
 ${itens.map(linhaArte).join(',\n')}
 };
 // Como o item aparece no herói: f = peça, c = cores (na ordem das letras da peça; na armadura e no robe: pano, detalhe e elmo).

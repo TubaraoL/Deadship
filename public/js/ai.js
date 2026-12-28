@@ -3,7 +3,7 @@ import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
 import { dodgeMode, rollDodge } from './dice.js';
-import { crossFire, endOfEnemyPhase, fireAt, springTrap } from './effects.js';
+import { crossFire, endOfEnemyPhase, fireAt, springTrap, thornAt } from './effects.js';
 import { clearFootprint, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
@@ -11,7 +11,7 @@ import { fd, fl, fx } from './render.js';
 import { R } from './screens/hud.js';
 import { fly } from './shots.js';
 import { foeSnd, snd } from './sound.js';
-import { G, L, attacksPerTurn, free, heroMov, heroRange, objAt, petUp, reach, turnMana } from './state.js';
+import { G, L, attacksPerTurn, free, heroMov, heroRanged, objAt, petUp, reach, turnMana } from './state.js';
 import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
 
@@ -53,14 +53,14 @@ function chooseMove(e,budget,after){const tired=e.role=='ranged'&&(e.fled||0)>=C
 // Armadilhas do Patrulheiro: os inimigos não as enxergam. Se o caminho até a casa escolhida passa por uma, o inimigo para nela
 // e não anda mais neste turno (ela dispara no hazardHit que vem depois do movimento). Devolve a casa em que ele de fato para.
 // O caminho também diz se ele passou por cima de chão em chamas sem parar nele (`e.crossed`): crossFire queima depois do movimento.
-function trapStop(e,c){e.crossed=false;if(!G.traps.length&&!G.zones.length)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps),walked=i<0?path:path.slice(0,i+1);
- e.crossed=walked.some(c=>fireAt(...c))&&!fireAt(...walked.at(-1));
+function trapStop(e,c){e.crossed=false;e.pricked=0;if(!G.traps.length&&!G.zones.length)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps),walked=i<0?path:path.slice(0,i+1);
+ e.crossed=walked.some(c=>fireAt(...c))&&!fireAt(...walked.at(-1));e.pricked=walked.slice(0,-1).filter(c=>thornAt(...c)).length;
  return i<0?c:[path[i][0],path[i][1],e.mvLeft]} // pisou: gasta todo o movimento do turno, mesmo que a armadilha esteja na casa de chegada
 // ---- Bloqueio/Esquiva dos inimigos: encostado no herói e indo para uma casa longe dele, o inimigo testa (uma vez por turno).
 // Falhou: não se move neste turno. O herói invisível não bloqueia.
 function dodgeAway(e,c){const hold=[...(G.stealth>0?[]:[G.h]),...(petUp()?[G.pet]:[])].filter(u=>man(e,u)==1),to={x:c[0],y:c[1]}; // quem segura o inimigo: o herói (se visível) e o lobo
  if(e.dodged||!hold.length||hold.some(u=>man(to,u)==1)||(petUp()&&man(to,G.pet)==1)||(!(G.stealth>0)&&man(to,G.h)==1))return true;
- const mode=dodgeMode(e.rng>1,hold.map(u=>u===G.h&&heroRange()>1)),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
+ const mode=dodgeMode(e.rng>1,hold.map(u=>u===G.h&&heroRanged())),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
  fx({k:'dice',d:520});fd(e,r.rolls.map((v,i)=>({v,on:i==r.pick,bad:i==r.pick&&!r.ok})));
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}`;
  snd(r.ok?'esquivou':'bloqueado',{vol:.7});if(r.ok){fl(e,'ESQUIVOU','#9fe8a0',200);L(`${e.n} tenta se afastar: ${dice}. Esquivou.`);return true}
@@ -180,6 +180,6 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  endOfEnemyPhase();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
  if(!G.es.length){endNow();return win()}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
- G.cardArmor=0;G.parryUp=0;if(G.pb.ward)G.shield=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam
+ G.cardArmor=0;G.parryUp=0;G.ward=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam
  if(G.burn>0&&G.h.hp>0){burnTick();R();if(await heroDown())return} // queimadura da Labareda: tira vida no fim da fase inimiga
  endNow();if(!G.es.length)return win();if(fenixGate())return;R()}

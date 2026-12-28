@@ -19,6 +19,7 @@ import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js'
 import { openCells } from './status.js';
 import { storyPlan } from './story/run.js';
 import { clamp, rnd } from './util.js';
+import { roomStart } from './weapons.js';
 
 export let W=16;
 export let H=12;
@@ -81,7 +82,7 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.wp={};setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
@@ -99,6 +100,7 @@ G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 turnMana(); // sala nova: mana cheia e nenhuma carta recarregando
 petEnter(); // o lobo do Caçador entra junto
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1; // passiva do Arqueiro: 2 tiros no 1º turno da sala
+if(G.es.length)roomStart(); // escudo e outros efeitos da arma no começo da sala
 L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
 if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:isFenixRoom(r)?'fenix':hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.

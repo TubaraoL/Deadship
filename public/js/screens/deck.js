@@ -2,7 +2,7 @@
 import { spriteURL } from '../art/canvas.js';
 import { cantPayMov, equipCard, freeSkillSlot, movOwed, unequipCard } from '../cards.js';
 import { CONFIG_LEVEL } from '../config.js';
-import { CARDS } from '../data/cards.js';
+import { CARDS, ELEMENTS } from '../data/cards.js';
 import { SUBS } from '../data/subclasses.js';
 import { saveRun } from '../save.js';
 import { R } from './hud.js';
@@ -28,7 +28,9 @@ function deckRemove(kind,i){if(G.es.length)return toast('Baralho','Edite o baral
  else{const owes=movOwed(0,i);if(owes)return toast(CARDS[G.hand.equips[i]].n,`É o movimento dela que paga a carta ${owes}. Devolva ${owes} antes.`);unequipCard(i)}snd('carta-solta');saveRun();R()}
 let deckCache='';
 const TIER_NAME={inicial:'INICIAL',intermediario:'INTERMEDIÁRIO',forte:'FORTE',epico:'ÉPICO'};
-function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>`+(c.t=='skill'?`<small class="cx">${c.desc}</small><small class="cr">${cardCooldown(id)?'↻ '+cardCooldown(id)+' turno'+(cardCooldown(id)>1?'s':''):'todo turno'}</small>`:`<small class="tier">${TIER_NAME[c.tier]||''}</small><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}
+// Símbolo do elemento da carta, no canto de baixo.
+export const elHTML=c=>c.el?`<i class="el" style="--el:${ELEMENTS[c.el][1]}" title="${ELEMENTS[c.el][0]}">${ELEMENTS[c.el][2]}</i>`:'';
+function cardHTML(id,attrs,extra=''){const c=CARDS[id];return `<div class="cd r${c.rar||0} ${c.t}${extra}" ${attrs}><b class="cn">${c.n}</b>${c.t=='skill'?`<i class="cc">${cardCost(id)}</i>`:''}<span class="ci">${c.ic}</span>${elHTML(c)}`+(c.t=='skill'?`<small class="cx">${c.desc}</small><small class="cr">${cardCooldown(id)?'↻ '+cardCooldown(id)+' turno'+(cardCooldown(id)>1?'s':''):'todo turno'}</small>`:`<small class="tier">${TIER_NAME[c.tier]||''}</small><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small>`)+`</div>`}
 export function renderDeck(){const el=$('#deckMini'),body=$('#deckBody');if(!el)return;const combat=G.es.length>0,h=G.h;
  const slots=skillSlots(),sub=SUBS[h.sub],lock=spriteURL('cadeado');
  let mini='';for(let i=0;i<4;i++){if(i>=slots){mini+=`<span class="mc lock" title="Abre com a subclasse"><img src="${lock}" alt=""><b>SUB</b></span>`;continue}const id=G.hand.skills[i];mini+=id?`<button class="mc${G.cardSel==i&&G.skillPreview?' sel':''}${combat&&(G.used[id]||G.cd[id]>0)?' used':h.mp<cardCost(id)?' bad':''}" data-act="tap" data-i="${i}" aria-label="${CARDS[id].n}, custo ${cardCost(id)}${combat&&G.used[id]?', já usada neste turno':combat&&G.cd[id]>0?`, volta em ${G.cd[id]} turno${G.cd[id]>1?'s':''}`:''}"><em>${CARDS[id].ic}</em>${combat&&!G.used[id]&&G.cd[id]>0?`<b class="cdn">${G.cd[id]}</b>`:`<b>${cardCost(id)}</b>`}</button>`:'<span class="mc empty"></span>'}
