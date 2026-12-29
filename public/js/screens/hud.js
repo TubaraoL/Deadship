@@ -7,7 +7,7 @@ import { heroEffects } from '../effects.js';
 import { roomName } from '../map.js';
 import { draw, mmap } from '../render.js';
 import { paintConsole } from './console.js';
-import { renderDeck } from './deck.js';
+import { paintHand } from './hand.js';
 import { cardCost } from '../skills.js';
 import { coach } from '../training.js';
 import { G, minisDown, minisTotal, placeText, secOf } from '../state.js';
@@ -24,8 +24,8 @@ mpBar();
 $('#lvlt').textContent=`NV ${h.level} · D${h.die}`;$('#xpf').style.width=Math.min(100,h.xp/h.xpNext*100)+'%';
 $('#hpPotCount').textContent=G.pots.hp;$('#mpPotCount').textContent=G.pots.mp;$('#quickItems [data-k="itemHP"]').setAttribute('aria-label',`Usar poção de vida: ${G.pots.hp}`);$('#quickItems [data-k="itemMP"]').setAttribute('aria-label',`Usar poção de mana: ${G.pots.mp}`);
 $('#gold').textContent=G.gold;{const cyc=G.mode=='historia'?'A'+G.arc+(minisTotal()?` <b title="Guardiões derrotados">☠${minisDown()}/${minisTotal()}</b>`:''):G.mode=='treino'?'TREINO':'AND '+(G.cy+1),el=$('#cyc');if(el.dataset.s!==cyc){el.innerHTML=cyc;el.dataset.s=cyc}} // no História, o contador de minibosses derrotados
-renderDeck();paintConsole();coach();
+paintHand();paintConsole();coach();
 {const fxs=heroEffects().map(([t,c])=>`<span style="color:${c}">${t}</span>`).join(''),el=$('#fxs');if(el.dataset.s!==fxs){el.innerHTML=fxs;el.dataset.s=fxs}} // efeitos de carta e passivas valendo agora, sobre o tabuleiro
 
 $('#mml').textContent=G.mode=='treino'?(G.test?'Teste de build':'Boneco de treino'):`${placeText().sec[secOf()]} · ${roomName(r)}${r.t=='shop'?' · LOJA':''}`;
-$('#m').innerHTML=G.modal?`<div class="card">${G.modal}</div>`:'';$('#m').hidden=!G.modal}
+const m=$('#m'),full=typeof G.modal=='function';m.classList.toggle('full',full);m.hidden=!G.modal;if(full)G.modal();else m.innerHTML=G.modal?`<div class="card">${G.modal}</div>`:''} // tela cheia: a função se desenha (screens/carousel.js)

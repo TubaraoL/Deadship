@@ -15,7 +15,8 @@ import { G, atkNow, cmv, doorLocked, foeAt, free, heroMov, objAt, skillSlots } f
 import { $, sizeOf, sleep, toward } from '../util.js';
 import { hidden } from '../isle.js';
 import { V, interact, thingAt, verbOf, vilaBusy, vilaStep, walkable } from '../vila.js';
-import { elHTML, toggleDeck } from './deck.js';
+import { toggleDeck } from './deck.js';
+import { elHTML } from './hand.js';
 import { R } from './hud.js';
 import { openEq, openMenu } from './menu.js';
 

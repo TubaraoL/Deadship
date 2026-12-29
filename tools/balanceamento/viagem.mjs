@@ -9,7 +9,7 @@ const VALE = { carta: 2.5, contra: 2, abre: 0.9, ferido: 1.6, perto: 2.5, escudo
 const valor = ({ m, fx }) => (fx ? 8 : 0) + Object.keys(VALE).reduce((a, k) => a + (m[k] || 0) * VALE[k], 0) + (m.atk || 0) * 6 + (m.max || 0) * 0.8 + (m.red || 0) * 8 + (m.mov || 0) * 4 + (m.range || 0) * 5 + (m.maxMp || 0) * 3 + (m.healKill || 0) * 3 + (m.revive ? 25 : 0);
 
 export async function criaViajante(M, J) {
-  const { S, C, Cd, Cena, Cartas, Itens, Subs } = M, W = globalThis, js = (f) => import(new URL(`../../public/js/${f}.js`, import.meta.url).href), Run = await js('story/run'), Salvo = await js('save'), Ups = await js('upgrades');
+  const { S, C, Cd, Cena, Cartas, Itens, Subs } = M, W = globalThis, js = (f) => import(new URL(`../../public/js/${f}.js`, import.meta.url).href), Run = await js('story/run'), Salvo = await js('save'), Ups = await js('upgrades'), Loja = await js('screens/shop');
   // O painel do Selo e o final da história são telas: aqui um elemento de mentira guarda o que elas escrevem e aperta os botões delas.
   const base = W.document, els = {};
   const el = (s) => els[s] ||= { l: {}, addEventListener(t, f) { this.l[t] = f; if (s === '#sealGo') setTimeout(resolveSelo, 10); }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute() {}, remove() {}, textContent: '', innerHTML: '' };
@@ -40,13 +40,14 @@ export async function criaViajante(M, J) {
   }
   const melhor = (it) => Itens.itemFits(it, S.G.h) && valor(it) > (S.G.h.eq[it.sl] ? valor(S.G.h.eq[it.sl]) : 0);
   function arruma() { // equipa o que for melhor e monta a mão: as cartas da subclasse na frente
-    const g = S.G, h = g.h; for (let n = 0, j; n < 40 && (j = g.inv.findIndex(melhor)) >= 0; n++) { const antes = g.inv.length, nome = g.inv[j].n; W.eqp(j); if (h.eq[Itens.ITEM_BY_NAME[nome].sl]?.n !== nome && g.inv.length === antes) break; }
+    const g = S.G, h = g.h; for (let n = 0, j; n < 40 && (j = g.inv.findIndex(melhor)) >= 0; n++) { const antes = g.inv.length, nome = g.inv[j].n; Loja.eqp(j); if (h.eq[Itens.ITEM_BY_NAME[nome].sl]?.n !== nome && g.inv.length === antes) break; }
     g.modal = null; const acoes = g.own.filter((i) => Cartas.CARDS[i].t === 'skill');
     if (h.sub) { const l = [...acoes.filter((i) => Cartas.CARDS[i].sub), ...acoes.filter((i) => !Cartas.CARDS[i].sub)]; g.hand.skills = [g.hand.skills[0], l[0] || null, l[1] || null, l[2] || null]; }
     for (const id of g.own) if (Cartas.CARDS[id].t === 'equip' && !g.hand.equips.includes(id)) { const i = g.hand.equips.indexOf(null); if (i >= 0 && !Cd.cantPayMov(id)) Cd.equipCard(id, i); }
   }
   function loja(g) { // poções primeiro, depois o item que melhora algum espaço
-    for (let n = 0; n < 12; n++) { let i = g.stock.findIndex((it) => it && it.potion === 'hp' && it.p <= g.gold); if (i < 0) i = g.stock.findIndex((it) => it && it.sl && it.p <= g.gold && melhor(it)); if (i < 0) break; W.buy(i); arruma(); }
+    g.modal = null; // a prateleira é tela: aqui não há o que desenhar
+    for (let n = 0; n < 12; n++) { let i = g.stock.findIndex((it) => it && it.potion === 'hp' && it.p <= g.gold); if (i < 0) i = g.stock.findIndex((it) => it && it.sl && it.p <= g.gold && melhor(it)); if (i < 0) break; Loja.buy(i); arruma(); }
     g.modal = null;
   }
   function janelas(sub, ate) { // melhorias de nível, subclasse e fim de andar ou de arco; devolve o que parou a viagem

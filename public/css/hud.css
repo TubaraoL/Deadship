@@ -4,8 +4,8 @@
 :root,:root:not([data-theme="dark"]),:root[data-theme="light"],:root[data-theme="dark"]{--bg:#0b0618;--sf:#0c0719;--tx:#ece6ff;--mu:#a99bd0;--ac:#7be4ff;--bd:#4b2a94;--ok:#62efcb;--no:#ff7d9c;
  --roxo:#6a3fc4;--lilas:#bb97ff;--azul:#1fa3f5;--gelo:#b4f1ff;--agua:#62efcb;--noite:#080412}
 body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%) no-repeat}
-.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#cutBox,.gbBox,#classInfo,.classCard,.nickForm input,.gbSeal,.slots .slot{image-rendering:pixelated}
-.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.eqh,.logv,.cd,.mc,#toast,#deckClose,#classInfo,.classCard,.nickForm input,.slots .slot,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
+.hp,.mp,#xpbar,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.logv,.cd,.mc,#toast,#cutBox,.gbBox,#classInfo,.classCard,.nickForm input,.gbSeal{image-rendering:pixelated}
+.hp,.mp,#mm,.quick-slot,#menuBtn,#zoomCtl button,.card,.card button,.logv,.cd,.mc,#toast,#classInfo,.classCard,.nickForm input,.card .subOpt{border-style:solid;border-radius:0;box-shadow:none;background:none;border-image-repeat:stretch}
 
 /* ---- topo ---- */
 #hud{margin-bottom:6px}
@@ -29,8 +29,8 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 
 /* ---- barra de ferramentas ---- */
 #tools{position:relative;z-index:2;margin-top:9px;pointer-events:none}#tools>*{pointer-events:auto}
-#menuBtn,#zoomCtl button,#deckClose{border-width:6px;border-image:url(hud/tecla.png) 8 fill/12px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
-#menuBtn:active,#zoomCtl button:active,#deckClose:active{border-image-source:url(hud/teclaBaixa.png);transform:none;box-shadow:none;color:var(--gelo)}
+#menuBtn,#zoomCtl button{border-width:6px;border-image:url(hud/tecla.png) 8 fill/12px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
+#menuBtn:active,#zoomCtl button:active{border-image-source:url(hud/teclaBaixa.png);transform:none;box-shadow:none;color:var(--gelo)}
 #menuBtn{padding:0 9px 0 7px}#zoomCtl button{width:34px;padding:0;line-height:1}#zoomCtl button[aria-pressed="true"]{border-image-source:url(hud/magia.png)}
 .quick-slot{border-width:6px;border-image:url(hud/escuro.png) 6 fill/10px;height:34px;min-width:48px;padding:0 2px}.quick-slot strong{color:#fff}
 .quick-slot.pick{border-image-source:url(hud/magia.png);animation:hudPick .6s steps(2,end) infinite}@keyframes hudPick{50%{filter:brightness(1.45)}}
@@ -57,7 +57,6 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 .mc.sel{border-image-source:url(hud/magia.png);box-shadow:none;filter:drop-shadow(0 0 5px #5fd4ff)}.mc.empty,.mc.lock{border-image-source:url(hud/vaga.png);border-style:solid;background:none;opacity:.9}
 .mc.eqm,.mc.eq{height:34px;margin-top:0}.mc.eqm{border-image-source:url(hud/carta2.png)}.mc.lock b{color:var(--lilas)}
 @media(max-width:350px){.mc{width:30px}.dkl{font-size:7px}}
-.dkh,.dks,.dkn{color:var(--mu)}.dkh b,.dksub b{color:var(--ac)}.dkh small{color:var(--gelo)}.dksub{border:0;border-left:4px solid var(--azul);background:#0006;color:var(--tx)}
 .cd{border-width:8px;padding:2px 0 0;border-image:url(hud/carta1.png) 8 fill/16px}.cd.r0{border-image-source:url(hud/carta0.png)}.cd.r2{border-image-source:url(hud/carta2.png)}.cd.r3{border-image-source:url(hud/carta3.png);box-shadow:none}.cd.r4{border-image-source:url(hud/carta4.png);box-shadow:none}
 .cd.sel{outline:0;box-shadow:none;filter:drop-shadow(0 0 6px #5fd4ff)}.cd.empty{border-image-source:url(hud/vaga.png);color:#6d5a9e}
 .cd .cn{color:#fff;padding-right:10px}.cd .ci{color:var(--gelo)}.cd small{color:#cfc4ec}.cd .cc{top:-13px;right:-13px;border-radius:0;clip-path:polygon(25% 0,75% 0,75% 9%,91% 9%,91% 25%,100% 25%,100% 75%,91% 75%,91% 91%,75% 91%,75% 100%,25% 100%,25% 91%,9% 91%,9% 75%,0 75%,0 25%,9% 25%,9% 9%,25% 9%);background:linear-gradient(#5fd4ff 0 40%,#1466b8 40%);border:0;width:24px;height:24px;text-shadow:1px 1px 0 var(--noite)}
@@ -67,12 +66,12 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 #m{background:#05020ccc}
 .card{border-width:16px;padding:4px;border-image:url(hud/painel.png) 8 fill/16px;box-sizing:border-box}
 .card h2{color:#fff;text-shadow:2px 2px 0 var(--roxo),0 0 12px #5fd4ff88}.card h3{color:var(--lilas)}
-.card button,.tabs button,.slots .slot,.card .subOpt{border-width:8px;padding:7px 6px;border-image:url(hud/tecla.png) 8 fill/16px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
+.card button,.tabs button,.card .subOpt{border-width:8px;padding:7px 6px;border-image:url(hud/tecla.png) 8 fill/16px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
 .card button{line-height:1.6}.card button small{color:#d9ccff}.card button:active:not(:disabled){border-image-source:url(hud/teclaBaixa.png)}
 .card button:hover:not(:disabled),.card button:focus-visible,.tabs button.on,.card .subOpt.on{border-image-source:url(hud/magia.png);outline:none;color:#fff}
 .card button:disabled{opacity:.55}.card button.mini{border-width:5px;border-image-width:8px;border-image-slice:6 fill;padding:2px 4px}
-.slots .slot,.slots .slot.empty,.card .subOpt{border-image-source:url(hud/escuro.png);padding:4px 2px}.slots .slot b,.subOpt b{color:#fff}.card .subOpt{background:none;opacity:.85}.card .subOpt.on{opacity:1;box-shadow:none;background:none}
-.eqh,.logv,#classInfo{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}.eqh button{padding:4px 6px}
+.card .subOpt{border-image-source:url(hud/escuro.png);padding:4px 2px}.subOpt b{color:#fff}.card .subOpt{background:none;opacity:.85}.card .subOpt.on{opacity:1;box-shadow:none;background:none}
+.logv,#classInfo{border-width:8px;padding:2px 4px;border-image:url(hud/escuro.png) 8 fill/16px}
 .nickForm input{border-width:8px;padding:8px 6px;border-image:url(hud/campo.png) 8 fill/16px;color:#fff}
 .stl b,#classInfo b,.soon{color:var(--ac)}.mapLegend{color:var(--tx)}.fullmap i.unk{color:#4a3520}.fullmap i.ahead,.mapLegend i.ahead{background-image:linear-gradient(#0a061680,#0a061680);background-clip:padding-box;box-shadow:inset 0 0 0 2px #0a061655}.fullmap i.cur{outline-color:#f2d230}
 .classCard{border-width:8px;padding:2px 0;border-image:url(hud/escuro.png) 8 fill/16px;color:var(--mu)}.classCard.selected{border-width:8px;border-image:url(hud/magia.png) 8 fill/16px;background:none;color:#fff}.classCard canvas{background:#0a0516;border:0}
@@ -87,5 +86,5 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 .sndRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}.sndRow span{width:72px;text-align:right}.card .sndRow button{width:44px;min-height:40px;margin:0;padding:0;flex:none}.sndBar{display:flex;gap:3px;align-items:flex-end}.sndBar i{width:9px;height:20px;background:#241a3a;box-shadow:0 0 0 1px #000}.sndBar i.on{background:var(--gelo)}
 @media(max-width:350px){.sndRow{gap:6px}.sndBar i{width:7px}}
 /* Efeito próprio da arma, abaixo dos números dela, e o símbolo do elemento no canto de baixo da carta. */
-.wfx{display:block;margin-top:3px;color:#ffe9a0}.slots .slot .wfx{font:11px/1.35 ui-monospace,monospace}.wfx b{color:#ffd36b;font-family:inherit!important;font-size:inherit!important;line-height:inherit!important}
+.wfx{display:block;margin-top:3px;color:#ffe9a0}.wfx b{color:#ffd36b;font-family:inherit!important;font-size:inherit!important;line-height:inherit!important}
 .cd .el{position:absolute;right:3px;bottom:3px;font:normal 12px/1 monospace;color:var(--el);text-shadow:1px 1px 0 #000}

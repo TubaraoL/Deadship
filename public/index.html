@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/game.css">
 <link rel="stylesheet" href="/css/hud.css">
+<link rel="stylesheet" href="/css/telas.css">
 <link rel="stylesheet" href="/css/vila.css">
 <link rel="stylesheet" href="/css/pc.css">
 </head>
@@ -49,9 +50,9 @@
 <button type="button" data-k="B" aria-label="Carta de ação: pressione uma vez para prévia e novamente para usar"></button>
 <button type="button" data-k="A" aria-label="Atacar"></button>
 </div></div>
+<div id="hand"></div>
 </main>
-<div id="deckShade" hidden></div>
-<div id="deck"><div id="deckHandle" aria-expanded="false"><button id="deckClose" type="button" aria-label="Fechar as cartas">X</button><span class="dkl">▲ CARTAS</span><span id="deckMini"></span></div><div id="deckBody"></div></div>
+<div id="deck"><div id="deckHandle"><span class="dkl">▲ CARTAS</span><span id="deckMini"></span></div></div>
 <div id="toast" hidden></div>
 <div id="m" hidden></div>
 <script type="module" src="/js/main.js"></script>

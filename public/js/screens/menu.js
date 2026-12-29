@@ -7,7 +7,7 @@ import { petStats } from '../pet.js';
 import { fullMapHTML } from '../render.js';
 import { saveRun } from '../save.js';
 import { R } from './hud.js';
-import { eq } from './shop.js';
+import { eq } from './equip.js';
 import { V } from '../vila.js';
 import { endTraining } from '../training.js';
 import { backToVila, vilaMenu } from './vila.js';

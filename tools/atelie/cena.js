@@ -39,6 +39,7 @@ const item = (nome) => I.ITEM_BY_NAME[nome];
 // Toda tela do História começa de uma história zerada: várias molduras do Ateliê abrem ao mesmo tempo e dividem o mesmo armazenamento.
 const comeca = () => { Sv.useChar(classe); St.resetStory(); St.startArc(classe); };
 const fechaJanela = () => { G().modal = null; Hud.R(); };
+const abreCartas = () => { Cut.skipCutscene(); fechaJanela(); Dk.toggleDeck(); document.querySelector('#toast').hidden = true; }; // a cena da subclasse segura o jogo até acabar
 
 // Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
 function exemplo() {
@@ -70,6 +71,7 @@ function convoca([x, y], ilha = null) { // `ilha`: { arvores, look } monta a sal
   S.newGame(classe); exemplo(); if (ilha) G().cy = 20; const g = G(), h = g.h, k = sala('fight'); Object.assign(g.rooms[k], { dim: ilha ? [11, 8] : [10, 8], obs: ilha ? ilha.arvores : ['5,7'], spikes: ['8,6'], look: ilha ? ilha.look : 0 }); Mp.enter(k, 'w'); g.es.length = 0; g.obs = new Set(g.rooms[k].obs); h.x = h.vx = x; h.y = h.vy = y; g.face = [1, 0]; document.querySelector('#toast').hidden = true;
   return { g, h, poe: (id, ex, ey, o) => { const e = Mp.mk(id, ex, ey); e.vx = ex; e.vy = ey; Object.assign(e, o); g.es.push(e); return e; } };
 }
+const mochila = (n) => G().inv.push(...Object.values(I.ITEM_BY_NAME).filter((i) => i.sl && I.itemFits(i, { classId: classe })).filter((_, i) => i % 7 === 0).slice(0, Number(params.get('n')) || n));
 // Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
 function avanca(quantas) {
   const salas = Object.keys(G().rooms).filter((k) => G().rooms[k].t === 'fight').slice(0, quantas);
@@ -196,7 +198,7 @@ const CENAS = {
   'mapa-arcade': () => { S.newGame(classe); exemplo(); avanca(3); Mn.openMap(); },
   'equipamentos': () => { S.newGame(classe); exemplo(); Mn.openEq(); },
   'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
-  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); Sh.sellList(); },
+  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); botao('Vender').click(); },
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
   // Fase 6.5: subclasses. A escolha abre no nível 9; depois dela, a mão ganha o quarto espaço.
   // Marcas no tabuleiro e estados (Fase 6.5). Dados de exemplo: as regras ainda não estão no jogo.
@@ -234,11 +236,11 @@ const CENAS = {
   'subclasse-escolhida': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); document.querySelector('#m .subOpt').click(); },
   'mao-sub': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'mao-sub-aberta': () => { S.newGame(classe); exemplo(); comSub(); Mp.enter(sala('fight'), 'w'); },
-  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); Dk.toggleDeck(); },
+  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); abreCartas(); },
   'menu-status-sub': () => { S.newGame(classe); exemplo(); comSub(); Mn.openMenu(); },
   // Herói com a subclasse e a mão cheia de cartas dela, numa luta (o Caçador entra com o lobo).
   'luta-sub': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); },
-  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Dk.toggleDeck(); },
+  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); abreCartas(); },
   // Efeitos de carta valendo agora, em etiquetas sobre o tabuleiro (aqui, um Bárbaro ferido com várias cartas usadas).
   'efeitos-ativos': () => { S.newGame('warrior'); exemplo(); comSub(0); Mp.enter(sala('fight'), 'w'); const g = G(); g.h.hp = Math.ceil(g.h.max * 0.4); g.tb.leech = 0.5; g.tb.atk = 3; g.tb.pierce = true; g.pb.takeMore = 2; g.pb.thick = 1; g.cardArmor = 2; Hud.R(); },
   // Prévia de uma carta em área: o Golpe Circular do Templário acende as 8 casas em volta antes de confirmar.
@@ -247,6 +249,12 @@ const CENAS = {
   'previa-area-mago': () => previa('mage', 0, 'parede_fogo'),
   // Cartas de equipamento das faixas mais altas na mão.
   'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('polvora', 1); Dk.toggleDeck(); },
+  // Telas de cartas e itens cheios. `&n=` muda quantos itens entram na mochila.
+  'mao-cartas': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); document.querySelector('#toast').hidden = true; },
+  'baralho-equip': () => { S.newGame(classe); exemplo(); comSub(); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); abreCartas(); botao('Equipamentos').click(); },
+  'equipamentos-cheio': () => { S.newGame(classe); exemplo(); mochila(24); Mn.openEq(); },
+  'equipamentos-luta': () => { S.newGame(classe); exemplo(); mochila(24); Mp.enter(sala('fight'), 'w'); Mn.openEq(); },
+  'loja-venda-cheia': () => { S.newGame(classe); exemplo(); mochila(24); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); botao('Vender').click(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },
