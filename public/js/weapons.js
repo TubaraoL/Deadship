@@ -15,12 +15,14 @@ import { H, W, hazardHit } from './map.js';
 import { petBasic, petHurt, petMend } from './pet.js';
 import { replay } from './skills.js';
 import { fl, fx } from './render.js';
+import { snd } from './sound.js';
 import { G, L, atkNow, free, petUp } from './state.js';
 import { tough } from './status.js';
 import { covers, gearMax, man, mid } from './util.js';
 import { around8, away, push } from './cards/kit.js';
 
 const weaponId = () => { const w = G && G.h.eq && G.h.eq.w; return w ? (ITEM_BY_NAME[w.n] || {}).id : null; };
+const weaponKind = () => { const w = G && G.h.eq && G.h.eq.w; return w ? (ITEM_BY_NAME[w.n] || {}).k : null; };
 export const armed = (...ids) => ids.includes(weaponId());
 const attr = (k) => G.h[k] || 0;
 const weak = (e) => e.hp <= e.max / 2; // "ferido": metade da vida ou menos
@@ -135,7 +137,7 @@ export const basicMult = (e) => (armed('dragaomarinho') ? 0.5 : armed('faroleter
 export function weaponShot() {
   if (cannonReady()) return 'balaCanhao';
   if (armed('avalanche') && G.wp.ball) return 'estilhacar';
-  return { volta: 'machado', obcecado: 'arpao', reidosmares: 'arpao', faroleterno: 'flechaCerteira', dragaomarinho: 'fogoBola' }[weaponId()];
+  return { volta: 'machado', obcecado: 'arpao', reidosmares: 'arpao', faroleterno: 'flechaCerteira', dragaomarinho: 'fogoBola' }[weaponId()] || (weaponKind() === 'besta' ? 'virote' : undefined);
 }
 // Lobisomem: com metade da vida ou menos, um ataque a mais para o herói e para o lobo, e metade do dano volta como vida.
 export const moonUp = () => armed('lobisomem') && weak(G.h);
@@ -152,7 +154,10 @@ export const seesThrough = () => armed('tudove'); // as cartas em linha reta pas
 
 // ---- O que acontece depois do golpe ----
 const bolt = (a, b) => fx({ k: 'bolt', x0: mid(a, 'x'), y0: mid(a, 'y'), x1: mid(b, 'x'), y1: mid(b, 'y'), d: 320 });
-function zap(e, v, label) { const o = nearest(e, 2); if (!o) return; bolt(e, o); foeLoses(o, v, label, '#ffe45a'); }
+// Um raio que fere: o risco, a descarga e o dano, sem o som comum de quem perde vida por cima.
+function shock(from, e, v, label) { bolt(from, e); snd('raio-salta'); foeLoses(e, v, label, '#ffe45a', true); }
+const above = (e) => ({ x: e.x, y: e.y - 2 });
+function zap(e, v, label) { const o = nearest(e, 2); if (o) shock(e, o, v, label); }
 const poison = (e, turns, dmg, cap) => { if (alive(e)) inflict(e, 'poison', { turns, dmg, cap }); }; // `dmg` na primeira vez; depois, mais 1 por aplicação, até `cap`
 const flames = (e) => put(e, 'burn', 2);
 const put = (e, kind, turns) => { if (alive(e)) inflict(e, kind, { turns }); };
@@ -182,9 +187,9 @@ const ON_HIT = {
   hemorragia: (e) => put(e, 'bleed', 2),
   ancoranavio: (e) => put(e, tough(e) ? 'slow' : 'root', tough(e) ? 2 : 1),
   inverno: (e, was) => put(e, was.slow && !tough(e) && !(e.noStun > 0) ? 'ice' : 'slow', was.slow && !tough(e) && !(e.noStun > 0) ? 1 : 2),
-  pararaios(e, was, v) { const hit = [e]; let at = e; while (--v > 0) { const o = others(at, 1).find((x) => !hit.includes(x)); if (!o) break; bolt(at, o); hit.push(o); at = { x: o.x, y: o.y, size: o.size }; foeLoses(o, v, 'Corrente', '#ffe45a'); } },
+  pararaios(e, was, v) { const hit = [e]; let at = e; while (--v > 0) { const o = others(at, 1).find((x) => !hit.includes(x)); if (!o) break; const from = at; hit.push(o); at = { x: o.x, y: o.y, size: o.size }; shock(from, o, v, 'Corrente'); } },
   chuvadeferro(e, was, v) { if (v > 0) blast(around8(e), half(v), 'Céu Fechado', '#c8d0d8'); },
-  furacao(e, was, v) { if (v > 0) for (const o of others(e, 99).sort((a, b) => man(G.h, b) - man(G.h, a)).slice(0, 2)) if (alive(o)) { bolt({ x: o.x, y: o.y - 2 }, o); foeLoses(o, half(v), 'Raio Distante', '#ffe45a'); } },
+  furacao(e, was, v) { if (v > 0) for (const o of others(e, 99).sort((a, b) => man(G.h, b) - man(G.h, a)).slice(0, 2)) if (alive(o)) shock(above(o), o, half(v), 'Raio Distante'); },
   cacadareal(e) { if (!G.wp.hunt) { G.wp.hunt = 1; put(e, 'mark', 3); } },
   setemares(e) { const n = (G.wp.wheel || 0) % 4; G.wp.wheel = n + 1; if (n === 0) flames(e); else if (n === 1) put(e, 'slow', 2); else if (n === 2) poison(e, 3, 2, 5); else zap(e, 5, 'Maré de Raios'); },
   relogio(e) { if (!alive(e)) return; e.bombs = Math.min(3, (e.bombs || 0) + 1); fl(e, `BOMBA ${e.bombs}/3`, '#ff9a4a', 260); },
@@ -259,7 +264,7 @@ export function cardUsed(id, cost) {
   }
   if (c.dano) {
     G.wt.shot = 1;
-    if (armed('trovao') && (G.wp.storm = (G.wp.storm || 0) + 1) % 3 === 0) { const e = G.es.filter((o) => !o.under).sort((a, b) => b.hp - a.hp)[0]; if (e) { bolt({ x: e.x, y: e.y - 2 }, e); foeLoses(e, 5, 'Trovoada', '#ffe45a'); } }
+    if (armed('trovao') && (G.wp.storm = (G.wp.storm || 0) + 1) % 3 === 0) { const e = G.es.filter((o) => !o.under).sort((a, b) => b.hp - a.hp)[0]; if (e) shock(above(e), e, 5, 'Trovoada'); }
   }
   if (c.el === 'fogo') G.wt.fire = 1;
   if (armed('capela') && c.el === 'sagrado') mend(1, 'Ladainha');
@@ -380,7 +385,7 @@ export const auraCells = () => { const c = [], h = G.h; if (armed('maresanta') &
 export function turnEnd() {
   if (G.wp.rage > 0) G.wp.rage--;
   if (armed('dozetiros')) G.wp.drum = Math.min(6, Math.max(0, G.attacksLeft));
-  if (armed('tempestadeorbe')) for (const e of G.es.filter((o) => !o.under).sort((a, b) => a.hp - b.hp).slice(0, G.wt.spent || 0)) if (alive(e)) { bolt({ x: e.x, y: e.y - 2 }, e); foeLoses(e, 3, 'Descarga', '#ffe45a'); }
+  if (armed('tempestadeorbe')) for (const e of G.es.filter((o) => !o.under).sort((a, b) => a.hp - b.hp).slice(0, G.wt.spent || 0)) if (alive(e)) shock(above(e), e, 3, 'Descarga');
   if (!armed('ancorademao') || G.wt.steps) return; // Âncora de Mão: firma quem não andou
   G.wt.planted = 1; G.cardArmor = (G.cardArmor || 0) + 2; fl(G.h, 'FIRME +2', '#5ad2ea'); L('Ferro no Fundo: +2 de armadura até o fim da fase inimiga.');
 }

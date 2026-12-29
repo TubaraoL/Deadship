@@ -225,6 +225,26 @@ export const SHOTS = {
       '................',
     ],
   ] },
+  virote: { n: "Virote", trail: 'yl', hit: 'wyl', frames: [
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '.........kk.....',
+      '.kkk.....kyk....',
+      '.kbbkkkkkkylkk..',
+      '..kTTTTTTTllwwk.',
+      '..knnnnnnnLllwk.',
+      '.kBBkkkkkkYLkk..',
+      '.kkk.....kYk....',
+      '.........kk.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  ] },
   corte: { n: "Corte Fantasma", trail: 'cb', hit: 'wcb', frames: [
     [
       '.....BwwwwB.....',
@@ -1042,6 +1062,7 @@ export const SHOTS = {
   bolaFogo: { n: 'Cuspe da Salamandra', trail: 'yor', hit: 'yor', arc: 16, size: 0.65, frames: [SP.bolaFogo] }, // a da ilha, aprovada na Fase 5A
 };
 
+// O das bestas (`virote`) e o de algumas épicas vêm antes deste (weaponShot, em weapons.js).
 // Projétil do ataque básico do herói: depende da classe, da subclasse e, para quem luta corpo a corpo e ganhou alcance, da arma.
 export function basicShot(h) {
   if (h.classId === 'archer') return 'flecha';

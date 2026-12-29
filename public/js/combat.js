@@ -177,7 +177,8 @@ export function trapHit(e,v,label){return skillDmg(e,v+trapBonus(),label,'#ffd36
 // Dano já calculado num inimigo, com o número na tela e o abate, sem registro: quem chama escreve a conta (a mordida do lobo).
 export function dealFoe(e,v,color='#ffe45a'){v=hurtFoe(e,v);if(v>0)cry(e);else snd('golpe-zero',{delay:.09});fl(e,v?'-'+v:'0',v?color:'#c8d0d8');if(v>0){fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}if(e.hp<=0)die(e);return v}
 // Dano direto num inimigo, sem dado nem armadura: queimadura, sangramento e chão consagrado.
-export function foeLoses(e,v,label,color='#ff9a4a'){v=hurtFoe(e,echoed(v));fl(e,'-'+v,color);fx({k:'flash',u:e,c:'r',d:200});if(!G.byCard)snd('est-dano');L(`${label}: ${e.n} perde ${v} de vida.`);if(e.hp<=0)die(e)}
+// `heard`: quem chama já tocou o som dele (o raio das armas).
+export function foeLoses(e,v,label,color='#ff9a4a',heard=false){v=hurtFoe(e,echoed(v));fl(e,'-'+v,color);fx({k:'flash',u:e,c:'r',d:200});if(!G.byCard&&!heard)snd('est-dano');L(`${label}: ${e.n} perde ${v} de vida.`);if(e.hp<=0)die(e)}
 // Passiva do Assassino: invisível ao cruzar o limiar de vida (re-arma ao voltar acima dele). Atacar revela.
 function breakStealth(){if(G.stealth>0){G.stealth=0;L('Você reaparece ao atacar.');fl(G.h,'REVELADO','#d8b4ff')}}
 export function stealthCheck(){const h=G.h;if(h.classId!='assassin'||h.hp<=0)return;const cf=CONFIG_CLASSES.assassin,thr=h.max*cf.stealthHpPct/100;

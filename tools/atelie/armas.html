@@ -64,6 +64,8 @@ canvas{image-rendering:pixelated;display:block}
 <script type="module">
 import { ARMAS, ATRIBUTOS, ATUAIS, ATUAIS_APROVADAS, CLASSES, DESENHOS, ELEMENTOS, FAIXAS, SUBS, TIPOS, TOTAL } from '/armas.js';
 import { FRAME, inHand } from '/js/art/hand.js';
+import { SHOTS } from '/js/art/projectiles.js';
+import { drawHit, drawShot } from '/js/art/shot-draw.js';
 import { HERO_ARMOR, HERO_BODY, HERO_GEAR, HERO_HELMET, HERO_SHIELD, P, SP } from '/js/art/sprites.js';
 import { BASE_ART as ITEM_ART, BASE_ITEMS as ITEMS } from '/js/data/item-list.js';
 
@@ -136,13 +138,21 @@ function ficha(a) {
   revisa(f, a.id, a.nome);
   return f;
 }
+// Projétil: voa em laço, com a flecha de hoje na linha de cima e o desenho novo na de baixo, ambos até um Marujo.
+function voa(d, c, x) {
+  SHOTS[d.id] = { n: d.nome, ...d.projetil, frames: [d.linhas] }; c.width = 160; c.height = 80; c.style.width = '100%'; c.style.maxWidth = '320px'; c.style.height = 'auto'; c.style.imageRendering = 'pixelated'; c.title = 'em cima, a flecha de hoje; embaixo, o desenho novo'; x.imageSmoothingEnabled = false;
+  const alvo = pinta(tela(16), SP.marujo, P), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quadro = (t) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { x.fillStyle = (i + j) % 2 ? '#4a3826' : '#54402c'; x.fillRect(i * 40, j * 40, 40, 40); }
+    ['flecha', d.id].forEach((id, j) => { const y = j * 40 + 20; x.drawImage(alvo, 120, j * 40, 40, 40); if (t < 700) drawShot(x, id, [12, y], [140, y], t / 700, t); else drawHit(x, id, [140, y], (t - 700) / 280); }); };
+  if (parado) return quadro(320); const anda = (n) => { quadro(n % 1700); requestAnimationFrame(anda); }; requestAnimationFrame(anda);
+}
 // Desenhos novos: grande, e no tamanho do jogo ao lado do Marujo. A bomba aparece como fica no inimigo.
 document.querySelector('#onda3').hidden = !DESENHOS.length;
 for (const d of DESENHOS) {
   const f = el('article', 'ficha epico'), p = el('div', 'palco'), c = el('canvas'), x = c.getContext('2d'); p.append(icone(d.linhas, 128)); c.width = 80; c.height = 40; c.style.width = '160px'; c.style.height = '80px'; c.title = 'no tamanho do jogo';
   for (let i = 0; i < 2; i++) { x.fillStyle = i ? '#4a3826' : '#54402c'; x.fillRect(i * 40, 0, 40, 40); }
   const poe = (l, X, Y, S) => { const t = pinta(tela(16), l, P); x.imageSmoothingEnabled = false; x.drawImage(t, X, Y, S, S); };
-  poe(SP.marujo, 40, 0, 40); if (d.id === 'bomba') for (let i = 0; i < 3; i++) poe(d.linhas, 40 + i * 12, 16, 16); else poe(d.linhas, 0, 0, 40);
+  if (d.projetil) voa(d, c, x); else { poe(SP.marujo, 40, 0, 40); if (d.id === 'bomba') for (let i = 0; i < 3; i++) poe(d.linhas, 40 + i * 12, 16, 16); else poe(d.linhas, 0, 0, 40); }
   p.append(c); f.append(p, el('h3', '', d.nome), el('p', 'nota', `${d.arma}. ${d.nota}`)); revisa(f, 'desenho' + d.id, d.nome); document.querySelector('#desenhos').append(f);
 }
 const filtro = { classe: '', faixa: '', estado: '' };

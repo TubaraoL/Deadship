@@ -21,7 +21,7 @@ const TEXT = {
   poison: ['ENVENENADO', '#7ddc6a', 'está sob veneno'],
   cow: ['ACUADO', '#d8b48a', 'recua, com medo'],
 };
-const HEARD = { burn: 'est-queima', bleed: 'est-sangra', blind: 'est-cego', root: 'est-preso', stun: 'est-atordoa', ice: 'est-congela', slow: 'est-lento', mark: 'est-marca', vuln: 'est-vulneravel', poison: 'est-sangra', cow: 'est-acua' };
+const HEARD = { burn: 'est-queima', bleed: 'est-sangra', blind: 'est-cego', root: 'est-preso', stun: 'est-atordoa', ice: 'est-congela', slow: 'est-lento', mark: 'est-marca', vuln: 'est-vulneravel', poison: 'est-veneno', cow: 'est-acua' };
 const AFTER = { mark: 0.5, cow: 0.45 }; // depois do assobio e do uivo que os causam
 const rounds = (n) => `${n} rodada${n > 1 ? 's' : ''}`;
 

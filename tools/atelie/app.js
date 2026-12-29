@@ -337,6 +337,7 @@ const PISOS = { navio: J.SANE.floor, ilha: ['#4f7a3a', '#456c33'] };
 // Quem usa além das cartas, que dizem o projétil delas no campo `shot`: [grupo, quem atira, texto].
 const BASICO = {
   flecha: ['Arqueiro', 'archer', 'ataque básico'], arpao: ['Guerreiro', 'warrior', 'ataque básico a distância com o Arpão de Baleeiro'], corte: ['Guerreiro', 'warrior', 'ataque básico a distância com outro item ou carta que dê alcance'],
+  virote: ['Arqueiro', 'archer', 'ataque básico das bestas'],
   arcano: ['Mago', 'mage', 'ataque básico'], brasa: ['Mago de Fogo', 'mage', 'ataque básico'], cristal: ['Mago de Gelo', 'mage', 'ataque básico'], balaCanhao: ['Inimigos', 'canh', 'Canhoneiro'], bolaFogo: ['Inimigos', 'salamandra', 'Salamandra'],
 };
 function projeteis() {

@@ -185,6 +185,9 @@ const carta = (mult) => Math.ceil(S.atkNow() * mult) - 2; // o Marujo tira 4 e r
 { const { g, h, e } = await sala('elo', 'cacador'); h.red = 0; e.atk = 20; const a = h.hp, w = g.pet.hp; await ataca(e); const dor = a - h.hp, lobo = w - g.pet.hp; assert.ok(lobo > 0 && dor - lobo <= 1 && dor >= lobo, 'dividido'); h.hp = 10; g.pet.hp = 10; Armas.healHero(5); assert.deepEqual([h.hp, g.pet.hp], [15, 15]); g.pet.down = true; h.hp = 100; assert.equal(Armas.shareWithWolf(9), 9); }
 
 // ---- o que vale para todas ----
+{ // projétil: toda besta dispara virote, e os arcos seguem com a flecha
+  await sala('repeticao', 'archer'); assert.equal(Armas.weaponShot(), 'virote'); await sala('longo', 'archer'); assert.equal(Armas.weaponShot(), undefined); await sala('obcecado', 'warrior'); assert.equal(Armas.weaponShot(), 'arpao');
+}
 { // dois escudos: o Escudo Arcano acaba no fim da fase inimiga e não leva o da arma junto
   const { g } = await sala('diario', 'mage', ['escudo_arcano']); await usa(0); assert.deepEqual([g.shield, g.ward], [3, 6]); await passa(); assert.deepEqual([g.shield, g.ward], [3, 0]);
 }

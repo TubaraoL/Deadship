@@ -9,7 +9,7 @@ const source = (path: string) => readFileSync(new URL(`../public/js/${path}`, im
 test('todo projétil está desenhado na grade, com letras da paleta', async () => {
   const { SHOTS } = await load('art/projectiles.js');
   const { P } = await load('art/sprites.js');
-  assert.equal(Object.keys(SHOTS).length, 29); // os 28 aprovados e a bola de fogo da Salamandra
+  assert.equal(Object.keys(SHOTS).length, 30); // os 29 aprovados e a bola de fogo da Salamandra
   for (const [id, s] of Object.entries<any>(SHOTS)) {
     assert.ok(s.n && s.trail && s.hit && s.frames.length, id);
     for (const ch of s.trail + s.hit) assert.ok(P[ch], `${id}: cor ${ch}`);
@@ -31,7 +31,7 @@ test('toda carta que atira diz qual projétil usa, e nenhum projétil sobra', as
   for (const file of ['warrior', 'archer', 'mage']) for (const m of source(`cards/${file}.js`).matchAll(/^ {2}(\w+)\(c\) \{([\s\S]*?)^ {2}(?=\w|\/\/|\})/gm)) if (/strike\([^;]*, true\)/.test(m[2].split('\n  ')[0])) assert.ok(CARDS[m[1]].shot, `${m[1]}: falta shot`);
   const hero = (classId: string, sub: string | null = null, arma = '') => basicShot({ classId, sub, eq: arma ? { w: { n: arma } } : {} });
   assert.deepEqual([hero('archer'), hero('archer', 'cacador'), hero('mage'), hero('mage', 'fogo'), hero('mage', 'gelo'), hero('warrior'), hero('warrior', 'barbaro', 'Arpão de Baleeiro')], ['flecha', 'flecha', 'arcano', 'brasa', 'cristal', 'corte', 'arpao']);
-  for (const s of ['flecha', 'arcano', 'brasa', 'cristal', 'corte', 'arpao']) used.add(s);
+  for (const s of ['flecha', 'arcano', 'brasa', 'cristal', 'corte', 'arpao', 'virote']) used.add(s); // o virote é o das bestas (weapons.js)
   for (const [id, f] of Object.entries<any>(FOES)) if (f.rng > 1) { assert.ok(SHOTS[foeShot(f)], id); used.add(foeShot(f)); }
   assert.equal(foeShot(FOES.canh), 'balaCanhao'); assert.equal(foeShot(FOES.salamandra), 'bolaFogo');
   assert.deepEqual(Object.keys(SHOTS).filter((id) => !used.has(id)), []);

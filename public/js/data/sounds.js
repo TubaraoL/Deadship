@@ -200,6 +200,15 @@ export const SOUNDS = {
   { o: 'noise', d: 0.05, v: 0.9, a: 0.03, hp: 2200, lp: 6500 },
   { o: 'noise', d: 0.26, v: 1, t: 0.1, a: 0.04, lp: [[0, 3600], [0.25, 600]], hp: 250 },
   { o: 'saw', f: [[0, 150], [0.12, 260]], d: 0.16, v: 0.3, t: 0.1, a: 0.04, lp: 1400 } ] },
+ 'est-veneno': { vol: 0.14, room: 0.12, c: [
+  { o: 'tri', f: [[0, 430], [0.2, 620], [0.42, 330]], vib: [19, 6], d: 0.2, v: 0.8, a: 0.03, s: 0.2, lp: 2600 },
+  { o: 'fm', f: [[0, 210], [0.4, 140]], vib: [13, 4], r: 0.5, i: 4, d: 0.22, v: 0.5, a: 0.03, s: 0.18 },
+  { o: 'noise', d: 0.16, v: 0.3, a: 0.05, s: 0.2, lp: [[0, 700], [0.15, 1900], [0.4, 600]], hp: 400, q: 5 },
+  { o: 'sin', f: [[0, 520], [0.05, 1150]], d: 0.03, v: 0.5, t: 0.4, a: 0.006, s: 0.02 }] },
+ 'raio-salta': { vol: 0.17, drive: 2.4, bits: 7, c: [
+  { o: 'sq', duty: 0.18, f: [[0, 118], [0.16, 150], [0.2, 520]], vib: [46, 3], d: 0.05, v: 0.6, a: 0.004, s: 0.16, lp: 4800 },
+  { o: 'metal', short: 1, f: [[0, 2400], [0.17, 3600]], d: 0.04, v: 0.3, a: 0.01, s: 0.15, hp: 900 },
+  { o: 'noise', d: 0.06, v: 1, t: 0.17, hp: 900, lp: 8000 }, { o: 'saw', f: [[0, 1900], [0.08, 140]], d: 0.09, v: 0.7, t: 0.17 }, { o: 'crackle', dens: 80, d: 0.16, v: 0.6, t: 0.22, hp: 1000 }] },
  'est-atordoa': { vol: 0.16, room: 0.2, c: [
   { o: 'noise', d: 0.07, v: 1.1, lp: 1200, hp: 180 },
   { o: 'sin', f: [[0, 160], [0.12, 50]], d: 0.18, v: 0.9 },
@@ -259,6 +268,7 @@ const arrow = (rate = 1, vol = 1, hit = 'flecha-crava') => ['flecha-solta', hit,
 const arcane = (rate = 1, vol = 1) => ['arcano-solta', 'arcano-choca', rate, vol], ice = (rate = 1, vol = 1, hit = 'gelo-choca', early = 0) => ['gelo-solta', hit, rate, vol, early];
 export const SHOT_SOUNDS = {
  flecha: arrow(), flechaCerteira: arrow(0.94), flechaPerfurante: arrow(1.08), flechaMortal: arrow(0.82, 1.2), flechaRomba: arrow(1, 1, 'flecha-romba'), flechaSangrenta: arrow(1, 1, 'flecha-sangra'), flechaBoleadeira: arrow(1, 1, 'flecha-boleadeira'),
+ virote: arrow(0.8, 1.1), // a besta: a mesma corda, mais grave
  flechaExplosiva: ['flecha-solta', 'fogo-explode', 1.15, 0.9],
  brasa: fire(1.45, 0.55), faisca: fire(1.6, 0.6), fogoBola: fire(), chamaViva: fire(1.15), explosaoChamas: fire(0.88, 1.1), meteoro: ['meteoro-cai', 'meteoro-choca', 1, 1], bolaFogo: fire(1.25, 0.75),
  arcano: arcane(), missilArcano: arcane(0.85, 1.15),

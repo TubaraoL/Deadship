@@ -10,16 +10,15 @@ São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fort
 
 ### Onde paramos
 - **Feito:** as três ondas. As 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste.
-- **Desenhos:** sol, planta, sapo e bomba aprovados pelo autor em 29/12/2026 e em `sprites.js`. Desenho novo de arma entra em `DESENHOS`, no fim de `tools/atelie/armas.js`, e aparece no alto de `/armas`.
-- **Commits do autor:** `2915032`, `edf8287` e `138f7df`. As quatro últimas épicas estão sem commit: confira com `git status`.
+- **Desenhos:** sol, planta, sapo, bomba e virote aprovados pelo autor em 29/12/2026 e em `sprites.js`. Desenho novo de arma entra em `DESENHOS`, no fim de `tools/atelie/armas.js`, e aparece no alto de `/armas`.
+- **Commits do autor:** `2915032`, `edf8287`, `138f7df` e `1e8187c`: tudo do catálogo.
 - **Não conferido:** celular de verdade e uma viagem inteira jogada por gente com as épicas.
 
 ### Ajustes pendentes nos itens
 
 | Ajuste | Situação |
 |---|---|
-| Som próprio de veneno e de raio | Usam os de sangramento e de dano. Som novo passa pelo ouvido do autor (guia 6). O sino, o canhão e a onda do Tridente também saem com sons que já existiam |
-| Projétil das bestas | Ainda disparam flecha. O virote é desenho novo: passa pelo ateliê |
+| Sons emprestados | O sino, o canhão e a onda do Tridente saem com sons que já existiam. Veneno (`est-veneno`), raio (`raio-salta`) e o virote das bestas têm os próprios desde 29/12/2026, escolhidos pelo autor |
 | Projétil do Remo do Barqueiro | Sai com o corte comum. As outras armas de alcance do Guerreiro já usam arpão, machado, bala de canhão ou flecha dourada, desenhos que já estavam no jogo |
 | Armas de dobrões e de movimento | O simulador não as avalia: julgar jogando (Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração) |
 | Épicas que o jogador automático não sabe usar | Livro em Branco, Adaga do Pacto (nunca paga com vida), Espelho da Setealém, Grimório Proibido, Orbe do Inferno Líquido, Varinha do Frio Absoluto e Besta do Caça-Leviatãs dependem de montar a jogada; a nota delas é um piso |

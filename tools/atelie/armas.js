@@ -4606,5 +4606,6 @@ export const ANTIGAS = {
 };
 
 // Desenhos novos que alguma arma pede, à espera do autor, no alto de /armas: { id, nome, arma, nota, linhas }. Aprovado, o desenho vai para SP, em
-// public/js/art/sprites.js, com o mesmo id, e sai daqui. Os do sol, da planta, do sapo e da bomba foram aprovados em 29/12/2026.
+// public/js/art/sprites.js, com o mesmo id, e sai daqui. Os do sol, da planta, do sapo, da bomba e do virote (o B, de latão) foram aprovados em 29/12/2026.
+// Com `projetil` ({ trail, hit }, as cores do rastro e do choque), a página mostra o desenho voando, como no tabuleiro.
 export const DESENHOS = [];
