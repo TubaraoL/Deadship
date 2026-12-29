@@ -12,7 +12,7 @@ if (cena === 'nick') localStorage.removeItem('shipdeadNick'); else localStorage.
 // Dentro do ateliê a prévia é muda: sem Web Audio, o jogo não toca nada, e o ambiente não fica soando sem botão de parar. Aberta sozinha, tem som.
 if (window !== window.parent) { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
 await import('/js/main.js');
-const [Vl, Vs, Sv, Ti, Tr] = await Promise.all(['vila', 'screens/vila', 'save', 'screens/title', 'training'].map((f) => import(`/js/${f}.js`)));
+const [Vl, Vs, Sv, Ti, Tr, Cw] = await Promise.all(['vila', 'screens/vila', 'save', 'screens/title', 'training', 'crew'].map((f) => import(`/js/${f}.js`)));
 const [S, Mp, C, Lv, Sh, Mn, Dk, Rk, St, Cd, I, Hud, Cut, Cs] = await Promise.all([
   import('/js/state.js'), import('/js/map.js'), import('/js/combat.js'), import('/js/level.js'), import('/js/screens/shop.js'),
   import('/js/screens/menu.js'), import('/js/screens/deck.js'), import('/js/screens/ranking.js'), import('/js/story/run.js'),
@@ -64,6 +64,11 @@ function previa(cls, qual, carta) {
   Mp.enter(sala('fight'), 'w'); g.es.length = 0; g.obs.clear(); g.spk.clear(); h.x = h.vx = 1; h.y = h.vy = 2; g.face = [1, 0];
   for (const [id, x, y] of [['marujo', 4, 2], ['craca', 5, 1], ['marujo', 4, 3]]) { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; g.es.push(e); }
   g.cardSel = 2; g.skillPreview = true; Hud.R();
+}
+// Sala de luta 10×8 vazia, com o herói em (x, y); `poe` coloca um inimigo.
+function convoca([x, y]) {
+  S.newGame(classe); exemplo(); const g = G(), h = g.h, k = sala('fight'); Object.assign(g.rooms[k], { dim: [10, 8], obs: ['5,7'], spikes: ['8,6'] }); Mp.enter(k, 'w'); g.es.length = 0; h.x = h.vx = x; h.y = h.vy = y; g.face = [1, 0]; document.querySelector('#toast').hidden = true;
+  return { g, h, poe: (id, ex, ey, o) => { const e = Mp.mk(id, ex, ey); e.vx = ex; e.vy = ey; Object.assign(e, o); g.es.push(e); return e; } };
 }
 // Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
 function avanca(quantas) {
@@ -179,6 +184,13 @@ const CENAS = {
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
   // Fase 6.5: subclasses. A escolha abre no nível 9; depois dela, a mão ganha o quarto espaço.
   // Marcas no tabuleiro e estados (Fase 6.5). Dados de exemplo: as regras ainda não estão no jogo.
+  // Monstros do navio (29/12/2026). As marcas são postas à mão, no estado em que o jogo as deixaria.
+  'monstros': () => {
+    const { g, h, poe } = convoca([3, 3]), b = poe('barril', 4, 3); poe('naufragado', 3, 6, { warn: 'pull' }); poe('rato', 6, 5, { warn: 'fuse' }); poe('rato', 7, 5, { warn: 'fuse' }); g.curse = poe('praga', 6, 1); poe('enxame', 8, 3);
+    g.held = b; g.blocked = true; g.mvLeft = 0; g.kegs = [{ x: 1, y: 1, t: 1, foe: b }]; g.obs.add('1,1'); Hud.R();
+  },
+  'monstros-canto': () => { const { poe } = convoca([2, 3]); poe('sereia', 7, 3, { area: { k: 'song', cells: ['2,3', '1,3', '3,3', '2,2', '2,4'] } }); poe('marujo', 4, 5); poe('papagaio', 6, 5); poe('atirador', 7, 1); Hud.R(); },
+  'monstros-aviso': () => { const { poe } = convoca([2, 3]); poe('barril', 5, 3); poe('sereia', 7, 4); Sv.change((s) => { s.vila = { ...s.vila, vistos: {} }; }); Hud.R(); Cw.meet(['barril', 'sereia']); },
   'estados': () => {
     S.newGame('archer'); exemplo(); comSub(); Mp.enter(sala('fight'), 'w');
     const g = G(), h = g.h, poe = (id, x, y, extra) => { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; Object.assign(e, extra); g.es.push(e); };

@@ -88,13 +88,13 @@ export function startArc(classId, { boat = false } = {}) {
 }
 
 // Inimigos de uma sala do História, decididos na primeira visita. É aqui que o tier sobe.
-export function storyPlan(r, pick) {
+export function storyPlan(r, crew) {
   const S = arcConf(CONFIG_STORY, CONFIG_ARCS, G.arc);
   if (r.t === 'boss') { r.tier = G.maxTier; return G.arc > 1 ? ['fenix'] : ['capitao', ...Array.from({ length: S.bossMinions }, () => 'marujo')]; } // a Fênix luta sozinha
   if (r.t !== 'fight' && r.t !== 'double' && r.t !== 'mini') return [];
   r.tier = G.tier; G.tier++;
   if (r.t === 'mini') return [r.mini]; // o miniboss luta sozinho e conta como uma sala de combate
-  return Array.from({ length: storyEnemyCount(r.t, tierFraction(r.tier, G.maxTier), S, CONFIG_MAP) }, pick);
+  const f = tierFraction(r.tier, G.maxTier); return crew(storyEnemyCount(r.t, f, S, CONFIG_MAP), f, r.t === 'double');
 }
 
 // Derrota: nada vai para o ranking. O herói volta ao início do arco só com o que o status e o checkpoint guardam.

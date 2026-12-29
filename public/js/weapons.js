@@ -112,7 +112,7 @@ export const burnUp = () => (armed('chamuscado') ? 2 : 0);
 export const wolfBonus = (e) => (armed('espinhos') && e.bleed ? 1 : 0);
 // Cajado de Geleira: inimigo lento causa 2 a menos no herói. Arco de Gelo Fino: inimigo lento não contra-ataca.
 export const chilledHit = (e) => (armed('geleira') && e.slow ? 2 : 0);
-export const cantCounter = (e) => (armed('gelofino') && !!e.slow) || courted(e) || G.wt.pulled === e;
+export const cantCounter = (e) => (armed('gelofino') && !!e.slow) || courted(e) || G.wt.pulled === e || e.kind === 'papagaio'; // o Papagaio não ataca nunca
 // Cajado da Rainha do Gelo: a até 3 casas do herói, o lento não acaba, e inimigo lento não recua nem contra-ataca.
 export const courted = (e) => armed('rainhagelo') && !!e.slow && man(G.h, e) <= 3;
 // Arco do Nevoeiro Sem Fim: dentro da névoa, só quem está encostado alcança o herói.
@@ -324,7 +324,7 @@ export function killed(e, { byWolf, burning }) {
   if (armed('sabrefantasma') && !tough(e)) raiseGhost(e);
   if (armed('alcateia')) raiseWolf(e);
   if (armed('carnivora') && !(e.size > 1)) { const old = G.zones.filter((z) => z.k === 'plant'); if (old.length >= 3) G.zones = G.zones.filter((z) => z !== old[0]); addZone('plant', [[e.x, e.y]], G.turn === 'e' ? 4 : 3); L('Uma planta carnívora brota onde ele caiu.'); }
-  if (armed('eraglacial') && e.slow && !tough(e) && !(e.size > 1) && !e.under) { G.statues.push({ x: e.x, y: e.y, s: e.s, t: G.turn === 'e' ? 4 : 3 }); G.obs.add(e.x + ',' + e.y); L(`${e.n} vira uma estátua de gelo.`); }
+  if (armed('eraglacial') && e.slow && !tough(e) && !(e.size > 1) && !e.under && !G.obs.has(e.x + ',' + e.y)) { G.statues.push({ x: e.x, y: e.y, s: e.s, t: G.turn === 'e' ? 4 : 3 }); G.obs.add(e.x + ',' + e.y); L(`${e.n} vira uma estátua de gelo.`); }
   if (G.blood) { const v = G.blood; G.blood = 0; const got = healHero(v); if (got) { fl(G.h, '+' + got, '#5aff7a'); L(`Pago com Sangue: o abate devolve ${got} de vida.`); } }
   if (armed('abismo') && G.byCard && !G.wt.feast) { G.wt.feast = 1; gainMana(1, 'Fome do Fundo'); }
 }

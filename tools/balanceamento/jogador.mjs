@@ -87,7 +87,7 @@ export function criaJogador(M, opcoes = {}) {
   }
   function casaBoa(querAlvo) {
     const g = G(), h = g.h, alc = S.heroRange(), longe = alc > 1, es = vivos(); if (!es.length) return null;
-    const marcadas = new Set(g.es.flatMap((e) => (e.area ? e.area.cells : [])));
+    const marcadas = new Set([...g.es.flatMap((e) => (e.area ? e.area.cells : [])), ...g.kegs.filter((k) => k.t <= 1).flatMap(M.Tripulacao.kegCells)]); // golpes em área e barris que explodem nesta fase
     const alvo = [...es].sort((a, b) => U.man(a, h) - U.man(b, h))[0], cam = passos(alvo.x, alvo.y); let best = null, bs = -1e9;
     for (const [x, y, custo] of Object.values(S.reach(h, g.mvLeft))) {
       const aqui = { x, y }, forma = Forma.aim(null, aqui), mira = forma ? forma.list : emLinha(x, y, alc), nota0 = mira.length ? Math.max(...mira.map((e) => 6 + (e.hp <= S.atkNow() * 1.4 ? 3 : 0))) + (forma ? (mira.length - 1) * 3 : 0) : 0; // arma que acerta vários: melhor onde pega mais gente

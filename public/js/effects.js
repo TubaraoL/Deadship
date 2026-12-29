@@ -4,7 +4,8 @@
 // As duas listas valem só para a sala: são zeradas ao entrar (map.js).
 import { chaining } from './cards/kit.js';
 import { foeLoses, trapHit } from './combat.js';
-import { CONFIG_CLASSES, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
+import { CONFIG_CLASSES, CONFIG_CREW, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
+import { cursed } from './crew.js';
 import { fl, fx } from './render.js';
 import { snd } from './sound.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
@@ -151,6 +152,8 @@ export function heroEffects() {
   if (fury) out.push([`FÚRIA +${fury} ATQ`, '#ff9a4a']);
   if (heroSurrounded()) out.push(['CERCADO', '#ffd27a']); // contra-ataque com dano inteiro
   if (chaining()) out.push(['ENCADEAR', '#7fd8ff']);
+  if (cursed()) out.push([`MALDIÇÃO −${CONFIG_CREW.curse}`, '#c48bff']); // da Praga, enquanto ela viver
+  if (G.held) out.push(['PRESO', '#c48bff']); else if (G.hexed === 'fish') out.push([`−${CONFIG_CREW.fish.mov} MOV`, '#9fe8ff']);
   if (t.atk) out.push([`+${t.atk} ATQ`, '#ffe45a']);
   if (G.eagle > 0) out.push([`+${S.eagleRange} ALCANCE (${G.eagle})`, '#9cf']);
   if (t.free) out.push(['PASSO LIVRE', '#9fe8a0']);

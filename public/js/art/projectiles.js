@@ -1079,6 +1079,26 @@ export const SHOTS = {
       '................',
     ],
   ] },
+  peixe: { n: 'Peixe do Naufragado', trail: 'cb', hit: 'wcb', arc: 14, frames: [
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '.kk....kkkk.....',
+      'kcbk.kkcccckk...',
+      '.kcbkbcccccwck..',
+      '..kbbccbccckkck.',
+      '..kbbclllcccccck',
+      '.kcbkblwwwwllkk.',
+      'kcbk.kkllllkk...',
+      '.kk....kkkk.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  ] },
   bolaFogo: { n: 'Cuspe da Salamandra', trail: 'yor', hit: 'yor', arc: 16, size: 0.65, frames: [SP.bolaFogo] }, // a da ilha, aprovada na Fase 5A
 };
 

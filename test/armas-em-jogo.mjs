@@ -198,6 +198,9 @@ const carta = (mult) => Math.ceil(S.atkNow() * mult) - 2; // o Marujo tira 4 e r
   await sala('serra', 'barbaro'); let n = 0; const { criaSorteio } = { criaSorteio: () => { let s = 9; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; } }; Math.random = criaSorteio();
   for (let i = 0; i < 400; i++) { const it = Loot.rollStrongItem(); assert.ok(!it.sub || it.sub === 'barbaro', it.n); n += it.sl === 'w'; } assert.ok(n > 60 && n < 140, `${n} armas em 400`);
 }
+{ // Último Voto: a poção que derruba o último inimigo encerra a sala, como qualquer abate
+  const { g, h, e } = await sala('ultimovoto', 'templario'); e.hp = 1; h.hp = 1; g.pots.hp = 1; C.usePotion('hp'); await espera(() => g.rooms[g.cur].cleared); assert.equal(g.es.length, 0); assert.ok(g.rooms[g.cur].cleared);
+}
 const comEfeito = Itens.ITEMS.filter((i) => i.sl === 'w' && i.fx), falta = comEfeito.map((i) => i.id).filter((id) => !testadas.has(id));
 assert.deepEqual(['forte', 'epico'].map((t) => comEfeito.filter((i) => i.tier === t).length), [60, 60]); assert.deepEqual(falta, [], 'toda arma com efeito tem teste'); assert.ok(Kit);
 console.log('armas em jogo: ok');

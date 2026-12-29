@@ -44,11 +44,22 @@ export const CONFIG_CARDS={cardEvery:2,rarity:{1:60,2:30,3:10},cooldown:{1:1,2:2
  equipTiers:[[70,30,0,0],[30,50,20,0],[10,35,40,15]]}; // chance de cada faixa de equipamento (inicial, intermediário, forte, épico) por terço do andar ou do arco
 // die = dado de ataque e de defesa do inimigo (ver CONFIG_COMBAT). attacks = ataques básicos por turno (padrão 1).
 export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:1,die:6,bounty:1,role:'tank'},canh:{mov:1,die:4,bounty:2,role:'ranged'},capitao:{mov:1,die:12,bounty:8,role:'tank'},
+ // Os seis do navio (crew.js). `grow`, `xp` e `keep` ficam na ficha, em data/foes.js.
+ atirador:{mov:1,die:4,bounty:2,role:'ranged'},barril:{mov:1,die:6,bounty:2,role:'tank'},naufragado:{mov:1,die:6,bounty:2,role:'tank'},rato:{mov:2,die:4,bounty:.5,role:'flank'},enxame:{mov:2,die:6,bounty:1,role:'flank'},praga:{mov:1,die:6,bounty:1.5,role:'tank'},sereia:{mov:1,die:4,bounty:2,role:'ranged'},papagaio:{mov:2,die:4,bounty:2,role:'ranged'}, // BALANCE
  midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}, // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala
  // A ilha (Arco 2): os comuns têm o comportamento dos do navio; as minibosses XABLAU!! ganham redução de dano (red).
  diabrete:{mov:2,die:4,bounty:1,role:'flank'},casca:{mov:1,die:6,bounty:1,role:'tank'},salamandra:{mov:1,die:4,bounty:2,role:'ranged'},
  fenix:{mov:0,die:12,bounty:8,role:'tank',red:1}, // a Fênix não anda: voa (ver CONFIG_FENIX)
  midnaX:{mov:2,die:8,bounty:5,role:'tank',red:1},nayruX:{mov:4,die:8,bounty:5,role:'flank',attacks:2,red:1},lunaX:{mov:2,die:8,bounty:5,role:'tank',red:1}}; // BALANCE
+// Monstros do navio (29/12/2026). Habilidades (crew.js): grab = de quantos em quantos turnos o Barril volta a agarrar; blast = dano da explosão (ATQ × blast, como skill)
+// e fuse = fases inimigas até ela; pull = o Puxão do Naufragado (a cada `every` turnos, alcance em linha reta, casas puxadas); fish = o peixe (alcance, parte do dano, movimento
+// que tira); curse = vida por rodada da Maldição da Praga; song = de quantos em quantos turnos a Sereia canta; shout = a que distância o Grito do Papagaio alcança um aliado.
+// Presença na sala (crew-plan.js): a sala tem o mesmo peso total de antes, em que cada inimigo valia 1. weight = peso de cada um; odds = chance no sorteio; from = a partir de que
+// ponto do arco aparece (0 a 1); third = de quando em diante vêm até 3 Ratos, que é o que dá uma Praga; floors = o ponto do arco que cada andar do Arcade imita (o último vale dali em diante).
+export const CONFIG_CREW={grab:3,blast:3,fuse:2,pull:{every:3,range:4,by:2},fish:{range:3,mult:.5,mov:1},curse:3,song:3,shout:2, // BALANCE
+ weight:{marujo:1,craca:1,atirador:1,rato:.5,barril:1.5,naufragado:1.5,sereia:1,papagaio:1}, // BALANCE  medido em 29/12/2026 com tools/balanceamento/salas.mjs
+ odds:{marujo:26,craca:18,atirador:18,rato:18,barril:15,naufragado:15,sereia:12,papagaio:12}, // BALANCE
+ from:{barril:1/3,naufragado:1/3,sereia:2/3,papagaio:2/3},third:2/3,floors:[0,.5,.5,1]}; // BALANCE
 // Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.

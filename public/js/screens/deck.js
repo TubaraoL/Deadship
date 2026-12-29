@@ -13,7 +13,7 @@ import { $ } from '../util.js';
 
 // ---- baralho (gaveta na parte de baixo) ----
 let toastT=null;
-export function toast(title,text){const el=$('#toast');if(!el)return;if(hushed())snd('ui-aviso',{delay:.03});el.innerHTML=`<b>${title}</b><br><small>${text}</small>`;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
+export function toast(title,text,ms=3200){const el=$('#toast');if(!el)return;if(hushed())snd('ui-aviso',{delay:.03});el.innerHTML=`<b>${title}</b><br><small>${text}</small>`;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},ms)}
 // A gaveta abre e fecha por toque na barra, arrasto, X, toque fora (na sombra) ou tecla C.
 const deckEl=$('#deck'),handle=$('#deckHandle'),shade=$('#deckShade');
 let peek=false; // corpo desenhado durante o arrasto, antes de a gaveta estar aberta

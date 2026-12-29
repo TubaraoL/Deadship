@@ -9,7 +9,8 @@ import { checkPickup, expireEquips, spawnDrops } from './cards.js';
 import { itemIconHTML } from './art/canvas.js';
 import { blockOf, isSafeFloor } from './arcade-floors.js';
 import { bringHome } from './forge.js';
-import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_MANA, CONFIG_STATES } from './config.js';
+import { crewDied, crewReset, gripCheck } from './crew.js';
+import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_CREW, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_MANA, CONFIG_STATES } from './config.js';
 import { CLASSES } from './data/classes.js';
 import { FOES } from './data/foes.js';
 import { basicDamage, counterDamage, dodgeMode, nextDie, rollAttack, rollDefense, rollDodge, skillDamage } from './dice.js';
@@ -53,8 +54,8 @@ export function tgt(){const a=aim();if(a)return a.list[0];const range=heroRange(
 const PORTAL_MS=1100;
 export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;if(G.tb&&G.tb.frenzy&&G.turn!='e'){G.attacksLeft++;fl(G.h,'+1 ATQ','#ffe45a')} // Frenesi do Bárbaro: cada abate devolve um ataque básico
 G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
-awardXP(CONFIG_LEVEL.xpPerKill,e.n);const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=healHero(hk);if(hl>0)fl(G.h,'+'+hl,'#5aff7a')}
-killed(e,{byWolf:!!G.byPet,burning:!!e.burn||e.lastHurt=='burn'});
+awardXP(Math.round(CONFIG_LEVEL.xpPerKill*(e.xp||1)),e.n);const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=healHero(hk);if(hl>0)fl(G.h,'+'+hl,'#5aff7a')}
+crewDied(e);killed(e,{byWolf:!!G.byPet,burning:!!e.burn||e.lastHurt=='burn'});
 const portal=e.mini||(e.boss&&G.mode=='historia'),at={s:e.s,z:sizeOf(e),x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy};
 if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450});foeSnd(e,'morte',{delay:.12})}
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
@@ -131,9 +132,9 @@ async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;brea
  if(!quiet&&foeCanCounter(e)){R();snd('contra-ataque',{delay:.2});await sleep(COUNTER_MS);if(G!==g||G.over||!await strikeFrom(e,h))return;duel(e,h,{counter:true});
   if(h.hp<=0){R();await sleep(300);if(G===g&&!G.over)lose();return}}
  if(!G.es.length)return win();
- R();await sleep(RESOLVE_MS);if(G!==g||G.over||G.turn!='r')return;if(fenixGate())return;G.turn='p';R()}
+ R();await sleep(RESOLVE_MS);if(G!==g||G.over||G.turn!='r')return;if(fenixGate())return;gripCheck();G.turn='p';R()}
 // Ataque básico de um inimigo e o contra-ataque do herói (usado pela fase inimiga, em ai.js). `o.bonus` soma ao ATQ.
-export async function enemyBasic(e,o={}){const g=G;duel(e,G.h,o);
+export async function enemyBasic(e,o={}){const g=G;e.dealt=duel(e,G.h,o);
  if(G.es.includes(e)&&man(e,G.h)==1){if(pb('thorn')){foeLoses(e,2,'Manto de Chamas');inflict(e,'burn',{turns:2})}if(pb('chill'))inflict(e,'slow',{turns:2});struckBy(e)}
  R();if(G.h.hp<=0||!G.es.includes(e))return;
  if(heroCanCounter(e)){snd('contra-ataque',{delay:.2});await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e)||!await strikeFrom(G.h,e))return;duel(G.h,e,{counter:true});R()}}
@@ -144,6 +145,8 @@ export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),
 // Queimadura (a Labareda da Fênix): tira vida no fim de cada fase inimiga. A armadura não reduz; o escudo absorve.
 export function burnTick(){const r=hurtHero(CONFIG_FENIX.burn,false);G.burn--;
  L(`Queimadura: −${r.v} de vida${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}${G.burn>0?` · ainda ${G.burn} rodada${G.burn>1?'s':''}`:' · o fogo apagou'}.`);stealthCheck()}
+// Maldição da Praga (crew.js): tira vida no fim de cada fase inimiga enquanto ela viver. A armadura não reduz; o escudo absorve.
+export function curseTick(){const r=hurtHero(CONFIG_CREW.curse,false);L(`Maldição: −${r.v} de vida${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}.`);stealthCheck()}
 // Pena da Fênix: equipada e carregada, faz o herói renascer uma vez em vez de cair. O turno volta para ele na hora.
 function revive(){const h=G.h;if(G.over)return false;const pena=h.revive>0&&!G.penaSpent;if(!pena&&!(G.breath>0))return false;
  h.hp=Math.max(1,Math.ceil(h.max*(pena?h.revive:G.breath)/100));G.burn=0;fx({k:'cardpop',x:h.x,y:h.y,d:700});fl(h,'RENASCEU','#ffd27a');snd('renasceu',{delay:.2});
@@ -157,7 +160,7 @@ async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)r
  snd('turno-inimigo');const g=G;G.tb={};
  if(petUp()||G.allies.length){G.turn='r';await petTurn();if(G===g&&!G.over)await alliesTurn();if(G!==g||G.over)return;if(!G.es.length)return win();if(fenixFinale())return}
  enemyTurn()}
-export function afterAction(){if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
+export function afterAction(){gripCheck();if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
 const note=m=>{if(G.log[G.log.length-1]!==m)L(m)};
 const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou PULAR TURNO.';
 export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
@@ -218,7 +221,7 @@ G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
  const r=G.rooms[G.cur],big=r.t=='boss';snd(big?G.mode=='historia'?'arco-concluido':'andar-concluido':'sala-limpa',{delay:.45}); // depois do último inimigo cair
- roomOver();r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ roomOver();crewReset();r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
  if(G.test)return testDone('venceu');
  if(G.mode=='treino')return endTraining(true);
  if(G.pendingUps>0)snd('nivel',{delay:big?2.2:1.5}); // com a janela de nível, depois da frase de vitória
@@ -246,7 +249,8 @@ export function loop(){snd('andar-sobe');const was=placeOf();G.penaSpent=false;n
 // A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.
 export function gainMana(n,label){G.h.mp+=n;if(G.byCard&&G.h.mp>G.h.maxMp)snd('mana-sobra',{delay:.4,vol:.8}); // a poção já tem o som dela
  fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
-export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h;if(!G.pots[type]){snd('ui-negado');L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max&&!healsWhenFull()){snd('ui-negado');L('Vida já está cheia; poção preservada.');return R()}const heal=healHero(Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));G.pots.hp--;snd('pocao-vida');L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){snd('ui-negado');L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;snd('pocao-mana');gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(G.es.length)endP();else{saveRun();R()}}
+export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h,fight=G.es.length>0; // com o Último Voto, a cura pode derrubar o último inimigo
+if(!G.pots[type]){snd('ui-negado');L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max&&!healsWhenFull()){snd('ui-negado');L('Vida já está cheia; poção preservada.');return R()}const heal=healHero(Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));G.pots.hp--;snd('pocao-vida');L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){snd('ui-negado');L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;snd('pocao-mana');gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(fight)endP();else{saveRun();R()}}
 // Fim automático do turno: só quando não sobra nada utilizável. Movimento, um ataque com alvo ou uma carta de ação
 // que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o PULAR TURNO.
 function canMove(){return !G.blocked&&G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>free(G.h.x+d[0],G.h.y+d[1]))}

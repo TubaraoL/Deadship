@@ -279,6 +279,7 @@ export const SHOT_SOUNDS = {
  cristal: ice(), lancaGelo: ice(0.92, 1.1), estilhacoGelo: ice(1.12), lancaGlacial: ice(0.78, 1.2),
  estilhacar: ice(1, 1, 'estilhacar-choca'), prisaoGelo: ice(1, 1, 'prisao-choca'), prisma: ice(1, 1, 'prisma-choca'), zeroAbsoluto: ice(1, 1, 'zero-choca', 0.3), // o estrondo do Zero Absoluto vem 0,3 s depois do silêncio dele
  ondaRemo: ['midna-jato', 'corte-choca', 1.15, 0.75], // o Remo do Barqueiro: água, mais aguda e mais baixa que o jato da Midna
+ peixe: ['machado-solta', 'flecha-romba', 1.3, 0.8], // o peixe do Naufragado
  balaCanhao: ['canhao-solta', 'canhao-choca', 1, 1], machado: ['machado-solta', 'machado-crava', 1, 1], arpao: ['arpao-solta', 'arpao-crava', 1, 1], corte: ['corte-solta', 'corte-choca', 1, 1],
 };
 // Cartas de ação, no instante em que são usadas: uma ou mais camadas, [som, tom, atraso, volume].
