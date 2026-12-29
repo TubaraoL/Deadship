@@ -30,4 +30,7 @@ test('teclas guardadas com defeito não estragam o jogo', async () => {
   const standard = Object.fromEntries(ACTIONS.map((a: any) => [a.id, a.k]));
   for (const bad of [null, '', '{', '[]', '7', '{"atk":"escape"}', '{"atk":7}', '{"atk":"q"}']) assert.deepEqual(readKeys(bad), standard, String(bad));
   assert.equal(readKeys('{"atk":"f","sumiu":"g"}').atk, 'f');
+  // quem salvou as teclas antes de «Trocar de alvo» existir e já usava o R continua com ele
+  const { swap, ...old } = standard, kept = readKeys(JSON.stringify({ ...old, use: 'r' }));
+  assert.equal(swap, 'r'); assert.equal(kept.use, 'r'); assert.equal(kept.swap, 't'); assert.equal(new Set(Object.values(kept)).size, ACTIONS.length);
 });

@@ -1,6 +1,6 @@
 // Controles: botões do console, teclado e segurar para repetir.
 import { atkA, step, usePotion, wait } from './combat.js';
-import { dropPick, potion, swapCard } from './screens/console.js';
+import { dropPick, potion, swap } from './screens/console.js';
 import { actionOf, keyName } from './keys.js';
 import { setDeck, toggleDeck } from './screens/deck.js';
 import { R } from './screens/hud.js';
@@ -17,7 +17,7 @@ import { V, vilaPress, vilaStep } from './vila.js';
 
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 // Andar, atacar, cartas e poções têm som próprio (ou ainda vão ter); os outros botões do console fazem o toque.
-function press(k){if(V&&V.drill)return drillPress(k,null);if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swapCard();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+function press(k){if(V&&V.drill)return drillPress(k,null);if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swap();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
 const TAP_MS=220; // um toque é um passo: só depois disso segurar passa a repetir (fora de combate)
 let hold=null;
 let holdTimer=null;
@@ -45,7 +45,7 @@ addEventListener('pointercancel',stop);
 addEventListener('blur',stop);
 // ---- teclado: a tecla vira uma ação (keys.js), e a ação, um botão do console ----
 const ARROWS={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
-const BUTTON={atk:'A',wait:'start',hp:'itemHP',mp:'itemMP'};
+const BUTTON={atk:'A',swap:'X',wait:'start',hp:'itemHP',mp:'itemMP'};
 let opened=null; // 'eq' ou 'map': a janela que a tecla abriu, para a mesma tecla fechar
 let lastFocus=-1; // a janela é refeita a cada compra ou troca: o foco volta para perto de onde estava
 const deckOpen=()=>$('#deck').classList.contains('open');

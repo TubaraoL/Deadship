@@ -1,15 +1,15 @@
 // Console amaldiçoado: o controle em pixel art, com L e R nas pontas, X e Y acima do B e do A, o orbe do turno e o fantasminha.
 // O desenho vem pronto da folha css/hud/console.png (feita por tools/hud/hud.mjs); aqui ele é montado num canvas em pixels de arte e
 // ampliado pelo CSS. Os botões de verdade são os <button data-k> transparentes por cima: input.js não sabe que o desenho mudou.
-//   X = troca a carta escolhida, com a prévia dela (ou a poção, com a escolha de poção aberta)
+//   X = troca de alvo, sem andar (ou de poção, com a escolha de poção aberta)
 //   Y = poção: o primeiro toque mostra qual, o segundo bebe
 import { ATLAS, FIRE_FRAMES, LAYOUT } from '../art/hud-atlas.js';
 import { usePotion } from '../combat.js';
 import { CONFIG_MANA } from '../config.js';
 import { toast } from './deck.js';
-import { cardsLeft, tapCard } from '../skills.js';
+import { aiming, cardsLeft, nextTarget, targetSides } from '../skills.js';
 import { snd } from '../sound.js';
-import { G, attacksPerTurn, cardReady, heroMov, skillSlots } from '../state.js';
+import { G, attacksPerTurn, cardReady, heroMov } from '../state.js';
 import { $ } from '../util.js';
 import { V, target, verbOf } from '../vila.js';
 import { R } from './hud.js';
@@ -37,7 +37,7 @@ function label(cxm, y, text, color, scale = 1) { const x = Math.round(cxm - text
 // ---- o que o console mostra agora ----
 function view() {
   const combat = !!G && G.es.length > 0, max = combat ? heroMov() : 0, mov = !combat || G.blocked ? 0 : Math.max(0, Math.min(max, G.mvLeft)), atk = combat ? Math.max(0, G.attacksLeft) : 0, atkMax = combat ? Math.max(attacksPerTurn(), atk) : 0;
-  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some(cardReady), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, pots: G ? G.pots : { hp: 0, mp: 0 } };
+  return { combat, max, mov, atk, atkMax, blocked: combat && !!G.blocked, cards: combat ? cardsLeft() : 0, cardGone: combat && !cardsLeft(), allUsed: combat && !G.hand.skills.some(cardReady), atkGone: combat && atk <= 0, preview: combat && !!G.skillPreview, swap: combat && (aiming() || targetSides().list.length > 1), pots: G ? G.pots : { hp: 0, mp: 0 } };
 }
 // Humor do fantasminha. Os sustos e as festas duram um instante; o resto segue o jogo.
 export function setMood(m, ms) { mood = m; moodUntil = performance.now() + ms; }
@@ -79,20 +79,18 @@ function draw() {
   if (m === 'dorme') { const z = still ? 1 : Math.floor(n / 500) % 3; cx.fillStyle = '#b4f1ff'; for (let k = 0; k <= z; k++) { const X = lay.ghost[0] + 15 + k * 3, Y = lay.ghost[1] + T - k * 3; cx.fillRect(X, Y, 2, 1); cx.fillRect(X, Y + 1, 1, 1); cx.fillRect(X, Y + 2, 2, 1); } }
   const names = V && V.drill ? { X: 'TROCAR', Y: 'POÇÃO', B: 'CARTA', A: 'FALAR' } : V ? { X: '', Y: '', B: '', A: V.talk ? 'PASSAR' : target() ? verbOf(target().t).toUpperCase() : '' } : pick ? { X: pick === 'hp' ? 'MANA' : 'VIDA', Y: 'BEBER', B: 'CARTA', A: 'ATACAR' } : { X: 'TROCAR', Y: 'POÇÃO', B: v.allUsed ? 'USADAS' : v.cardGone ? 'SEM MP' : v.preview ? 'USAR' : 'CARTA', A: v.atkGone ? 'ATACOU' : 'ATACAR' };
   for (const k of ['X', 'Y', 'B', 'A']) {
-    const [bx, by] = lay.bt[k], gone = V ? !names[k] : (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && (!v.combat || v.cardGone)) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
+    const [bx, by] = lay.bt[k], gone = V ? !names[k] : (k === 'B' && v.cardGone) || (k === 'A' && v.atkGone) || (k === 'X' && !pick && !v.swap) || (k === 'Y' && !v.pots.hp && !v.pots.mp), lit = (k === 'B' && v.preview) || (k === 'Y' && pick);
     put(k + (down === k ? 1 : gone ? 2 : lit && (still || Math.floor(n / 260) % 3) ? 3 : 0), bx - 15, by + T - 14);
     label(bx, by + T + 15, names[k], gone ? '#7f789c' : lit ? '#ffffff' : '#b4f1ff');
   }
 }
 
 // ---- X e Y ----
-// X: passa para a próxima carta da mão que dá para usar neste turno (nem usada, nem recarregando), já com a prévia. Com a escolha de poção aberta, alterna entre vida e mana.
-export function swapCard() {
+// X: vira o herói para o próximo alvo do ataque ou da carta em prévia. Com a escolha de poção aberta, alterna entre vida e mana.
+export function swap() {
   if (!G || G.modal || G.turn !== 'p') return;
   if (pick) { const other = pick === 'hp' ? 'mp' : 'hp'; if (!G.pots[other]) { snd('ui-negado'); return toast('Poções', other === 'hp' ? 'Você não tem poção de vida.' : 'Você não tem poção de mana.'); } pick = other; return showPick(); }
-  if (!G.es.length) { snd('ui-negado'); return toast('Cartas de ação', 'Só podem ser usadas em combate.'); }
-  const n = skillSlots(), from = G.skillPreview ? (G.cardSel == null ? 0 : G.cardSel) : -1;
-  for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (cardReady(G.hand.skills[i])) { if (i === from) return; return tapCard(i); } }
+  nextTarget();
 }
 const POTION = { hp: ['Poção de Vida', 'cura 40% da vida'], mp: ['Poção de Mana', `dá ${CONFIG_MANA.potion} de mana neste turno`] };
 function showPick() { snd('pocao-escolhe'); const [n, d] = POTION[pick]; toast(`${n} ×${G.pots[pick]}`, `Y bebe: ${d}${G.es.length && pick === 'hp' ? ' e encerra o turno' : ''}. X troca de poção.`); sync(); }

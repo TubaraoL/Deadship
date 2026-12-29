@@ -4,7 +4,7 @@
 export const ACTIONS = [
   { id: 'up', n: 'Para cima', k: 'w' }, { id: 'left', n: 'Para a esquerda', k: 'a' },
   { id: 'down', n: 'Para baixo', k: 's' }, { id: 'right', n: 'Para a direita', k: 'd' },
-  { id: 'atk', n: 'Atacar', k: ' ' }, { id: 'use', n: 'Interagir', k: 'e' }, { id: 'wait', n: 'Pular turno', k: 'q' },
+  { id: 'atk', n: 'Atacar', k: ' ' }, { id: 'use', n: 'Interagir', k: 'e' }, { id: 'wait', n: 'Pular turno', k: 'q' }, { id: 'swap', n: 'Trocar de alvo', k: 'r' },
   { id: 'c1', n: 'Carta 1', k: '1' }, { id: 'c2', n: 'Carta 2', k: '2' }, { id: 'c3', n: 'Carta 3', k: '3' }, { id: 'c4', n: 'Carta 4', k: '4' },
   { id: 'hp', n: 'Poção de vida', k: '5' }, { id: 'mp', n: 'Poção de mana', k: '6' }, // longe do WASD: a de vida gasta o turno
   { id: 'eq', n: 'Equipamentos', k: 'tab' }, { id: 'deck', n: 'Baralho', k: 'c' }, { id: 'map', n: 'Mapa', k: 'm' },
@@ -20,6 +20,8 @@ export const bindable = (key) => typeof key === 'string' && (key in NAMED || (ke
 export function readKeys(raw) {
   const map = defaults(); let saved = null; try { saved = JSON.parse(raw); } catch { /* guardado com defeito: volta ao padrão */ }
   if (saved && typeof saved === 'object') for (const a of ACTIONS) if (bindable(saved[a.id])) map[a.id] = saved[a.id];
+  // «Trocar de alvo» é mais nova que as teclas de muita gente: se o R já tinha dono, ela fica com a primeira livre.
+  if (saved && saved.wait && !saved.swap && ACTIONS.some((a) => a.id !== 'swap' && map[a.id] === map.swap)) map.swap = [...'tfgvbxz'].find((k) => !Object.values(map).includes(k)) || map.swap;
   return new Set(Object.values(map)).size === ACTIONS.length ? map : defaults();
 }
 let stored = null; try { stored = localStorage.getItem(STORE); } catch { /* sem armazenamento: vale o padrão */ }

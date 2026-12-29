@@ -146,8 +146,8 @@ function chest(){const me=readStore().me;win(`<h2>Baú de ${CLASSES[V.char].n}</
 // ---- quem explica: Tião Bigorna, o General e o Seu Oscar ----
 // Como fazer cada coisa no aparelho em uso: a tecla, no PC, ou o botão do console, no celular.
 const hints=()=>{const pc=usesKeys(),k=keyLabel;return{pocao:pc?`Aperte ${k('hp')} para a de vida e ${k('mp')} para a de mana.`:'Aperte Y para escolher a poção e Y de novo para beber. X troca de uma para a outra.',
- equip:pc?`Aperte ${k('eq')} para abrir a mochila e vestir.`:'Aperte L para abrir a mochila e vestir.',fim:`Para encerrar, use ${pc?k('wait'):'R'}.`,ataque:`${hint('atk','A')} ataca.`,
- carta:pc?`${k('c1')} a ${k('c4')} escolhem a carta; de novo, usa.`:'B mostra a carta e B de novo usa; X troca de carta.'}};
+ equip:pc?`Aperte ${k('eq')} para abrir a mochila e vestir.`:'Aperte L para abrir a mochila e vestir.',fim:`Para encerrar, use ${pc?k('wait'):'R'}.`,ataque:`${hint('atk','A')} ataca. ${hint('swap','X')} troca de alvo.`,
+ carta:pc?`${k('c1')} a ${k('c4')} escolhem a carta; de novo, usa.`:'B mostra a carta e B de novo usa. Para escolher outra, toque nela.'}};
 // O menu de perguntas de um morador. `back` é a janela a que ele volta; sem ela, o menu fecha com uma despedida.
 const WHO={mercador:'Seu Oscar',ferreiro:'Tião Bigorna',general:'General Lisado'},FACE={mercador:'oscar'};
 export function topics(id,back){const bye=()=>{closeWin();if(id=='general')say('generalTchau')};
