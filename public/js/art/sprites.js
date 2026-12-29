@@ -1403,3 +1403,79 @@ Object.assign(SP,{
   "kk............kk"
  ]
 });
+// O que as épicas põem na sala (aprovados em 29/12/2026): o sol do Cajado do Sol Poente, a planta do Arco da Planta Carnívora, o sapo da Varinha da
+// Setealém e a bomba da Besta-Relógio (allies.js, weapons.js e render.js).
+Object.assign(SP,{
+ sol:[
+  ".......kk.......",
+  "..kk..kook..kk..",
+  "..kokkkookkkok..",
+  "...koyyyyyyok...",
+  "...kyywwyyyyk...",
+  "..kyywwyyyyyyk..",
+  ".kkyywyyyyyyykk.",
+  "kooyykyyyykyyook",
+  "kooyykyyyykyyaok",
+  ".kkyyyyyyyyyokk.",
+  "..koyyykkyyyok..",
+  "...kooyyyyook...",
+  "...koaooooaok...",
+  "..kokkkaakkkok..",
+  "..kk..kaak..kk..",
+  ".......kk......."
+ ],
+ planta:[
+  "................",
+  "....kkkkkkk.....",
+  "...kggggggGk....",
+  "..kgggggggGGk...",
+  "..kgwmwmwmwGk...",
+  "..kkrrrrrrrkk...",
+  "..kRrrrrrrRk....",
+  "..kkwRwRwRwkk...",
+  "..kggmgmgmgGk...",
+  "...kggggggGk....",
+  "....kkkgGkk.....",
+  ".kkk..kgGk.kkk..",
+  "kggGk.kgGkkggGk.",
+  ".kgGGkkgGkGGGk..",
+  "..kkGGkgGkGkk...",
+  "....kkkkkkk....."
+ ],
+ sapo:[
+  "................",
+  "................",
+  "...kkk....kkk...",
+  "..kwwwk..kwwwk..",
+  "..kwkwkkkkwkwk..",
+  "..kgwggggggwgk..",
+  ".kggggggggggggk.",
+  ".kggkggggggkggk.",
+  ".kgggkkkkkkgggk.",
+  ".kGggyyyyyyggGk.",
+  "..kGgyyyyyygGk..",
+  ".kkGgyyyyyygGkk.",
+  "kggkGgyyyygGkggk",
+  "kgGkkGggggGkkGgk",
+  "kkGgkkkkkkkkgGkk",
+  ".kkkk......kkkk."
+ ],
+ bomba:[
+  "...........kk...",
+  "..........kyyk..",
+  ".........kkoyk..",
+  "......kkTkkok...",
+  ".....kkdTkkk....",
+  "...kkDDDDDDkk...",
+  "..kDlkkkkkkDDk..",
+  ".kDlkwwwkwwkDDk.",
+  ".kDkwwwwkwwwkDk.",
+  ".kDkwwwwkwwwkDk.",
+  ".kDkwwwwkkkwkDk.",
+  ".kDkwwwwwwwwkDk.",
+  ".kDDkwwwwwwkDDk.",
+  "..kDDkkkkkkDDk..",
+  "...kkDDDDDDkk...",
+  ".....kkkkkk....."
+ ]
+});

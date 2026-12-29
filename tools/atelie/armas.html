@@ -56,7 +56,7 @@ canvas{image-rendering:pixelated;display:block}
 <body>
 <main>
   <header><p><a href="/">← Ateliê</a></p><h1>Catálogo de armas</h1><p id="conta"></p><p id="andamento" role="status"></p></header>
-  <section class="jogo" id="onda3"><h2>Desenhos novos, esperando você</h2><p class="mu">Quatro épicas já funcionam e só esperam estes desenhos para entrar no jogo.</p><div class="grade" id="desenhos"></div></section>
+  <section class="jogo" id="onda3"><h2>Desenhos novos, esperando você</h2><p class="mu">Desenhos que alguma arma pede. Só entram no jogo depois do seu sim.</p><div class="grade" id="desenhos"></div></section>
   <div class="filtros" id="filtros"></div>
   <section id="novas"></section>
   <section class="jogo"><h2>Já no jogo</h2><p class="mu">Entram na conta das 80. As fortes e as épicas ganham um efeito próprio, com os números ajustados, e entram na revisão.</p><div class="grade" id="jogo"></div></section>
@@ -166,7 +166,7 @@ function mostra() {
 const grupo = (campo, opcoes) => { const d = el('div'); for (const [k, n] of [['', 'Todas'], ...Object.entries(opcoes)]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', filtro[campo] === k);
   b.onclick = () => { filtro[campo] = k; for (const o of d.children) o.setAttribute('aria-pressed', o === b); mostra(); }; d.append(b); } return d; };
 document.querySelector('#filtros').append(grupo('classe', CLASSES), grupo('faixa', FAIXAS), grupo('estado', { falta: 'Falta revisar', aprovada: 'Aprovadas', mudar: 'Para mudar' }));
-document.querySelector('#conta').textContent = `${ARMAS.length} armas novas e ${antigas.length} que já estão no jogo. Marque "Aprovada" ou "Mudar algo" em cada ficha; grava sozinho. Todas já estão no jogo, com os números medidos, menos as quatro que esperam o desenho novo.`;
+document.querySelector('#conta').textContent = `${ARMAS.length} armas novas e ${antigas.length} que já estão no jogo. Marque "Aprovada" ou "Mudar algo" em cada ficha; grava sozinho. Todas já estão no jogo, com os números medidos.`;
 mostra(); andamento();
 </script>
 </body>

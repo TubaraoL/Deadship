@@ -7,9 +7,7 @@ import { monta } from '../tools/balanceamento/cenarios.mjs';
 const M = await carrega(), { S, C, Sk, Mapa, Itens, Loja, Cd } = M, G = () => S.G;
 const Efeitos = await import('../public/js/effects.js'), Armas = await import('../public/js/weapons.js'), Kit = await import('../public/js/cards/kit.js'), Loot = await import('../public/js/loot.js');
 const POR_ID = Object.fromEntries(Itens.ITEMS.filter((i) => i.sl === 'w').map((i) => [i.id, i])), testadas = new Set();
-const h0 = (g) => { g.h.mp = 9; }, ESPERAM = ['solpoente', 'carnivora', 'sapo', 'relogio'];
-// As que esperam a aprovação do desenho ainda não estão na lista do jogo: vêm do catálogo, para o efeito já ficar testado.
-for (const a of (await import('../tools/atelie/armas.js')).ARMAS) if (ESPERAM.includes(a.id) && !POR_ID[a.id]) { const it = { id: a.id, n: a.nome, sl: 'w', tier: 'epico', cls: a.classe, m: a.efeitos, p: a.preco, k: a.tipo }; POR_ID[a.id] = it; Itens.ITEM_BY_NAME[it.n] = it; }
+const h0 = (g) => { g.h.mp = 9; };
 const sorte = Math.random, dado = (v) => { Math.random = () => v; };
 const entra = (k) => { Math.random = sorte; Mapa.enter(k, 'w'); dado(0.99); };
 const livre = () => !G() || (G().turn === 'p' && !G().pend);
@@ -198,5 +196,5 @@ const carta = (mult) => Math.ceil(S.atkNow() * mult) - 2; // o Marujo tira 4 e r
   for (let i = 0; i < 400; i++) { const it = Loot.rollStrongItem(); assert.ok(!it.sub || it.sub === 'barbaro', it.n); n += it.sl === 'w'; } assert.ok(n > 60 && n < 140, `${n} armas em 400`);
 }
 const comEfeito = Itens.ITEMS.filter((i) => i.sl === 'w' && i.fx), falta = comEfeito.map((i) => i.id).filter((id) => !testadas.has(id));
-assert.deepEqual(['forte', 'epico'].map((t) => comEfeito.filter((i) => i.tier === t).length), [60, 56]); assert.deepEqual(ESPERAM.filter((id) => !testadas.has(id)), []); assert.deepEqual(falta, [], 'toda arma com efeito tem teste'); assert.ok(Kit);
+assert.deepEqual(['forte', 'epico'].map((t) => comEfeito.filter((i) => i.tier === t).length), [60, 60]); assert.deepEqual(falta, [], 'toda arma com efeito tem teste'); assert.ok(Kit);
 console.log('armas em jogo: ok');

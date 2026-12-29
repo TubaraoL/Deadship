@@ -33,7 +33,7 @@ export function raiseWolf(e) {
   if (join({ k: 'pack', n: 'Lobo espectral', s: 'lobo', hp: 1, max: 1, atk: Math.max(1, Math.ceil(petStats().atk / 2)), die: G.h.die, rng: 1, mov: CONFIG_PET.mov, t: 3, soft: 1 }, e.x, e.y)) L('Um lobo espectral atende ao chamado.');
 }
 export function addTwin() { if (join({ k: 'twin', n: 'Gêmeo de gelo', s: '', hp: TWIN_HP, max: TWIN_HP, atk: 0, die: G.h.die, rng: 1, mov: 0 }, G.h.x, G.h.y)) L('Seu gêmeo de gelo surge ao seu lado.'); }
-export function addSun() { join({ k: 'sun', n: 'Pequeno sol', s: 'sol', hp: 1, max: 1, atk: 0, mov: 1, soft: 1, air: 1 }, G.h.x, G.h.y); }
+export function addSun() { const [x, y] = spotNear(G.h.x, G.h.y) || [G.h.x, G.h.y]; join({ k: 'sun', n: 'Pequeno sol', s: 'sol', hp: 1, max: 1, atk: 0, mov: 1, soft: 1, air: 1 }, x, y); }
 
 // De quem o inimigo vai atrás: do aliado que estiver estritamente mais perto que o herói (o lobo ganha o empate entre aliados).
 export function targetFor(e) {

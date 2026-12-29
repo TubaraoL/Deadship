@@ -258,7 +258,7 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 
 ## Armas (28/12/2026)
 
-São 236 no jogo: cada classe tem 20 iniciais, 20 intermediárias e 20 fortes, e as épicas são 20 do Guerreiro, 18 do Arqueiro e 18 do Mago. As quatro que faltam já funcionam e esperam a aprovação do desenho novo delas.
+São 240 no jogo, 80 por classe: 20 iniciais, 20 intermediárias, 20 fortes e 20 épicas.
 
 **Atributos**, além de ATQ, vida, redução, movimento, alcance e cura ao abater:
 

@@ -49,7 +49,7 @@ Toda arma e toda armadura tem dono; amuletos e botas servem para todos. O sortei
 
 - **`classe`** (no rascunho) e **`cls`** (no jogo): `warrior`, `archer` ou `mage`. Sem o campo, serve para todos.
 - **`visual`**: como o item aparece no herói. `forma` é a peça (`armadura`, `robe`, `arco0` a `arco2`, `cajado0`, `cajado1`, desenhadas em `HERO_GEAR`) e `cores`, a lista de cores. Na armadura e no robe: pano, detalhe e, se quiser, elmo. No arco: braço, sombra, empunhadura e corda. No cajado: haste, cabeça, brilho e faixa. As armas do Guerreiro ainda não usam `visual`.
-- **Cobrir as faixas:** cada classe tem hoje 20 armas iniciais, 20 intermediárias, 20 fortes e de 18 a 20 épicas, e 2, 2 e 2 armaduras. Há teste com essas contagens.
+- **Cobrir as faixas:** cada classe tem hoje 20 armas iniciais, 20 intermediárias, 20 fortes e 20 épicas, e 2, 2 e 2 armaduras. Há teste com essas contagens.
 - **Viagens antigas:** item de outra classe continua equipado até o jogador tirar; depois só dá para vender. Assassino, Bardo e Ladino, enquanto fechados, usam tudo.
 
 ## Passo a passo

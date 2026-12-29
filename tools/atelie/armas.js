@@ -1,5 +1,5 @@
 // Catálogo de armas novas (27/12/2026): 80 por classe, 20 por faixa, contando as 11 que cada classe já tem no jogo.
-// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: todas, menos as quatro que esperam desenho (ver DESENHOS, no fim; npm run atelie:armas). A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
+// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: todas (npm run atelie:armas). A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
 // "npm run atelie:itens" leva ao jogo tudo o que está lá. Página: http://127.0.0.1:3131/armas. Regras: node tools/atelie/confere-armas.mjs.
 
 export const TOTAL = { classe: 80, faixa: 20 };
@@ -4605,19 +4605,6 @@ export const ANTIGAS = {
  mage: { mangue: ['Galho de Mangue', 'cajado'], boia: ['Cajado de Boia', 'cajado'], cajadoleme: ['Cajado de Leme', 'cajado'], lampiao: ['Cajado de Lampião', 'cajado'], concha: ['Cajado de Concha', 'cajado'], aguaviva: ['Cajado de Água-Viva', 'cajado'], perola: ['Cajado de Pérola', 'cajado'], trovao: ['Cajado do Trovão', 'cajado'], cajadofarol: ['Cajado do Farol', 'cajado'], abismo: ['Cajado do Abismo', 'cajado'], cajadofantasma: ['Cajado Fantasma do CAPITÃO!!', 'cajado'] },
 };
 
-// Desenhos novos que quatro épicas da onda 3 precisam (29/12/2026). Esperam a aprovação do autor em /armas, no alto da página.
-// Aprovado, o desenho vai para SP, em public/js/art/sprites.js, com o mesmo nome, e a arma sai de ESPERA_ARTE, em exporta-armas.mjs.
-export const DESENHOS = [
-  { id: 'sol', nome: 'Pequeno sol', arma: 'Cajado do Sol Poente', nota: 'Flutua pela sala, um pouco acima do chão, com um clarão nas casas ao lado.', linhas: [
-    '.......kk.......', '..kk..kook..kk..', '..kokkkookkkok..', '...koyyyyyyok...', '...kyywwyyyyk...', '..kyywwyyyyyyk..', '.kkyywyyyyyyykk.', 'kooyykyyyykyyook',
-    'kooyykyyyykyyaok', '.kkyyyyyyyyyokk.', '..koyyykkyyyok..', '...kooyyyyook...', '...koaooooaok...', '..kokkkaakkkok..', '..kk..kaak..kk..', '.......kk.......'] },
-  { id: 'planta', nome: 'Planta carnívora', arma: 'Arco da Planta Carnívora', nota: 'Fica no chão, por baixo de quem pisa nela.', linhas: [
-    '................', '....kkkkkkk.....', '...kggggggGk....', '..kgggggggGGk...', '..kgwmwmwmwGk...', '..kkrrrrrrrkk...', '..kRrrrrrrRk....', '..kkwRwRwRwkk...',
-    '..kggmgmgmgGk...', '...kggggggGk....', '....kkkgGkk.....', '.kkk..kgGk.kkk..', 'kggGk.kgGkkggGk.', '.kgGGkkgGkGGGk..', '..kkGGkgGkGkk...', '....kkkkkkk.....'] },
-  { id: 'sapo', nome: 'Sapo', arma: 'Varinha da Setealém', nota: 'Substitui o desenho do inimigo enquanto o feitiço dura.', linhas: [
-    '................', '................', '...kkk....kkk...', '..kwwwk..kwwwk..', '..kwkwkkkkwkwk..', '..kgwggggggwgk..', '.kggggggggggggk.', '.kggkggggggkggk.',
-    '.kgggkkkkkkgggk.', '.kGggyyyyyyggGk.', '..kGgyyyyyygGk..', '.kkGgyyyyyygGkk.', 'kggkGgyyyygGkggk', 'kgGkkGggggGkkGgk', 'kkGgkkkkkkkkgGkk', '.kkkk......kkkk.'] },
-  { id: 'bomba', nome: 'Bomba-relógio', arma: 'Besta-Relógio', nota: 'Pequena, cravada no inimigo: até três lado a lado.', linhas: [
-    '...........kk...', '..........kyyk..', '.........kkoyk..', '......kkTkkok...', '.....kkdTkkk....', '...kkDDDDDDkk...', '..kDlkkkkkkDDk..', '.kDlkwwwkwwkDDk.',
-    '.kDkwwwwkwwwkDk.', '.kDkwwwwkwwwkDk.', '.kDkwwwwkkkwkDk.', '.kDkwwwwwwwwkDk.', '.kDDkwwwwwwkDDk.', '..kDDkkkkkkDDk..', '...kkDDDDDDkk...', '.....kkkkkk.....'] },
-];
+// Desenhos novos que alguma arma pede, à espera do autor, no alto de /armas: { id, nome, arma, nota, linhas }. Aprovado, o desenho vai para SP, em
+// public/js/art/sprites.js, com o mesmo id, e sai daqui. Os do sol, da planta, do sapo e da bomba foram aprovados em 29/12/2026.
+export const DESENHOS = [];

@@ -9,7 +9,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 29/12/2026, com as três ondas das armas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Armas (29/12/2026).** As três ondas do catálogo de 240 estão programadas, e 236 armas estão no jogo. As quatro que faltam (Cajado do Sol Poente, Arco da Planta Carnívora, Varinha da Setealém e Besta-Relógio) funcionam e têm teste, mas esperam o autor aprovar o desenho novo delas em `/armas`. **O ponto exato e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+**Armas (29/12/2026).** O catálogo inteiro está no jogo: 240 armas, 80 por classe, e as 120 fortes e épicas com efeito próprio. Falta o autor jogar com elas. **Os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
 
 **Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
 

@@ -1,4 +1,28 @@
 {
+  "desenhobomba": {
+    "nome": "Bomba-relógio",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T14:55:17.754Z"
+  },
+  "desenhoplanta": {
+    "nome": "Planta carnívora",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T14:55:15.052Z"
+  },
+  "desenhosapo": {
+    "nome": "Sapo",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T14:55:15.977Z"
+  },
+  "desenhosol": {
+    "nome": "Pequeno sol",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T14:55:14.043Z"
+  },
   "martelo": {
     "nome": "Martelo de Calafate",
     "estado": "aprovada",

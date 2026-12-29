@@ -1,18 +1,17 @@
 # Integração das armas: levantamento
 
-Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **As três ondas estão no jogo** (ver o fim do documento), menos quatro épicas que esperam desenho. As seções 1 a 5 descrevem o jogo de antes dela.
+Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **As três ondas estão no jogo** (ver o fim do documento). As seções 1 a 5 descrevem o jogo de antes dela.
 
 São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fortes e épicas, que têm efeito próprio (108 novas e 12 que já estão no jogo).
 
-## Ponto de retomada (29/12/2026, fim da onda 3)
+## Ponto de retomada (29/12/2026, catálogo completo no jogo)
 
 **Quem continuar começa por aqui.** Leia esta seção e "Onda 3"; o resto é consulta.
 
 ### Onde paramos
-- **Feito:** as três ondas. 236 armas no jogo, todas com o efeito, incluindo o Sabre e o Cajado Fantasma do CAPITÃO!!.
-- **Falta a aprovação do autor:** quatro desenhos novos (sol, planta, sapo e bomba), no alto de `/armas`. As quatro épicas deles já funcionam e têm teste.
-- **Como pôr as quatro no jogo depois do sim:** copiar cada desenho de `DESENHOS`, no fim de `tools/atelie/armas.js`, para `SP`, em `public/js/art/sprites.js`, com o mesmo nome (`sol`, `planta`, `sapo`, `bomba`); esvaziar `ESPERA_ARTE`, em `exporta-armas.mjs`; rodar `npm run atelie:armas`; acertar as contagens em `test/game-data.test.ts` (20 épicas por classe) e `test/armas-em-jogo.mjs` (60 e 60), e as deste documento.
-- **Commits do autor:** onda 1 em `2915032`, onda 2 em `edf8287`. A onda 3 e as regras dos chefes estão sem commit: confira com `git status`.
+- **Feito:** as três ondas. As 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste.
+- **Desenhos:** sol, planta, sapo e bomba aprovados pelo autor em 29/12/2026 e em `sprites.js`. Desenho novo de arma entra em `DESENHOS`, no fim de `tools/atelie/armas.js`, e aparece no alto de `/armas`.
+- **Commits do autor:** `2915032`, `edf8287` e `138f7df`. As quatro últimas épicas estão sem commit: confira com `git status`.
 - **Não conferido:** celular de verdade e uma viagem inteira jogada por gente com as épicas.
 
 ### Ajustes pendentes nos itens
@@ -234,7 +233,7 @@ A resposta "sim" aceita a recomendação.
 
 ## Onda 3: o que entrou (29/12/2026)
 
-- **Armas:** 14 épicas no jogo e 4 esperando desenho. Aliados em `public/js/allies.js`; repetição de carta (`replay`) e mira livre em `public/js/skills.js`; o resto em `weapons.js`.
+- **Armas:** as 18 épicas. Aliados em `public/js/allies.js`; repetição de carta (`replay`) e mira livre em `public/js/skills.js`; o resto em `weapons.js`.
 - **Regras:** as respostas da Rodada 2. Detalhes que apareceram ao programar:
   - A planta morde no fim da fase inimiga: quem está ao lado dela ou passou ao lado no caminho.
   - Se o inimigo com bombas cai antes da hora, elas explodem na mesma hora, na casa dele.
