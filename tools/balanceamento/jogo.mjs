@@ -64,7 +64,7 @@ export async function carrega(antes) {
   const config = await js('config');
   if (antes) antes(config);
   await js('main');
-  const nomes = { S: 'state', Mapa: 'map', C: 'combat', Sk: 'skills', Cd: 'cards', Pet: 'pet', Cena: 'screens/cutscene', Loja: 'screens/shop', Cartas: 'data/cards', Classes: 'data/classes', Subs: 'data/subclasses', Foes: 'data/foes', Itens: 'data/items', MapaHist: 'story/map', Efeitos: 'effects', Forma: 'attack-shape', Tela: 'render', U: 'util', Dados: 'dice' };
+  const nomes = { S: 'state', Mapa: 'map', C: 'combat', Sk: 'skills', Cd: 'cards', Pet: 'pet', Cena: 'screens/cutscene', Loja: 'screens/shop', Cartas: 'data/cards', Classes: 'data/classes', Subs: 'data/subclasses', Foes: 'data/foes', Itens: 'data/items', MapaHist: 'story/map', Efeitos: 'effects', Forma: 'attack-shape', Armas: 'weapons', Tela: 'render', U: 'util', Dados: 'dice' };
   const M = { config };
   for (const [k, f] of Object.entries(nomes)) M[k] = await js(f);
   return M;

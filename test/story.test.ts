@@ -111,7 +111,7 @@ test('o mapa de um andar do Arcade tem entrada, chefe, loja, descanso e sala dup
 });
 
 test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o chefe grande no último de cada bloco', async () => {
-  const { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, isBigFloor, miniGrowth, miniStrength, placeOfFloor } = await load('arcade-floors.js');
+  const { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, isBigFloor, miniGrowth, miniStrength, packShare, placeOfFloor } = await load('arcade-floors.js');
   const { CONFIG_ARCADE: A, CONFIG_MINI: M } = await load('config.js');
   // V = o Vesbend na sala (navio); F = a Fênix (ilha); o número é quantos minibosses
   const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? (b.place === 2 ? 'F' : 'V') : ''}${b.minis}`; };
@@ -138,6 +138,9 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   assert.deepEqual(miniStrength(41, A, M), { f: 1, extra: 3 });
   // e por cima da tabela, vida e ATQ a cada andar, sem voltar atrás ao trocar de lugar
   assert.deepEqual([1, 2, 5, 21].map((f) => miniGrowth(f, M)), [{ hp: 0, atk: 0 }, { hp: 45, atk: 0 }, { hp: 180, atk: 3 }, { hp: 900, atk: 16 }]);
+
+  // em grupo de três ou mais, cada miniboss vem com menos vida; sozinho ou em dupla, com a vida inteira
+  assert.deepEqual([1, 2, 3, 4].map((n) => packShare(n, A)), [1, 1, A.packHpPct[3] / 100, A.packHpPct[4] / 100]);
 
   // maldição do navio: limpa no primeiro andar do bloco e no máximo no andar do chefe grande
   assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 12].map((f) => Math.round(floorLook(f, A) * 100)), [0, 33, 67, 100, 0, 100, 0, 100]);

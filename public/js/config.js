@@ -92,9 +92,10 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 // O Vesbend ganha bossHpPerBlock de vida por bloco e +1 de dano a cada bossAtkEveryBlocks blocos.
 // foes = quanto os inimigos comuns ganham por andar: até o andar `slow` e dali em diante (vida, ATQ e inimigos por sala; o ATQ e a quantidade só
 // mudam quando fecham um inteiro).
+// packHpPct = % da vida de cada miniboss quando a sala tem três ou quatro chefes (andares 12, 16, 20...): com a vida inteira, o grupo levava de 10 a 12 turnos.
 // O lugar muda a cada placeFloors andares: 1 a 20 no navio, 21 a 40 na ilha, e segue alternando. Na ilha os chefes de andar são as
 // minibosses XABLAU!! e o chefe grande é a Fênix, que ganha fenixHpPerBlock de vida por bloco e +1 de dano a cada fenixAtkEveryBlocks blocos.
-export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:100,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
+export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:100,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2,packHpPct:{3:70,4:45}, // BALANCE
  foes:{slow:4,hp:[3,8],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo

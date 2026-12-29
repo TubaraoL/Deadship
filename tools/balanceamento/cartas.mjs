@@ -8,10 +8,10 @@
 const soma = (l, f) => l.reduce((a, b) => a + f(b), 0);
 const umAlvo = (mult, extra = 0) => ({ quando: 'antes', v: (x) => (x.alvo ? x.bate(x.alvo, typeof mult === 'function' ? mult(x) : mult) + (typeof extra === 'function' ? extra(x) : extra) : 0) });
 const area = (mult, extra = 0) => ({ quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, typeof mult === 'function' ? mult(e, x) : mult) + extra) });
-const VIDA = 1.6; // cada ponto de vida do herói vale mais que um ponto de dano num inimigo
+export const VIDA = 1.6; // cada ponto de vida do herói vale mais que um ponto de dano num inimigo
 const defesa = (f) => ({ quando: 'fim', v: (x) => f(x) * VIDA });
 const depois = (f) => ({ quando: 'fim', v: f }); // dano que vem depois (armadilhas e chão), sem o peso da vida do herói
-const empurra = (c) => ({ ...c, quando: 'fim' }); // golpe que afasta o alvo: primeiro os ataques básicos, senão ele sai da linha de tiro
+const empurra = (c) => ({ ...c, quando: 'fim', afasta: true }); // golpe que afasta o alvo: primeiro os ataques básicos, senão ele sai da linha de tiro
 const reforco = (f) => ({ quando: 'antes', v: f });
 const armadura = (n) => (x) => Math.min(x.ameaca, x.golpes * n);
 const durar = (dano, rodadas) => (x) => Math.min(x.alvo ? x.alvo.hp : 0, dano * rodadas) * 0.7; // dano por rodada: nem sempre o alvo vive até o fim

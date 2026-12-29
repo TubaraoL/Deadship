@@ -1,5 +1,5 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
-import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, miniGrowth, miniStrength } from './arcade-floors.js';
+import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, miniGrowth, miniStrength, packShare } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { groundHit } from './effects.js';
@@ -43,8 +43,8 @@ export function mk(key,x,y){
  if(FOES[key].kind=='fenix'){const f=FOES[key],g=G.mode=='historia'?{hp:0,atk:0}:fenixGrowth(G.cy+1,CONFIG_ARCADE),hp=f.hp+g.hp+(G.mode=='historia'?0:miniGrowth(G.cy+1,CONFIG_MINI).hp); // no História, os números aprovados; no Arcade ela cresce a cada bloco
   return{...f,hp,max:hp,atk:f.atk+g.atk,x,y,stolen:0}}
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
-  const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M),m=miniFoe(key,FOES[key],s.f,M,s.extra),g=story?{hp:0,atk:0}:miniGrowth(G.cy+1,M);
-  return{...m,hp:m.hp+g.hp,max:m.hp+g.hp,atk:m.atk+g.atk,x,y,stolen:0}}
+  const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M),m=miniFoe(key,FOES[key],s.f,M,s.extra),g=story?{hp:0,atk:0}:miniGrowth(G.cy+1,M),hp=Math.round((m.hp+g.hp)*(story?1:packShare((r.plan||[]).length,CONFIG_ARCADE)));
+  return{...m,hp,max:hp,atk:m.atk+g.atk,x,y,stolen:0}}
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
   return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),arcConf(CONFIG_STORY,CONFIG_ARCS,G.arc),CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;

@@ -2,13 +2,13 @@
 // É razoável, não ótimo: anda para ter alvo e apanhar pouco, monta o combo que mais rende com a mana do turno e bebe a poção quando aperta.
 // Todas as classes são jogadas pela mesma cabeça; por isso a nota compara classes entre si melhor do que mede a dificuldade para gente.
 import { espera } from './jogo.mjs';
-import { VALOR } from './cartas.mjs';
+import { VALOR, VIDA } from './cartas.mjs';
 
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const semValor = new Set(); // cartas da mão sem linha em cartas.mjs: o simulador avisa no fim
 
 export function criaJogador(M, opcoes = {}) {
-  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos, Forma } = M, usos = {}, mana = {}; // mana: por faixa de nível, [turnos com 2 cartas prontas ou mais, em quantos a mana pagou todas, em quantos a mão inteira saía]
+  const { S, Mapa, C, Sk, Pet, U, Cartas, Efeitos, Forma, Armas } = M, usos = {}, mana = {}; // mana: por faixa de nível, [turnos com 2 cartas prontas ou mais, em quantos a mana pagou todas, em quantos a mão inteira saía]
   const G = () => S.G, vivos = () => G().es.filter((e) => !e.under);
   const livre = () => { const g = G(); return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
   let parado = 0; // turnos seguidos em que nenhum inimigo se feriu: depois de dois, ele vai atrás do inimigo em vez de esperar (os inimigos evitam espinhos e às vezes não saem do lugar)
@@ -25,17 +25,21 @@ export function criaJogador(M, opcoes = {}) {
       perto: es.filter((e) => U.man(e, h) === 1), golpes: amea.length, ameaca: amea.reduce((a, e) => a + golpe(e), 0),
       ataques: alvoBasico ? g.attacksLeft : 0, fracos: es.filter((e) => e.hp <= basico && U.man(e, h) <= S.heroRange()).length, vida: es.reduce((a, e) => a + e.hp, 0),
       preso: (e) => !!(e.slow || e.blind || e.root || e.bleed || e.burn),
-      bate(e, mult) { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * (mult + (this.soma || 0))) + Efeitos.bonusVs(e, true) + (h.carta || 0) - (e.die || 4) / 4 - (e.red || 0)); return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
+      nota: { mata: false }, // a carta que está sendo avaliada mata o alvo?
+      bate(e, mult) { if (!mult) return 0; const v = Math.max(1, Math.ceil(atq * (mult + (this.soma || 0))) + Efeitos.bonusVs(e, true) + (h.carta || 0) - (e.die || 4) / 4 - (e.red || 0)); if (v >= e.hp) this.nota.mata = true; return v >= e.hp ? e.hp + golpe(e) * 0.7 : v; },
     };
   }
+  // Três armas mudam a conta: com o Espelho, a primeira carta do turno vale uma vez e meia; com o Livro em Branco, a última carta sai de novo
+  // se sobrar mana; com a Adaga do Pacto, a mana que falta sai da vida, que volta se a carta matar.
   // O combo do turno: entre as cartas ainda não usadas, o conjunto que mais rende com a mana que há. Carta que só dá mana vale o que ela
   // deixa pagar a mais. Devolve as cartas do conjunto na ordem de uso; é refeito a cada carta, porque a luta muda.
   function combo() {
     const g = G(), x = contexto(), MANA = M.config.CONFIG_MANA, lista = [], dao = [];
     x.imune = (e) => !!(e.boss || e.mini || e.noStun > 0); x.rende = (id, v) => (v * MANA.fade[Math.min(g.uses[id] || 0, MANA.fade.length - 1)]) / 100;
     const encadeia = g.h.classId === 'mage', jaUsou = Object.keys(g.used).length > 0; if (encadeia && jaUsou) x.soma = MANA.chain;
+    const espelho = Armas.armed('espelho') && !jaUsou, livro = Armas.armed('embranco') && !g.wt.rewrote, pacto = Armas.armed('pacto'), folga = g.h.hp - g.h.max * 0.4;
     g.hand.skills.forEach((id, i) => {
-      if (!id || g.used[id]) return; const V = VALOR[id]; if (!V) { semValor.add(id); return; }
+      if (!S.cardReady(id)) return; const V = VALOR[id]; if (!V) { semValor.add(id); return; }
       const custo = Sk.cardCost(id), mp = g.h.mp; g.h.mp = 99; const pode = Sk.cardUsable(id); g.h.mp = mp; if (!pode) return;
       if (V.mana) { dao.push({ i, id, custo, quando: V.quando, v: V.v(x), mana: V.mana }); return; }
       g.cardSel = i; g.skillPreview = true;
@@ -43,15 +47,19 @@ export function criaJogador(M, opcoes = {}) {
       g.cardSel = null; g.skillPreview = false;
       const atingidos = vivos().filter((e) => [...casas].some((k) => { const [a, b] = k.split(',').map(Number); return U.covers(e, a, b); }));
       const conta = () => { try { return V.v({ ...x, alvo, casas: atingidos }); } catch { return 0; } };
-      const v = conta(); let ligada = v; if (encadeia && !jaUsou) { x.soma = MANA.chain; ligada = conta(); x.soma = 0; }
-      if (v > 0.5) lista.push({ i, id, custo, quando: V.quando, v, ligada });
+      x.nota.mata = false; const v = conta(), mata = x.nota.mata; let ligada = v; if (encadeia && !jaUsou) { x.soma = MANA.chain; ligada = conta(); x.soma = 0; }
+      if (v > 0.5) lista.push({ i, id, custo, quando: V.quando, v, ligada, mata, bis: livro && !Armas.rewrites(id), eco: espelho && !V.afasta && Armas.mirrors(id) ? v * 0.5 : 0 });
     });
     const melhor = (mp) => { let top = { v: 0, l: [] };
-      for (let m = 1; m < 1 << lista.length; m++) { const l = lista.filter((_, k) => m & (1 << k)), custo = l.reduce((a, c) => a + c.custo, 0); if (custo > mp) continue;
-        const v = l.reduce((a, c) => a + c.v, 0) + (l.length > 1 ? Math.max(...l.map((p) => l.reduce((a, c) => a + (c === p ? 0 : c.ligada - c.v), 0))) : 0) - custo * 0.01; if (v > top.v) top = { v, l }; }
+      for (let m = 1; m < 1 << lista.length; m++) { const l = lista.filter((_, k) => m & (1 << k)), custo = l.reduce((a, c) => a + c.custo, 0); const falta = Math.max(0, custo - mp), sangue = falta * 4; if (falta && (!pacto || sangue > folga)) continue;
+        const v = l.reduce((a, c) => a + c.v, 0) + (l.length > 1 ? Math.max(...l.map((p) => l.reduce((a, c) => a + (c === p ? 0 : c.ligada - c.v), 0))) : 0) - custo * 0.01
+          + Math.max(...l.map((c) => c.eco)) + Math.max(0, ...l.filter((c) => c.bis && custo + c.custo <= mp).map((c) => c.v)) - sangue * VIDA * (l.some((c) => c.mata) ? 0.4 : 1); if (v > top.v) top = { v, l, falta }; }
       return top; };
     let top = melhor(g.h.mp);
     for (const d of dao) { const com = melhor(g.h.mp - d.custo + d.mana), bonus = encadeia && !jaUsou ? com.l.reduce((a, c) => a + c.ligada - c.v, 0) * 0.5 : 0; if (com.v + bonus + d.v > top.v + 0.5) return [d]; }
+    if (espelho) return top.l.sort((a, b) => b.eco - a.eco || b.v - a.v);
+    if (livro) { const de = (c) => (Armas.rewrites(c.id) ? 2 : c.bis ? 0 : 1) * 1e3 + c.v; return top.l.sort((a, b) => de(b) - de(a)); } // reescreve logo, antes de outra carta tomar o lugar
+    if (pacto && top.falta) return top.l.sort((a, b) => a.mata - b.mata || b.v - a.v); // a que mata por último: é a paga com sangue
     // Encadear: abre o turno com a carta que menos ganha com isso
     return top.l.sort((a, b) => (encadeia && !jaUsou && top.l.length > 1 ? a.ligada - a.v - (b.ligada - b.v) : 0) || b.v - a.v);
   }
@@ -59,10 +67,10 @@ export function criaJogador(M, opcoes = {}) {
   async function usaCartas(quando) {
     const g = G(), t = g.t, mago = g.h.classId === 'mage';
     for (let n = 0; n < 6 && !g.over && g.es.length && g.turn === 'p' && g.t === t; n++) {
-      const l = combo(), golpe1 = l.find((o) => o.quando === 'antes'), abre = mago && golpe1 && !Object.keys(g.used).length && !VALOR[l[0].id].move; // o Mago abre com uma defesa, para o golpe já sair encadeado
+      const l = combo(), golpe1 = l.find((o) => o.quando === 'antes'), abre = golpe1 && !Object.keys(g.used).length && !VALOR[l[0].id].move && (mago || l[0].eco > 0); // o Mago abre com uma defesa, para o golpe já sair encadeado
       const c = quando === 'fim' || abre ? l[0] : golpe1; if (!c) return;
-      usos[c.id] = (usos[c.id] || 0) + 1; const antes = Object.keys(g.used).length; Sk.tapCard(c.i); Sk.tapCard(c.i); await espera(livre);
-      if (g.t === t && Object.keys(g.used).length === antes) return; // não saiu: não insiste
+      usos[c.id] = (usos[c.id] || 0) + 1; const feitas = () => Object.keys(g.used).length + (g.wt.rewrote || 0), antes = feitas(); Sk.tapCard(c.i); Sk.tapCard(c.i); await espera(livre);
+      if (g.t === t && feitas() === antes) return; // não saiu: não insiste
     }
   }
 

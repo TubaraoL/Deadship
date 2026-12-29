@@ -9,7 +9,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 29/12/2026, com as três ondas das armas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Armas (29/12/2026).** O catálogo inteiro está no jogo: 240 armas, 80 por classe, e as 120 fortes e épicas com efeito próprio. Falta o autor jogar com elas. **Os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+**Armas (29/12/2026).** O catálogo inteiro está no jogo: 240 armas, 80 por classe, e as 120 fortes e épicas com efeito próprio. Tudo commitado até `c4ef951`. Os ajustes de números foram feitos em 29/12/2026, e os chefes em grupo do Arcade ficaram mais curtos. **O próximo passo é a rodada de seis perguntas ao autor, em `docs/integracao-armas.md`, "Ponto de retomada".** Falta também o autor jogar com elas.
 
 **Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
 
@@ -29,7 +29,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 **Efeitos sonoros: concluídos.** Em 27/12/2026 o autor disse que está bom assim. Falta só ouvir em celular de verdade. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
-1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
+1. **O que está no jogo:** 281 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
 2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
 
 ### Também em aberto

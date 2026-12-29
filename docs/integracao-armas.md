@@ -6,29 +6,45 @@ São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fort
 
 ## Ponto de retomada (29/12/2026, catálogo completo no jogo)
 
-**Quem continuar começa por aqui.** Leia esta seção e "Onda 3"; o resto é consulta.
+**Quem continuar começa por aqui.** Esta seção basta para seguir; "Onda 2" e "Onda 3", no fim, explicam as decisões e as medidas.
 
 ### Onde paramos
-- **Feito:** as três ondas. As 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste.
-- **Desenhos:** sol, planta, sapo, bomba e virote aprovados pelo autor em 29/12/2026 e em `sprites.js`. Desenho novo de arma entra em `DESENHOS`, no fim de `tools/atelie/armas.js`, e aparece no alto de `/armas`.
-- **Commits do autor:** `2915032`, `edf8287`, `138f7df` e `1e8187c`: tudo do catálogo.
-- **Não conferido:** celular de verdade e uma viagem inteira jogada por gente com as épicas.
+- **Feito:** as 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste. Sons próprios de veneno (`est-veneno`) e raio (`raio-salta`), virote das bestas, chefes com mais vida e Meditar refeito.
+- **Commits do autor:** tudo, até `c4ef951`. Faltava o push: confira com `git status`.
+- **Conferido:** 97 testes sem banco e tipos sem erro; as armas vistas no navegador, em celular e PC.
+- **Não conferido:** celular de verdade, os sons novos ouvidos numa luta, e uma viagem inteira jogada por gente com as épicas.
+- **Outra sessão** trabalha nos monstros novos: `tools/atelie/validacao.js` é dela. Não mexer nem incluir em commit.
 
-### Ajustes pendentes nos itens
+### Próximo passo: os ajustes pendentes, nesta ordem
+O autor pediu para seguir com eles em 29/12/2026.
 
-| Ajuste | Situação |
+**1. Só números: feito em 29/12/2026.** Ver "Ajustes de números", no fim do documento.
+
+**2. Ensinar o simulador: feito em 29/12/2026.** O jogador automático já paga cartas com vida (Adaga do Pacto), abre o turno com a carta que mais rende em dobro (Espelho) e repete a última carta (Livro em Branco).
+
+**3. Precisa da resposta do autor:** abrir como rodada de perguntas
+
+| Pergunta | Recomendação |
 |---|---|
-| Sons emprestados | O sino, o canhão e a onda do Tridente saem com sons que já existiam. Veneno (`est-veneno`), raio (`raio-salta`) e o virote das bestas têm os próprios desde 29/12/2026, escolhidos pelo autor |
-| Projétil do Remo do Barqueiro | Sai com o corte comum. As outras armas de alcance do Guerreiro já usam arpão, machado, bala de canhão ou flecha dourada, desenhos que já estavam no jogo |
-| Armas de dobrões e de movimento | O simulador não as avalia: julgar jogando (Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração) |
-| Épicas que o jogador automático não sabe usar | Livro em Branco, Adaga do Pacto (nunca paga com vida), Espelho da Setealém, Grimório Proibido, Orbe do Inferno Líquido, Varinha do Frio Absoluto e Besta do Caça-Leviatãs dependem de montar a jogada; a nota delas é um piso |
-| Comuns do Guerreiro | Ainda abaixo das outras classes (1,4 contra 2,0 e 2,2). Rever depois de jogar |
-| Estados em todo golpe | Vigiar Emboscada e Frio Cortante, que ficam quase sempre ligados com essas armas |
-| Régua do simulador | `referencia.json` é de 24/12/2026, anterior às armas. Regravar (`--gravar`) só com o ok do autor |
-| Arma cobrindo o inimigo à direita | Aceito por enquanto. Alternativa: desenhar o inimigo por cima. Esperando o autor ver em jogo |
-| Machado do Saqueador | Na mão, a bolsinha fica perto do ombro. Dá para tirá-la só na mão, se incomodar |
-| Desenhos que sobraram | `HERO_GEAR.arco0` a `arco2`, `cajado0` e `cajado1`, `HERO_WEAPONS.heavy` e as cores de arcos e cajados em `ITEM_LOOK` não aparecem mais no jogo. Limpeza opcional; mexe no ateliê e nos testes |
-| Armaduras | São só 2 por faixa e por classe, contra 20 armas, e repetem cedo. O autor não pediu mais: só anotado |
+| Regravar a régua do simulador? `referencia.json` é de 24/12/2026, anterior às armas e à vida nova dos chefes | Sim: os números já foram ajustados |
+| A arma na mão cobre o inimigo à direita: incomoda? | Desenhar o inimigo por cima da arma, se incomodar |
+| Machado do Saqueador: tirar a bolsinha só na mão? Fica perto do ombro | Sim |
+| Remo do Barqueiro: que projétil? Hoje sai com o corte comum | Um desenho próprio, aprovado em `/armas` |
+| Sons próprios para o sino, o canhão e a onda do Tridente? Hoje são emprestados | Sim, três ideias de cada no ateliê |
+| Mais armaduras? São 2 por faixa e por classe, contra 20 armas, e repetem cedo | Sim, num catálogo à parte, depois destes ajustes |
+
+**4. Só jogando se resolve**
+- Armas de dobrões e de movimento, que o simulador não avalia: Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração.
+- Emboscada e Frio Cortante, que ficam quase sempre ligados com armas que põem estado em todo golpe.
+- O som do raio com o Para-Raios e o Arco do Olho do Furacão, que o tocam quase todo golpe.
+
+**5. Limpeza opcional:** `HERO_GEAR.arco0` a `arco2`, `cajado0` e `cajado1`, `HERO_WEAPONS.heavy` e as cores de arcos e cajados em `ITEM_LOOK` não aparecem mais no jogo. Mexe no ateliê e nos testes.
+
+### Como mexer numa arma
+1. Mudar em `tools/atelie/armas.js`; conferir com `node tools/atelie/confere-armas.mjs`; levar ao jogo com `npm run atelie:armas`.
+2. Efeito em `public/js/weapons.js` (forma do ataque em `attack-shape.js`, aliados em `allies.js`), com um caso em `test/armas-em-jogo.mjs`.
+3. Medir uma arma: `npm run balancear -- item "Nome da Arma" --passos 40` (uns 10 segundos). Medir a viagem: `npm run balancear -- viagem historia --classe fogo,gelo --passos 100`. Uma medição por vez: cada uma usa quase todos os núcleos.
+4. Desenho novo entra em `DESENHOS`, no fim de `armas.js`, e som novo em `CANDIDATOS`, em `tools/atelie/sons.js`: só vão ao jogo depois do sim do autor.
 
 ## 1. Regras de hoje que não aguentam as armas
 
@@ -247,3 +263,23 @@ A resposta "sim" aceita a recomendação.
 | Mago | Cajado Fantasma 27 com Fogo e 31 com Gelo; Tempo Perdido 23 e 21; Sol Poente 21; Era Glacial 20; Gêmeo de Gelo 17; Livro em Branco 14 |
 
   Margem de uns ±4. Só o Sabre com o Bárbaro passa do teto de 30, e o Cajado com o Gelo encosta nele; na média das duas subclasses os dois cabem.
+
+## Ajustes de números (29/12/2026)
+
+Medidos antes e depois, sem mudar efeito nenhum.
+
+- **Simulador:** com as três armas bem usadas, o Livro em Branco passou de 14 para 22 pontos e o Espelho com o Templário de 15 para 18. A Adaga do Pacto não mudou (14): pagar com vida só compensa em um turno a cada dez.
+- **Magos:** 13 épicas ganharam ATQ (+1; +2 no Lampião do Fim do Mundo e no Orbe do Gêmeo de Gelo). A média foi de 19,5 para 21,4 pontos, e a mais forte é o Vulcão Engarrafado, com 27.
+- **Épicas fracas:** Adaga do Pacto, Lança do Farol Eterno, Machado do Inverno Eterno, Espada do Último Voto e Martelo do Apostador ganharam +1 de ATQ; o Arco da Hemorragia e o Arco do Elo, +3. Todas ficaram entre 14 e 18.
+- **Sabre Fantasma do CAPITÃO!!:** perdeu o ATQ (2 para 0) e ficou com cura 1, alcance e o fantasma. Com o Bárbaro foi de 35 para 29; com o Templário, de 18 para 14.
+- **Comuns do Guerreiro:** medidas de novo, já estavam em 1,9, no alvo. Nada mudou. As de dobrões aparecem com 0, porque o simulador não vê ouro.
+- **Chefes em grupo no Arcade:** cada miniboss traz 70% da vida quando são três chefes na sala e 45% quando são quatro (`CONFIG_ARCADE.packHpPct`). O Vesbend e a Fênix não mudam. Os andares 12, 16 e 20 foram de 12 turnos para 7 a 9. Vale também para os andares 32, 36 e 40, na ilha, que não foram medidos. Só 3 ou 4 viagens chegaram aos andares 16 e 20: a medida deles é grosseira.
+
+História, passar de primeira (magos com 160 viagens por subclasse, ±8; os outros com 80, ±11; "antes" dos magos com 200, já com o Livro em Branco bem usado):
+
+| | Bárbaro | Templário | Caçador | Patrulheiro | Mago de Fogo | Mago de Gelo |
+|---|---|---|---|---|---|---|
+| Arco 1 | 64% | 61% | 64% | 65% | 61% | 62% |
+| Arco 2 | 48% | 54% | 64% | 43% | 48% (antes 37%) | 56% (antes 47%) |
+
+Três épicas encostam no teto de 30, dentro da margem: Porta do Cofre Real (31), Arco do Lobisomem (30) e Arco do Nevoeiro Sem Fim (30). **O Patrulheiro, com 43%, é agora o mais perto do piso de 40%.**

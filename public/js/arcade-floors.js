@@ -39,6 +39,9 @@ export function miniStrength(floor, A, M) {
 // O que o miniboss ganha a cada andar do Arcade, por cima da tabela. Conta todos os andares, para a ilha (21 em diante) não começar mais fraca que o navio terminou.
 export const miniGrowth = (floor, M) => ({ hp: Math.round(M.hpPerFloor * (floor - 1)), atk: Math.floor(M.atkPerFloor * (floor - 1) + 1e-9) });
 
+// Fração da vida que cada miniboss traz quando divide a sala com mais dois chefes ou mais (andares 12, 16, 20...). `n` = quantos estão na sala.
+export const packShare = (n, A) => (A.packHpPct[n] || 100) / 100;
+
 // Nível de maldição do andar (Fase 4), de 0 a 1: limpo no primeiro andar do bloco, máximo no andar do chefe grande.
 // Vale para todas as salas do andar.
 export const floorLook = (floor, A) => ((floor - 1) % A.blockFloors) / (A.blockFloors - 1);
