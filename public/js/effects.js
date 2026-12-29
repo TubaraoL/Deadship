@@ -10,7 +10,7 @@ import { snd } from './sound.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
 import { applyState, hindered, surrounded, tickStates } from './status.js';
 import { covers, man } from './util.js';
-import { bledOut, burnUp, fireStays, healHero, phaseEnd, shieldNow, stateGiven, stateMix, stateTurns, trapMax, weaponEffects } from './weapons.js';
+import { bledOut, burnUp, fireStays, healHero, phaseEnd, shieldNow, stateGiven, stateMix, stateTurns, throwsTraps, trapMax, weaponEffects } from './weapons.js';
 
 const S = CONFIG_STATES;
 // Aviso que sobe do inimigo, a cor e o que vai para o registro (sem gênero: os nomes dos inimigos variam).
@@ -46,13 +46,14 @@ export function inflict(e, kind, o = {}) {
 
 // ---- Armadilhas do Patrulheiro ----
 // Onde a armadilha arma: na casa à frente do herói; com ela ocupada, na casa dele, e aí só pega alguém depois que ele sai.
-export function trapSpot() { const h = G.h, x = h.x + G.face[0], y = h.y + G.face[1]; return free(x, y) ? [x, y] : [h.x, h.y]; }
+export function trapSpot() { if (G.aim && throwsTraps()) return G.aim; const h = G.h, x = h.x + G.face[0], y = h.y + G.face[1]; return free(x, y) ? [x, y] : [h.x, h.y]; }
 // Só cabem `trapMax()` por vez: a mais antiga some. Devolve a casa.
 export function armTrap(k) {
   const [x, y] = trapSpot();
   G.traps = G.traps.filter((t) => t.x !== x || t.y !== y);
   G.traps.push({ k, x, y });
   while (G.traps.length > trapMax()) G.traps.shift();
+  const e = G.es.find((o) => !o.under && covers(o, x, y)); if (e && throwsTraps()) springTrap(e); // em cima de um inimigo, dispara na hora
   return [x, y];
 }
 // O inimigo pisou numa armadilha? Dispara, e a armadilha some. Vale andando, empurrado ou pousando. O herói não dispara.

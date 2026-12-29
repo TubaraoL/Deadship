@@ -1,21 +1,19 @@
 # Integração das armas: levantamento
 
-Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **As ondas 1 e 2 estão no jogo** (ver o fim do documento); a onda 3, não. As seções 1 a 5 descrevem o jogo de antes dela.
+Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/atelie/armas.js`. **As três ondas estão no jogo** (ver o fim do documento), menos quatro épicas que esperam desenho. As seções 1 a 5 descrevem o jogo de antes dela.
 
 São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fortes e épicas, que têm efeito próprio (108 novas e 12 que já estão no jogo).
 
-## Ponto de retomada (28/12/2026, fim da onda 2)
+## Ponto de retomada (29/12/2026, fim da onda 3)
 
-**Quem continuar começa por aqui.** Leia esta seção, "Decisões" e "Onda 2"; o resto é consulta.
+**Quem continuar começa por aqui.** Leia esta seção e "Onda 3"; o resto é consulta.
 
 ### Onde paramos
-- **Feito:** catálogo de 240 armas aprovado; onda 1 (150 armas) no commit `2915032`; onda 2 no jogo, com as 42 épicas que não pedem sistema próprio. São 224 armas no jogo.
-- **Conferido:** testes sem banco passando, um caso para cada arma com efeito; as formas novas de ataque vistas no navegador em 390 de largura.
-- **Sem commit:** a onda 2. O commit é do autor: confira com `git status`.
-- **Não conferido:** celular de verdade, uma viagem inteira jogada por gente, e o retorno do autor sobre as duas ondas.
-
-### Como continuar: onda 3 (18 épicas)
-Rodada de perguntas antes do código. A lista está na seção 4, por sistema. Quem entra no jogo é decidido por `ONDA_3`, em `tools/atelie/exporta-armas.mjs`: tirar o nome curto dali leva a arma ao jogo, e o teste passa a exigir um caso para ela. O Sabre e o Cajado Fantasma já estão no jogo, sem o efeito.
+- **Feito:** as três ondas. 236 armas no jogo, todas com o efeito, incluindo o Sabre e o Cajado Fantasma do CAPITÃO!!.
+- **Falta a aprovação do autor:** quatro desenhos novos (sol, planta, sapo e bomba), no alto de `/armas`. As quatro épicas deles já funcionam e têm teste.
+- **Como pôr as quatro no jogo depois do sim:** copiar cada desenho de `DESENHOS`, no fim de `tools/atelie/armas.js`, para `SP`, em `public/js/art/sprites.js`, com o mesmo nome (`sol`, `planta`, `sapo`, `bomba`); esvaziar `ESPERA_ARTE`, em `exporta-armas.mjs`; rodar `npm run atelie:armas`; acertar as contagens em `test/game-data.test.ts` (20 épicas por classe) e `test/armas-em-jogo.mjs` (60 e 60), e as deste documento.
+- **Commits do autor:** onda 1 em `2915032`, onda 2 em `edf8287`. A onda 3 e as regras dos chefes estão sem commit: confira com `git status`.
+- **Não conferido:** celular de verdade e uma viagem inteira jogada por gente com as épicas.
 
 ### Ajustes pendentes nos itens
 
@@ -25,7 +23,7 @@ Rodada de perguntas antes do código. A lista está na seção 4, por sistema. Q
 | Projétil das bestas | Ainda disparam flecha. O virote é desenho novo: passa pelo ateliê |
 | Projétil do Remo do Barqueiro | Sai com o corte comum. As outras armas de alcance do Guerreiro já usam arpão, machado, bala de canhão ou flecha dourada, desenhos que já estavam no jogo |
 | Armas de dobrões e de movimento | O simulador não as avalia: julgar jogando (Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração) |
-| Épicas que o jogador automático não sabe usar | Grimório Proibido, Orbe do Inferno Líquido, Varinha do Frio Absoluto e Besta do Caça-Leviatãs dependem de montar a jogada; a nota delas é um piso |
+| Épicas que o jogador automático não sabe usar | Livro em Branco, Adaga do Pacto (nunca paga com vida), Espelho da Setealém, Grimório Proibido, Orbe do Inferno Líquido, Varinha do Frio Absoluto e Besta do Caça-Leviatãs dependem de montar a jogada; a nota delas é um piso |
 | Comuns do Guerreiro | Ainda abaixo das outras classes (1,4 contra 2,0 e 2,2). Rever depois de jogar |
 | Estados em todo golpe | Vigiar Emboscada e Frio Cortante, que ficam quase sempre ligados com essas armas |
 | Régua do simulador | `referencia.json` é de 24/12/2026, anterior às armas. Regravar (`--gravar`) só com o ok do autor |
@@ -148,7 +146,34 @@ A resposta "sim" aceita a recomendação.
 - "Uma vez por andar", no História, recarrega no descanso ou no arco novo.
 - Viagens salvas com armas que mudam de número são acertadas sozinhas.
 
-**Fica para uma rodada antes da onda 3:** as dúvidas das 18 épicas com sistema próprio, como quantos aliados cabem na sala.
+## Rodada 2 de perguntas, onda 3 (28/12/2026): respondida em 29/12/2026
+
+A resposta "sim" aceita a recomendação.
+
+| Nº | Pergunta | Recomendação | Resposta do autor |
+|---|---|---|---|
+| Q1 | **Aliados, alvo:** os inimigos atacam fantasma, lobos espectrais, gêmeo e sol? | Só o fantasma e o gêmeo, que têm vida no texto; valem como o lobo (o inimigo vai em quem está mais perto). Lobos espectrais e sol não são atacados e somem pelo tempo | Sim, 29/12/2026 |
+| Q2 | **Aliados, espaço:** eles ocupam casa? | Fantasma, lobos espectrais e gêmeo ocupam, e o herói troca de lugar com eles andando. O sol flutua: não ocupa nem bloqueia. O lobo do Caçador não conta no limite | Sim, 29/12/2026 |
+| Q3 | **Gêmeo de Gelo:** ele anda? | Não. Surge ao lado do herói e fica ali; serve de isca e de segundo ponto de tiro. Se cair, só volta na próxima sala. A carta dele leva junto o lento e o congelar | Sim, 29/12/2026 |
+| Q4 | **Planta carnívora:** bloqueia o caminho? | Não: é chão marcado. Cada planta morde cada inimigo uma vez por rodada. Até 3 na sala, e quem ela mata também vira planta | Sim, 29/12/2026 |
+| Q5 | **Estátua:** como mirar nela? | Ela bloqueia passagem e tiro como um barril. A carta em linha a escolhe só quando o herói está virado para ela e não há inimigo antes. Chefe e guardião não viram estátua | Sim, 29/12/2026 |
+| Q6 | **Cartas repetidas:** quais ficam de fora no Espelho e no Livro em Branco? | Só as que dão mana (Sacrifício e Meditar). No Espelho, o que não é dano, cura ou escudo acontece inteiro. Se o alvo morreu, a repetição procura outro; sem outro, se perde | Sim, 29/12/2026 |
+| Q7 | **Cajado Fantasma, eco:** em quem ele cai? | No mesmo alvo, onde estiver, sem precisar de linha; se ele morreu, no mais próximo. Carta de área em volta do herói usa a posição nova dele | Sim, 29/12/2026 |
+| Q8 | **Cajado do Tempo Perdido:** o que volta no turno extra? | Tudo, como num turno normal: mana, movimento, ataques e um turno de recarga. Os estados dos inimigos não contam esse turno. Turnos 4, 8 e 12 da sala | Sim, 29/12/2026 |
+| Q9 | **Arco do Tempo Parado:** quando rola o dado e o que acontece se o alvo morrer antes? | O dado rola na queda, sem contra-ataque. Se o alvo morreu, a flecha cai no inimigo mais próximo. Alvo debaixo da terra ou no ar: ela espera ele voltar | Sim, 29/12/2026 |
+| Q10 | **Besta de Doze Tiros:** os tiros guardados saem num golpe só? | Não: viram ataques básicos a mais, um por toque, com dado e contra-ataque normais. Zeram ao sair da sala | Sim, 29/12/2026 |
+| Q11 | **Arco da Sereia:** e com um inimigo só na sala? | O canto não pega: senão ele nunca mais atacaria. Com outros, o encantado anda e ataca o mais próximo, sem contra-ataque, e o abate conta para o jogador | Sim, 29/12/2026 |
+| Q12 | **Adaga do Pacto:** a carta paga com vida pode matar o herói? | Não: precisa sobrar 1 de vida. O primeiro toque mostra o preço em vida, e o turno acaba sozinho quando só resta carta paga assim | Sim, 29/12/2026 |
+| Q13 | **Besta Lança-Armadilhas:** como escolher a casa? | Com a prévia aberta, o direcional (ou o mouse) move a mira em vez do herói, e ela já começa no inimigo mais próximo. O segundo toque dispara | Sim, 29/12/2026 |
+| Q14 | **Desenhos:** o que é novo e o que reaproveita? | Fantasma, lobo espectral, gêmeo e estátua usam o desenho que já existe, com outra cor. Sol, planta, sapo e bomba são novos e passam pelo ateliê antes de entrar | Sim, 29/12/2026 |
+
+**Vale assim, se ele não disser o contrário**
+- Fantasma: age como o lobo, com o ATQ e o dado que tinha em vida, por 3 turnos. Aliado nenhum passa de uma sala para outra.
+- Sapo: apanhar não desfaz o feitiço. Ele anda no máximo 1 casa, não ataca, não contra-ataca e não bloqueia o herói.
+- Arco do Elo: a divisão é feita depois da armadura e do escudo, com a metade maior no herói. Com o lobo caído, o herói leva tudo. Só o dano do herói é dividido, não o do lobo.
+- Besta-Relógio: se o alvo morrer antes, a bomba explode na casa onde ele caiu.
+- Sabre e Cajado Fantasma: ganham o efeito e podem perder números, para caber no teto de 30 pontos.
+- Repetição e eco não ativam a arma de novo.
 
 ## Decisões
 
@@ -206,3 +231,21 @@ A resposta "sim" aceita a recomendação.
 | Arco 2 | 56% | 58% | 56% | 46% | 46% | 44% |
 
   Todas acima do piso de 40%, e o Arco 2 fica em 51% na média. **O Mago é quem mais mudou:** antes da onda 2 passava o Arco 2 em 69% das vezes, porque o Vesbend sempre lhe dava o Cajado Fantasma (25,7 pontos); agora recebe uma épica sorteada. Se ele parecer fraco no Arco 2 ao jogar, o caminho é subir as épicas dele.
+
+## Onda 3: o que entrou (29/12/2026)
+
+- **Armas:** 14 épicas no jogo e 4 esperando desenho. Aliados em `public/js/allies.js`; repetição de carta (`replay`) e mira livre em `public/js/skills.js`; o resto em `weapons.js`.
+- **Regras:** as respostas da Rodada 2. Detalhes que apareceram ao programar:
+  - A planta morde no fim da fase inimiga: quem está ao lado dela ou passou ao lado no caminho.
+  - Se o inimigo com bombas cai antes da hora, elas explodem na mesma hora, na casa dele.
+  - Inimigo encantado que perdeu os companheiros antes de agir só perde o turno.
+  - Livro em Branco: "a última carta" vale também para a do turno anterior, em recarga.
+- **Números ajustados:** Sabre Fantasma (ATQ 3 para 2, cura 2 para 1) e Cajado Fantasma (ATQ 4 para 2), porque o efeito novo os levava a 31 e 35 pontos; subiram Adaga do Pacto, Espelho, Alcateia, Elo, Doze Tiros, Era Glacial, Livro em Branco e Varinha da Setealém.
+
+| Força, em pontos | |
+|---|---|
+| Guerreiro | Sabre Fantasma 35 com o Bárbaro e 18 com o Templário; Espelho 12 e 16; Adaga do Pacto 13 |
+| Arqueiro | Planta Carnívora 28; Lança-Armadilhas 26; Doze Tiros 15 e 21; Sereia 14 e 21; Tempo Parado 10 e 19; Besta-Relógio 17; Alcateia 17; Elo 13 |
+| Mago | Cajado Fantasma 27 com Fogo e 31 com Gelo; Tempo Perdido 23 e 21; Sol Poente 21; Era Glacial 20; Gêmeo de Gelo 17; Livro em Branco 14 |
+
+  Margem de uns ±4. Só o Sabre com o Bárbaro passa do teto de 30, e o Cajado com o Gelo encosta nele; na média das duas subclasses os dois cabem.

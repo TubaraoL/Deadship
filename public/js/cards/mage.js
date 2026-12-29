@@ -7,7 +7,7 @@ import { hazardHit, H, W, spikeAt } from '../map.js';
 import { fl, fx } from '../render.js';
 import { hitAt } from '../shots.js';
 import { snd } from '../sound.js';
-import { G, L, attacksPerTurn, free } from '../state.js';
+import { G, L, free } from '../state.js';
 import { covers, man } from '../util.js';
 import { burnUp, giveShield } from '../weapons.js';
 import { away, beside, body, cardTarget, cellsNear, foes, lineTarget, moreCards, none, pay, push, strike, sweep, within } from './kit.js';
@@ -15,6 +15,7 @@ import { away, beside, body, cardTarget, cellsNear, foes, lineTarget, moreCards,
 const M = CONFIG_CLASSES.mage;
 const inRoom = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !G.obs.has(x + ',' + y);
 const burning = () => foes().filter((e) => e.burn);
+const recharging = () => Object.keys(G.cd).filter((k) => k !== 'meditar' && G.cd[k] > 0); // cartas que o Meditar adianta
 const slowed = () => foes().filter((e) => e.slow);
 const shot = (c) => { const e = lineTarget(c.range); if (!e) none(c, 'nenhum alvo na linha e no alcance.'); return e; };
 // Piscar: a casa livre e sem espinhos mais distante, até 3 casas para o lado em que o herói está virado.
@@ -53,7 +54,7 @@ export const FX = {
     pay(c); fx({ k: 'poof', x: h.x, y: h.y, d: 320 }); h.x = h.vx = cell[0]; h.y = h.vy = cell[1]; fx({ k: 'poof', x: h.x, y: h.y, d: 320 });
     L(`${c.n}: você reaparece adiante.`); hazardHit(h); return true;
   },
-  meditar(c) { pay(c); G.attacksLeft = 0; gainMana(2, c.n); L(`${c.n}: sem ataque básico neste turno.`); return true; },
+  meditar(c) { const l = recharging(); pay(c); for (const k of l) if (--G.cd[k] <= 0) delete G.cd[k]; gainMana(2, c.n); if (l.length) { fl(G.h, 'RECARGA −1', '#b4f1ff', 260); L(`${c.n}: a recarga das outras cartas adianta 1 turno.`); } return true; },
   explosao_arcana(c) {
     const list = within(G.h, 2); if (!list.length) return none(c, 'nenhum inimigo a até 2 casas.');
     pay(c); fx({ k: 'screen', d: 260 }); fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 });
@@ -119,7 +120,7 @@ export const AIM = {
 export const CAN = {
   prisao_gelo: () => { const e = cardTarget('prisao_gelo'); return !!e && !(e.noStun > 0); }, // quem acabou de sair do gelo está imune
   piscar: () => !!blinkCell(),
-  meditar: () => moreCards('meditar') && G.attacksLeft >= attacksPerTurn(), // só antes de atacar: a penitência é abrir mão dos ataques
+  meditar: () => moreCards('meditar') || recharging().length > 0, // precisa de carta para pagar ou de recarga para adiantar
   explosao_arcana: () => within(G.h, 2).length > 0,
   aticar: () => burning().length > 0,
   propagar: () => !!spreadFrom(),

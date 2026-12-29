@@ -29,7 +29,7 @@ Regra do autor, de 24/12/2026, igual para todas as classes. Os números ficam em
 - **Máximo pelo nível:** 3 no começo, 4 no nível 8 e 5 no nível 16. Nem item nem carta de equipamento mexem na mana; só a melhoria Olho da Tormenta, do caldeirão, soma 1, e só no Arcade.
 - **Cada carta da mão pode ser usada uma vez por turno.** O combo é entre cartas diferentes.
 - **Recarga (25/12/2026):** depois de usada, a carta fica fora por alguns turnos: comum 1, incomum 2, rara 3 (`CONFIG_CARDS.cooldown`), ou o número da própria carta (`cd`, em `data/cards.js`). Efeito que dura N rodadas pede recarga de pelo menos N, para não ficar ligado o tempo todo: o Olho de Águia dura 3 e espera 4. **A carta principal não recarrega:** volta todo turno. Sala nova zera as recargas.
-- **Mana extra:** Poção de Mana (+3), Meditar (+2) e Sacrifício (+2) podem passar do máximo, só naquele turno. Na barra, o que passa aparece em lilás. Fora de combate a poção de mana não é gasta.
+- **Mana extra:** Poção de Mana (+3), Meditar (+2) e Sacrifício (+2) podem passar do máximo, só naquele turno. O Meditar também adianta em 1 turno a recarga das outras cartas, e desde 29/12/2026 não tira mais o ataque básico. Na barra, o que passa aparece em lilás. Fora de combate a poção de mana não é gasta.
 - Garrafa de Tempestade e Pérola Negra tiram 1 turno da recarga das cartas, e a Coroa do Afogado, 2. Nenhuma carta que recarrega espera menos de 1 turno.
 - Limpar uma sala não dá mais mana.
 
@@ -111,15 +111,17 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 | Nayru (ar) | 4 de movimento e 2 ataques básicos por turno. Cada um pode receber contra-ataque. |
 | Luna (terra) | A cada 3 turnos entra na terra e some do tabuleiro: não pode ser atingida, alvejada nem posta para dançar. No turno seguinte emerge ao lado do herói e ataca com +1 de ATQ. |
 
+**Vida (29/12/2026):** no História, Midna 64 a 106, Nayru 52 a 86 e Luna 54 a 90, do começo ao fim do Arco 1. A conta mira lutas de 4 a 6 turnos com miniboss e de 6 a 9 com chefe grande. **No Arcade, cada andar soma 45 de vida e 0,8 de ATQ ao miniboss**, por cima da tabela (`CONFIG_MINI.hpPerFloor` e `atkPerFloor`); a Fênix ganha a mesma vida por andar, e o Vesbend, 100 por bloco.
+
 ### Minibosses XABLAU!! (Arco 2, a ilha)
 
 As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de dano** e a mesma mecânica de antes, mais um **ataque em área**:
 
 | Miniboss | Vida e ATQ, do começo ao fim do arco | Ataque em área |
 |---|---|---|
-| Midna XABLAU!! | 225 a 300 · 6 a 7 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
-| Nayru XABLAU!! | 180 a 248 · 5 a 6 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
-| Luna XABLAU!! | 195 a 262 · 6 a 7 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
+| Midna XABLAU!! | 300 a 390 · 6 a 7 | **Maré:** alaga a fileira do herói e as duas vizinhas, na largura toda da sala. Quem fica toma o dano e é arrastado 2 casas para longe dela. |
+| Nayru XABLAU!! | 260 a 345 · 5 a 6 | **Rajada:** marca a fileira ou a coluna do herói (a mais perto dela) e a atravessa inteira, por cima das árvores, parando na outra ponta. |
+| Luna XABLAU!! | 270 a 350 · 6 a 7 | **Tremor:** ao mergulhar, marca as nove casas em volta de onde o herói está; no turno seguinte emerge ali e racha todas. Troca o ataque com +1 que ela fazia ao emergir. |
 
 - As casas ficam marcadas com listras um turno antes e **não seguem o herói**: dois passos sempre bastam para sair.
 - O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
@@ -138,7 +140,7 @@ Minsay, a Fênix, é a única unidade que ocupa **4 casas** (2×2). Tem 620 de v
 - **Selo da Fênix:** quando ela chega à metade da vida, vai para o centro da sala e o console dá lugar ao enigma: seis dados de doze faces e um número. São três tentativas, sem relógio. Selo rompido: ela perde 5% da vida. Selo que resiste: ela recupera 25% do dano já sofrido, e o enigma volta se a vida cair de novo à metade (no máximo três por luta).
 - **Pena da Fênix:** só é entregue a quem rompe o primeiro Selo da luta. É um amuleto épico: equipado, faz o herói renascer uma vez com 30% da vida em vez de cair, e recarrega no descanso ou num andar novo.
 - **No História ela não cai:** aos 25% da vida a tela fica preta e começa o final da história.
-- **No Arcade** ela é a chefe grande dos andares da ilha (24, 28, 36 e 40; no 32 vêm só as três XABLAU!!) e precisa cair até 0. Tem 620 de vida no andar 24 e ganha 90 por bloco e +1 de ATQ a cada dois blocos. Com minibosses na sala, quem estiver nas casas dela quando ela pousa ou vai para o centro é só afastado, e durante o Selo ninguém age.
+- **No Arcade** ela é a chefe grande dos andares da ilha (24, 28, 36 e 40; no 32 vêm só as três XABLAU!!) e precisa cair até 0. Tem 1.655 de vida no andar 24 (620 mais 45 por andar) e ganha mais 90 por bloco e +1 de ATQ a cada dois blocos. Com minibosses na sala, quem estiver nas casas dela quando ela pousa ou vai para o centro é só afastado, e durante o Selo ninguém age.
 
 - O jogo avisa o que vem: um ≈ azul sobre a Midna e as casas da linha do jato marcadas, um ▼ laranja sobre a Luna no turno antes do mergulho, e o buraco no chão enquanto ela está debaixo da terra.
 - As mecânicas valem nos dois modos.
@@ -256,7 +258,7 @@ As duas rendem menos a cada uso **na mesma sala**: 100%, 66%, 33% e, do quarto u
 
 ## Armas (28/12/2026)
 
-São 224 no jogo: cada classe tem 20 iniciais, 20 intermediárias e 20 fortes, e as épicas são 18 do Guerreiro, 12 do Arqueiro e 14 do Mago. As que faltam pedem um sistema próprio (`integracao-armas.md`).
+São 236 no jogo: cada classe tem 20 iniciais, 20 intermediárias e 20 fortes, e as épicas são 20 do Guerreiro, 18 do Arqueiro e 18 do Mago. As quatro que faltam já funcionam e esperam a aprovação do desenho novo delas.
 
 **Atributos**, além de ATQ, vida, redução, movimento, alcance e cura ao abater:
 
@@ -280,6 +282,10 @@ São 224 no jogo: cada classe tem 20 iniciais, 20 intermediárias e 20 fortes, e
 - **Ataque básico que acerta vários** (linha, leque, três casas à frente): uma rolagem de ataque vale para todos, e cada inimigo rola a própria defesa. Só o alvo principal contra-ataca. A mira marca todos.
 - **"1× ATQ" e "metade do dano"** de explosão, sino, corrente e teia são dano direto. A explosão de quem morre queimando ou congelado pode puxar outra: é a única exceção à regra de cima.
 - **Estados que acumulam** só com duas armas: Arco da Hemorragia (sangramento, até 8) e Grimório Proibido (queimadura, até 9).
+- **Aliados das armas** (fantasma, lobos espectrais, gêmeo, sol) existem só na sala e agem depois do lobo, antes dos inimigos. Fantasma e gêmeo podem ser atacados: o inimigo vai em quem está mais perto, como com o lobo. Lobos espectrais e sol, não. O herói troca de lugar com um aliado andando até ele. O sol não ocupa casa.
+- **Carta repetida** (Espelho, Cajado Fantasma, Gêmeo de Gelo): sai de graça, com metade do dano, da cura e do escudo; os estados saem inteiros. Sacrifício e Meditar não se repetem, e a repetição não ativa a arma.
+- **Pagar com vida** (Adaga do Pacto): 4 de vida por MP que faltar, e tem de sobrar 1. O turno acaba sozinho quando só resta carta paga assim.
+- **Mira livre** (Besta Lança-Armadilhas): com a prévia da armadilha aberta, as setas movem a mira em vez do herói; no PC, um clique na casa dispara.
 - **"Por andar"** (Recusa a Morrer, Troféus) zera no andar ou arco novo; a Recusa volta também no descanso.
 
 **Elemento das cartas:** fogo, gelo, sagrado, arcano e sangue, com um símbolo no canto da carta. Hoje quatro armas olham para ele: Cajado de Brasa e Varinha de Pavio (fogo), Orbe do Mar Congelado (gelo) e Martelo da Capela Afundada (sagrado).

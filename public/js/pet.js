@@ -4,6 +4,7 @@
 //   alpha = Fera Alfa: mais ATQ e um ataque a mais, até o fim da sala
 //   back  = Cuidar do Lobo usada com ele caído: volta no começo da rodada seguinte
 // Tem ATQ e vida próprios (CONFIG_PET), que crescem com as melhorias de nível do Caçador; o dado é o do herói.
+import { alliesArea, targetFor } from './allies.js';
 import { dealFoe } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_PET, CONFIG_STATES } from './config.js';
 import { basicDamage, counterDamage, rollAttack, rollDefense, skillDamage } from './dice.js';
@@ -27,7 +28,7 @@ function refresh(w) {
   w.atk = st.atk + (w.alpha ? P.alphaAtk : 0); w.die = h.die || C.heroDie; w.mov = P.mov;
 }
 // Casa livre mais perto do herói (de preferência encostada, e sem espinhos).
-function spotNear(x, y) {
+export function spotNear(x, y) {
   let best = null, bs = 1e9;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     if (!free(i, j)) continue;
@@ -66,7 +67,7 @@ export function petRoomHeal() { const w = petUp(); if (!w) return 0; refresh(w);
 // Descanso: cura o lobo por inteiro.
 export function petRest() { const w = G.pet; if (!w || !hasWolf()) return; refresh(w); w.down = false; w.hp = w.max; if (w.x < 0) place(w); }
 
-function petHurt(v, label) {
+export function petHurt(v, label) {
   const w = G.pet; w.hp -= v; fl(w, v ? '-' + v : '0', v ? '#ff6a5a' : '#c8d0d8');
   if (v > 0) { snd(w.hp > 0 ? 'lobo-ferido' : 'lobo-cai', { delay: 0.12 }); fx({ k: 'flash', u: w, c: 'r', d: 240 }); fx({ k: 'shake', u: w, d: 280 }); }
   if (w.hp <= 0) { w.hp = 0; w.down = true; fx({ k: 'ghost', s: w.s, z: 1, x: w.x, y: w.y, d: 450 }); w.x = w.y = w.vx = w.vy = -99; L(`${label}: o lobo cai. Ele volta na próxima sala de combate.`); }
@@ -112,13 +113,15 @@ export async function foeHitsPet(e, o = {}) {
 }
 // Golpe em área de um inimigo (Maré, Rajada, Tremor, pouso da Fênix): se o lobo está nas casas, leva o dano de skill.
 export function petArea(e, cells, base, label) {
+  alliesArea(cells, base, label);
   const w = petUp(); if (!w || !cells.includes(w.x + ',' + w.y)) return;
   const def = rollDefense(w.die, rnd), v = skillDamage(base, def, 0, C);
   L(`${label} → Lobo: ${base} − metade da defesa ${def.v} = ${v} de dano.`);
   petHurt(v, label);
 }
 // De quem o inimigo vai atrás: do lobo, se ele estiver estritamente mais perto que o Caçador; senão, do Caçador.
-export function petTargetFor(e) { const w = petUp(); return w && e.kind !== 'fenix' && man(e, w) < man(e, G.h) ? w : G.h; }
+// Os aliados das armas entram na mesma conta (allies.js).
+export const petTargetFor = targetFor;
 
 // Quem o lobo persegue: o inimigo marcado, ou o mais próximo dele.
 function prey() {
@@ -139,16 +142,20 @@ function stepsTo(e) {
   }
   return dist;
 }
+// Chega o mais perto possível de `e` com `mov` passos, evitando espinhos; com `rng`, basta ficar a essa distância. Vale para o lobo e para os aliados das armas.
+export async function chase(w, e, mov, rng = 1) {
+  const cells = Object.values(reach(w, mov)).filter((c) => !spikeAt(c[0], c[1]) || (c[0] === w.x && c[1] === w.y));
+  const far = stepsTo(e), d = (c) => Math.max(rng, far[c[0] + ',' + c[1]] ?? 999); // distância pelo caminho, não em linha reta: senão ele empaca atrás de um obstáculo
+  const best = cells.sort((a, b) => d(a) - d(b) || a[2] - b[2])[0];
+  if (best && (best[0] !== w.x || best[1] !== w.y)) { w.x = best[0]; w.y = best[1]; R(); await sleep(240); }
+}
 // Uma ação do lobo: chega perto da presa e morde (duas vezes com a Fera Alfa). Devolve false se não havia o que fazer.
 export async function petAct() {
   const w = petUp(); if (!w || !G.es.length) return false;
   refresh(w);
   let e = prey(); if (!e) return false;
   if (man(w, e) > 1) {
-    const cells = Object.values(reach(w, w.mov)).filter((c) => !spikeAt(c[0], c[1]) || (c[0] === w.x && c[1] === w.y));
-    const far = stepsTo(e), d = (c) => far[c[0] + ',' + c[1]] ?? 999; // distância pelo caminho, não em linha reta: senão ele empaca atrás de um obstáculo
-    const best = cells.sort((a, b) => d(a) - d(b) || a[2] - b[2])[0];
-    if (best && (best[0] !== w.x || best[1] !== w.y)) { w.x = best[0]; w.y = best[1]; R(); await sleep(240); }
+    await chase(w, e, w.mov);
   }
   for (let i = 0; i < (w.alpha ? P.alphaAttacks : 1) + (moonUp() ? 1 : 0); i++) {
     if (!petUp() || !G.es.includes(e)) { e = prey(); if (!e) break; }

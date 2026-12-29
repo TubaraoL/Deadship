@@ -51,7 +51,7 @@ export const VALOR = {
   campo_minado: depois((x) => (x.g.traps.length ? 0 : x.atq * 1.4)), tempestade_flechas: area((e, x) => (x.preso(e) ? 2 : 1)),
   // Mago
   escudo_arcano: defesa((x) => Math.min(6, x.ameaca)), piscar: { ...defesa((x) => (x.perto.length ? x.ameaca * 0.35 : 0)), move: true },
-  meditar: { ...reforco((x) => -(x.ataques * x.basico)), mana: 2 }, explosao_arcana: empurra(area(1.5, 1)),
+  meditar: { ...reforco((x) => Object.keys(x.g.cd).filter((k) => k !== 'meditar' && x.g.cd[k] > 0).length * x.atq * 0.8 + 0.6), mana: 2 }, explosao_arcana: empurra(area(1.5, 1)),
   bola_fogo: umAlvo(1.5, durar(2, 3)), faisca: umAlvo(1, durar(2, 2)), rastro_chamas: reforco((x) => (x.perto.length ? 3 : 0)),
   aticar: { quando: 'antes', v: (x) => soma(x.casas, (e) => Math.min(e.hp, e.burn ? e.burn.dmg * e.burn.turns : 0)) }, explosao_chamas: area(1, 3),
   propagar: { quando: 'antes', v: (x) => Math.max(0, x.casas.length - 1) * 4 }, parede_fogo: depois((x) => Math.min(3, x.golpes) * 4),

@@ -76,6 +76,7 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
 | `status.js`, `effects.js` | Estados das cartas nos inimigos, armadilhas e chão marcado (Fase 6.5). `status.js` tem as regras puras, com testes; `effects.js` as aplica ao estado, à tela e ao registro. |
 | `weapons.js` | Os efeitos das armas, por momento do combate: quanto somam ao golpe, o que acontece ao acertar, errar, abater, usar carta, curar, entrar na sala. Também concentra a cura e os dois escudos do herói. |
+| `allies.js` | Os aliados que as armas trazem, além do lobo: entrada, turno, quem o inimigo escolhe atacar e o inimigo encantado. |
 | `attack-shape.js` | A forma do ataque básico das épicas que acertam vários: que casas e que inimigos, e quem é o alvo principal. |
 | `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
 | `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |

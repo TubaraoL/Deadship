@@ -1,5 +1,6 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
-import { CV, RD, WH, drawHero, itemIcon } from './art/canvas.js';
+import { CV, RD, WH, drawHero, heroFrame, itemIcon, wash } from './art/canvas.js';
+import { FRAME } from './art/hand.js';
 import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
 import { attackCells, basicTargets } from './combat.js';
@@ -183,6 +184,7 @@ function drawGroundMarks(n){
   if(z.k=='fire'){cx.fillStyle='rgba(255,90,20,.38)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,170,50,.9)';cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+20),fx0=X+3+i*6-(i%2),k=calm()?1:(Math.floor(n/120)+i*3)%4,hh=9+k*3+(q>>3)%5,fy=Y+T-3-((q>>5)%3)*7;
     cx.fillStyle='#d93a32';cx.fillRect(fx0,fy-hh,6,hh);cx.fillStyle='#ee8a22';cx.fillRect(fx0+1,fy-hh+3,4,hh-3);cx.fillStyle='#f2d230';cx.fillRect(fx0+2,fy-Math.max(2,hh-6),2,Math.max(2,hh-6))}}
+  else if(z.k=='plant'){if(CV.planta)cx.drawImage(CV.planta,X,Y,T,T)}
   else if(z.k=='thorn'){for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+40),x=X+4+(i%3)*12+q%4,y=Y+12+(i>2?14:0)+(q>>3)%5;cx.fillStyle='#0b0b0f';cx.fillRect(x-1,y-8,6,10);cx.fillStyle='#8a44c8';cx.fillRect(x,y-5,4,6);cx.fillStyle='#df5aa0';cx.fillRect(x+1,y-7,2,4)}}
   else{const p=calm()?.5:.5+.5*Math.sin(n/260+z.x+z.y);cx.fillStyle=`rgba(255,228,120,${.16+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(255,228,120,${.55+.3*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    cx.fillStyle=`rgba(255,244,190,${.5+.4*p})`;cx.fillRect(X+18,Y+11,4,18);cx.fillRect(X+12,Y+16,16,4)}}
@@ -190,14 +192,25 @@ function drawGroundMarks(n){
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=u===G.h,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[u.s],X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
+const hero=u===G.h,s=u.frog&&CV.sapo?'sapo':u.s,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[s],X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
+// Aliados das armas: o desenho de quem são, banhado em cor de fantasma, com a barra azul de quem tem vida e os turnos que faltam.
+const WASH={ghost:'rgba(120,235,225,.55)',pack:'rgba(150,130,255,.5)',twin:'rgba(150,225,255,.6)'};
+function drawAlly(a){const X=a.vx*T,Y=a.vy*T;let dx=0,dy=0;for(const f of FX)if(f.u===a){const p=Math.min(1,(now()-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;dx+=f.dx*s;dy+=f.dy*s}else if(f.k=='shake')dx+=Math.sin(p*40)*3*(1-p)}
+ if(a.k=='sun'){const p=calm()?.5:.5+.5*Math.sin(now()/260);cx.fillStyle=`rgba(255,190,60,${.12+.08*p})`;cx.fillRect(X-T,Y,T*3,T);cx.fillRect(X,Y-T,T,T*3);if(CV.sol)cx.drawImage(CV.sol,X,Y-3*p,T,T);return}
+ cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.globalAlpha=a.k=='twin'?.92:.8;
+ if(a.k=='twin'){const u=T/16;cx.drawImage(wash(heroFrame(G.h),WASH.twin),X+dx-FRAME.x*u,Y+dy-FRAME.y*u,FRAME.w*u,FRAME.h*u)}else cx.drawImage(wash(CV[a.s],WASH[a.k]),X+dx,Y+dy,T,T);cx.globalAlpha=1;
+ if(!a.soft){cx.fillStyle='#000';cx.fillRect(X+4,Y+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(X+5,Y+36,Math.max(0,30*a.hp/a.max),3)}
+ if(a.t){cx.fillStyle='#07121b';cx.fillRect(X+27,Y-1,12,11);cx.fillStyle='#9fe8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText(a.t,X+33,Y+8)}}
+function drawStatue(s,X,Y){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(wash(CV[s.s],'rgba(170,230,255,.72)'),X,Y,T,T);cx.strokeStyle='rgba(216,246,255,.8)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6);cx.fillStyle='#fff';cx.fillRect(X+7,Y+7,5,2);cx.fillRect(X+7,Y+7,2,5)}
+// Bombas da Besta-Relógio cravadas no inimigo, uma ao lado da outra.
+function drawBombs(e){if(CV.bomba)for(let i=0;i<(e.bombs||0);i++)cx.drawImage(CV.bomba,e.vx*T+i*12,e.vy*T+16,16,16)}
 const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
 export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,aimed=G.turn!='p'?[]:G.skillPreview?[previewTarget()]:basicTargets();let busy=false;
 useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
-for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[])]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
+for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[]),...G.allies]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
 cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}drawHull();drawFlames(n);
@@ -212,7 +225,7 @@ for(let i=0;i<4;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.18)';cx.fillR
 cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3)}
 cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T);
 if(G.spk&&G.spk.has(x+','+y))drawSpike(X,Y,lk);
-if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const ob=TH.sprites.obstacle;cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
+if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st){drawStatue(st,X,Y);continue}cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
 drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
@@ -243,8 +256,9 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.2+.1*p})`;cx.fillRect(X+3,Y+14,T-6,T-17);cx.fillRect(X+7,Y+8,T-14,6);          // halo atrás do corpo
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
-for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);
+for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);drawBombs(e);
 const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
+for(const a of G.allies)drawAlly(a);
 if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
 {const[X,Y]=drawU(h);for(const e of aimed)if(e){const S=T*(e.size||1);cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)} // a mira fica por cima da arma do herói, que passa da casa dele
 cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);

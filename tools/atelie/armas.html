@@ -49,19 +49,20 @@ canvas{image-rendering:pixelated;display:block}
 #andamento{font:600 14px var(--mono)}
 .jogo .ficha{padding:8px;gap:6px} .jogo .grade{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .jogo .topo{display:flex;gap:10px;align-items:center;font-size:13px} .jogo .topo span{display:block}
-.jogo .palco{padding:4px}
+.jogo .palco{padding:4px} #onda3 .grade{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
 @media (max-width:700px){.filtros{position:static}}
 </style>
 </head>
 <body>
 <main>
   <header><p><a href="/">← Ateliê</a></p><h1>Catálogo de armas</h1><p id="conta"></p><p id="andamento" role="status"></p></header>
+  <section class="jogo" id="onda3"><h2>Desenhos novos, esperando você</h2><p class="mu">Quatro épicas já funcionam e só esperam estes desenhos para entrar no jogo.</p><div class="grade" id="desenhos"></div></section>
   <div class="filtros" id="filtros"></div>
   <section id="novas"></section>
   <section class="jogo"><h2>Já no jogo</h2><p class="mu">Entram na conta das 80. As fortes e as épicas ganham um efeito próprio, com os números ajustados, e entram na revisão.</p><div class="grade" id="jogo"></div></section>
 </main>
 <script type="module">
-import { ARMAS, ATRIBUTOS, ATUAIS, ATUAIS_APROVADAS, CLASSES, ELEMENTOS, FAIXAS, SUBS, TIPOS, TOTAL } from '/armas.js';
+import { ARMAS, ATRIBUTOS, ATUAIS, ATUAIS_APROVADAS, CLASSES, DESENHOS, ELEMENTOS, FAIXAS, SUBS, TIPOS, TOTAL } from '/armas.js';
 import { FRAME, inHand } from '/js/art/hand.js';
 import { HERO_ARMOR, HERO_BODY, HERO_GEAR, HERO_HELMET, HERO_SHIELD, P, SP } from '/js/art/sprites.js';
 import { BASE_ART as ITEM_ART, BASE_ITEMS as ITEMS } from '/js/data/item-list.js';
@@ -135,6 +136,15 @@ function ficha(a) {
   revisa(f, a.id, a.nome);
   return f;
 }
+// Desenhos novos: grande, e no tamanho do jogo ao lado do Marujo. A bomba aparece como fica no inimigo.
+document.querySelector('#onda3').hidden = !DESENHOS.length;
+for (const d of DESENHOS) {
+  const f = el('article', 'ficha epico'), p = el('div', 'palco'), c = el('canvas'), x = c.getContext('2d'); p.append(icone(d.linhas, 128)); c.width = 80; c.height = 40; c.style.width = '160px'; c.style.height = '80px'; c.title = 'no tamanho do jogo';
+  for (let i = 0; i < 2; i++) { x.fillStyle = i ? '#4a3826' : '#54402c'; x.fillRect(i * 40, 0, 40, 40); }
+  const poe = (l, X, Y, S) => { const t = pinta(tela(16), l, P); x.imageSmoothingEnabled = false; x.drawImage(t, X, Y, S, S); };
+  poe(SP.marujo, 40, 0, 40); if (d.id === 'bomba') for (let i = 0; i < 3; i++) poe(d.linhas, 40 + i * 12, 16, 16); else poe(d.linhas, 0, 0, 40);
+  p.append(c); f.append(p, el('h3', '', d.nome), el('p', 'nota', `${d.arma}. ${d.nota}`)); revisa(f, 'desenho' + d.id, d.nome); document.querySelector('#desenhos').append(f);
+}
 const filtro = { classe: '', faixa: '', estado: '' };
 const bate = (cls, fx, id) => (!filtro.classe || filtro.classe === cls) && (!filtro.faixa || filtro.faixa === fx) && (!filtro.estado || (estadoDe(id) || 'falta') === filtro.estado);
 function mostra() {
@@ -156,7 +166,7 @@ function mostra() {
 const grupo = (campo, opcoes) => { const d = el('div'); for (const [k, n] of [['', 'Todas'], ...Object.entries(opcoes)]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', filtro[campo] === k);
   b.onclick = () => { filtro[campo] = k; for (const o of d.children) o.setAttribute('aria-pressed', o === b); mostra(); }; d.append(b); } return d; };
 document.querySelector('#filtros').append(grupo('classe', CLASSES), grupo('faixa', FAIXAS), grupo('estado', { falta: 'Falta revisar', aprovada: 'Aprovadas', mudar: 'Para mudar' }));
-document.querySelector('#conta').textContent = `${ARMAS.length} armas novas e ${antigas.length} que já estão no jogo. Marque "Aprovada" ou "Mudar algo" em cada ficha; grava sozinho. Comuns, intermediárias e fortes já estão no jogo, com os números medidos. As épicas ainda não: os números delas são ponto de partida.`;
+document.querySelector('#conta').textContent = `${ARMAS.length} armas novas e ${antigas.length} que já estão no jogo. Marque "Aprovada" ou "Mudar algo" em cada ficha; grava sozinho. Todas já estão no jogo, com os números medidos, menos as quatro que esperam o desenho novo.`;
 mostra(); andamento();
 </script>
 </body>

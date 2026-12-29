@@ -10,7 +10,7 @@ import { isPC, onPC } from '../device.js';
 import { keyLabel, onKeys } from '../keys.js';
 import { H, T, W, spikeAt } from '../map.js';
 import { boardCam, pcView, resizeBoard } from '../render.js';
-import { cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
+import { aiming, canAim, cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
 import { G, atkNow, cmv, doorLocked, foeAt, free, heroMov, objAt, skillSlots } from '../state.js';
 import { $, sizeOf, sleep, toward } from '../util.js';
 import { V, interact, thingAt, verbOf, vilaBusy, vilaStep, walkable } from '../vila.js';
@@ -117,7 +117,8 @@ function aims(e, keep) {
   if (!keep || !ok) G.face = was; return ok;
 }
 function plan(c) { // o que um clique nesta casa faria: {kind: 'atk' | 'go' | 'no', tip, path}
-  if (!c || !G || G.modal || G.turn !== 'p') return null; const e = visible(...c), fight = G.es.length > 0, door = doorAt(...c);
+  if (!c || !G || G.modal || G.turn !== 'p') return null; if (aiming()) return canAim(...c) ? { kind: 'atk', c, aim: true, tip: 'Disparar aqui' } : { kind: 'no', c, tip: 'Longe demais' };
+  const e = visible(...c), fight = G.es.length > 0, door = doorAt(...c);
   if (e) { if (!aims(e)) return { kind: 'no', c, tip: 'Fora do alcance' }; return G.skillPreview ? { kind: 'atk', c, e, tip: 'Usar a carta' } : G.attacksLeft > 0 ? { kind: 'atk', c, e, tip: 'Atacar' } : { kind: 'no', c, tip: 'Sem ataque neste turno' }; }
   if (door && fight) return { kind: 'no', c, tip: 'Fechada durante a luta' }; if (c[0] === G.h.x && c[1] === G.h.y) return null;
   const path = route(...c); if (!path) return null; if (fight && path.length > G.mvLeft) return { kind: 'no', c, tip: G.mvLeft > 0 && !G.blocked ? 'Longe demais' : 'Sem movimento' };
@@ -135,6 +136,7 @@ board.addEventListener('pointermove', (e) => { if (on) { mouse = cellAt(e); hove
 board.addEventListener('pointerleave', () => { mouse = null; });
 board.addEventListener('click', (e) => {
   if (!on) return; const a = plan(cellAt(e)); if (!a || a.kind === 'no') return; stop++;
+  if (a.aim) { G.aim = a.c; return skill(); }
   if (a.kind === 'go') return walk(a.path); aims(a.e, true); if (G.skillPreview) skill(); else atkA();
 });
 board.addEventListener('contextmenu', (e) => { if (!on) return; e.preventDefault(); if (G && G.skillPreview) { G.skillPreview = false; R(); } }); // o botão direito desiste da carta

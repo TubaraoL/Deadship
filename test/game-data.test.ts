@@ -100,7 +100,7 @@ test('arma e armadura têm dono; cada classe aberta tem opções em todas as fai
   for (const item of ITEMS) assert.equal(!!item.cls, ['w', 'a'].includes(item.sl), `${item.n}: dono`); // amuletos e botas são de todos
   for (const cls of OPEN_CLASSES) {
     const mine = ITEMS.filter((i: any) => i.cls === cls), count = (sl: string) => ['inicial', 'intermediario', 'forte', 'epico'].map((t) => mine.filter((i: any) => i.sl === sl && i.tier === t).length);
-    assert.deepEqual(count('w'), [20, 20, 20, ({ warrior: 18, archer: 12, mage: 14 } as any)[cls]], `${cls}: armas`); // as épicas que faltam são as da terceira onda do catálogo
+    assert.deepEqual(count('w'), [20, 20, 20, ({ warrior: 20, archer: 18, mage: 18 } as any)[cls]], `${cls}: armas`); // faltam quatro épicas, que esperam a aprovação do desenho novo delas
     assert.deepEqual(count('a'), [2, 2, 2, 0], `${cls}: armaduras`);
     for (const it of mine) for (const other of OPEN_CLASSES) assert.equal(itemFits(it, { classId: other }), other === cls, `${it.n} em ${other}`);
   }

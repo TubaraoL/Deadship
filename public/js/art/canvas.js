@@ -5,6 +5,9 @@ import { FRAME, inHand } from './hand.js';
 import { HERO_AMULET, HERO_ARMOR, HERO_BODY, HERO_BOOTS, HERO_GEAR, HERO_HELMET, HERO_SHIELD, HERO_WEAPONS, P, SP } from './sprites.js';
 
 const IMG={};
+// Cópia de um desenho banhada numa cor, guardada por desenho: fantasmas, lobos espectrais, o gêmeo e as estátuas (allies.js).
+const washed=new WeakMap();
+export function wash(img,color){let m=washed.get(img);if(!m)washed.set(img,m={});if(!m[color]){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=img.width;c.height=img.height;x.drawImage(img,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);m[color]=c}return m[color]}
 export const CV={};
 export const WH={};
 export const RD={};

@@ -2,7 +2,7 @@
 // `FX[id](c)` faz o efeito e devolve true se a carta foi usada; `CAN[id]()` diz se ela pode ser usada agora.
 import { afterAction, lineCells, slideUnit } from '../combat.js';
 import { CONFIG_STATES } from '../config.js';
-import { armTrap, inflict, trapSpot } from '../effects.js';
+import { armTrap, inflict, springTrap, trapSpot } from '../effects.js';
 import { H, W } from '../map.js';
 import { petAct, petAdjFoe, petAlpha, petBasic, petBite, petCallBack, petHeal, petNear, petTrade } from '../pet.js';
 import { fl, fx } from '../render.js';
@@ -10,7 +10,7 @@ import { hitAt } from '../shots.js';
 import { G, L, foeAt, free, heroRange, petUp } from '../state.js';
 import { hindered } from '../status.js';
 import { man, toward } from '../util.js';
-import { trapMax } from '../weapons.js';
+import { throwsTraps, trapMax } from '../weapons.js';
 import { around8, beside, body, cardTarget, cells8, cellsNear, foes, lineTarget, none, pay, push, strike, sweep, within } from './kit.js';
 
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -40,12 +40,13 @@ function pierceLine(n) {
 const fanFoes = () => within(G.h, heroRange()).sort((a, b) => man(G.h, a) - man(G.h, b) || a.hp - b.hp).slice(0, 3);
 // Campo Minado: até 3 casas livres encostadas no herói, a começar pelas mais perto dos inimigos.
 function mineCells() {
+  if (G.aim && throwsTraps()) { const [ax, ay] = G.aim; return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [ax + dx, ay + dy]).filter(([x, y], i) => !i || free(x, y)).slice(0, 3); }
   const h = G.h, list = foes();
   const near = (c) => Math.min(...list.map((e) => man({ x: c[0], y: c[1] }, e)), 99);
   return [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([dx, dy]) => [h.x + dx, h.y + dy])
     .filter(([x, y]) => free(x, y) && !G.traps.some((t) => t.x === x && t.y === y)).sort((a, b) => near(a) - near(b)).slice(0, 3);
 }
-const trapCard = (k, text) => (c) => { pay(c); const [x, y] = armTrap(k); fx({ k: 'dust', x, y, d: 320 }); L(`${c.n}: armada ${x === G.h.x && y === G.h.y ? 'onde você está' : 'à sua frente'}. ${text}`); return true; };
+const trapCard = (k, text) => (c) => { pay(c); const [x, y] = armTrap(k); fx({ k: 'dust', x, y, d: 320 }); L(G.aim && throwsTraps() ? `${c.n}: disparada.` : `${c.n}: armada ${x === G.h.x && y === G.h.y ? 'onde você está' : 'à sua frente'}. ${text}`); return true; };
 const shot = (c) => { const e = lineTarget(c.range); if (!e) none(c, 'nenhum alvo na linha e no alcance.'); return e; };
 const wolfGone = (c) => none(c, 'o lobo não está na luta.');
 
@@ -99,6 +100,7 @@ export const FX = {
     const cells = mineCells(); if (!cells.length) return none(c, 'sem casa livre ao redor.');
     pay(c); const keep = trapMax() - cells.length; G.traps = keep > 0 ? G.traps.slice(-keep) : []; // cabem só trapMax() na sala: as mais antigas saem
     for (const [x, y] of cells) { G.traps.push({ k: 'caca', x, y }); fx({ k: 'dust', x, y, d: 320 }); }
+    if (throwsTraps()) { const e = foeAt(...cells[0]); if (e && !e.under) springTrap(e); }
     L(`${c.n}: ${cells.length} armadilha${cells.length > 1 ? 's' : ''} de caça armada${cells.length > 1 ? 's' : ''} ao redor.`); return true;
   },
   tempestade_flechas(c) { const list = foes(); if (!list.length) return none(c, 'nenhum inimigo à vista.'); pay(c); fx({ k: 'screen', d: 260 }); for (const e of list) sweep([e], hindered(e) ? 2 : 1, c.n); return true; },

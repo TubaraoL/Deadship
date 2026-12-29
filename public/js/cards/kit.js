@@ -22,7 +22,7 @@ export function fade(id, value) { const n = G.uses[id] || 0; G.uses[id] = n + 1;
 // Há outra carta da mão por usar neste turno? É o que torna útil uma carta que só dá mana.
 export const moreCards = (id) => G.hand.skills.some((o) => o !== id && cardReady(o));
 // A carta não pôde ser usada: avisa no registro e não gasta nada.
-export const none = (c, why) => { snd('ui-negado'); L(`${c.n}: ${why}`); return false; };
+export const none = (c, why) => { if (G.echo) return false; snd('ui-negado'); L(`${c.n}: ${why}`); return false; };
 // Inimigos que podem ser atingidos (quem está debaixo da terra ou no ar fica fora).
 export const foes = () => G.es.filter((e) => !e.under);
 // Inimigo encostado: o que está na frente do herói, senão o de menos vida.

@@ -1,5 +1,5 @@
 // Catálogo de armas novas (27/12/2026): 80 por classe, 20 por faixa, contando as 11 que cada classe já tem no jogo.
-// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: todas, menos as 18 épicas da onda 3 (npm run atelie:armas). A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
+// Desenho e regras aprovados pelo autor em 28/12/2026. No jogo: todas, menos as quatro que esperam desenho (ver DESENHOS, no fim; npm run atelie:armas). A arma na mão do herói sai do ícone (public/js/art/hand.js). O que o autor aprova ou manda mudar fica em armas-revisao.json. Fica fora do rascunhos.json de propósito, porque
 // "npm run atelie:itens" leva ao jogo tudo o que está lá. Página: http://127.0.0.1:3131/armas. Regras: node tools/atelie/confere-armas.mjs.
 
 export const TOTAL = { classe: 80, faixa: 20 };
@@ -1411,7 +1411,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"pacto",nome:"Adaga do Pacto",classe:'warrior',faixa:'epico',tipo:'espada',elemento:"sangue",sub:"barbaro",preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"atk":2,"max":10},
+  efeitos:{atk:4,max:10},
   especial:{nome:"Pago com Sangue",texto:"Sem mana, as cartas podem ser pagas com vida: 4 por MP que faltar. Matar com uma carta paga assim devolve essa vida."},
   nota:"A mana deixa de ser o limite. A vida gasta alimenta a Fúria.",
   linhas:[
@@ -1653,7 +1653,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"espelho",nome:"Espelho da Setealém",classe:'warrior',faixa:'epico',tipo:'escudo',elemento:"arcano",sub:null,preco:90,lote:'guerreiro',aprovada:true,
-  efeitos:{"red":1,"carta":2},
+  efeitos:{red:1,carta:4},
   especial:{nome:"Reflexo",texto:"A primeira carta de cada turno acontece duas vezes. Na segunda, o dano, a cura e o escudo valem metade."},
   nota:"Qual carta abre o turno passa a ser a decisão principal.",
   linhas:[
@@ -2754,7 +2754,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"alcateia",nome:"Arco da Alcateia",classe:'archer',faixa:'epico',tipo:'arcoCurto',elemento:null,sub:"cacador",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":3},
+  efeitos:{atk:4},
   especial:{nome:"Chamado",texto:"Cada inimigo que morre deixa um lobo espectral, que luta por 3 turnos com metade do ATQ do seu lobo. Até 2 por vez."},
   nota:"De um lobo para uma matilha.",
   linhas:[
@@ -2864,7 +2864,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"elo",nome:"Arco do Elo",classe:'archer',faixa:'epico',tipo:'arcoCurto',elemento:"arcano",sub:"cacador",preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":2,"max":8},
+  efeitos:{atk:4,max:10},
   especial:{nome:"Dois Corpos, Uma Vida",texto:"O dano que você levaria é dividido com o lobo, e toda cura vale inteira para os dois."},
   nota:"O lobo deixa de ser escudo e vira metade de você.",
   linhas:[
@@ -3062,7 +3062,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"dozetiros",nome:"Besta de Doze Tiros",classe:'archer',faixa:'epico',tipo:'besta',elemento:null,sub:null,preco:90,lote:'arqueiro',aprovada:true,
-  efeitos:{"atk":2},
+  efeitos:{atk:4},
   especial:{nome:"Tambor Cheio",texto:"Ataque básico que você não usa no turno fica guardado, até 6. Você pode soltar todos de uma vez."},
   nota:"Esperar passa a valer a pena.",
   linhas:[
@@ -4361,7 +4361,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"eraglacial",nome:"Grimório da Era Glacial",classe:'mage',faixa:'epico',tipo:'grimorio',elemento:"gelo",sub:"gelo",preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":2,"escudo":5},
+  efeitos:{atk:3,carta:2,escudo:5},
   especial:{nome:"Galeria de Estátuas",texto:"Inimigo que morre lento vira uma estátua, que bloqueia o caminho por 3 rodadas. Acertar a estátua com uma carta a explode: 1,5× ATQ em volta."},
   nota:"Os mortos viram muro e bomba.",
   linhas:[
@@ -4449,7 +4449,7 @@ export const ARMAS = [
    "..k............."
   ]},
  {id:"embranco",nome:"Livro em Branco",classe:'mage',faixa:'epico',tipo:'grimorio',elemento:"arcano",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":3},
+  efeitos:{atk:4,carta:3},
   especial:{nome:"Reescrever",texto:"Uma vez por turno, a última carta usada pode ser usada de novo, pagando a mana, mesmo em recarga."},
   nota:"A sua melhor carta, duas vezes.",
   linhas:[
@@ -4493,7 +4493,7 @@ export const ARMAS = [
    "................"
   ]},
  {id:"sapo",nome:"Varinha da Setealém",classe:'mage',faixa:'epico',tipo:'varinha',elemento:"arcano",sub:null,preco:90,lote:'mago',aprovada:true,
-  efeitos:{"carta":4},
+  efeitos:{atk:2,carta:4},
   especial:{nome:"Virou Sapo",texto:"O primeiro ataque básico de cada sala transforma o alvo num sapo por 3 turnos: ele não ataca e quase não anda. Chefes e guardiões perdem 2 de ATQ no lugar."},
   nota:"Escolha bem quem vai coaxar.",
   linhas:[
@@ -4588,7 +4588,7 @@ export const ATUAIS = {
  "Cutelo do Capitão":{efeitos:{"atk":3},elemento:null,sub:null,especial:{nome:"Corte Limpo",texto:"Tirar dois números iguais no ataque básico também é crítico, com qualquer dado."}},
  "Arpão de Baleeiro":{efeitos:{"atk":1,"range":1},elemento:null,sub:null,especial:{nome:"Caça Grossa",texto:"+3 de dano em chefes e guardiões."}},
  "Espada de Coral Vivo":{efeitos:{"atk":2,"healKill":1},elemento:null,sub:null,especial:{nome:"Recife",texto:"Cada sala limpa dá +1 de vida máxima, até +6 na viagem."}},
- "Sabre Fantasma do CAPITÃO!!":{efeitos:{"atk":3,"healKill":2,"range":1},elemento:null,sub:null,especial:{nome:"Tripulação Fantasma",texto:"O inimigo que você abate volta como fantasma e luta ao seu lado por 3 turnos, com metade da vida que tinha. Um por vez; chefes e guardiões não voltam."}},
+ "Sabre Fantasma do CAPITÃO!!":{efeitos:{"atk":2,"healKill":1,"range":1},elemento:null,sub:null,especial:{nome:"Tripulação Fantasma",texto:"O inimigo que você abate volta como fantasma e luta ao seu lado por 3 turnos, com metade da vida que tinha. Um por vez; chefes e guardiões não voltam."}},
  "Arco de Costela":{efeitos:{"atk":3},elemento:null,sub:null,especial:{nome:"Osso Duro",texto:"Cada ataque básico seguido no mesmo inimigo causa +1 de dano a mais, até +3."}},
  "Arco do Artilheiro":{efeitos:{"atk":1,"range":1},elemento:null,sub:null,especial:{nome:"Tiro Longo",texto:"Ataque básico em inimigo a 3 casas ou mais causa +2 de dano."}},
  "Arco do Albatroz":{efeitos:{"atk":1,"mov":1},elemento:null,sub:null,especial:{nome:"Rasante",texto:"Depois de andar 2 casas ou mais no turno, o próximo ataque básico causa +3 de dano."}},
@@ -4596,7 +4596,7 @@ export const ATUAIS = {
  "Cajado do Trovão":{efeitos:{"atk":3},elemento:"raio",sub:null,especial:{nome:"Trovoada",texto:"A cada 3 cartas de dano, um raio causa 5 de dano no inimigo com mais vida."}},
  "Cajado do Farol":{efeitos:{"max":4,"range":1},elemento:"sagrado",sub:null,especial:{nome:"Ofuscar",texto:"Ataque básico a 3 casas ou mais deixa o alvo cego por 1 turno. Chefes e guardiões não."}},
  "Cajado do Abismo":{efeitos:{"atk":2,"healKill":1},elemento:"arcano",sub:null,especial:{nome:"Fome do Fundo",texto:"Abater com uma carta devolve 1 MP neste turno, uma vez por turno."}},
- "Cajado Fantasma do CAPITÃO!!":{efeitos:{"atk":4,"healKill":1,"range":1},elemento:null,sub:null,especial:{nome:"Eco do CAPITÃO!!",texto:"A última carta de dano de cada turno é repetida por um fantasma no começo do turno seguinte, de graça, com metade do dano."}},
+ "Cajado Fantasma do CAPITÃO!!":{efeitos:{"atk":2,"healKill":1,"range":1},elemento:null,sub:null,especial:{nome:"Eco do CAPITÃO!!",texto:"A última carta de dano de cada turno é repetida por um fantasma no começo do turno seguinte, de graça, com metade do dano."}},
 };
 // Nome curto (o mesmo papel do `id` das novas) e tipo das armas que já estão no jogo.
 export const ANTIGAS = {
@@ -4604,3 +4604,20 @@ export const ANTIGAS = {
  archer: { vime: ['Arco de Vime', 'arcoLongo'], barrica: ['Arco de Barrica', 'arcoLongo'], arcoremo: ['Arco de Remo', 'arcoLongo'], longo: ['Arco Longo de Convés', 'arcoLongo'], tentaculo: ['Arco de Tentáculo', 'arcoLongo'], corda: ['Arco de Corda Encantada', 'arcoLongo'], gavea: ['Arco da Gávea', 'arcoLongo'], costela: ['Arco de Costela', 'arcoLongo'], artilheiro: ['Arco do Artilheiro', 'arcoLongo'], albatroz: ['Arco do Albatroz', 'arcoLongo'], arcofantasma: ['Arco Fantasma do CAPITÃO!!', 'arcoLongo'] },
  mage: { mangue: ['Galho de Mangue', 'cajado'], boia: ['Cajado de Boia', 'cajado'], cajadoleme: ['Cajado de Leme', 'cajado'], lampiao: ['Cajado de Lampião', 'cajado'], concha: ['Cajado de Concha', 'cajado'], aguaviva: ['Cajado de Água-Viva', 'cajado'], perola: ['Cajado de Pérola', 'cajado'], trovao: ['Cajado do Trovão', 'cajado'], cajadofarol: ['Cajado do Farol', 'cajado'], abismo: ['Cajado do Abismo', 'cajado'], cajadofantasma: ['Cajado Fantasma do CAPITÃO!!', 'cajado'] },
 };
+
+// Desenhos novos que quatro épicas da onda 3 precisam (29/12/2026). Esperam a aprovação do autor em /armas, no alto da página.
+// Aprovado, o desenho vai para SP, em public/js/art/sprites.js, com o mesmo nome, e a arma sai de ESPERA_ARTE, em exporta-armas.mjs.
+export const DESENHOS = [
+  { id: 'sol', nome: 'Pequeno sol', arma: 'Cajado do Sol Poente', nota: 'Flutua pela sala, um pouco acima do chão, com um clarão nas casas ao lado.', linhas: [
+    '.......kk.......', '..kk..kook..kk..', '..kokkkookkkok..', '...koyyyyyyok...', '...kyywwyyyyk...', '..kyywwyyyyyyk..', '.kkyywyyyyyyykk.', 'kooyykyyyykyyook',
+    'kooyykyyyykyyaok', '.kkyyyyyyyyyokk.', '..koyyykkyyyok..', '...kooyyyyook...', '...koaooooaok...', '..kokkkaakkkok..', '..kk..kaak..kk..', '.......kk.......'] },
+  { id: 'planta', nome: 'Planta carnívora', arma: 'Arco da Planta Carnívora', nota: 'Fica no chão, por baixo de quem pisa nela.', linhas: [
+    '................', '....kkkkkkk.....', '...kggggggGk....', '..kgggggggGGk...', '..kgwmwmwmwGk...', '..kkrrrrrrrkk...', '..kRrrrrrrRk....', '..kkwRwRwRwkk...',
+    '..kggmgmgmgGk...', '...kggggggGk....', '....kkkgGkk.....', '.kkk..kgGk.kkk..', 'kggGk.kgGkkggGk.', '.kgGGkkgGkGGGk..', '..kkGGkgGkGkk...', '....kkkkkkk.....'] },
+  { id: 'sapo', nome: 'Sapo', arma: 'Varinha da Setealém', nota: 'Substitui o desenho do inimigo enquanto o feitiço dura.', linhas: [
+    '................', '................', '...kkk....kkk...', '..kwwwk..kwwwk..', '..kwkwkkkkwkwk..', '..kgwggggggwgk..', '.kggggggggggggk.', '.kggkggggggkggk.',
+    '.kgggkkkkkkgggk.', '.kGggyyyyyyggGk.', '..kGgyyyyyygGk..', '.kkGgyyyyyygGkk.', 'kggkGgyyyygGkggk', 'kgGkkGggggGkkGgk', 'kkGgkkkkkkkkgGkk', '.kkkk......kkkk.'] },
+  { id: 'bomba', nome: 'Bomba-relógio', arma: 'Besta-Relógio', nota: 'Pequena, cravada no inimigo: até três lado a lado.', linhas: [
+    '...........kk...', '..........kyyk..', '.........kkoyk..', '......kkTkkok...', '.....kkdTkkk....', '...kkDDDDDDkk...', '..kDlkkkkkkDDk..', '.kDlkwwwkwwkDDk.',
+    '.kDkwwwwkwwwkDk.', '.kDkwwwwkwwwkDk.', '.kDkwwwwkkkwkDk.', '.kDkwwwwwwwwkDk.', '.kDDkwwwwwwkDDk.', '..kDDkkkkkkDDk..', '...kkDDDDDDkk...', '.....kkkkkk.....'] },
+];

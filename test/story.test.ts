@@ -111,7 +111,7 @@ test('o mapa de um andar do Arcade tem entrada, chefe, loja, descanso e sala dup
 });
 
 test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o chefe grande no último de cada bloco', async () => {
-  const { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, isBigFloor, miniStrength, placeOfFloor } = await load('arcade-floors.js');
+  const { blockOf, bossGrowth, fenixGrowth, floorBoss, floorLook, isBigFloor, miniGrowth, miniStrength, placeOfFloor } = await load('arcade-floors.js');
   const { CONFIG_ARCADE: A, CONFIG_MINI: M } = await load('config.js');
   // V = o Vesbend na sala (navio); F = a Fênix (ilha); o número é quantos minibosses
   const boss = (floor: number) => { const b = floorBoss(floor, A); return `${b.vesbend ? (b.place === 2 ? 'F' : 'V') : ''}${b.minis}`; };
@@ -136,6 +136,8 @@ test('no Arcade, cada andar tem o seu chefe: minibosses nos andares comuns e o c
   // na ilha as XABLAU!! entram com o começo da tabela delas e seguem o mesmo ritmo; de volta ao navio, os de lá seguem de onde pararam
   assert.deepEqual([21, 25, 32, 33, 40].map((f) => miniStrength(f, A, M)), [{ f: 0, extra: 0 }, { f: 0.5, extra: 0 }, { f: 1, extra: 0 }, { f: 1, extra: 1 }, { f: 1, extra: 2 }]);
   assert.deepEqual(miniStrength(41, A, M), { f: 1, extra: 3 });
+  // e por cima da tabela, vida e ATQ a cada andar, sem voltar atrás ao trocar de lugar
+  assert.deepEqual([1, 2, 5, 21].map((f) => miniGrowth(f, M)), [{ hp: 0, atk: 0 }, { hp: 45, atk: 0 }, { hp: 180, atk: 3 }, { hp: 900, atk: 16 }]);
 
   // maldição do navio: limpa no primeiro andar do bloco e no máximo no andar do chefe grande
   assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 12].map((f) => Math.round(floorLook(f, A) * 100)), [0, 33, 67, 100, 0, 100, 0, 100]);
@@ -209,7 +211,7 @@ test('os minibosses seguem a tabela própria de força nos dois modos', async ()
   const { CONFIG_MINI: M } = await load('config.js');
   const { FOES, MINI_IDS } = await load('data/foes.js');
   const at = (id: string, f: number, extra = 0) => miniFoe(id, FOES[id], f, M, extra);
-  const expected: Record<string, number[]> = { midna: [54, 88, 3, 4, 2], nayru: [32, 54, 2, 3, 4], luna: [43, 71, 3, 4, 2] };
+  const expected: Record<string, number[]> = { midna: [64, 106, 3, 4, 2], nayru: [52, 86, 2, 3, 4], luna: [54, 90, 3, 4, 2] };
   for (const id of MINI_IDS) {
     const [hp0, hp1, atk0, atk1, mov] = expected[id];
     const first = at(id, 0), last = at(id, 1);

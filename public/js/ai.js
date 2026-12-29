@@ -1,4 +1,5 @@
 // Turno dos inimigos: movimento em grupo por papel (tanque, cerco, à distância), ataques, Bloqueio/Esquiva e as mecânicas dos minibosses.
+import { alliesTick, charmed, foeHitsAlly } from './allies.js';
 import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
@@ -14,7 +15,7 @@ import { foeSnd, snd } from './sound.js';
 import { G, L, attacksPerTurn, free, heroMov, heroRanged, objAt, petUp, reach, turnMana } from './state.js';
 import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
-import { courted, foeReach, foggy, leavesFire, turnStart } from './weapons.js';
+import { courted, foeReach, foggy, leavesTrail, turnStart, walkMatters } from './weapons.js';
 
 async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);if(!e.shot)foeSnd(e,'mira');fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
@@ -55,8 +56,8 @@ function chooseMove(e,budget,after){const tired=e.role=='ranged'&&(e.fled||0)>=C
 // Armadilhas do Patrulheiro: os inimigos não as enxergam. Se o caminho até a casa escolhida passa por uma, o inimigo para nela
 // e não anda mais neste turno (ela dispara no hazardHit que vem depois do movimento). Devolve a casa em que ele de fato para.
 // O caminho também diz se ele passou por cima de chão em chamas sem parar nele (`e.crossed`): crossFire queima depois do movimento.
-function trapStop(e,c){e.crossed=false;e.pricked=0;if(!G.traps.length&&!G.zones.length&&!e.burn)return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps),walked=i<0?path:path.slice(0,i+1);
- e.crossed=walked.some(c=>fireAt(...c))&&!fireAt(...walked.at(-1));e.pricked=walked.slice(0,-1).filter(c=>thornAt(...c)).length;leavesFire(e,walked);
+function trapStop(e,c){e.crossed=false;e.pricked=0;if(!G.traps.length&&!G.zones.length&&!walkMatters(e))return c;const path=pathCells([e.x,e.y],[c[0],c[1]],(x,y)=>!free(x,y),W,H),i=firstTrap(path,G.traps),walked=i<0?path:path.slice(0,i+1);
+ e.crossed=walked.some(c=>fireAt(...c))&&!fireAt(...walked.at(-1));e.pricked=walked.slice(0,-1).filter(c=>thornAt(...c)).length;leavesTrail(e,walked);
  return i<0?c:[path[i][0],path[i][1],e.mvLeft]} // pisou: gasta todo o movimento do turno, mesmo que a armadilha esteja na casa de chegada
 // ---- Bloqueio/Esquiva dos inimigos: encostado no herói e indo para uma casa longe dele, o inimigo testa (uma vez por turno).
 // Falhou: não se move neste turno. O herói invisível não bloqueia.
@@ -134,12 +135,14 @@ async function fenixTurn(e){const F=CONFIG_FENIX;e.skip=true; // o turno dela se
 // Aviso para o jogador do que o miniboss fará no próximo turno: o jato da Midna e o mergulho da Luna.
 function setWarn(e){const had=e.warn;setArea(e);if(e.area)return;if(e.kind=='midna')e.warn=(e.jetCd||0)+1>=CONFIG_MINI.midna.jetEvery?'jet':null;
  else if(e.kind=='luna')e.warn=!e.under&&(e.tick||0)+1>=CONFIG_MINI.luna.burrowEvery?'dig':null;if(e.warn&&!had)snd('perigo-golpe',{delay:.45})}
+// Varinha da Setealém: o sapo só pula, no máximo uma casa, e nem sempre.
+function hop(e){fl(e,'COAX','#7ddc6a');const c=D4.map(s=>[e.x+s[0],e.y+s[1]]).filter(c=>free(c[0],c[1])&&!spikeAt(c[0],c[1]));if(!c.length||e.root>0||rnd(2))return;[e.x,e.y]=c[rnd(c.length)];e.moved=true}
 const heroDown=async()=>{if(G.h.hp>0)return false;if(!G.over){await sleep(300);if(!G.over)lose()}return true};
 export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90);G.hit=0;
  const b=G.es.find(e=>e.boss&&e.kind!='fenix'); // só o Capitão convoca Marujos: a Fênix luta sozinha
  if(b&&G.t%4==0&&G.es.filter(e=>e.s=='marujo').length<2)for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(free(b.x+dx,b.y+dy)){const m=mk('marujo',b.x+dx,b.y+dy);m.vx=b.x;m.vy=b.y;G.es.push(m);L('O Capitão convoca um Marujo!');snd('capitao-convoca');break}
  const act=[...G.es].sort((a,b)=>ROLEP[a.role||'tank']-ROLEP[b.role||'tank']),invis=G.stealth>0;
- for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;if(--e.stun<=0)e.noStun=2;fl(e,e.stunK=='ice'?'CONGELADO':e.stunK?'ATORDOADO':'♪',e.stunK=='ice'?'#9fe8ff':e.stunK?'#ffe45a':'#ffd2ff')}else if(invis)e.skip=true;else e.mvLeft=e.root>0?0:enemyBudget(e)} // dança/invisível: pula o turno inteiro
+ for(const e of act){e.skip=false;e.mvLeft=0;e.moved=false;e.dodged=false;if(e.stun>0){e.skip=true;if(--e.stun<=0)e.noStun=2;fl(e,e.stunK=='ice'?'CONGELADO':e.stunK?'ATORDOADO':'♪',e.stunK=='ice'?'#9fe8ff':e.stunK?'#ffe45a':'#ffd2ff')}else if(e.frog){e.skip=true;hop(e)}else if(invis)e.skip=true;else e.mvLeft=e.root>0?0:enemyBudget(e)} // dança/invisível: pula o turno inteiro
  const endNow=()=>{G.attacksLeft=attacksPerTurn();G.dodged=false;G.blocked=false;G.def=0;G.turn='p';G.mvLeft=heroMov();turnMana();if(G.es.length){turnStart();snd('turno-heroi',{delay:.1})}};
  // fase 0: mecânicas dos minibosses. A Luna debaixo da terra emerge e ataca; na vez de mergulhar, mergulha. Nos dois casos, o turno dela acaba aí.
  // A Fênix resolve o turno inteiro dela aqui (pouso, voo, Bicada ou Labareda).
@@ -147,6 +150,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  // Depois, os ataques em área já marcados das minibosses: acontecem mesmo com o herói invisível e gastam o turno delas.
  for(const e of act){if(!e.area||e.kind=='fenix'||!G.es.includes(e))continue;const{k,cells}=e.area;e.area=null;e.areaCd=0;e.skip=true;
   if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;await(k=='tide'?tide:k=='gust'?gust:tremor)(e,cells);R();if(await heroDown())return;await sleep(200)}
+ for(const e of act)if(e.charm&&!e.skip&&G.es.includes(e)){e.skip=true;await charmed(e)} // Arco da Sereia: o encantado gasta o turno num companheiro
  for(const e of act){if(e.skip||!G.es.includes(e))continue;
   if(e.xablau)e.areaCd=areaCd(e)+1;
   if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;
@@ -168,7 +172,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
   for(let i=0;i<(e.attacks||1);i++){if(!G.es.includes(e)||G.stealth>0)break;
    const t=petTargetFor(e),wolf=t!==G.h&&man(e,t)<=e.rng; // ataca quem está mais perto; sem alcance no lobo, tenta o herói
    if(!wolf&&man(e,G.h)>foeReach(e))break;
-   if(wolf){await sleep(120);await foeHitsPet(e);await sleep(120);continue}
+   if(wolf){await sleep(120);if(t===G.pet)await foeHitsPet(e);else await foeHitsAlly(e,t);await sleep(120);continue}
    if(e.rng>1)await shoot(e);else await sleep(120);
    await enemyBasic(e);R();if(await heroDown())return;await sleep(e.rng>1?220:80)}}
  if(!G.es.length){endNow();return win()}
@@ -179,7 +183,8 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of act)if(e.moved&&G.es.includes(e)){e.moved=false;hazardHit(e);crossFire(e)}
  // fim da fase inimiga: status expiram, armadura/provocação zeram
  for(const e of G.es){if(e.slow&&!courted(e)&&--e.slow.turns<=0){delete e.slow;delete e.frost;e.mvCarry=0}setWarn(e)}
- endOfEnemyPhase();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
+ for(const e of G.es)if(e.frog&&--e.frog<=0){delete e.frog;fl(e,'VOLTOU','#c8d0d8')}
+ endOfEnemyPhase();alliesTick();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
  if(!G.es.length){endNow();return win()}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
  G.cardArmor=0;G.parryUp=0;G.ward=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam

@@ -75,7 +75,7 @@ export const CARDS={
  // ---- Mago, base ----
  escudo_arcano:{t:'skill',of:'mage',n:'Escudo Arcano',ic:'◈',cost:1,cd:2,rar:1,kind:'self',desc:'Ganha 6 pontos de escudo até o fim da fase inimiga.'},
  piscar:{t:'skill',of:'mage',n:'Piscar',ic:'✧',cost:1,cd:2,rar:1,kind:'self',desc:'Teleporta até 3 casas para o lado em que está virado, sem teste de Esquiva.'},
- meditar:{t:'skill',of:'mage',n:'Meditar',ic:'☯',cost:0,cd:2,rar:1,kind:'self',desc:'Só antes de atacar: ganha 2 MP neste turno, mesmo acima do máximo, e perde os ataques básicos dele.'},
+ meditar:{t:'skill',of:'mage',n:'Meditar',ic:'☯',cost:0,cd:2,rar:1,kind:'self',desc:'Ganha 2 MP neste turno, mesmo acima do máximo, e adianta em 1 turno a recarga das outras cartas.'},
  explosao_arcana:{t:'skill',of:'mage',n:'Explosão Arcana',ic:'✺',cost:3,rar:3,kind:'self',desc:'1,5× ATQ em todos os inimigos a até 2 casas dele e empurra cada um 1 casa.'},
  // ---- Mago de Fogo ----
  bola_fogo:{t:'skill',shot:'fogoBola',sub:'fogo',main:1,n:'Bola de Fogo',ic:'★',cost:2,rar:0,kind:'line',range:4,desc:'1,5× ATQ num alvo a até 4 casas em linha reta e o deixa queimando por 3 rodadas.'},

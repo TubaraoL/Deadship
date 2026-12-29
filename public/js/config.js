@@ -53,24 +53,26 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.
 export const CONFIG_STORY={COLS:12,HALF_ROOMS:[10,14],                    // BALANCE  salas em cada metade do navio (o mapa tem duas metades)
- enemies:[3,5],hpAdd:[7,19],atkAdd:[1,4],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
- bossHpAdd:50,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
+ enemies:[3,5],hpAdd:[5,14],atkAdd:[1,4],movBonus:1,movFrom:2/3,dieUpFrom:2/3, // BALANCE  inimigos por sala, vida e dano extras; no trecho final, +movimento e um degrau de dado para os inimigos comuns
+ bossHpAdd:40,bossAtkAdd:0,bossMinions:1};                                 // BALANCE  chefe do Arco 1
 // Arco 2, a ilha: começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida (o herói chega com D8, subclasse e itens
 // fortes), e sobe só vida e dano. A quantidade de inimigos
 // fica no teto do Arco 1, para o turno deles não ficar longo. Só o que muda em relação a CONFIG_STORY.
-export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[31,49],atkAdd:[4,7],movFrom:0,dieUpFrom:0}};              // BALANCE
+export const CONFIG_ARCS={2:{enemies:[5,5],hpAdd:[28,45],atkAdd:[4,7],movFrom:0,dieUpFrom:0}};              // BALANCE
 // Minibosses (Fase 3A). Vida e dano vão do primeiro ao último tier do arco e já são os números que aparecem no jogo
 // (não recebem o acréscimo de CONFIG_DIFF.baseHpPct). No Arcade a mesma tabela segue o bloco de andares: bloco 1 = começo,
 // bloco 2 = meio, bloco 3 = fim; depois disso crescem a cada bloco. A sala é dimensionada como se tivesse roomWeight inimigos.
 // Mecânicas (Fase 3B): a Midna lança um jato em linha a cada jetEvery turnos (alcance jetRange, dano de skill = ATQ × jetMult, empurra jetPush casas);
 // a Luna entra na terra a cada burrowEvery turnos, fica um turno sem poder ser atingida e emerge ao lado do herói atacando com +emergeBonus.
 // A Nayru ataca duas vezes por turno (attacks, em CONFIG_FOES).
-export const CONFIG_MINI={midna:{hp:[54,88],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[32,54],atk:[2,3]},luna:{hp:[43,71],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
+export const CONFIG_MINI={midna:{hp:[64,106],atk:[3,4],jetEvery:2,jetRange:3,jetMult:2,jetPush:1},nayru:{hp:[52,86],atk:[2,3]},luna:{hp:[54,90],atk:[3,4],burrowEvery:3,emergeBonus:1}, // BALANCE
  // Arco 2. Bem acima do fim do Arco 1: lá o herói já tem D8, dois ataques por turno e o item épico, e com a tabela antiga a luta acabava
  // em dois ou três turnos, antes do golpe em área. Em 23/12/2026 ganharam mais vida e 1 a menos de ataque, para a luta durar
- // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Em 24/12/2026, com a mana nova, mais 50% de vida; a confirmar jogando.
- midnaX:{hp:[225,300],atk:[6,7]},nayruX:{hp:[180,248],atk:[5,6]},lunaX:{hp:[195,262],atk:[6,7]},                 // BALANCE
- arcadeFullBlock:2,hpPerBlock:18,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
+ // 6 a 7 turnos (a da Nayru, 5) sem cada golpe doer mais. Em 24/12/2026, com a mana nova, mais 50% de vida. Em 29/12/2026, mais
+ // vida para todos os chefes: o autor matava os minibosses com uma rotação de cartas. Alvo: miniboss de 4 a 6 turnos, chefe grande de 6 a 9.
+ midnaX:{hp:[300,390],atk:[6,7]},nayruX:{hp:[260,345],atk:[5,6]},lunaX:{hp:[270,350],atk:[6,7]},                 // BALANCE
+ // hpPerFloor e atkPerFloor: no Arcade, o que o miniboss (e a Fênix, em vida) ganha a cada andar, por cima da tabela. Só vida não bastava: sem ATQ ele mal feria o herói.
+ arcadeFullBlock:2,hpPerFloor:45,atkPerFloor:.8,hpPerBlock:18,atkEveryBlocks:2,roomWeight:4};                                             // BALANCE
 // Ataques em área das minibosses XABLAU!! (ver areas.js). A Midna e a Nayru usam o delas no turno `first` da luta e depois a cada
 // `every` turnos, no lugar do ataque normal (o da Luna vem a cada mergulho, no ritmo de burrowEvery); mult = dano de skill, ATQ × mult;
 // side = quantas casas a área vai para cada lado do herói; tidePush = quantas casas a Maré arrasta.
@@ -92,7 +94,7 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 // mudam quando fecham um inteiro).
 // O lugar muda a cada placeFloors andares: 1 a 20 no navio, 21 a 40 na ilha, e segue alternando. Na ilha os chefes de andar são as
 // minibosses XABLAU!! e o chefe grande é a Fênix, que ganha fenixHpPerBlock de vida por bloco e +1 de dano a cada fenixAtkEveryBlocks blocos.
-export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:27,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
+export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:100,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2, // BALANCE
  foes:{slow:4,hp:[3,8],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo

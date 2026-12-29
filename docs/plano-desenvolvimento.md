@@ -6,10 +6,22 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 28/12/2026, com a primeira onda das armas.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 29/12/2026, com as três ondas das armas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Armas (28/12/2026).** O catálogo de 240 armas está aprovado, e duas das três ondas estão no jogo: atributos, marcadores das cartas, veneno, raio, 120 comuns e intermediárias, 60 fortes e 42 épicas com efeito. Faltam 18 épicas com sistema próprio (terceira onda, com rodada de perguntas antes). **O ponto exato em que paramos e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+**Armas (29/12/2026).** As três ondas do catálogo de 240 estão programadas, e 236 armas estão no jogo. As quatro que faltam (Cajado do Sol Poente, Arco da Planta Carnívora, Varinha da Setealém e Besta-Relógio) funcionam e têm teste, mas esperam o autor aprovar o desenho novo delas em `/armas`. **O ponto exato e os ajustes pendentes estão em `docs/integracao-armas.md`, "Ponto de retomada".**
+
+**Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
+
+| Nº | Pergunta | Recomendação | Resposta do autor |
+|---|---|---|---|
+| Q1 | Quanto cada luta deve durar? | Miniboss de 4 a 6 turnos, chefe grande de 6 a 9. Hoje: no Arcade, 2 turnos do andar 2 em diante, com 0% de vida perdida do 5 em diante; no História, a Nayru dura 2,7 | Sim, 29/12/2026 |
+| Q2 | No Arcade, chefe de andar cresce por andar, em vida e também em ATQ? | Sim: +45 de vida e +0,8 de ATQ por andar (`CONFIG_MINI`), e o Vesbend com 95 de vida e +100 por bloco. Só vida não basta: com 300 de vida o miniboss ainda tirava 3% do herói | Sim, 29/12/2026 |
+| Q3 | No História, aliviar os inimigos comuns do Arco 1 para compensar? | Sim: `hpAdd` de [7,19] para [5,14]. Sem isso o Arco 1 cai de 52% para 42% de passagem; com isso fica em 57% | Sim, 29/12/2026 |
+| Q4 | Meditar | Custo 0 e recarga 2, como hoje: +2 MP no turno e as outras cartas em recarga voltam 1 turno antes. Sem perder o ataque básico, antes ou depois de atacar | Sim, 29/12/2026 |
+
+  Como ficou: os números da tabela, com duas diferenças. O Vesbend tem 95 de vida base e `bossHpAdd` 40, que dão os mesmos 149 no Arco 1; e no Arcade o ganho por andar conta todos os andares, porque recomeçar a conta na ilha deixaria a miniboss do andar 21 com um terço da vida da do 20. Os comuns do Arco 2 também perderam um pouco de vida (`hpAdd` de [31,49] para [28,45]), para o Mago e o Patrulheiro não caírem do piso de 40%.
+  Medido depois, com as armas novas (História, 80 viagens por subclasse, ±11), passar de primeira: Arco 1 de 54% a 70%; Arco 2 Bárbaro 51%, Templário 65%, Caçador 60%, Patrulheiro 48%, Mago de Fogo 41%, Mago de Gelo 38%. **Os dois magos estão no limite do piso no Arco 2: vigiar.** Miniboss: 4 a 6 turnos no Arco 1 e no Arcade, 6 a 8 no Arco 2.
 
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 

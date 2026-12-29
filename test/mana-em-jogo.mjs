@@ -30,7 +30,7 @@ const passa = async () => { const t = G().t; C.wait(); await espera(() => G().t 
 { // Mago: Meditar passa do máximo e Encadear aumenta a segunda carta de dano
   const { g, h, e } = await luta('mage', 'inicio', ['skill_mage', 'meditar', 'piscar']), dano = async (i) => { const a = e.hp; semear(3); await usa(i); return a - e.hp; };
   const seco = await dano(0); assert.equal(h.mp, 1); await passa(); h.x = 3;
-  await usa(1); assert.equal(h.mp, 5, 'Meditar passa do máximo'); assert.equal(g.attacksLeft, 0);
+  const at = g.attacksLeft; g.cd = { piscar: 2 }; await usa(1); assert.equal(h.mp, 5, 'Meditar passa do máximo'); assert.equal(g.attacksLeft, at, 'não perde mais o ataque'); assert.deepEqual([g.cd.piscar, g.cd.meditar], [1, 3], 'adianta a recarga das outras, não a dela');
   const preso = await dano(0); assert.equal(preso - seco, Math.ceil(S.atkNow() * (1.5 + M.config.CONFIG_MANA.chain)) - Math.ceil(S.atkNow() * 1.5), 'Encadear');
 }
 { // Templário: a cura e o escudo enfraquecem na mesma sala e voltam inteiros na outra

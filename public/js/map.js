@@ -1,5 +1,5 @@
 // Geração do mapa, inimigos de cada sala, entrada nas salas e espinhos.
-import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, miniStrength } from './arcade-floors.js';
+import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, miniGrowth, miniStrength } from './arcade-floors.js';
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { groundHit } from './effects.js';
@@ -40,11 +40,11 @@ export const hasVesbend=r=>!r.plan||r.plan.includes('capitao');
 export const roomName=r=>r.t=='mini'?FOES[r.mini].n:r.t=='boss'&&isFenixRoom(r)?FOES.fenix.n:r.t=='boss'&&!hasVesbend(r)?(r.plan.length>1?'Os três guardiões':FOES[r.plan[0]].n):placeText().rooms[r.t];
 function heatCount(){return Math.trunc((G.heat||0)*CONFIG_DIFF.countPerHeat)}
 export function mk(key,x,y){
- if(FOES[key].kind=='fenix'){const f=FOES[key],g=G.mode=='historia'?{hp:0,atk:0}:fenixGrowth(G.cy+1,CONFIG_ARCADE),hp=f.hp+g.hp; // no História, os números aprovados; no Arcade ela cresce a cada bloco
+ if(FOES[key].kind=='fenix'){const f=FOES[key],g=G.mode=='historia'?{hp:0,atk:0}:fenixGrowth(G.cy+1,CONFIG_ARCADE),hp=f.hp+g.hp+(G.mode=='historia'?0:miniGrowth(G.cy+1,CONFIG_MINI).hp); // no História, os números aprovados; no Arcade ela cresce a cada bloco
   return{...f,hp,max:hp,atk:f.atk+g.atk,x,y,stolen:0}}
  if(FOES[key].mini){const story=G.mode=='historia',r=G.rooms[G.cur],M=CONFIG_MINI; // miniboss: tabela própria; no História segue o tier da sala e no Arcade, o bloco de andares
-  const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M);
-  return{...miniFoe(key,FOES[key],s.f,M,s.extra),x,y,stolen:0}}
+  const s=story?{f:tierFraction(r.tier==null?G.maxTier:r.tier,G.maxTier),extra:0}:miniStrength(G.cy+1,CONFIG_ARCADE,M),m=miniFoe(key,FOES[key],s.f,M,s.extra),g=story?{hp:0,atk:0}:miniGrowth(G.cy+1,M);
+  return{...m,hp:m.hp+g.hp,max:m.hp+g.hp,atk:m.atk+g.atk,x,y,stolen:0}}
  if(G.mode=='historia'){const r=G.rooms[G.cur],tier=r.tier==null?G.maxTier:r.tier; // no História a força vem do tier da sala, não do ciclo nem do calor
   return{...storyFoe(FOES[key],tierFraction(tier,G.maxTier),arcConf(CONFIG_STORY,CONFIG_ARCS,G.arc),CONFIG_DIFF.baseHpPct),x,y,stolen:0}}
  const f=FOES[key],cy=G.cy,sec=secOf(),b=f.boss,D=CONFIG_DIFF,heat=G.heat||0,hm=Math.max(.6,1+heat*D.hpPctPerHeat/100),baseHp=1+D.baseHpPct/100;
@@ -82,7 +82,7 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.wp={};setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.modal=null;G.burn=0;G.seal=null;G.traps=[];G.zones=[];G.allies=[];G.statues=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.wp={};setFX([]);
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
 if(!r.obs){r.obs=[];const dn=CONFIG_MAP.OBS_PER_CELL,n=r.t=='boss'?Math.round(W*H*.035):Math.max(2,Math.round(W*H*(dn[0]+Math.random()*(dn[1]-dn[0]))));let g=0;const ox=Math.min(10,W-3),oy=Math.min(3,Math.max(1,midY-1));
