@@ -47,7 +47,8 @@ Dados em `public/js/data/foes.js` (`FOES`) e números em `public/js/config.js` (
 **Mob simples, com um dos três papéis e sem mecânica nova**
 1. `data/foes.js` e `CONFIG_FOES`.
 2. Desenho em `art/sprites.js`.
-3. Sorteio: hoje são três por lugar, com pesos 40/30/30, em `enemyPlan` (`map.js`). A ilha troca um por um, em `ISLE_FOE`. **Um quarto mob muda esse sorteio:** é decisão do autor.
+3. Sorteio: no navio, `CONFIG_CREW` diz o peso, a chance e a partir de que ponto do arco cada um aparece (`crew-plan.js`). A ilha ainda tem três, com pesos 40/30/30, em `enemyPlan` (`map.js`) e `ISLE_FOE`, até a rodada dos monstros de lá.
+   Habilidade própria: `kind` na ficha e o código em `crew.js`. O que tira movimento do herói entra no fôlego (`hex`).
 4. `tools/atelie/build.mjs`, se o desenho for declarado fora de `const SP=` (acrescentar em `TRECHOS`).
 
 **Miniboss**
@@ -114,6 +115,14 @@ npm run balancear -- ver archer --etapa meio --prova chefe
 - Mob é medido em grupo de iguais. No jogo, eles vêm misturados.
 - Se a mecânica nova precisar que o herói faça algo para se salvar, ensine isso em `tools/balanceamento/jogador.mjs` (`casaBoa`) antes de confiar na nota.
 - Um chefe ou miniboss que entra na régua não a muda sozinho: ver "A referência", no guia 1.
+
+## O peso de um mob ao lado dos outros
+
+`inimigo` mede quatro iguais. Para um mob com habilidade, compare salas: some-o a uma sala conhecida e veja quanto a mais ela custa. Um Marujo a mais custa 14 pontos de vida no fim do Arco 1; quem custa o dobro disso vale peso 2.
+
+```bash
+node tools/balanceamento/salas.mjs chefeNavio 100 marujo,craca,atirador marujo,craca,atirador,marujo marujo,craca,atirador,barril
+```
 
 ## Entrega
 

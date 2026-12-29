@@ -23,6 +23,14 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
   Como ficou: os números da tabela, com duas diferenças. O Vesbend tem 95 de vida base e `bossHpAdd` 40, que dão os mesmos 149 no Arco 1; e no Arcade o ganho por andar conta todos os andares, porque recomeçar a conta na ilha deixaria a miniboss do andar 21 com um terço da vida da do 20. Os comuns do Arco 2 também perderam um pouco de vida (`hpAdd` de [31,49] para [28,45]), para o Mago e o Patrulheiro não caírem do piso de 40%.
   Medido depois, com as armas novas (História, 80 viagens por subclasse, ±11), passar de primeira: Arco 1 de 54% a 70%; Arco 2 Bárbaro 51%, Templário 65%, Caçador 60%, Patrulheiro 48%, Mago de Fogo 41%, Mago de Gelo 38%. **Os dois magos estão no limite do piso no Arco 2: vigiar.** Miniboss: 4 a 6 turnos no Arco 1 e no Arcade, 6 a 8 no Arco 2.
 
+**Monstros novos (29/12/2026): os 6 do navio estão no jogo, à espera de o autor jogar.** Ele pediu 6 por arco, com interação em vez de só andar e bater. Aprovou os desenhos de primeira e as 12 regras da rodada, todas como recomendadas; elas estão em `docs/regras-de-combate.md`, "Monstros do navio". O que mudou ao programar e medir:
+  - **Fusão dos Ratos:** eles avisam (+) no fim da fase em que se encostam e só se fundem na seguinte, para dar o turno de separá-los.
+  - **Pesos:** Sereia e Papagaio ficaram em 1, não 1,5: medidos, custam menos que um Marujo a mais.
+  - **Medição:** salas do mesmo peso custam o mesmo com ou sem eles (peso 5, no fim do Arco 1: 49% da vida só com os simples, 47% a 51% com os novos). História, passar o Arco 1 de primeira: 62% e 54% em duas amostras, contra 68% e 60% antes (alvo 50% a 65%). Arcade (90 viagens): 87% acabam entre os andares 5 e 20, com mediana 8; antes, 96% e 10. Ficou um pouco mais difícil nos dois, dentro dos alvos.
+  - **Conserto que apareceu na medição:** com a Espada do Último Voto, a poção que derrubava o último inimigo não encerrava a sala, e a porta do chefe não abria.
+  - **Falta:** sons próprios (usam vozes aprovadas em outro tom) e ele jogar.
+  - **Segunda rodada, a seguir: 6 da ilha.** Começa por ideias minhas, com perguntas; depois desenho no ateliê e integração. Até lá a ilha segue com os três dela.
+
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 
 **Encerramento (a antiga Fase 7): parado até o autor pedir.** Não começar nem propor antes disso. Quando ele pedir, inclui um balanceamento novo.

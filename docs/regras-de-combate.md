@@ -40,8 +40,8 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 | Combatente | Dado |
 |---|---|
 | Herói, no início | D6 |
-| Marujo, Canhoneiro | D4 |
-| Craca Viva | D6 |
+| Marujo Esqueleto, Atirador Caolho, Rato, Sereia de Proa, Papagaio Espectral | D4 |
+| Craca Viva, Barril Amaldiçoado, Naufragado, Enxame de Ratos, Praga Amaldiçoada | D6 |
 | Midna, Nayru, Luna | D8 |
 | CAPITÃO!! Vesbend | D12 |
 
@@ -103,6 +103,23 @@ Os dados são D4, D6, D8, D12 e D20. Cada combatente tem o seu e usa o mesmo dad
 - Corpo a corpo: aproxima e cerca. À distância: procura o alcance máximo com linha livre.
 - Dança impede movimento e ataque. Lentidão reduz o movimento. Invisibilidade impede que os inimigos localizem ou ataquem o herói.
 
+## Monstros do navio
+
+No Arco 1 e nos andares do Arcade que se passam no navio. Regras em `public/js/crew.js`, presença na sala em `crew-plan.js` e números em `CONFIG_CREW`. O Marujo Esqueleto, a Craca Viva e o Atirador Caolho só têm o ataque básico. O Atirador ficou no lugar do Canhoneiro, que só existe em viagens salvas antes de 29/12/2026.
+
+| Monstro | Habilidade |
+|---|---|
+| Barril Amaldiçoado | **Agarrão:** o golpe que tira vida prende o herói no turno seguinte: ele não anda, mas ataca e usa cartas. Solta na hora se o Barril cair, for atordoado ou ficar longe (empurrão, teleporte), e o movimento volta. Agarra de novo 3 turnos depois. **Explosão:** ao cair, vira um barril aceso, que ocupa a casa e marca as 8 em volta. O herói tem um turno inteiro para sair; no fim da fase inimiga seguinte ele causa ATQ × 3, como skill, em **todos** que estiverem ali. Se for o último da sala, apaga. |
+| Naufragado | **Puxão:** a cada 3 turnos, com o herói em linha reta a até 4 casas e nada no caminho, puxa 2 casas, no lugar do ataque. Avisa um turno antes (⚓ e as linhas claras); o chão de espinhos em que o puxão termina fere. **Peixe:** longe do herói, a até 3 casas, atira com metade do dano; se ferir, tira 1 de movimento no turno seguinte (mínimo 1). |
+| Rato, Enxame e Praga | Os Ratos se procuram. Dois que terminam a fase inimiga encostados ganham um **+** verde e, na fase seguinte, viram um Enxame, se ninguém os separar; Enxame com mais um Rato vira a Praga. A fusão gasta o turno dos dois e soma a vida que restava, os dobrões e o XP. **Maldição da Praga:** o golpe que tira vida faz o herói perder 3 por rodada até ela cair. A armadura não reduz, o escudo absorve e não acumula. |
+| Sereia de Proa | **Canto:** a cada 3 turnos marca a casa do herói e as 4 vizinhas. Na fase inimiga seguinte ela canta no lugar do ataque, e quem ficou começa o turno andando até ela com todo o movimento, sem pisar em espinhos; depois ainda ataca e usa cartas. Atordoada, congelada ou encantada, ela perde o canto. |
+| Papagaio Espectral | **Grito:** uma vez por turno, depois dos ataques, o aliado de maior ATQ a até 2 casas dele que alcança o herói ataca de novo. Ele não ataca nem contra-ataca, mantém distância e, sozinho na sala, para de fugir. |
+
+- **Fôlego:** Agarrão, Puxão, peixe e Canto tiram movimento e nunca se somam. Só um pega o herói por fase inimiga e, depois dele, a fase seguinte é livre dos quatro ("RESISTIU").
+- **Presença:** a sala tem o mesmo peso total de quando cada inimigo valia 1. Rato vale 0,5; Barril e Naufragado, 1,5; os outros, 1. No máximo um especial (Sereia ou Papagaio), ou dois em sala dupla e do andar 9 em diante; um grupo de 2 ou 3 Ratos.
+- **Quando aparecem:** no primeiro terço do Arco 1, Marujo, Craca, Atirador e até 2 Ratos; no segundo, Barril e Naufragado; no último, Sereia, Papagaio e o terceiro Rato, que traz a Praga. No Arcade: andar 1, andares 2 e 3, e do 4 em diante.
+- Na primeira vez de cada um, um aviso no alto da tela diz o truque dele (guardado em `vila.vistos`).
+
 ## Minibosses
 
 | Miniboss | Mecânica |
@@ -127,7 +144,7 @@ As três voltam na ilha com o nome "XABLAU!!", o dado D8, **1 de redução de da
 - O golpe causa **ATQ × 3** como skill (o herói reduz metade do dado e a armadura) e não recebe contra-ataque. No turno do golpe a miniboss não se move nem ataca.
 - A Midna e a Nayru usam o golpe no 2º turno da luta e depois a cada 4. O da Luna vem a cada mergulho.
 - É um golpe no chão: acontece mesmo com o herói invisível. A invisibilidade só impede que uma área nova seja marcada.
-- Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Canhoneiro. Canhoneiro e Salamandra recuam no máximo 3 vezes por luta (`CONFIG_COMBAT.retreats`); depois, ficam e enfrentam. O Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida, e sobe só vida e dano; são sempre 5 por sala (8 na dupla).
+- Os inimigos comuns da ilha (Diabrete de Brasa, Casca-Viva e Salamandra) têm as regras do Marujo, da Craca e do Atirador. Atirador e Salamandra recuam no máximo 3 vezes por luta (`CONFIG_COMBAT.retreats`); depois, ficam e enfrentam. O Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com bem mais vida, e sobe só vida e dano; são sempre 5 por sala (8 na dupla).
 
 ### A Fênix (chefe do Arco 2)
 
