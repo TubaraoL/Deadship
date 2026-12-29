@@ -113,7 +113,7 @@ export function fxSound(o) {
   else if (o.k === 'lunge') snd('golpe-investe', { delay: at });
   else if (o.k === 'ghost') { if (o.s !== 'lobo') snd('inimigo-cai', { delay: at + 0.15 }); }
   else if (o.k === 'portal') snd('portal', { delay: at + 0.1 });
-  else if (o.k === 'proj' || o.k === 'hit') { const s = SHOT_SOUNDS[o.id]; if (s && !OWN_FLIGHT.has(o.card)) snd(s[o.k === 'proj' ? 0 : 1], { delay: Math.max(0, at - (o.k === 'hit' && s[4] || 0)), rate: s[2], vol: s[3] }); }
+  else if (o.k === 'proj' || o.k === 'hit') { const s = SHOT_SOUNDS[o.id]; if (s && !o.mute && !OWN_FLIGHT.has(o.card)) snd(s[o.k === 'proj' ? 0 : 1], { delay: Math.max(0, at - (o.k === 'hit' && s[4] || 0)), rate: s[2], vol: s[3] }); }
 }
 // Todo botão da página soa igual, ou como diz o `data-sound` dele. Ficam de fora o console, as poções e as cartas, que têm os seus.
 if (AC) document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button,[role="button"]'); if (b && !b.disabled && !b.closest('#gb,#quickItems,#pcCards,[data-act="tap"],[data-quiet]')) snd(b.dataset.sound || 'ui-toque'); }, true);

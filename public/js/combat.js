@@ -111,6 +111,7 @@ function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=!o.sky&&isR
  if(hero){if(first&&atk.crit)critHit();basicHit(d,!!o.counter,v,!!o.extra);if(first)basicDone(false);if(d.hp<=0&&G.es.includes(d))die(d)}else stealthCheck();
  return v}
 // Quem pode contra-atacar: o inimigo, se o herói estiver no alcance dele e ele não estiver dançando; o herói, se o inimigo estiver na linha de ataque.
+const FUSE_MS=150; // o pavio do Canhão de Abordagem: o estrondo de `abordagem-solta` começa aos 0,15 s
 // Flecha no Ar: cai do céu com o dobro do dano, sem contra-ataque.
 export function dropArrow(e){launch('flecha',G.h,[{to:e,fall:true}]);duel(G.h,e,{extra:true,sky:true,mult:2})}
 const foeCanCounter=e=>G.es.includes(e)&&!(e.stun>0)&&!e.frog&&!cantCounter(e)&&!(G.stealth>0)&&man(e,G.h)<=foeReach(e);
@@ -118,7 +119,9 @@ const heroCanCounter=e=>G.h.hp>0&&G.es.includes(e)&&rangedTargets(heroRange()).s
 // Ataque básico do herói e o contra-ataque do alvo. Gasta um ataque do turno; não gasta movimento nem a carta de ação.
 async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;breakStealth();G.hit=1;G.attacksLeft--;const plan=aim(e),list=plan?plan.list:[e],near=armed('ancoranavio');G.face=plan?plan.dir:toward(h,e); // as épicas que mudam a forma do ataque acertam `list`; as outras, só o alvo
  if(hangArrow(e)){R();await sleep(RESOLVE_MS);if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}return}
- const quiet=!!G.tb.pierce,last=list.reduce((a,b)=>man(h,b)>man(h,a)?b:a),alive=()=>G===g&&!G.over;if(!near&&!await strikeFrom(h,last))return;
+ const quiet=!!G.tb.pierce,last=list.reduce((a,b)=>man(h,b)>man(h,a)?b:a),alive=()=>G===g&&!G.over;
+ if(cannonReady()){snd('abordagem-solta');R();await sleep(FUSE_MS);if(!alive())return} // o pavio queima antes do tiro
+ if(!near&&!await strikeFrom(h,last))return;
  if(plan&&!near&&armed('dragaomarinho'))fx({k:'gust',cells:plan.cells.map(c=>c.join()),d:500});
  if(cannonReady())fireCannon(list);else for(const o of list){if(G.es.includes(o))duel(h,o,{extra:o!==e,roll:o!==e&&swing,mult:basicMult(o),near});if(swing.miss)break}
  if(armed('volta')&&!swing.miss){R();if(!await throwBack(last))return;for(const o of [...list].reverse())if(G.es.includes(o))duel(h,o,{extra:true,roll:swing,mult:.5})} // o machado volta para a mão

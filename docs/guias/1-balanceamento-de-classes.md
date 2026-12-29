@@ -137,7 +137,7 @@ Depois, as decisões em rodada de perguntas, com recomendação.
 
 ## A referência
 
-`referencia.json` é a régua. Foi regravada em 24/12/2026, na Fase 7, com cada classe vestindo os itens dela e com os inimigos novos: **50 é a média das classes naquele dia, não um ideal escolhido pelo autor.** Notas anteriores a essa data não são comparáveis. Se a média estiver fácil demais, todas podem ter 50 e o jogo continuar fácil.
+`referencia.json` é a régua. Foi regravada em 29/12/2026, com as 240 armas e a vida nova dos chefes; antes, em 24/12/2026, na Fase 7, com cada classe vestindo os itens dela e com os inimigos novos: **50 é a média das classes naquele dia, não um ideal escolhido pelo autor.** Notas anteriores a essa data não são comparáveis. Se a média estiver fácil demais, todas podem ter 50 e o jogo continuar fácil.
 
 - **Não regravar a cada ajuste.** A régua parada é o que permite comparar uma rodada com a outra.
 - Regravar só com a aprovação do autor, quando mudar algo que vale para todos: regra de combate, etapa em `cenarios.mjs`, jeito do jogador automático ou números dos inimigos. Avisar que as notas antigas deixam de ser comparáveis.
@@ -169,3 +169,4 @@ Uma linha por rodada. É a memória entre sessões.
 | 24/12/2026 | Guerreiro, Bárbaro e Templário | 48, 43, 49 | 51, 48, 51 | contra-ataque inteiro quando cercado por 2 ou mais (as três fichas); Fúria recupera 2 de vida por abate; Ação Dupla 2 → 1 MP. Salas: 43/40 → 48/45, 38/37 → 51/48, 52/50 → 56/54; chefe igual |
 | 24/12/2026 | todas (régua nova, Fase 7) | — | Guerreiro 50, Arqueiro 45, Mago 54, Bárbaro 50, Templário 52, Caçador 53, Patrulheiro 47, Fogo 50, Gelo 49 | nenhuma classe mudou: inimigos novos nos dois modos e cada classe com os itens dela. Notas de antes não são comparáveis |
 | 24/12/2026 | todas (mana nova, régua nova) | — | Guerreiro 50, Arqueiro 50, Mago 50, Bárbaro 48, Templário 56, Caçador 49, Patrulheiro 47, Fogo 47, Gelo 53 | mana cheia a cada turno e várias cartas; Encadear; Provocar 3 → 1 de armadura; Mago 24 → 30 de vida; queimadura 2 → 3; Fúria recupera 1; Aparar 15%; Emboscada +3; lobo 8 de ATQ, 40 de vida e volta com 75%; Muralha 2 MP; Oração e Punição Divina 3 MP, e a Punição cura um quarto. Notas de antes não são comparáveis |
+| 29/12/2026 | todas (régua nova: 240 armas e chefes com mais vida) | — | Guerreiro 48, Arqueiro 52, Mago 50, Bárbaro 47, Templário 53, Caçador 53, Patrulheiro 47, Fogo 48, Gelo 51 | só a régua; os números das armas estão em docs/integracao-armas.md |

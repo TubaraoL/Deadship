@@ -57,6 +57,8 @@ const MAO = { x: 13, y: 9 }; // a mão direita, nas casas do herói
 const DE_FRENTE = new Set(['escudo', 'orbe', 'grimorio']), GRANDES = new Set(['ancoranavio']); // GRANDES: pelo id, armas de outro tipo que também ficam de frente
 // No ícone, a lâmina do machado, o fio curvo do alfanje e os ganchos ficam em cima, à esquerda: na mão, isso é virado para o rosto. Estas armas são espelhadas no eixo do cabo.
 const VIRA = new Set(['machado']), VIRA_ID = new Set(['croque', 'aticador', 'alfanje', 'amarracao']);
+// Enfeite que no ícone fica bem e na mão encosta no ombro: { id: { linha: a partir de que coluna some } }. A bolsinha do Machado do Saqueador.
+const SOLTA = { saqueador: { 7: 11, 8: 10, 9: 9, 10: 9, 11: 9, 12: 9, 13: 9 } };
 const espelha = (g) => g.map((r, y) => r.map((_, x) => g[15 - x][15 - y]));
 
 // Arco de pé: no ícone a corda vai de (13,4) a (4,13), ou de (12,5) a (5,12) nos curtos. Depois do giro ela fica na coluna 10 do quadro de 24.
@@ -69,6 +71,7 @@ function arco(linhas, curto) {
 }
 // Devolve { linhas, x, y, punho }: o desenho, onde ele entra em pixels do herói (0,0 = canto de cima do herói) e os pixels da mão por cima do cabo.
 export function inHand(icone, tipo, id = '') {
+  if (SOLTA[id]) icone = icone.map((r, y) => r.slice(0, SOLTA[id][y] ?? 16).padEnd(16, '.'));
   const deFrente = GRANDES.has(id), linhas = VIRA.has(tipo) || VIRA_ID.has(id) ? texto(espelha(icone.map((r) => [...r]))) : icone;
   if (tipo.startsWith('arco')) return { ...arco(linhas, tipo === 'arcoCurto'), punho: [] };
   if (deFrente || DE_FRENTE.has(tipo)) { const g = reduz(corpo(linhas), tipo === 'escudo' || deFrente ? 11 : 10), h = g.length; return { linhas: texto(g), x: MAO.x - 3, y: Math.min(16 - h, Math.round(MAO.y - h / 2)), punho: [] }; }

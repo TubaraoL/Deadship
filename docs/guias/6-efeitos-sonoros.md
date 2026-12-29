@@ -2,7 +2,7 @@
 
 Leia antes `0-contexto-base.md`. Este documento diz **o que precisa de som no jogo, onde cada som se liga no código e em que ordem fazer**. O levantamento é de 25/12/2026. Hoje o jogo não tem nenhum som.
 
-**Estado (26/12/2026):** os lotes 1 a 7 estão no jogo: 281 receitas, com volumes de Efeitos e de Ambiente e o mudo. O autor aprovou a mistura em 27/12/2026; falta ouvir em celular de verdade. **Os dados não têm som:** o autor tirou, porque abafavam os golpes e, na magia, soavam depois dela. **Ambientes são por código,** em laço de 12 segundos; ele aprovou assim.
+**Estado (26/12/2026):** os lotes 1 a 7 estão no jogo: 285 receitas, com volumes de Efeitos e de Ambiente e o mudo. O autor aprovou a mistura em 27/12/2026; falta ouvir em celular de verdade. **Os dados não têm som:** o autor tirou, porque abafavam os golpes e, na magia, soavam depois dela. **Ambientes são por código,** em laço de 12 segundos; ele aprovou assim.
 
 **Decidido pelo autor em 25/12/2026** (aceitou as cinco recomendações):
 - **Fonte:** mista. Síntese por código para interface, golpes e magias; arquivos CC0 para ambientes e criaturas.
@@ -346,6 +346,9 @@ As 84 cartas. Quem tem projétil já soa pela tabela acima e só ganha som próp
 | `est-sangra` | SANGRANDO | `bleed` | Gotas grossas | 2 | S | ☑ |
 | `est-veneno` | ENVENENADO, só por arma | `poison` | Gorgolejo molhado e enjoado | 2 | S | ☑ |
 | `raio-salta` | Raio de arma cai ou salta | `shock()`, em `weapons.js`; cala o `est-dano` | Zumbido elétrico que arrebenta | 2 | S | ☑ |
+| `sino-dobra` | Sino dos Afogados, a cada 4 golpes | `anyLanded()`, em `weapons.js` | Bronze de navio, nota grave que fica | 2 | S | ☑ |
+| `abordagem-solta`, `abordagem-choca` | Canhão de Abordagem | `heroBasic()`, em `combat.js`, e `fireCannon()`, em `weapons.js` | Pavio curto, tiro e explosão que arde | 2 | S | ☑ |
+| `tridente-onda` | Onda do Tridente do Rei dos Mares | `basicOver()`, em `weapons.js` | Vagalhão: sobe, quebra e escorre | 2 | S | ☑ |
 | `est-cego` | CEGO | `blind` | Abafamento | 3 | S | ☑ |
 | `est-preso` | PRESO | `root` | Corda apertando | 2 | S | ☑ |
 | `est-atordoa` | ATORDOADO | `stun` | Sino torto girando | 1 | S | ☑ |

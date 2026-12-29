@@ -11,6 +11,42 @@
     "texto": "",
     "em": "2026-12-29T14:55:15.052Z"
   },
+  "desenhoremo": {
+    "nome": "A · Remo de arremesso",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:37:34.929Z"
+  },
+  "desenhoremofantasma": {
+    "nome": "C · Remo fantasma",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:37:33.325Z"
+  },
+  "desenhoremoluz": {
+    "nome": "C · Remo fantasma (redesenhado)",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:54:27.752Z"
+  },
+  "desenhoremoonda": {
+    "nome": "B · Onda da remada",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:37:34.206Z"
+  },
+  "desenhoremopa": {
+    "nome": "A · Remo de arremesso (redesenhado)",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:54:24.686Z"
+  },
+  "desenhoremovaga": {
+    "nome": "B · Onda da remada (redesenhada)",
+    "estado": "aprovada",
+    "texto": "",
+    "em": "2026-12-29T17:54:26.749Z"
+  },
   "desenhosapo": {
     "nome": "Sapo",
     "estado": "aprovada",

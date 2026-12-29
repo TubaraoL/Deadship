@@ -137,7 +137,7 @@ export const basicMult = (e) => (armed('dragaomarinho') ? 0.5 : armed('faroleter
 export function weaponShot() {
   if (cannonReady()) return 'balaCanhao';
   if (armed('avalanche') && G.wp.ball) return 'estilhacar';
-  return { volta: 'machado', obcecado: 'arpao', reidosmares: 'arpao', faroleterno: 'flechaCerteira', dragaomarinho: 'fogoBola' }[weaponId()] || (weaponKind() === 'besta' ? 'virote' : undefined);
+  return { barqueiro: 'ondaRemo', volta: 'machado', obcecado: 'arpao', reidosmares: 'arpao', faroleterno: 'flechaCerteira', dragaomarinho: 'fogoBola' }[weaponId()] || (weaponKind() === 'besta' ? 'virote' : undefined);
 }
 // Lobisomem: com metade da vida ou menos, um ataque a mais para o herói e para o lobo, e metade do dano volta como vida.
 export const moonUp = () => armed('lobisomem') && weak(G.h);
@@ -207,7 +207,7 @@ function anyLanded(e, v) {
     if (e.cracks >= 4) { const near = others(e, 1), a = atkNow(); e.cracks = 0; boom(e); foeLoses(e, a * 4, 'Partiu-se', '#9fe8ff'); blast(near, a, 'Estilhaços de gelo', '#9fe8ff'); }
   }
   if (armed('sino') && (G.wp.bell = (G.wp.bell || 0) + 1) % 4 === 0) {
-    fx({ k: 'screen', d: 260 }); fl(G.h, 'DOOONG', '#ffe9a0'); const near = G.es.filter((o) => alive(o) && !o.under && man(G.h, o) <= 2);
+    snd('sino-dobra'); fx({ k: 'screen', d: 260 }); fl(G.h, 'DOOONG', '#ffe9a0'); const near = G.es.filter((o) => alive(o) && !o.under && man(G.h, o) <= 2);
     blast(near, atkNow(), 'Dobre dos Afogados', '#ffe9a0'); for (const o of near) if (!tough(o)) put(o, 'stun', 1);
   }
   if (v > 0 && moonUp()) mend(half(v), 'Lua Cheia');
@@ -232,12 +232,12 @@ export function basicOver() {
   }
   if (armed('reidosmares') && !G.wt.wave) {
     const near = G.es.filter((o) => !o.under && !tough(o) && man(G.h, o) <= 2).sort((a, b) => man(G.h, b) - man(G.h, a)); if (!near.length) return; // o mais distante primeiro, para abrir espaço
-    G.wt.wave = 1; fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 }); L('Maré Viva: a onda joga os inimigos para longe.');
+    G.wt.wave = 1; snd('tridente-onda'); fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 }); L('Maré Viva: a onda joga os inimigos para longe.');
     for (const o of near) { const [dx, dy] = away(o), moved = push(o, dx, dy, 2); if (alive(o) && moved < 2 && !free(o.x + dx, o.y + dy)) foeLoses(o, atkNow(), 'Bateu', '#9cf'); }
   }
 }
 // Canhão de Abordagem: no lugar do duelo, 3× ATQ em todos da linha.
-export function fireCannon(list) { G.wt.fired = 1; G.wp.open = 1; fx({ k: 'screen', d: 320 }); fl(G.h, 'FOGO!', '#ffb86a'); const a = atkNow() * 3; for (const e of list) { boom(e); foeLoses(e, a, 'Canhão', '#ffb86a'); flames(e); } }
+export function fireCannon(list) { G.wt.fired = 1; G.wp.open = 1; snd('abordagem-choca'); fx({ k: 'screen', d: 320 }); fl(G.h, 'FOGO!', '#ffb86a'); const a = atkNow() * 3; for (const e of list) { boom(e); foeLoses(e, a, 'Canhão', '#ffb86a', true); flames(e); } }
 // Fim do ataque básico, tenha acertado ou não.
 export function basicDone(miss) {
   if (armed('albatroz')) G.wt.steps = 0;

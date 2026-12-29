@@ -186,7 +186,7 @@ const carta = (mult) => Math.ceil(S.atkNow() * mult) - 2; // o Marujo tira 4 e r
 
 // ---- o que vale para todas ----
 { // projétil: toda besta dispara virote, e os arcos seguem com a flecha
-  await sala('repeticao', 'archer'); assert.equal(Armas.weaponShot(), 'virote'); await sala('longo', 'archer'); assert.equal(Armas.weaponShot(), undefined); await sala('obcecado', 'warrior'); assert.equal(Armas.weaponShot(), 'arpao');
+  await sala('repeticao', 'archer'); assert.equal(Armas.weaponShot(), 'virote'); await sala('longo', 'archer'); assert.equal(Armas.weaponShot(), undefined); await sala('obcecado', 'warrior'); assert.equal(Armas.weaponShot(), 'arpao'); await sala('barqueiro', 'warrior'); assert.equal(Armas.weaponShot(), 'ondaRemo');
 }
 { // dois escudos: o Escudo Arcano acaba no fim da fase inimiga e não leva o da arma junto
   const { g } = await sala('diario', 'mage', ['escudo_arcano']); await usa(0); assert.deepEqual([g.shield, g.ward], [3, 6]); await passa(); assert.deepEqual([g.shield, g.ward], [3, 0]);

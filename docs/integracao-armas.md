@@ -10,7 +10,7 @@ São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fort
 
 ### Onde paramos
 - **Feito:** as 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste. Sons próprios de veneno (`est-veneno`) e raio (`raio-salta`), virote das bestas, chefes com mais vida e Meditar refeito.
-- **Commits do autor:** tudo, até `c4ef951`. Faltava o push: confira com `git status`.
+- **Commits do autor:** tudo, até `30c51bc`. Faltava o push: confira com `git status`.
 - **Conferido:** 97 testes sem banco e tipos sem erro; as armas vistas no navegador, em celular e PC.
 - **Não conferido:** celular de verdade, os sons novos ouvidos numa luta, e uma viagem inteira jogada por gente com as épicas.
 - **Outra sessão** trabalha nos monstros novos: `tools/atelie/validacao.js` é dela. Não mexer nem incluir em commit.
@@ -22,16 +22,16 @@ O autor pediu para seguir com eles em 29/12/2026.
 
 **2. Ensinar o simulador: feito em 29/12/2026.** O jogador automático já paga cartas com vida (Adaga do Pacto), abre o turno com a carta que mais rende em dobro (Espelho) e repete a última carta (Livro em Branco).
 
-**3. Precisa da resposta do autor:** abrir como rodada de perguntas
+**3. Rodada de seis perguntas, respondida em 29/12/2026**
 
-| Pergunta | Recomendação |
-|---|---|
-| Regravar a régua do simulador? `referencia.json` é de 24/12/2026, anterior às armas e à vida nova dos chefes | Sim: os números já foram ajustados |
-| A arma na mão cobre o inimigo à direita: incomoda? | Desenhar o inimigo por cima da arma, se incomodar |
-| Machado do Saqueador: tirar a bolsinha só na mão? Fica perto do ombro | Sim |
-| Remo do Barqueiro: que projétil? Hoje sai com o corte comum | Um desenho próprio, aprovado em `/armas` |
-| Sons próprios para o sino, o canhão e a onda do Tridente? Hoje são emprestados | Sim, três ideias de cada no ateliê |
-| Mais armaduras? São 2 por faixa e por classe, contra 20 armas, e repetem cedo | Sim, num catálogo à parte, depois destes ajustes |
+| Pergunta | Resposta | Situação |
+|---|---|---|
+| Regravar a régua do simulador? | Sim | Feito: `referencia.json` de 29/12/2026 |
+| Inimigo por cima da arma na mão? | Sim | Feito: `render.js` desenha aliados e herói antes dos inimigos |
+| Tirar a bolsinha do Machado do Saqueador só na mão? | Sim | Feito: `SOLTA`, em `art/hand.js` |
+| Projétil próprio para o Remo do Barqueiro? | Sim, com aprovação | Feito: ele escolheu a onda (`ondaRemo`, em `art/projectiles.js`). O som é emprestado: o jato da Midna, mais agudo e baixo |
+| Sons próprios para o sino, o canhão e a onda do Tridente? | Sim, três ideias de cada | Feito: sino A (`sino-dobra`), canhão C (`abordagem-solta` e `abordagem-choca`) e onda A (`tridente-onda`) |
+| Mais armaduras? | **Não agora: ele quer fazer mais para a frente** | Não propor de novo; ele puxa o assunto |
 
 **4. Só jogando se resolve**
 - Armas de dobrões e de movimento, que o simulador não avalia: Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração.

@@ -4,6 +4,7 @@ import { fx } from './render.js';
 import { G } from './state.js';
 import { mid, sleep } from './util.js';
 import { weaponShot } from './weapons.js';
+import { cannonReady } from './attack-shape.js';
 
 const HIT_MS = 280;
 export const shotOf = (u) => (u === G.h ? weaponShot() || basicShot(u) : foeShot(u));
@@ -15,7 +16,7 @@ export function launch(id, from, list, card) {
   let last = 0;
   for (const o of list) {
     const x0 = mid(from, 'x'), y0 = mid(from, 'y'), x1 = mid(o.to, 'x'), y1 = mid(o.to, 'y'), delay = o.delay || 0, fall = !!(o.fall || SHOTS[id].fall), d = flightMs(Math.hypot(x1 - x0, y1 - y0), fall);
-    fx({ k: 'proj', id, card, x0, y0, x1, y1, fall, d, delay });
+    fx({ k: 'proj', id, card, x0, y0, x1, y1, fall, d, delay, mute: o.mute });
     if (o.hit !== false) hitAt(id, o.to, delay + d, card);
     for (const u of o.also || []) hitAt(id, u, delay + d, card);
     if (o.hit !== false || o.also) last = Math.max(last, delay + d);
@@ -23,7 +24,7 @@ export function launch(id, from, list, card) {
   return last;
 }
 // Ataque básico a distância: o projétil de `a` voa até `d`. O choque fica para o duelo, que sabe se o golpe acertou.
-// Devolve false se a viagem mudou enquanto ele voava.
-export async function fly(a, d) { const g = G; launch(shotOf(a), a, [{ to: d, hit: false }]); await sleep(flightMs(Math.hypot(mid(d, 'x') - mid(a, 'x'), mid(d, 'y') - mid(a, 'y')))); return G === g && !G.over; }
+// Devolve false se a viagem mudou enquanto ele voava. O tiro do Canhão de Abordagem é mudo aqui: ele soa com o pavio, em heroBasic.
+export async function fly(a, d) { const g = G; launch(shotOf(a), a, [{ to: d, hit: false, mute: a === g.h && cannonReady() }]); await sleep(flightMs(Math.hypot(mid(d, 'x') - mid(a, 'x'), mid(d, 'y') - mid(a, 'y')))); return G === g && !G.over; }
 // O Machado que Sempre Volta: do último alvo até a mão. Devolve false se a viagem mudou no caminho.
 export async function throwBack(from) { const g = G, x = mid(from, 'x') - G.h.x, y = mid(from, 'y') - G.h.y; launch(shotOf(G.h), from, [{ to: G.h, hit: false }]); await sleep(flightMs(Math.hypot(x, y))); return G === g && !G.over; }

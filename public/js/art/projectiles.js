@@ -245,6 +245,26 @@ export const SHOTS = {
       '................',
     ],
   ] },
+  ondaRemo: { n: "Onda da Remada", trail: 'wcb', hit: 'wcb', frames: [
+    [
+      '................',
+      '.......wwwww....',
+      '.....wwcccccww..',
+      '....wccbbbbccw..',
+      '...wccbbBBbbccw.',
+      '...wcbbBB..wbcw.',
+      '..wccbBB....wcw.',
+      '..wcbbBB.....w..',
+      '.wccbbBB........',
+      '.wcbbbBBB.....w.',
+      'wccbbbbBBB..ww..',
+      'wcbbbbbbBBBBccww',
+      'wcbbbbbbbbbbbbcw',
+      'wwcccccccccccccw',
+      '.wwwwwwwwwwwwww.',
+      '................',
+    ],
+  ] },
   corte: { n: "Corte Fantasma", trail: 'cb', hit: 'wcb', frames: [
     [
       '.....BwwwwB.....',
