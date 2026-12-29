@@ -10,7 +10,7 @@ Cada turno tem três recursos independentes, mostrados no console durante a luta
 |---|---|---|
 | Metade esquerda do orbe (MOV, verde-água) | Movimento | o movimento do herói (2 ou 3, mais itens e cartas) |
 | Metade direita do orbe (ATQ, roxo) | Ataques básicos | 1, mais os extras (Arqueiro no primeiro turno da sala, melhoria de nível, carta Ação Dupla) |
-| Barra de mana e botão B (e X, para trocar de carta) | Cartas de ação | quantas a mana pagar, entre as que não estão recarregando |
+| Barra de mana e botão B (ou um toque na carta) | Cartas de ação | quantas a mana pagar, entre as que não estão recarregando |
 
 - O orbe enche e esvazia conforme o que resta, com o número em cima; bloqueado, o lado do movimento fica vermelho com um ×. Fora de combate ele apaga.
 - Ataque gasto: o botão A fica cinza, com "ATACOU". A carta usada apaga na barra de baixo; a que está recarregando mostra o número de turnos que faltam. O botão B fica cinza com "USADAS" quando não sobra carta, ou "SEM MP" quando sobra carta e falta mana.
@@ -331,10 +331,10 @@ São 240 no jogo, 80 por classe: 20 iniciais, 20 intermediárias, 20 fortes e 20
 
 - Durante a rolagem e a animação, o jogo não aceita comandos.
 - Ataque ou carta a distância dispara um projétil próprio, e o dano só acontece quando ele chega.
-- Um dado em pixel art rola no canto de cima do tabuleiro a cada rolagem, só como sinal: ele não mostra o resultado.
-- Os valores sobem sobre cada combatente: os dados rolados em quadradinhos, com o usado em destaque, e o dano embaixo.
-- O 1 que custou caro aparece em vermelho e o crítico, em dourado.
-- Avisos: ERROU, SEM DEFESA, CRÍTICO, ESQUIVOU e BLOQUEADO.
+- **Painel dos dados,** no canto de cima à esquerda do tabuleiro: o rosto de cada um e o dado na forma real (D4 a D20), que gira, cai e mostra o resultado numa etiqueta. O dado que vale fica grande e o descartado, pequeno e apagado. O 1 que custou caro é vermelho e o crítico, dourado. Fica 1,9 s; com um duelo novo, o anterior encolhe e desce. O golpe não espera pelo painel.
+- Carta ou golpe que não rola ataque mostra o símbolo dele no lugar do dado. Golpe em vários alvos vira um duelo só, com o total ("3 ALVOS: 24").
+- Etiquetas: o dano, ERROU, DEFENDEU, NO ESCUDO, APAROU, SEM DEFESA, CRÍTICO, ESQUIVOU e BLOQUEADO.
+- Sobre a cabeça sobem só o dano, a cura e os efeitos (PRESO, EMPURRÃO, INVISÍVEL). Os efeitos ativos ficam no canto direito do tabuleiro.
 - A aba Mensagens do menu guarda a conta completa de cada golpe.
 - A morte do último inimigo encerra o combate sem nova fase inimiga. Morte e experiência são aplicadas uma vez só.
 

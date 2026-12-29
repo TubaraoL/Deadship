@@ -13,7 +13,7 @@ Leitura obrigatória antes de qualquer guia desta pasta. Vale para uma sessão n
 
 **Classes abertas:** Guerreiro, Arqueiro e Mago. No nível 9 o herói escolhe uma subclasse: Bárbaro ou Templário, Caçador ou Patrulheiro, Fogo ou Gelo. Assassino, Bardo e Ladino existem no código, mas estão bloqueados.
 
-**Controles:** só os botões do console (direcional, A ataca, B usa a carta, X troca de carta, Y é a poção, L abre os equipamentos e R espera). O jogador não toca em casas do tabuleiro, então toda mecânica nova precisa escolher o alvo sozinha, pelo lado para onde o herói está virado. No PC há teclado e mouse ("Tela cheia do PC", em `docs/requirements.md`), mas o clique só vira o herói para o alvo: a regra continua valendo.
+**Controles:** só os botões do console (direcional, A ataca, B usa a carta, X troca de alvo, Y é a poção, L abre os equipamentos e R espera). O jogador não toca em casas do tabuleiro, então toda mecânica nova precisa escolher o alvo sozinha, pelo lado para onde o herói está virado. No PC há teclado e mouse ("Tela cheia do PC", em `docs/requirements.md`), mas o clique só vira o herói para o alvo: a regra continua valendo.
 
 ## Onde está cada coisa
 

@@ -82,6 +82,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
 | `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
 | `screens/subclass.js`, `data/subclasses.js` | A janela de escolha da subclasse e os dados das seis subclasses. |
+| `rolls.js`, `art/dice-panel.js` | O painel dos dados: o que ele mostra (o último duelo e o anterior; quem ataca chama `showRoll` e depois o resultado) e o desenho |
+| `art/doors.js` | As portas das salas, desenhadas por código com as cores do tema (função pura). `render.js` escolhe a de cada sala (`doorKind`) e diz onde ela fica (`doorBox`) |
 | `render.js`, `input.js` | Desenho do tabuleiro, câmera e efeitos; controles por toque e teclado |
 | `device.js`, `keys.js`, `screens/controls.js` | É um PC? (`isPC`, `onPC`, e `hint`, que escolhe entre a tecla e o botão num texto); o mapa de teclas, sem tela e com testes; e a janela Controles. Ação nova no teclado: uma linha em `ACTIONS` e o que ela faz em `input.js` |
 | `screens/pc.js`, `css/pc.css` | A Tela cheia do PC: leva as peças da tela do celular para os painéis (e as devolve), calcula o bloco central, desenha as cartas e cuida do mouse. A câmera dela é `pcCamera`, em `render.js`. Todo o CSS vale só com `body[data-pc]`. Só é montada na primeira vez que a janela é de PC |
