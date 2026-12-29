@@ -8,15 +8,16 @@ const roll = (die, rnd) => 1 + rnd(die);
 
 // Rolagem de ataque. Modos:
 //   'adv' = dois dados, usa o maior; erra se o dado principal (o primeiro) der 1, mesmo com o outro maior;
+//   'three' = como 'adv', com três dados (Martelo do Apostador);
 //   'dis' = dois dados, usa o menor; erra se o resultado usado for 1;
 //   'one' = um dado; erra com 1.
 // `mod` é somado ao resultado usado depois de decidir o erro (nunca cria erro nem crítico).
 // `pick` é a posição, em `rolls`, do dado usado. Crítico: só com 20 num D20.
 export function rollAttack(die, mode, rnd, mod = 0) {
-  const rolls = mode === 'one' ? [roll(die, rnd)] : [roll(die, rnd), roll(die, rnd)];
-  const raw = mode === 'adv' ? Math.max(...rolls) : Math.min(...rolls);
-  const miss = mode === 'adv' ? rolls[0] === 1 : raw === 1;
-  const pick = miss && mode === 'adv' ? 0 : rolls.indexOf(raw);
+  const rolls = Array.from({ length: mode === 'one' ? 1 : mode === 'three' ? 3 : 2 }, () => roll(die, rnd)), best = mode === 'adv' || mode === 'three';
+  const raw = best ? Math.max(...rolls) : Math.min(...rolls);
+  const miss = best ? rolls[0] === 1 : raw === 1;
+  const pick = miss && best ? 0 : rolls.indexOf(raw);
   return { die, mode, rolls, pick, raw, mod, used: Math.max(0, raw + mod), miss, crit: !miss && die === 20 && raw === 20 };
 }
 

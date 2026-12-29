@@ -3,7 +3,7 @@
 
 // Itens equipáveis. sl = tipo (w arma, a armadura, t amuleto, b bota); tier = faixa (inicial, intermediario, forte, epico);
 // cls = classe que pode equipar (sem cls, todas); m = efeitos, sempre bônus (atk, max, red, mov, healKill, range; revive = % da vida com que o herói renasce); p = preço na loja.
-export const ITEMS=[
+export const BASE_ITEMS=[
 {n:"Faca de Cozinha",sl:'w',tier:'inicial',cls:'warrior',ic:"🔪",m:{atk:1},p:12},
 {n:"Remo Partido",sl:'w',tier:'inicial',cls:'warrior',ic:"🛶",m:{max:3},p:12},
 {n:"Tampa de Barril",sl:'w',tier:'inicial',cls:'warrior',ic:"🛢️",m:{max:5},p:20},
@@ -78,7 +78,7 @@ export const ITEMS=[
 {n:"Botas de Maré",sl:'b',tier:'forte',ic:"🌊",m:{max:5,mov:1},p:44}
 ];
 // Ícone de cada item, em pixel art de 16×16 (mesma paleta dos sprites).
-export const ITEM_ART={
+export const BASE_ART={
 "Faca de Cozinha":[
  "................",
  "................",

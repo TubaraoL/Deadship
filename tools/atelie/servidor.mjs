@@ -9,10 +9,11 @@ import { fileURLToPath } from 'node:url';
 
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const ARQUIVO = path.join(pasta, 'rascunhos.json');
+const REVISAO = path.join(pasta, 'armas-revisao.json'); // o que o autor marcou em /armas: { id: { nome, estado, texto, em } }
 const PORTA = Number(process.env.PORT) || 3131;
 const PUBLICO = path.join(pasta, '..', '..', 'public');
 const CENAS = path.join(pasta, '..', 'cenas'); // lista das cenas de introdução e de transição (tools/cenas)
-const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/sons.js': 'sons.js', '/cena.js': 'cena.js' };
+const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/sons.js': 'sons.js', '/cena.js': 'cena.js', '/armas': 'armas.html', '/armas.js': 'armas.js' };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 
 // Ranking de exemplo para o preview das telas. É fixo e fictício: o Ateliê nunca fala com o banco.
@@ -37,9 +38,9 @@ const LIMITE = 64 * 1024;
 // Copia do jogo os dados e a arte atuais antes de servir a página.
 await import('./build.mjs');
 
-async function leRascunhos() {
+async function leRascunhos(arquivo = ARQUIVO) {
   try {
-    const dados = JSON.parse(await readFile(ARQUIVO, 'utf8'));
+    const dados = JSON.parse(await readFile(arquivo, 'utf8'));
     return dados && typeof dados === 'object' && !Array.isArray(dados) ? dados : {};
   } catch (erro) {
     if (erro.code === 'ENOENT') return {};
@@ -49,19 +50,19 @@ async function leRascunhos() {
 
 // Uma gravação por vez; escreve num arquivo temporário e troca, para nunca deixar o JSON pela metade.
 let fila = Promise.resolve();
-function altera(mudanca) {
+function altera(mudanca, arquivo = ARQUIVO) {
   const vez = fila.then(async () => {
-    const dados = await leRascunhos();
+    const dados = await leRascunhos(arquivo);
     mudanca(dados);
     const ordenado = Object.fromEntries(Object.entries(dados).sort(([a], [b]) => a.localeCompare(b)));
-    await writeFile(ARQUIVO + '.tmp', JSON.stringify(ordenado, null, 2) + '\n');
-    await rename(ARQUIVO + '.tmp', ARQUIVO);
+    await writeFile(arquivo + '.tmp', JSON.stringify(ordenado, null, 2) + '\n');
+    await rename(arquivo + '.tmp', arquivo);
   });
   fila = vez.catch(() => {});
   return vez;
 }
 
-async function corpo(req) {
+async function corpo(req, vale = (d) => ['sprite', 'item'].includes(d.tipo)) {
   let texto = '';
   for await (const parte of req) {
     texto += parte;
@@ -69,7 +70,7 @@ async function corpo(req) {
   }
   let dados;
   try { dados = JSON.parse(texto); } catch { throw Object.assign(new Error('JSON inválido'), { status: 400 }); }
-  if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !['sprite', 'item'].includes(dados.tipo)) {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !vale(dados)) {
     throw Object.assign(new Error('rascunho inválido'), { status: 400 });
   }
   return dados;
@@ -100,6 +101,19 @@ const servidor = http.createServer(async (req, res) => {
       if (req.method === 'DELETE' && id) {
         await altera((todos) => { delete todos[id]; });
         return json(res, 200, { ok: true });
+      }
+      return json(res, 405, { erro: 'método não permitido' });
+    }
+
+    // ---- Revisão do catálogo de armas (/armas): aprovada ou mudar, com o comentário do autor.
+    const revisao = url.pathname.match(/^\/api\/armas-revisao(?:\/([a-z0-9]{2,40}))?$/);
+    if (revisao) {
+      const id = revisao[1];
+      if (req.method === 'GET' && !id) return json(res, 200, await leRascunhos(REVISAO));
+      if (req.method === 'PUT' && id) {
+        const d = await corpo(req, (x) => ['', 'aprovada', 'mudar'].includes(x.estado) && typeof x.nome === 'string' && typeof x.texto === 'string');
+        await altera((todos) => { todos[id] = { nome: d.nome.slice(0, 80), estado: d.estado, texto: d.texto.slice(0, 2000), em: new Date().toISOString() }; }, REVISAO);
+        return json(res, 200, { ok: true, id });
       }
       return json(res, 405, { erro: 'método não permitido' });
     }

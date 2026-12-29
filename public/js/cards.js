@@ -3,7 +3,7 @@ import { CONFIG_CARDS, CONFIG_LOOT } from './config.js';
 import { itemIconHTML } from './art/canvas.js';
 import { CARDS, cardFits, cleanDrops, equipsOf, skillPool } from './data/cards.js';
 import { SUBS } from './data/subclasses.js';
-import { ITEM_BY_NAME, SLN, mdesc } from './data/items.js';
+import { ITEM_BY_NAME, SLN, fxHTML, mdesc } from './data/items.js';
 import { rollRoomItem, rollStrongItem } from './loot.js';
 import { H, W } from './map.js';
 import { fl, fx } from './render.js';
@@ -61,8 +61,10 @@ const LEGACY={pirata:{hp:-4},chapeu:{hp:8},bussola:{hp:-3},perola:{hp:-4}};
 function dropLegacy(g){const h=g.h;if(g.hand.life)return;g.hand.life=[0,0];
  g.hand.equips.forEach((id,i)=>{if(!id)return;const m=LEGACY[id]||{};if(m.hp)addMax(h,-m.hp);g.hand.equips[i]=null});
  g.own=(g.own||[]).filter(id=>!CARDS[id]||CARDS[id].t!='equip')}
-// Partida salva de quando os itens davam mana: cada um fica com os efeitos de hoje, e o herói acompanha a troca.
-export function dropManaGear(g){const now=it=>it&&it.m&&it.m.maxMp&&ITEM_BY_NAME[it.n]?{...it,m:ITEM_BY_NAME[it.n].m}:it;
+// Partida salva com itens de antes: a viagem guarda uma cópia dos números, e cada item fica com os de hoje (o que dava mana, as armas que ganharam
+// efeito e perderam força). O herói acompanha a troca.
+export const gearNow=it=>{const cur=it&&it.m&&ITEM_BY_NAME[it.n];return cur&&JSON.stringify(cur.m)!=JSON.stringify(it.m)?{...it,m:cur.m}:it};
+export function refreshGear(g){const now=gearNow;
  for(const k in g.h.eq||{}){const old=g.h.eq[k],it=now(old);if(it!==old){app(g.h,old.m,-1);app(g.h,it.m,1);g.h.eq[k]=it}}
  g.inv=(g.inv||[]).map(now);g.stock=(g.stock||[]).map(now)}
 // Partida salva antes das subclasses (ou com carta que deixou de existir): tira da coleção e da mão o que não serve mais
@@ -94,6 +96,6 @@ export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(
  if(kinds.length)snd('premio-aparece',{delay:.1,vol:.9});G.drops=r.drops}
 // Item pego do chão: vai para a mochila; equipar é pelo botão EQUIP.
 function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);snd(it.tier=='forte'||it.tier=='epico'?'pega-item-forte':'pega-item');
- toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.`);L(`Item obtido: ${it.n} (na mochila).`)}
+ toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.${fxHTML(it)}`);L(`Item obtido: ${it.n} (na mochila).`)}
 export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y);if(i<0)return;const d=G.drops.splice(i,1)[0];
  if(d.gold){snd('pega-dobrao');G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}

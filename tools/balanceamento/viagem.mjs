@@ -5,7 +5,8 @@ import { espera, limpaFila, semear } from './jogo.mjs';
 
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ACERTA_SELO = 0.7; // o Selo da Fênix é um enigma para gente: aqui ele é resolvido nesta fração das vezes
-const valor = (m) => (m.atk || 0) * 6 + (m.max || 0) * 0.8 + (m.red || 0) * 8 + (m.mov || 0) * 4 + (m.range || 0) * 5 + (m.maxMp || 0) * 3 + (m.healKill || 0) * 3 + (m.revive ? 25 : 0);
+const VALE = { carta: 2.5, contra: 2, abre: 0.9, ferido: 1.6, perto: 2.5, escudo: 2, limpa: 0.7, ouro: 0.3 }; // os atributos das armas, na mesma escala, pelo que a medição de 28/12/2026 mostrou
+const valor = ({ m, fx }) => (fx ? 8 : 0) + Object.keys(VALE).reduce((a, k) => a + (m[k] || 0) * VALE[k], 0) + (m.atk || 0) * 6 + (m.max || 0) * 0.8 + (m.red || 0) * 8 + (m.mov || 0) * 4 + (m.range || 0) * 5 + (m.maxMp || 0) * 3 + (m.healKill || 0) * 3 + (m.revive ? 25 : 0);
 
 export async function criaViajante(M, J) {
   const { S, C, Cd, Cena, Cartas, Itens, Subs } = M, W = globalThis, js = (f) => import(new URL(`../../public/js/${f}.js`, import.meta.url).href), Run = await js('story/run'), Salvo = await js('save'), Ups = await js('upgrades');
@@ -37,7 +38,7 @@ export async function criaViajante(M, J) {
     while (q.length) { const k = q.shift(), r = g.rooms[k]; if (k !== g.cur) { if (quer(r)) { let p = k; while (de[p] !== g.cur) p = de[p]; return p; } if (!r.cleared && LUTA.includes(r.t)) continue; } for (const v of vizinhas(k)) if (!(v in de) && !S.doorLocked(v) && (g.rooms[v].t !== 'boss' || quer(g.rooms[v]))) { de[v] = k; q.push(v); } }
     return null;
   }
-  const melhor = (it) => Itens.itemFits(it, S.G.h) && valor(it.m) > (S.G.h.eq[it.sl] ? valor(S.G.h.eq[it.sl].m) : 0);
+  const melhor = (it) => Itens.itemFits(it, S.G.h) && valor(it) > (S.G.h.eq[it.sl] ? valor(S.G.h.eq[it.sl]) : 0);
   function arruma() { // equipa o que for melhor e monta a mão: as cartas da subclasse na frente
     const g = S.G, h = g.h; for (let n = 0, j; n < 40 && (j = g.inv.findIndex(melhor)) >= 0; n++) { const antes = g.inv.length, nome = g.inv[j].n; W.eqp(j); if (h.eq[Itens.ITEM_BY_NAME[nome].sl]?.n !== nome && g.inv.length === antes) break; }
     g.modal = null; const acoes = g.own.filter((i) => Cartas.CARDS[i].t === 'skill');

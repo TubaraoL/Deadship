@@ -29,13 +29,20 @@ export function interChance(point) {
   return point < 1 / 3 ? 0.2 : point < 2 / 3 ? 0.5 : 0.8;
 }
 
+// Sorteia uma peça de uma lista: primeiro o espaço do corpo, depois a peça. São muito mais armas que o resto; sem isso, quase só cairia arma.
+export function pickPiece(pool, random) {
+  if (!pool.length) return null;
+  const slots = [...new Set(pool.map((it) => it.sl))], sl = slots[Math.floor(random() * slots.length)], list = pool.filter((it) => it.sl === sl);
+  return list[Math.floor(random() * list.length)];
+}
+
 // Sorteia um item inicial ou intermediário que o jogador ainda não tem. Sem opção na faixa sorteada, tenta a outra;
 // sem nenhuma, devolve null. Itens fortes e épicos nunca saem daqui: eles vêm de chefes e minibosses.
 export function rollItem(items, taken, chanceInter, random) {
   const free = (tier) => items.filter((it) => it.tier === tier && !taken.has(it.n));
   let pool = free(random() < chanceInter ? 'intermediario' : 'inicial');
   if (!pool.length) pool = [...free('inicial'), ...free('intermediario')];
-  return pool.length ? pool[Math.floor(random() * pool.length)] : null;
+  return pickPiece(pool, random);
 }
 
 

@@ -1,7 +1,7 @@
 // Tela cheia do PC: o mapa vai de ponta a ponta e as informações ficam num bloco central, que para de abrir em BOX e, em monitor
 // grande, cresce inteiro (`k`). As peças da tela do celular (vida, poções, minimapa) mudam de lugar e voltam se a janela encolher.
 // As regras são as mesmas: o mouse chama step, atkA, skill e tapCard, como os botões do console.
-import { heroSprite, spriteURL } from '../art/canvas.js';
+import { drawHero, spriteURL } from '../art/canvas.js';
 import { atkA, step, tgt, wait } from '../combat.js';
 import { CARDS } from '../data/cards.js';
 import { CLASSES } from '../data/classes.js';
@@ -10,11 +10,12 @@ import { isPC, onPC } from '../device.js';
 import { keyLabel, onKeys } from '../keys.js';
 import { H, T, W, spikeAt } from '../map.js';
 import { boardCam, pcView, resizeBoard } from '../render.js';
-import { cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
+import { aiming, canAim, cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
 import { G, atkNow, cmv, doorLocked, foeAt, free, heroMov, objAt, skillSlots } from '../state.js';
 import { $, sizeOf, sleep, toward } from '../util.js';
+import { hidden } from '../isle.js';
 import { V, interact, thingAt, verbOf, vilaBusy, vilaStep, walkable } from '../vila.js';
-import { toggleDeck } from './deck.js';
+import { elHTML, toggleDeck } from './deck.js';
 import { R } from './hud.js';
 import { openEq, openMenu } from './menu.js';
 
@@ -29,7 +30,7 @@ const kbd = (id) => `<kbd data-k="${id}">${keyLabel(id)}</kbd>`;
 function build() {
   built = true; const add = (parent, html, first) => parent.insertAdjacentHTML(first ? 'afterbegin' : 'beforeend', html);
   add($('main'), `<div id="pcHud">
-<aside id="pcL"><div class="pcHero"><canvas id="pcFace" width="16" height="16"></canvas><div><b id="pcName"></b><small id="pcSub"></small></div></div><div data-slot="hl"></div><dl id="pcStats"></dl><div data-slot="itens"></div></aside>
+<aside id="pcL"><div class="pcHero"><canvas id="pcFace" width="24" height="24"></canvas><div><b id="pcName"></b><small id="pcSub"></small></div></div><div data-slot="hl"></div><dl id="pcStats"></dl><div data-slot="itens"></div></aside>
 <canvas id="pcOrb" width="45" height="74" aria-hidden="true"></canvas>
 <aside id="pcR"><div data-slot="mapa"></div><h4>Na mira</h4><div id="pcFoe"></div><h4>Diário de bordo</h4><div id="pcLog"></div></aside>
 <section id="pcHand" aria-label="Cartas e comandos"><div id="pcCards"></div><div id="pcBtns"></div></section></div>
@@ -66,7 +67,7 @@ function size() {
 
 // ---- painéis ----
 const STATE = { burn: 'queimando', bleed: 'sangrando', slow: 'lento', blind: 'cego', root: 'preso', stun: 'atordoado', mark: 'marcado', vuln: 'vulnerável', cow: 'acuado' };
-const visible = (x, y) => { const e = foeAt(x, y); return e && !e.under ? e : null; }; // quem está debaixo da terra ou no ar não se entrega ao mouse
+const visible = (x, y) => { const e = foeAt(x, y); return e && !e.under && !hidden(e) ? e : null; }; // quem está debaixo da terra ou no ar não se entrega ao mouse
 let over = null; // inimigo sob o mouse
 function foeHTML(e) {
   if (!e) return `<p class="none">${G.es.length ? 'Ninguém ao alcance. Passe o mouse sobre um inimigo.' : 'Nenhum inimigo por perto.'}</p>`;
@@ -79,7 +80,7 @@ function cardsHTML() {
     const id = i < skillSlots() ? G.hand.skills[i] : null, c = id && CARDS[id];
     if (!c) { s += `<div class="cd empty"><b>${i < skillSlots() ? 'vazio' : 'SUB'}</b></div>`; continue; }
     const back = fight && G.cd[id] > 0 ? G.cd[id] : 0, cd = cardCooldown(id), state = fight && (G.used[id] || back) ? ' used' : fight && G.h.mp < cardCost(id) ? ' bad' : '', sel = G.skillPreview && (G.cardSel || 0) === i ? ' sel' : '';
-    s += `<div class="cd skill r${c.rar || 0}${state}${sel}" data-i="${i}" role="button" aria-label="${c.n}, custo ${cardCost(id)}${back ? `, volta em ${back} turno${back > 1 ? 's' : ''}` : ''}">${kbd('c' + (i + 1))}<b class="cn">${c.n}</b><i class="cc">${cardCost(id)}</i><span class="ci">${c.ic}</span><small class="cx${c.desc.length > 85 ? ' longer' : c.desc.length > 62 ? ' long' : ''}">${c.desc}</small><small class="cr">${cd ? `↻ ${cd} turno${cd > 1 ? 's' : ''}` : 'todo turno'}</small>${back ? `<b class="back">${back}</b>` : ''}</div>`;
+    s += `<div class="cd skill r${c.rar || 0}${state}${sel}" data-i="${i}" role="button" aria-label="${c.n}, custo ${cardCost(id)}${back ? `, volta em ${back} turno${back > 1 ? 's' : ''}` : ''}">${kbd('c' + (i + 1))}<b class="cn">${c.n}</b><i class="cc">${cardCost(id)}</i><span class="ci">${c.ic}</span>${elHTML(c)}<small class="cx${c.desc.length > 85 ? ' longer' : c.desc.length > 62 ? ' long' : ''}">${c.desc}</small><small class="cr">${cd ? `↻ ${cd} turno${cd > 1 ? 's' : ''}` : 'todo turno'}</small>${back ? `<b class="back">${back}</b>` : ''}</div>`;
   }
   for (const id of G.hand.equips) { const c = CARDS[id]; s += c ? `<div class="cd equip mini r${c.rar || 0}"><b class="cn">${c.n}</b><span class="ci">${c.ic}</span><small class="pr">+ ${c.pro}</small><small class="cv">− ${c.con}</small></div>` : '<div class="cd empty mini"><b>equip</b></div>'; }
   return s;
@@ -87,7 +88,7 @@ function cardsHTML() {
 const put = (q, html) => { const el = $(q); if (el._html !== html) { el._html = html; el.innerHTML = html; } };
 function paint() {
   if (!on) return; body.classList.toggle('noRun', !G || !!V); if (!G || V) return; const h = G.h, sub = SUBS[h.sub], c = CLASSES[h.classId], fight = G.es.length > 0, mine = G.turn === 'p' && !G.modal;
-  const face = $('#pcFace').getContext('2d'); face.clearRect(0, 0, 16, 16); face.drawImage(heroSprite(h), 0, 0, 16, 16);
+  const face = $('#pcFace').getContext('2d'); face.clearRect(0, 0, 24, 24); drawHero(face, h, 1, 7, 16); // sobra espaço em cima e à direita, para a arma
   put('#pcName', sub ? sub.n : c.n); put('#pcSub', sub ? sub.passive.n : c.skill);
   put('#pcStats', [['ATQ', atkNow()], ['DEF', h.red + cmv('red')], ['MOV', heroMov()], ['DADO', 'D' + h.die]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));
   put('#pcCards', cardsHTML()); put('#pcFoe', foeHTML((over && G.es.includes(over) && !over.under && over) || (fight && mine && (G.skillPreview ? previewTarget() : tgt())) || null));
@@ -117,7 +118,8 @@ function aims(e, keep) {
   if (!keep || !ok) G.face = was; return ok;
 }
 function plan(c) { // o que um clique nesta casa faria: {kind: 'atk' | 'go' | 'no', tip, path}
-  if (!c || !G || G.modal || G.turn !== 'p') return null; const e = visible(...c), fight = G.es.length > 0, door = doorAt(...c);
+  if (!c || !G || G.modal || G.turn !== 'p') return null; if (aiming()) return canAim(...c) ? { kind: 'atk', c, aim: true, tip: 'Disparar aqui' } : { kind: 'no', c, tip: 'Longe demais' };
+  const e = visible(...c), fight = G.es.length > 0, door = doorAt(...c);
   if (e) { if (!aims(e)) return { kind: 'no', c, tip: 'Fora do alcance' }; return G.skillPreview ? { kind: 'atk', c, e, tip: 'Usar a carta' } : G.attacksLeft > 0 ? { kind: 'atk', c, e, tip: 'Atacar' } : { kind: 'no', c, tip: 'Sem ataque neste turno' }; }
   if (door && fight) return { kind: 'no', c, tip: 'Fechada durante a luta' }; if (c[0] === G.h.x && c[1] === G.h.y) return null;
   const path = route(...c); if (!path) return null; if (fight && path.length > G.mvLeft) return { kind: 'no', c, tip: G.mvLeft > 0 && !G.blocked ? 'Longe demais' : 'Sem movimento' };
@@ -135,6 +137,7 @@ board.addEventListener('pointermove', (e) => { if (on) { mouse = cellAt(e); hove
 board.addEventListener('pointerleave', () => { mouse = null; });
 board.addEventListener('click', (e) => {
   if (!on) return; const a = plan(cellAt(e)); if (!a || a.kind === 'no') return; stop++;
+  if (a.aim) { G.aim = a.c; return skill(); }
   if (a.kind === 'go') return walk(a.path); aims(a.e, true); if (G.skillPreview) skill(); else atkA();
 });
 board.addEventListener('contextmenu', (e) => { if (!on) return; e.preventDefault(); if (G && G.skillPreview) { G.skillPreview = false; R(); } }); // o botão direito desiste da carta

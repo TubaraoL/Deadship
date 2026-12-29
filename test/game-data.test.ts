@@ -100,15 +100,26 @@ test('arma e armadura têm dono; cada classe aberta tem opções em todas as fai
   for (const item of ITEMS) assert.equal(!!item.cls, ['w', 'a'].includes(item.sl), `${item.n}: dono`); // amuletos e botas são de todos
   for (const cls of OPEN_CLASSES) {
     const mine = ITEMS.filter((i: any) => i.cls === cls), count = (sl: string) => ['inicial', 'intermediario', 'forte', 'epico'].map((t) => mine.filter((i: any) => i.sl === sl && i.tier === t).length);
-    assert.deepEqual(count('w'), [3, 4, 3, 1], `${cls}: armas`); // o épico é o do Vesbend
+    assert.deepEqual(count('w'), [20, 20, 20, 20], `${cls}: armas`);
     assert.deepEqual(count('a'), [2, 2, 2, 0], `${cls}: armaduras`);
     for (const it of mine) for (const other of OPEN_CLASSES) assert.equal(itemFits(it, { classId: other }), other === cls, `${it.n} em ${other}`);
   }
   assert.ok(itemFits(ITEM_BY_NAME['Arco de Vime'], { classId: 'bard' }) && itemFits(ITEM_BY_NAME[PENA], { classId: 'mage' }));
   // item de partida salva antiga vem sem o dono gravado: quem decide é a lista atual
   assert.ok(!itemFits({ n: 'Sabre Enferrujado', sl: 'w', m: { atk: 2 } }, { classId: 'mage' }));
-  // aparência no herói: toda armadura, arco e cajado tem peça e cores
-  for (const it of ITEMS) if (it.sl === 'a' || ['archer', 'mage'].includes(it.sl === 'w' ? it.cls : '')) assert.ok(ITEM_LOOK[it.n], `${it.n}: visual`);
+  // aparência no herói: toda armadura tem peça e cores
+  for (const it of ITEMS) if (it.sl === 'a') assert.ok(ITEM_LOOK[it.n], `${it.n}: visual`);
+  // toda arma aparece na mão com o desenho do ícone dela
+  const { FRAME, inHand } = await load('art/hand.js');
+  for (const it of ITEMS) if (it.sl === 'w') {
+    const hand = inHand(ITEM_ART[it.n], it.k, it.id);
+    assert.ok(it.id && it.k && hand.linhas.some((l: string) => /[^.k]/.test(l)), it.n);
+    hand.linhas.forEach((l: string, y: number) => [...l].forEach((ch, x) => { if (ch !== '.') assert.ok(x + hand.x + FRAME.x >= 0 && x + hand.x + FRAME.x < FRAME.w && y + hand.y + FRAME.y >= 0 && y + hand.y + FRAME.y < FRAME.h, `${it.n} sai do quadro`); }));
+  }
+  assert.ok(ITEM_ART['Machado do Saqueador'].join('').includes('TTTT') && !inHand(ITEM_ART['Machado do Saqueador'], 'machado', 'saqueador').linhas.join('').includes('T'), 'a bolsinha fica só no ícone');
+  // subclasse: com ela escolhida, a arma feita para a outra não cai, mas ainda serve
+  const { itemDrops } = await load('data/items.js'), serra = ITEM_BY_NAME['Serra de Tubarão'];
+  assert.ok(itemDrops(serra, { classId: 'warrior' }) && itemDrops(serra, { classId: 'warrior', sub: 'barbaro' }) && !itemDrops(serra, { classId: 'warrior', sub: 'templario' }) && itemFits(serra, { classId: 'warrior', sub: 'templario' }));
   for (const [name, look] of Object.entries<any>(ITEM_LOOK)) assert.ok(look.f === 'armadura' || HERO_GEAR[look.f], `${name}: peça ${look.f}`);
 });
 

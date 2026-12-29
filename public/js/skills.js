@@ -15,8 +15,11 @@ import { toast } from './screens/deck.js';
 import { R } from './screens/hud.js';
 import { launch } from './shots.js';
 import { snd } from './sound.js';
-import { G, L, atkNow, cardReady, cmv, free } from './state.js';
+import { G, L, atkNow, cardReady, cmv, free, objAt } from './state.js';
 import { toward } from './util.js';
+import { bloodPrice, cardRange, cardUsed, cheaper, mirrors, rewrites, seesThrough, shatter, statueAhead, throwsTraps, twinShot } from './weapons.js';
+import { H, W } from './map.js';
+import { man } from './util.js';
 
 // Casas em volta de um alvo para onde o Assassino pode se teleportar: primeiro a de trás, depois as outras.
 function around(e,dx,dy){const z=e.size||1;if(z==1)return[[e.x+dx,e.y+dy],[e.x,e.y-1],[e.x,e.y+1],[e.x-1,e.y],[e.x+1,e.y]];
@@ -26,9 +29,9 @@ function around(e,dx,dy){const z=e.size||1;if(z==1)return[[e.x+dx,e.y+dy],[e.x,e
 const SKILLS={
  warrior(c,cf){G.h.mp-=c.skillCost;G.prov={armor:cf.provArmor,t:cf.provTurns};G.armorTmp=cf.provArmor; // provocados, os inimigos atacam com desvantagem; a armadura (G.armorTmp) zera no fim da fase inimiga
   fx({k:'guard',d:500});for(const e of G.es)fl(e,'!','#ff9a4a');L(`${c.skill}: monstros atacam com desvantagem e você ganha +${cf.provArmor} de armadura · −${c.skillCost} MP.`);return true},
- mage(c,cf){const e=rangedTarget(cf.skillRange);if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
+ mage(c,cf){const e=rangedTarget(cardRange('skill_'+G.h.classId),seesThrough());if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
   G.h.mp-=c.skillCost;skillHit(e,dmg(cf.iceMult),c.skill,true);return true},
- archer(c,cf){const e=rangedTarget(cf.skillRange);if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
+ archer(c,cf){const e=rangedTarget(cardRange('skill_'+G.h.classId),seesThrough());if(!e){L(`${c.skill}: nenhum alvo na linha e alcance.`);return false}
   const[dx,dy]=toward(G.h,e);G.h.mp-=c.skillCost;skillHit(e,Math.max(1,Math.ceil(atkNow()*cf.pushMult)),c.skill,true);
   if(G.es.includes(e)&&!(e.size>1)&&slideUnit(e,dx,dy,cf.pushDist)){fl(e,'EMPURRÃO','#ffe0a0');hazardHit(e)}
   if(slideUnit(G.h,-dx,-dy,cf.recoilDist)){fl(G.h,'RECUO','#ffe0a0');hazardHit(G.h)} // o recuo acontece mesmo se o alvo morrer
@@ -59,39 +62,56 @@ const CAN={...WarriorCards.CAN,...ArcherCards.CAN,...MageCards.CAN};
 const AREA={...WarriorCards.AREA,...ArcherCards.AREA,...MageCards.AREA},AIM={...WarriorCards.AIM,...ArcherCards.AIM,...MageCards.AIM};
 // Cartas da mão que ainda cabem neste turno: não usadas e com mana para pagar. `nextCard` é a que o botão B abre: a primeira delas que pode
 // ser usada agora; sem nenhuma, a primeira não usada.
-export const cardsLeft=()=>G.hand.skills.filter(id=>cardReady(id)&&G.h.mp>=cardCost(id)).length;
+export const cardsLeft=()=>G.hand.skills.filter(id=>cardReady(id)&&bloodPrice(cardCost(id))>=0).length;
 export function nextCard(){const l=G.hand.skills,a=l.findIndex(id=>id&&cardUsable(id)),b=l.findIndex(cardReady);return Math.max(0,a>=0?a:b)}
 // Turnos que a carta fica fora depois de usada. A principal (de classe ou da subclasse) volta todo turno; as outras esperam pelo menos 1,
 // mesmo com as cartas de equipamento que apressam a recarga.
 export const cardCooldown=id=>{const c=CARDS[id];return c.cls||c.main?0:Math.max(1,(c.cd||CONFIG_CARDS.cooldown[c.rar])-cmv('recharge'))};
 export const cooldownText=id=>{const n=cardCooldown(id);return n?`recarga de ${n} turno${n>1?'s':''}`:'volta todo turno'};
-export const cardCost=id=>{const c=CARDS[id];return c.cls?CLASSES[c.cls].skillCost:c.cost};
+export const cardCost=id=>{const c=CARDS[id],v=c.cls?CLASSES[c.cls].skillCost:c.cost;return v>1?v-cheaper(id):v}; // a arma pode baratear, mas nunca abaixo de 1
+// Repete uma carta sem gastar nada, com metade do dano, da cura e do escudo (Espelho da Setealém, Cajado Fantasma e Gêmeo de Gelo). `at` = de onde ela
+// sai; `target` = em quem ela vai, esteja onde estiver. Sem alvo possível, a repetição se perde.
+export function replay(id,{at=null,target=null}={}){const cd=CARDS[id],h=G.h,was=[h.x,h.y],mp=h.mp,uses={...G.uses},by=G.byCard;if(uses[id])G.uses={...uses,[id]:uses[id]-1};
+ if(at){h.x=at.x;h.y=at.y}G.echo={target};G.byCard=id;h.mp=99;const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id]({...cd,cost:0,range:cardRange(id)||cd.range});
+ if(at)[h.x,h.y]=was;h.mp=mp;G.uses=uses;G.echo=null;G.byCard=by;return!!ok}
+// ---- A mira livre das armadilhas (Besta Lança-Armadilhas) ----
+const AIM_RANGE=4,TRAPS=new Set(['armadilha_caca','armadilha_fumaca','armadilha_espinhos','rede','campo_minado']);
+export const aiming=()=>!!(G&&G.skillPreview&&G.aim);
+export const canAim=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!objAt(x,y)&&man(G.h,{x,y})>0&&man(G.h,{x,y})<=AIM_RANGE;
+function startAim(id){G.aim=null;if(!throwsTraps()||!TRAPS.has(id))return;const e=G.es.filter(o=>!o.under&&man(G.h,o)<=AIM_RANGE).sort((a,b)=>man(G.h,a)-man(G.h,b))[0],f=[G.h.x+G.face[0],G.h.y+G.face[1]];
+ G.aim=e&&canAim(e.x,e.y)?[e.x,e.y]:canAim(...f)?f:[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[G.h.x+d[0],G.h.y+d[1]]).find(c=>canAim(...c))||null}
+// As setas movem a mira em vez do herói. Uma casa que não serve é pulada, se a seguinte servir. Devolve true se cuidou do comando.
+export function moveAim(dx,dy){if(!aiming())return false;for(let n=1;n<=3;n++){const x=G.aim[0]+dx*n,y=G.aim[1]+dy*n;if(canAim(x,y)){G.aim=[x,y];break}}R();return true}
 const selId=()=>G.hand.skills[G.cardSel==null?0:G.cardSel]||G.hand.skills[0];
 const selCard=()=>CARDS[selId()];
-const lineOf=c=>c.kind=='line'?c.range||1:0;
-export function previewCells(){const c=selCard();if(c.cls)return skillCells();const area=AREA[selId()]?AREA[selId()]():null;if(area)return new Set(area.map(([x,y])=>x+','+y));if(lineOf(c))return lineCells(lineOf(c));if(c.kind=='adj'){const s=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])s.add((G.h.x+dx)+','+(G.h.y+dy));return s}return new Set([G.h.x+','+G.h.y])}
-export function previewTarget(){const c=selCard();if(c.cls)return skillTarget();if(AIM[selId()])return AIM[selId()]();return lineOf(c)?rangedTarget(lineOf(c)):c.kind=='adj'?adjTarget():null}
+const lineOf=cardRange; // alcance da carta em linha reta, com o da arma; 0 se ela não é de linha
+export function previewCells(){const c=selCard(),st=statueAhead(selId());if(st)return new Set([st.x+','+st.y]);if(c.cls)return skillCells();const area=AREA[selId()]?AREA[selId()]():null;if(area)return new Set(area.map(([x,y])=>x+','+y));if(lineOf(selId()))return lineCells(lineOf(selId()),seesThrough());if(c.kind=='adj'){const s=new Set();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])s.add((G.h.x+dx)+','+(G.h.y+dy));return s}return new Set([G.h.x+','+G.h.y])}
+export function previewTarget(){const c=selCard();if(statueAhead(selId()))return null;if(c.cls)return skillTarget();if(AIM[selId()])return AIM[selId()]();return lineOf(selId())?rangedTarget(lineOf(selId()),seesThrough()):c.kind=='adj'?adjTarget():null}
 // A carta pode ser usada agora? Precisa não ter sido usada neste turno, de mana e, se pede alvo, de um alvo válido. Serve para o fim automático do turno.
-export function cardUsable(id){const c=CARDS[id];if(!c||!cardReady(id)||G.h.mp<cardCost(id)||(!c.cls&&!CARD_FX[id]))return false;
+export function cardUsable(id,manaOnly=false){const c=CARDS[id],price=c?bloodPrice(cardCost(id)):-1;if(!c||!cardReady(id)||price<0||(manaOnly&&price)||(!c.cls&&!CARD_FX[id]))return false;if(statueAhead(id))return true;
  if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!((e.boss||e.mini)&&CONFIG_CLASSES.bard.bossImmune)&&!e.under&&!(e.noStun>0))}
- if(c.kind=='adj'&&!adjTarget())return false;if(lineOf(c)&&!rangedTarget(lineOf(c)))return false;return CAN[id]?!!CAN[id]():true}
+ if(c.kind=='adj'&&!adjTarget())return false;if(lineOf(id)&&!rangedTarget(lineOf(id),seesThrough()))return false;return CAN[id]?!!CAN[id]():true}
 // Cartas com projétil: ele voa primeiro, e a carta só acontece quando chega. O caminho padrão vai do herói ao alvo da prévia; as que
 // disparam várias flechas ou atravessam a linha dizem o delas em FLIGHT (cards/archer.js). Devolve a duração, ou 0 se não há disparo.
 const cardSound=id=>{for(const[s,rate,delay,vol]of CARD_SOUNDS[id]||[])snd(s,{rate,delay,vol})};
 function cardFlight(idx,id,cd){const shot=cd.shot||(cd.cls&&CLASSES[cd.cls].shot);if(!shot)return 0;G.cardSel=idx;const to=ArcherCards.FLIGHT[id]?null:previewTarget();G.cardSel=null;
  const list=ArcherCards.FLIGHT[id]?ArcherCards.FLIGHT[id]():to?[{to}]:null;if(!list||!list.length)return 0;if(OWN_FLIGHT.has(id))cardSound(id);return launch(shot,G.h,list,id)}
-function useCard(idx){const id=G.hand.skills[idx];G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id),no=()=>snd('ui-negado');
- if(G.used[id]){no();L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
- if(G.cd[id]>0){no();L(`${cd.n}: recarregando, volta em ${G.cd[id]} turno${G.cd[id]>1?'s':''}.`);fl(G.h,'RECARGA '+G.cd[id],'#b4f1ff');return R()}
- if(G.h.mp<cost){no();L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}
+function useCard(idx){const id=G.hand.skills[idx],again=rewrites(id);G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id),no=()=>snd('ui-negado');
+ if(G.used[id]&&!again){no();L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
+ if(G.cd[id]>0&&!again){no();L(`${cd.n}: recarregando, volta em ${G.cd[id]} turno${G.cd[id]>1?'s':''}.`);fl(G.h,'RECARGA '+G.cd[id],'#b4f1ff');return R()}
+ if(bloodPrice(cost)<0){no();L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}
  if(!cd.cls&&!CARD_FX[id]){no();L(`${cd.n}: esta carta ainda não tem efeito nesta versão.`);return R()}
+ const st=statueAhead(id);if(st){pay(cost);G.used[id]=1;if(cardCooldown(id))G.cd[id]=cardCooldown(id)+1;cardSound(id);G.byCard=id;shatter(st);G.byCard=null;G.blood=0;return afterAction()} // Grimório da Era Glacial: a carta quebra a estátua
  if(!cd.cls&&CAN[id]&&!CAN[id]()){no();L(`${cd.n}: não pode ser usada agora.`);fl(G.h,'AGORA NÃO','#ff9a9a');return R()}
  if(!CARD_SOUNDS[id])snd('ui-toque');
  const fly=cardFlight(idx,id,cd),lead=!fly&&cardUsable(id)&&CARD_LEAD[id]||0;if(!fly&&!lead)return resolve(id,cd);if(lead)cardSound(id); // o som toma impulso, e o golpe cai junto com a pancada dele
  const g=G;G.turn='r';R();setTimeout(()=>{if(G!==g||G.over||G.turn!='r')return;G.turn='p';G.byShot=!!fly;resolve(id,cd,true);G.byShot=false},fly||lead)} // enquanto o projétil voa, o jogo não aceita comandos
-function resolve(id,cd,heard){G.byCard=id;const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id](cd);G.byCard=null;if(!ok&&cd.cls)snd('ui-negado');if(ok){if(!(heard&&(CARD_LEAD[id]||OWN_FLIGHT.has(id))))cardSound(id);G.used[id]=1;const wait=cardCooldown(id);if(wait)G.cd[id]=wait+1; // +1: o próximo começo de turno já desconta um
+// Paga o que a mana não cobre com vida (Adaga do Pacto) e devolve quanto foi. O resto a própria carta desconta.
+function bleedFor(cost){const v=Math.max(0,bloodPrice(cost));if(v){G.h.hp-=v;G.h.mp=cost;G.blood=v;fl(G.h,'-'+v,'#ff6a5a');L(`Pago com Sangue: −${v} de vida.`)}return v}
+function pay(cost){bleedFor(cost);G.h.mp-=cost}
+function resolve(id,cd,heard){const paid=cardCost(id),was=G.h.mp,blood=bleedFor(paid),again=rewrites(id)&&(G.used[id]||G.cd[id]>0),double=mirrors(id),copy=twinShot(id);G.byCard=id;const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id]({...cd,cost:cardCost(id),range:cardRange(id)||cd.range});if(!ok&&cd.cls)snd('ui-negado');if(!ok){G.byCard=null;if(blood){G.h.hp+=blood;G.h.mp=was}}if(!ok)G.blood=0;if(ok){if(again)G.wt.rewrote=1;if(double&&G.es.length){fl(G.h,'REFLEXO','#c9a0ff',300);replay(id)}if(copy&&G.es.length){fx({k:'poof',x:copy.x,y:copy.y,d:260});replay(id,{at:copy})}if(!(heard&&(CARD_LEAD[id]||OWN_FLIGHT.has(id))))cardSound(id);G.used[id]=1;cardUsed(id,paid);G.blood=0;G.aim=null;const wait=cardCooldown(id);G.byCard=null;if(wait)G.cd[id]=wait+1; // +1: o próximo começo de turno já desconta um
   if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
-function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();snd('carta-previa');G.cardSel=idx;G.skillPreview=true;const c=CARDS[id];L(`${c.n}: custo ${cardCost(id)} MP · ${cooldownText(id)} · toque de novo para usar.`);R()}
+function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();snd('carta-previa');G.cardSel=idx;G.skillPreview=true;startAim(id);const c=CARDS[id],price=bloodPrice(cardCost(id));if(price>0){fl(G.h,`CUSTA ${price} DE VIDA`,'#ff6a5a');L(`Sem mana: ${c.n} vai custar ${price} de vida.`)}L(`${c.n}: custo ${cardCost(id)} MP · ${cooldownText(id)} · toque de novo para usar.`);R()}
 export function skill(){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
  const idx=G.cardSel==null?nextCard():G.cardSel;if(!G.hand.skills[idx])return R();
  if(!G.skillPreview||G.cardSel!=idx)previewCard(idx);else useCard(idx)}

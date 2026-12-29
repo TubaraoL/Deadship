@@ -200,6 +200,19 @@ export const SOUNDS = {
   { o: 'noise', d: 0.05, v: 0.9, a: 0.03, hp: 2200, lp: 6500 },
   { o: 'noise', d: 0.26, v: 1, t: 0.1, a: 0.04, lp: [[0, 3600], [0.25, 600]], hp: 250 },
   { o: 'saw', f: [[0, 150], [0.12, 260]], d: 0.16, v: 0.3, t: 0.1, a: 0.04, lp: 1400 } ] },
+ 'est-veneno': { vol: 0.14, room: 0.12, c: [
+  { o: 'tri', f: [[0, 430], [0.2, 620], [0.42, 330]], vib: [19, 6], d: 0.2, v: 0.8, a: 0.03, s: 0.2, lp: 2600 },
+  { o: 'fm', f: [[0, 210], [0.4, 140]], vib: [13, 4], r: 0.5, i: 4, d: 0.22, v: 0.5, a: 0.03, s: 0.18 },
+  { o: 'noise', d: 0.16, v: 0.3, a: 0.05, s: 0.2, lp: [[0, 700], [0.15, 1900], [0.4, 600]], hp: 400, q: 5 },
+  { o: 'sin', f: [[0, 520], [0.05, 1150]], d: 0.03, v: 0.5, t: 0.4, a: 0.006, s: 0.02 }] },
+ 'raio-salta': { vol: 0.17, drive: 2.4, bits: 7, c: [
+  { o: 'sq', duty: 0.18, f: [[0, 118], [0.16, 150], [0.2, 520]], vib: [46, 3], d: 0.05, v: 0.6, a: 0.004, s: 0.16, lp: 4800 },
+  { o: 'metal', short: 1, f: [[0, 2400], [0.17, 3600]], d: 0.04, v: 0.3, a: 0.01, s: 0.15, hp: 900 },
+  { o: 'noise', d: 0.06, v: 1, t: 0.17, hp: 900, lp: 8000 }, { o: 'saw', f: [[0, 1900], [0.08, 140]], d: 0.09, v: 0.7, t: 0.17 }, { o: 'crackle', dens: 80, d: 0.16, v: 0.6, t: 0.22, hp: 1000 }] },
+ 'sino-dobra': { vol: 0.2, room: 0.55, dur: 1.9, c: [{ o: 'noise', d: 0.04, v: 1, lp: 4200, hp: 500 }, { o: 'fm', f: 233, r: 2.76, i: 2.4, d: 1.3, v: 0.8 }, { o: 'sin', f: 466, d: 1.1, v: 0.5 }, { o: 'sin', f: 557, d: 0.8, v: 0.35 }, { o: 'sin', f: 702, d: 0.6, v: 0.3 }, { o: 'sin', f: 117, d: 1.3, v: 0.5 }] },
+ 'abordagem-solta': { vol: 0.24, drive: 2.2, room: 0.35, dur: 1.1, c: [{ o: 'noise', d: 0.02, v: 0.35, a: 0.02, s: 0.12, hp: 3000, lp: 9000 }, { o: 'crackle', s: 0.13, d: 0.02, dens: 160, v: 0.4, hp: 1800 }, { o: 'noise', d: 0.45, v: 1.5, t: 0.15, lp: [[0, 5600], [0.1, 1500], [0.4, 320]], hp: 140 }, { o: 'sin', f: [[0, 135], [0.3, 36]], d: 0.4, v: 0.8, t: 0.15 }, { o: 'tri', f: [[0, 380], [0.1, 130]], d: 0.15, v: 0.6, t: 0.15 }] },
+ 'abordagem-choca': { vol: 0.24, drive: 1.6, room: 0.3, dur: 1.1, c: [{ o: 'noise', d: 0.2, v: 1.2, lp: [[0, 4600], [0.18, 700]], hp: 200 }, { o: 'noise', d: 0.5, v: 0.8, t: 0.1, a: 0.08, lp: [[0, 900], [0.15, 3200], [0.5, 500]], hp: 280 }, { o: 'crackle', t: 0.12, s: 0.25, d: 0.3, dens: 50, v: 0.7, lp: 3000, hp: 600 }, { o: 'sin', f: [[0, 150], [0.2, 45]], d: 0.25, v: 0.6 }] },
+ 'tridente-onda': { vol: 0.2, room: 0.3, dur: 1.2, c: [{ o: 'noise', d: 0.5, v: 1.3, a: 0.14, s: 0.06, lp: [[0, 500], [0.16, 5200], [0.7, 700]], hp: 250, q: 1.3 }, { o: 'noise', d: 0.4, v: 0.5, t: 0.22, a: 0.05, lp: 6500, hp: 2200 }, { o: 'sin', f: [[0, 60], [0.16, 130], [0.5, 45]], d: 0.35, v: 0.7, a: 0.1 }] },
  'est-atordoa': { vol: 0.16, room: 0.2, c: [
   { o: 'noise', d: 0.07, v: 1.1, lp: 1200, hp: 180 },
   { o: 'sin', f: [[0, 160], [0.12, 50]], d: 0.18, v: 0.9 },
@@ -259,11 +272,14 @@ const arrow = (rate = 1, vol = 1, hit = 'flecha-crava') => ['flecha-solta', hit,
 const arcane = (rate = 1, vol = 1) => ['arcano-solta', 'arcano-choca', rate, vol], ice = (rate = 1, vol = 1, hit = 'gelo-choca', early = 0) => ['gelo-solta', hit, rate, vol, early];
 export const SHOT_SOUNDS = {
  flecha: arrow(), flechaCerteira: arrow(0.94), flechaPerfurante: arrow(1.08), flechaMortal: arrow(0.82, 1.2), flechaRomba: arrow(1, 1, 'flecha-romba'), flechaSangrenta: arrow(1, 1, 'flecha-sangra'), flechaBoleadeira: arrow(1, 1, 'flecha-boleadeira'),
+ virote: arrow(0.8, 1.1), // a besta: a mesma corda, mais grave
  flechaExplosiva: ['flecha-solta', 'fogo-explode', 1.15, 0.9],
  brasa: fire(1.45, 0.55), faisca: fire(1.6, 0.6), fogoBola: fire(), chamaViva: fire(1.15), explosaoChamas: fire(0.88, 1.1), meteoro: ['meteoro-cai', 'meteoro-choca', 1, 1], bolaFogo: fire(1.25, 0.75),
  arcano: arcane(), missilArcano: arcane(0.85, 1.15),
  cristal: ice(), lancaGelo: ice(0.92, 1.1), estilhacoGelo: ice(1.12), lancaGlacial: ice(0.78, 1.2),
  estilhacar: ice(1, 1, 'estilhacar-choca'), prisaoGelo: ice(1, 1, 'prisao-choca'), prisma: ice(1, 1, 'prisma-choca'), zeroAbsoluto: ice(1, 1, 'zero-choca', 0.3), // o estrondo do Zero Absoluto vem 0,3 s depois do silêncio dele
+ ondaRemo: ['midna-jato', 'corte-choca', 1.15, 0.75], // o Remo do Barqueiro: água, mais aguda e mais baixa que o jato da Midna
+ peixe: ['machado-solta', 'flecha-romba', 1.3, 0.8], // o peixe do Naufragado
  balaCanhao: ['canhao-solta', 'canhao-choca', 1, 1], machado: ['machado-solta', 'machado-crava', 1, 1], arpao: ['arpao-solta', 'arpao-crava', 1, 1], corte: ['corte-solta', 'corte-choca', 1, 1],
 };
 // Cartas de ação, no instante em que são usadas: uma ou mais camadas, [som, tom, atraso, volume].

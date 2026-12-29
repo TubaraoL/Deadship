@@ -225,6 +225,46 @@ export const SHOTS = {
       '................',
     ],
   ] },
+  virote: { n: "Virote", trail: 'yl', hit: 'wyl', frames: [
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '.........kk.....',
+      '.kkk.....kyk....',
+      '.kbbkkkkkkylkk..',
+      '..kTTTTTTTllwwk.',
+      '..knnnnnnnLllwk.',
+      '.kBBkkkkkkYLkk..',
+      '.kkk.....kYk....',
+      '.........kk.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  ] },
+  ondaRemo: { n: "Onda da Remada", trail: 'wcb', hit: 'wcb', frames: [
+    [
+      '................',
+      '.......wwwww....',
+      '.....wwcccccww..',
+      '....wccbbbbccw..',
+      '...wccbbBBbbccw.',
+      '...wcbbBB..wbcw.',
+      '..wccbBB....wcw.',
+      '..wcbbBB.....w..',
+      '.wccbbBB........',
+      '.wcbbbBBB.....w.',
+      'wccbbbbBBB..ww..',
+      'wcbbbbbbBBBBccww',
+      'wcbbbbbbbbbbbbcw',
+      'wwcccccccccccccw',
+      '.wwwwwwwwwwwwww.',
+      '................',
+    ],
+  ] },
   corte: { n: "Corte Fantasma", trail: 'cb', hit: 'wcb', frames: [
     [
       '.....BwwwwB.....',
@@ -1039,9 +1079,30 @@ export const SHOTS = {
       '................',
     ],
   ] },
+  peixe: { n: 'Peixe do Naufragado', trail: 'cb', hit: 'wcb', arc: 14, frames: [
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '.kk....kkkk.....',
+      'kcbk.kkcccckk...',
+      '.kcbkbcccccwck..',
+      '..kbbccbccckkck.',
+      '..kbbclllcccccck',
+      '.kcbkblwwwwllkk.',
+      'kcbk.kkllllkk...',
+      '.kk....kkkk.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  ] },
   bolaFogo: { n: 'Cuspe da Salamandra', trail: 'yor', hit: 'yor', arc: 16, size: 0.65, frames: [SP.bolaFogo] }, // a da ilha, aprovada na Fase 5A
 };
 
+// O das bestas (`virote`) e o de algumas épicas vêm antes deste (weaponShot, em weapons.js).
 // Projétil do ataque básico do herói: depende da classe, da subclasse e, para quem luta corpo a corpo e ganhou alcance, da arma.
 export function basicShot(h) {
   if (h.classId === 'archer') return 'flecha';

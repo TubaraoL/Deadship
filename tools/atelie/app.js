@@ -337,7 +337,8 @@ const PISOS = { navio: J.SANE.floor, ilha: ['#4f7a3a', '#456c33'] };
 // Quem usa além das cartas, que dizem o projétil delas no campo `shot`: [grupo, quem atira, texto].
 const BASICO = {
   flecha: ['Arqueiro', 'archer', 'ataque básico'], arpao: ['Guerreiro', 'warrior', 'ataque básico a distância com o Arpão de Baleeiro'], corte: ['Guerreiro', 'warrior', 'ataque básico a distância com outro item ou carta que dê alcance'],
-  arcano: ['Mago', 'mage', 'ataque básico'], brasa: ['Mago de Fogo', 'mage', 'ataque básico'], cristal: ['Mago de Gelo', 'mage', 'ataque básico'], balaCanhao: ['Inimigos', 'canh', 'Canhoneiro'], bolaFogo: ['Inimigos', 'salamandra', 'Salamandra'],
+  virote: ['Arqueiro', 'archer', 'ataque básico das bestas'], ondaRemo: ['Guerreiro', 'warrior', 'ataque básico do Remo do Barqueiro'],
+  arcano: ['Mago', 'mage', 'ataque básico'], brasa: ['Mago de Fogo', 'mage', 'ataque básico'], cristal: ['Mago de Gelo', 'mage', 'ataque básico'], balaCanhao: ['Inimigos', 'atirador', 'Atirador Caolho'], peixe: ['Inimigos', 'naufragado', 'Naufragado, de longe'], bolaFogo: ['Inimigos', 'salamandra', 'Salamandra'],
 };
 function projeteis() {
   for (const d of V.desenhos) if (d.projetil) J.SHOTS[d.id] = { n: d.nome, ...d.projetil };
@@ -517,6 +518,11 @@ const TELAS = [
   ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
   ['Subclasses (Fase 6.5)', 'mao-sub-aberta', 'Mão · com a subclasse', 'screens/deck.js', 'renderDeck'],
   ['Subclasses (Fase 6.5)', 'baralho-sub', 'Baralho · com a subclasse', 'screens/deck.js', 'renderDeck'],
+  ['Monstros do navio', 'monstros', 'Habilidades · preso no Barril, Maldição, Puxão avisado, Ratos prestes a se juntar e barril aceso', 'crew.js e render.js', 'crewWarn, drawArea, drawKeg e drawU'],
+  ['Monstros do navio', 'monstros-canto', 'Canto da Sereia marcado e o Papagaio por perto', 'crew.js', 'crewWarn e song'],
+  ['Monstros da ilha', 'ilha', 'Boitatá e brasas, árvore acordada, Onça de perto e na fumaça, Saci e Curupira', 'isle.js e render.js', 'isleWarn, snakeTurn, drawTail e drawU'],
+  ['Monstros da ilha', 'ilha-investida', 'Investida da Mula marcada até a árvore, Colmeia com Vespas e Mãe-do-Ouro, na ilha em chamas', 'isle.js e render.js', 'isleWarn, run e drawArea'],
+  ['Monstros do navio', 'monstros-aviso', 'Aviso na primeira vez de cada um', 'crew.js', 'meet'],
   ['Subclasses (Fase 6.5)', 'estados', 'Tabuleiro · lobo, armadilhas, chão marcado e estados', 'render.js', 'drawGroundMarks, stateRow e stateOverlay'],
   ['Subclasses (Fase 6.5)', 'luta-sub', 'Luta · com a subclasse e as cartas dela', 'cards/*.js e pet.js', 'FX e petEnter'],
   ['Subclasses (Fase 6.5)', 'baralho-cheio', 'Baralho · todas as cartas da subclasse', 'screens/deck.js', 'renderDeck'],

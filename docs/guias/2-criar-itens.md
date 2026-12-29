@@ -1,5 +1,7 @@
 # Guia 2: criar itens
 
+> **Armas têm outro caminho desde 28/12/2026.** Elas ficam em `tools/atelie/armas.js`, aparecem em http://127.0.0.1:3131/armas e vão ao jogo com `npm run atelie:armas` (depois de `node tools/atelie/confere-armas.mjs`). O efeito próprio é uma linha em `public/js/weapons.js` e um caso em `test/armas-em-jogo.mjs`, que acusa a arma com efeito sem teste. Épica que muda quem o ataque básico acerta também entra em `public/js/attack-shape.js`. A arma na mão sai do ícone sozinha. Este guia segue valendo para armaduras, amuletos e botas, e para as regras de preço e de medida.
+
 Leia antes `0-contexto-base.md`. Este guia ensina a criar um item, validar no ateliê, medir a força e levar ao jogo.
 
 ## O que é um item
@@ -41,13 +43,13 @@ Toda arma e toda armadura tem dono; amuletos e botas servem para todos. O sortei
 
 | Classe | Arma | Armadura |
 |---|---|---|
-| Guerreiro | lâminas, machados, arpões, bastões e escudos | pesada |
-| Arqueiro | só arcos | leve |
-| Mago | só cajados | robe |
+| Guerreiro | espadas, machados, lanças, martelos e escudos | pesada |
+| Arqueiro | arcos e bestas | leve |
+| Mago | cajados, varinhas, orbes e grimórios | robe |
 
 - **`classe`** (no rascunho) e **`cls`** (no jogo): `warrior`, `archer` ou `mage`. Sem o campo, serve para todos.
 - **`visual`**: como o item aparece no herói. `forma` é a peça (`armadura`, `robe`, `arco0` a `arco2`, `cajado0`, `cajado1`, desenhadas em `HERO_GEAR`) e `cores`, a lista de cores. Na armadura e no robe: pano, detalhe e, se quiser, elmo. No arco: braço, sombra, empunhadura e corda. No cajado: haste, cabeça, brilho e faixa. As armas do Guerreiro ainda não usam `visual`.
-- **Cobrir as faixas:** cada classe tem hoje 3, 4, 3 e 1 armas (inicial, intermediário, forte, épico) e 2, 2 e 2 armaduras. Há teste com essas contagens.
+- **Cobrir as faixas:** cada classe tem hoje 20 armas iniciais, 20 intermediárias, 20 fortes e 20 épicas, e 2, 2 e 2 armaduras. Há teste com essas contagens.
 - **Viagens antigas:** item de outra classe continua equipado até o jogador tirar; depois só dá para vender. Assassino, Bardo e Ladino, enquanto fechados, usam tudo.
 
 ## Passo a passo

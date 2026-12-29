@@ -19,10 +19,10 @@ export function storyEnemyCount(roomType, f, S, C) {
 // Inimigo ajustado ao ponto do arco: mais vida e dano e, no trecho final, mais movimento e um degrau de dado.
 // O chefe tem bônus próprios e não ganha movimento nem dado.
 export function storyFoe(base, f, S, baseHpPct) {
-  const hpAdd = base.boss ? S.bossHpAdd : Math.round(between(S.hpAdd, f));
-  const atkAdd = base.boss ? S.bossAtkAdd : Math.round(between(S.atkAdd, f));
+  const [gh, ga] = base.grow || [1, 1], hpAdd = base.boss ? S.bossHpAdd : Math.round(between(S.hpAdd, f) * gh); // `grow`: os Ratos crescem menos
+  const atkAdd = base.boss ? S.bossAtkAdd : Math.round(between(S.atkAdd, f) * ga);
   const hp = Math.max(1, Math.round((base.hp + hpAdd) * (1 + baseHpPct / 100)));
-  const mov = base.mov + (!base.boss && f >= S.movFrom ? S.movBonus : 0);
+  const mov = base.mov + (!base.boss && !base.fixed && f >= S.movFrom ? S.movBonus : 0);
   const die = !base.boss && f >= S.dieUpFrom ? nextDie(base.die) : base.die;
   return { ...base, hp, max: hp, atk: Math.max(1, base.atk + atkAdd), mov, die, bounty: base.bounty || 0 };
 }

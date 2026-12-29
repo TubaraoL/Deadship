@@ -7,7 +7,8 @@
 //                                                                       com --melhorias, o Arcade começa com o caldeirão da vila completo;
 //                                                                       com --pecas inicial | intermediario | forte, com quatro peças da forja
 //   npm run balancear -- ver cacador --etapa ilha --prova chefe         uma luta, turno a turno
-//   npm run balancear -- referencia classes | itens | inimigos          mede a régua; só grava com --gravar
+//   npm run balancear -- referencia classes | itens | inimigos          mede a régua; só grava com --gravar. Em itens, --faixa, --espaco w e
+//                                                                       --classe archer medem só uma parte (as armas são muitas)
 // Opções: --etapa, --prova, --passos N (lutas por medida), --semente N, --mao a,b, --equip carta, --ajuste "CONFIG_PET.atk=6" (repetível)
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function main() {
   const args = process.argv.slice(2), op = { ajustes: [], semente: 1 }, soltos = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i]; if (!a.startsWith('--')) { soltos.push(a); continue; }
-    if (a === '--gravar' || a === '--melhorias') op[a.slice(2)] = true; else if (a === '--ajuste') op.ajustes.push(args[++i]); else if (['--passos', '--semente', '--forca', '--ate'].includes(a)) op[a.slice(2)] = Number(args[++i]); else if (['--etapa', '--prova', '--mao', '--equip', '--classe', '--faixa', '--pecas'].includes(a)) op[a.slice(2)] = args[++i]; else throw new Error(`opção desconhecida: ${a}`);
+    if (a === '--gravar' || a === '--melhorias') op[a.slice(2)] = true; else if (a === '--ajuste') op.ajustes.push(args[++i]); else if (['--passos', '--semente', '--forca', '--ate'].includes(a)) op[a.slice(2)] = Number(args[++i]); else if (['--etapa', '--prova', '--mao', '--equip', '--classe', '--faixa', '--pecas', '--espaco'].includes(a)) op[a.slice(2)] = args[++i]; else throw new Error(`opção desconhecida: ${a}`);
   }
   op.passos ||= soltos[0] === 'item' ? (op.classe && !op.classe.includes(',') ? 300 : 120) : soltos[0] === 'cartas' ? 120 : 60; // diferença pequena pede mais lutas
   const [cmd, alvo] = soltos, D = await leDados(), { ETAPAS, etapasDe, PROVAS } = await import('./cenarios.mjs'), M = { Subs: { SUBS: D.SUBS } };
@@ -140,7 +141,7 @@ async function main() {
       const l = todas.flatMap((id) => etapasDe(M, id).flatMap((etapa) => Object.keys(PROVAS).map((prova) => ({ id, etapa, prova, o: {} })))), F = await forcas(l, op);
       l.forEach((t, i) => { junta(g, `${t.etapa}:${t.prova}`, F[i].x); R.detalhe[`${t.id}:${t.etapa}:${t.prova}`] = +F[i].x.toFixed(3); }); for (const k in g) R.classes[k] = +media(g[k]).toFixed(3);
     } else if (parte === 'itens') {
-      const l = D.ITEMS.filter((it) => !it.m.revive && (!op.faixa || it.tier === op.faixa)); // a Pena da Fênix só renasce: não serve de régua
+      const l = D.ITEMS.filter((it) => !it.m.revive && (!op.faixa || it.tier === op.faixa) && (!op.espaco || it.sl === op.espaco) && (!op.classe || !it.cls || it.cls === op.classe)); // a Pena da Fênix só renasce: não serve de régua
       for (const fraca of [true, false]) { const x = l.filter((it) => ['inicial', 'intermediario'].includes(it.tier) === fraca); if (!x.length) continue; (await ganhoItens(D, x, fraca ? D.OPEN_CLASSES : subs, op)).forEach((a, i) => { junta(g, x[i].tier, a.m); R.detalhe[`item:${x[i].n}`] = +a.m.toFixed(1); }); }
       for (const k in g) R.itens[k] = +media(g[k]).toFixed(2);
     } else if (parte === 'inimigos') {
@@ -149,7 +150,7 @@ async function main() {
     } else throw new Error('partes da referência: classes, itens ou inimigos');
     console.log(JSON.stringify({ ...R, detalhe: Object.fromEntries(Object.entries(R.detalhe).filter(([k]) => (parte === 'itens') === k.startsWith('item:') && (parte === 'inimigos') === k.startsWith('inimigo:'))) }, null, 1));
     if (op.gravar) { writeFileSync(REF, JSON.stringify(R, null, 1) + '\n'); console.log(`Parte "${parte}" gravada em tools/balanceamento/referencia.json`); } else console.log('Só medi. Para trocar a régua, com a aprovação do autor: --gravar');
-  } else console.log(readFileSync(AQUI, 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 9).map((l) => l.slice(3)).join('\n'));
+  } else console.log(readFileSync(AQUI, 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 10).map((l) => l.slice(3)).join('\n'));
   if (avisos.size) console.log(`\nAVISO: sem linha em tools/balanceamento/cartas.mjs, estas cartas nunca foram usadas: ${[...avisos].join(', ')}`);
 }
 
@@ -180,8 +181,8 @@ function achaItem(D, n) {
   return { n: d.nome, sl: d.slot, tier: d.faixa, cls: d.classe, m: Object.fromEntries(Object.entries(d.efeitos).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)])), p: d.preco };
 }
 // Ganho de cada item, em pontos de nota de classe: a força com ele menos a força com o espaço vazio.
-async function ganhoItens(D, itens, quem, op) { // item com dono é medido só na classe dele
-  const etapa = (it) => op.etapa || (it.tier === 'inicial' || it.tier === 'intermediario' ? 'meio' : 'ilha'), serve = (it) => quem.filter((id) => !it.cls || (D.SUBS[id] ? D.SUBS[id].cls : id) === it.cls), novosItens = itens.filter((it) => !D.ITEM_BY_NAME[it.n]), lista = [], onde = {};
+async function ganhoItens(D, itens, quem, op) { // item com dono é medido só na classe dele, e arma de subclasse só nela, que é onde ela cai
+  const etapa = (it) => op.etapa || (it.tier === 'inicial' || it.tier === 'intermediario' ? 'meio' : 'ilha'), serve = (it) => quem.filter((id) => !it.cls || (D.SUBS[id] ? D.SUBS[id].cls : id) === it.cls).filter((id) => !it.sub || !D.SUBS[id] || it.sub === id), novosItens = itens.filter((it) => !D.ITEM_BY_NAME[it.n]), lista = [], onde = {};
   const pede = (id, e, o) => { const k = [id, e, JSON.stringify(o)].join('|'); if (!(k in onde)) { onde[k] = lista.length; lista.push({ id, etapa: e, prova: 'salas', o, novosItens }); } return onde[k]; };
   const pares = itens.map((it) => serve(it).map((id) => [pede(id, etapa(it), { itens: [it.n] }), pede(id, etapa(it), { semItem: it.sl })])), F = await forcas(lista, op);
   return pares.map((l, i) => { const g = l.map(([c, b]) => ESCALA * (F[c].x - F[b].x)), e = l.map(([c, b]) => 2 * ESCALA * Math.hypot(F[c].erro, F[b].erro)); return { quem: serve(itens[i]), g, e, m: media(g), me: Math.hypot(...e) / l.length }; });

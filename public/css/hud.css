@@ -86,3 +86,6 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 /* Janela "Som": o volume em dez passos. */
 .sndRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}.sndRow span{width:72px;text-align:right}.card .sndRow button{width:44px;min-height:40px;margin:0;padding:0;flex:none}.sndBar{display:flex;gap:3px;align-items:flex-end}.sndBar i{width:9px;height:20px;background:#241a3a;box-shadow:0 0 0 1px #000}.sndBar i.on{background:var(--gelo)}
 @media(max-width:350px){.sndRow{gap:6px}.sndBar i{width:7px}}
+/* Efeito próprio da arma, abaixo dos números dela, e o símbolo do elemento no canto de baixo da carta. */
+.wfx{display:block;margin-top:3px;color:#ffe9a0}.slots .slot .wfx{font:11px/1.35 ui-monospace,monospace}.wfx b{color:#ffd36b;font-family:inherit!important;font-size:inherit!important;line-height:inherit!important}
+.cd .el{position:absolute;right:3px;bottom:3px;font:normal 12px/1 monospace;color:var(--el);text-shadow:1px 1px 0 #000}

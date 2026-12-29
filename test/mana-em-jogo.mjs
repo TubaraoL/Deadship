@@ -30,7 +30,7 @@ const passa = async () => { const t = G().t; C.wait(); await espera(() => G().t 
 { // Mago: Meditar passa do máximo e Encadear aumenta a segunda carta de dano
   const { g, h, e } = await luta('mage', 'inicio', ['skill_mage', 'meditar', 'piscar']), dano = async (i) => { const a = e.hp; semear(3); await usa(i); return a - e.hp; };
   const seco = await dano(0); assert.equal(h.mp, 1); await passa(); h.x = 3;
-  await usa(1); assert.equal(h.mp, 5, 'Meditar passa do máximo'); assert.equal(g.attacksLeft, 0);
+  const at = g.attacksLeft; g.cd = { piscar: 2 }; await usa(1); assert.equal(h.mp, 5, 'Meditar passa do máximo'); assert.equal(g.attacksLeft, at, 'não perde mais o ataque'); assert.deepEqual([g.cd.piscar, g.cd.meditar], [1, 3], 'adianta a recarga das outras, não a dela');
   const preso = await dano(0); assert.equal(preso - seco, Math.ceil(S.atkNow() * (1.5 + M.config.CONFIG_MANA.chain)) - Math.ceil(S.atkNow() * 1.5), 'Encadear');
 }
 { // Templário: a cura e o escudo enfraquecem na mesma sala e voltam inteiros na outra
@@ -60,7 +60,7 @@ const passa = async () => { const t = G().t; C.wait(); await espera(() => G().t 
 }
 { // Partida salva com item que dava mana: fica com o efeito de hoje, sem perder nem ganhar nada além dele
   const { g, h } = await luta('mage', 'inicio', ['skill_mage']), vida = h.max, atq = h.atk; h.eq = {}; h.atk += 1; h.eq.w = { n: 'Cajado de Concha', sl: 'w', m: { atk: 1, maxMp: 1 }, p: 24 }; g.inv = [{ n: 'Pérola Turva', sl: 't', m: { maxMp: 2 }, p: 24 }];
-  Cd.dropManaGear(g); assert.deepEqual(h.eq.w.m, { atk: 1, max: 3 }); assert.equal(h.max, vida + 3); assert.equal(h.atk, atq + 1); assert.deepEqual(g.inv[0].m, { max: 6 });
+  Cd.refreshGear(g); assert.deepEqual(h.eq.w.m, { atk: 1, max: 3 }); assert.equal(h.max, vida + 3); assert.equal(h.atk, atq + 1); assert.deepEqual(g.inv[0].m, { max: 6 });
 }
 { // Partida salva antiga, com a mana da regra velha: acerta ao entrar na sala
   const { g, h } = await luta('mage', 'meio', ['skill_mage']);

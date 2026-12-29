@@ -56,8 +56,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 |---|---|
 | `main.js` | Entrada: carrega os módulos, expõe em `window` as funções usadas pelos botões das janelas e abre a tela inicial |
 | `config.js` | Números de balanceamento (`CONFIG_*`, marcados com `// BALANCE`) |
-| `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`). A lista de itens e seus ícones ficam em `item-list.js`, **gerado** a partir do Ateliê. As sequências de cenas e os textos ficam em `cutscenes.js`; os quadros de cada cena, em `scene-list.js`, **gerado** por `npm run cenas:jogo` junto com as folhas de quadros de `public/cenas/` |
-| `art/sprites.js`, `art/canvas.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro) |
+| `data/` | Dados puros: `classes.js`, `foes.js`, `items.js`, `cards.js` e as constantes do mapa (`map.js`). A lista de itens e seus ícones ficam em `item-list.js` e, para as armas do catálogo, em `weapon-list.js`, os dois **gerados** a partir do Ateliê; `items.js` junta tudo. `cards.js` tem os marcadores das cartas (`el`, o elemento, e `dano`). As sequências de cenas e os textos ficam em `cutscenes.js`; os quadros de cada cena, em `scene-list.js`, **gerado** por `npm run cenas:jogo` junto com as folhas de quadros de `public/cenas/` |
+| `art/sprites.js`, `art/canvas.js`, `art/hand.js` | Paleta e desenhos de 16×16 em texto; e a conversão deles em imagens (inclui o herói em camadas: corpo, bota, armadura, amuleto, escudo, capacete e arma; o escudo é só do Guerreiro). `hand.js` faz a arma na mão a partir do ícone: por ela, o herói é desenhado num quadro maior que a casa (`drawHero`) |
 | `state.js`, `save.js`, `chars.js` | Estado da viagem (`G`), início e continuação; progresso salvo no aparelho, por personagem. `chars.js` tem o formato e a conversão do progresso antigo, sem tela nem armazenamento |
 | `vila.js`, `screens/vila.js`, `data/vila.js` | A vila (Fase 8). `vila.js` é o motor: estado `V`, andar, conversar e desenhar no canvas `#vl`; enquanto ela está aberta, `G` é nulo. `screens/vila.js` diz o que cada coisa faz e monta as janelas. `data/vila.js` tem as entradas de cada lugar, os cantos dos moradores e as falas. Os mapas ficam em `data/vila-places.js`, **gerado** por `node tools/vila/vila.mjs --jogo` junto com as imagens de `public/vila/` |
 | `forge.js` | Forja do Tião e baú de peças: sorteio, venda, o que vai para o pesadelo e o que volta. Só contas; os números estão em `CONFIG_VILA.forge` |
@@ -75,6 +75,10 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `dice.js` | Regras de dados do combate, como funções puras: rolagem de ataque, defesa, dano, contra-ataque, redução de skill e Esquiva |
 | `combat.js`, `level.js`, `skills.js`, `ai.js`, `cards.js`, `loot.js` | Regras: combate (duelo de dados, contra-ataque, Esquiva, turno do jogador), níveis, skills e cartas de ação, turno dos inimigos e mecânicas dos minibosses, cartas de equipamento e drops, itens de sala, de loja, de miniboss e de chefe |
 | `status.js`, `effects.js` | Estados das cartas nos inimigos, armadilhas e chão marcado (Fase 6.5). `status.js` tem as regras puras, com testes; `effects.js` as aplica ao estado, à tela e ao registro. |
+| `weapons.js` | Os efeitos das armas, por momento do combate: quanto somam ao golpe, o que acontece ao acertar, errar, abater, usar carta, curar, entrar na sala. Também concentra a cura e os dois escudos do herói. |
+| `crew.js`, `isle.js`, `crew-plan.js` | As habilidades dos monstros do navio e da ilha, chamadas por `ai.js` em cada momento do turno (`crew.js` repassa a `isle.js`), e quem aparece em cada sala (função pura). |
+| `allies.js` | Os aliados que as armas trazem, além do lobo: entrada, turno, quem o inimigo escolhe atacar e o inimigo encantado. |
+| `attack-shape.js` | A forma do ataque básico das épicas que acertam vários: que casas e que inimigos, e quem é o alvo principal. |
 | `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
 | `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
 | `screens/subclass.js`, `data/subclasses.js` | A janela de escolha da subclasse e os dados das seis subclasses. |
@@ -144,6 +148,7 @@ DATABASE_URL_UNPOOLED=postgresql://...(sem -pooler)
 | `npm run balancear -- classe todas` | Notas de balanceamento, jogando o jogo de verdade sem navegador (`tools/balanceamento/`, guias em `docs/guias/`) |
 | `npm run atelie` | Abre o Ateliê do Vesbend em http://127.0.0.1:3131 (ver `tools/atelie/README.md`) |
 | `npm run atelie:itens` | Leva a lista de itens do Ateliê para o jogo: gera `public/js/data/item-list.js` |
+| `npm run atelie:armas` | Leva as armas aprovadas do catálogo para o jogo: gera `public/js/data/weapon-list.js` |
 
 O service worker não registra no navegador embutido de alguns editores; use Chrome ou Edge para testar o PWA.
 

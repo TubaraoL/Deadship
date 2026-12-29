@@ -2,11 +2,10 @@
 import { itemIconHTML } from './art/canvas.js';
 import { blockOf } from './arcade-floors.js';
 import { CONFIG_ARCADE, CONFIG_LOOT } from './config.js';
-import { ITEMS, ITEM_BY_NAME, PENA, itemFits, mdesc } from './data/items.js';
+import { ITEMS, ITEM_BY_NAME, PENA, fxHTML, itemDrops, mdesc } from './data/items.js';
 import { G, secOf } from './state.js';
 import { tierFraction } from './story/difficulty.js';
-import { interChance, rollItem } from './story/loot.js';
-import { rnd } from './util.js';
+import { interChance, pickPiece, rollItem } from './story/loot.js';
 
 // Nomes dos itens que já estão com o jogador ou à espera dele: mochila, equipados, no chão de alguma sala e nas lojas.
 // O sorteio nunca repete um desses.
@@ -19,8 +18,8 @@ export function takenItems() {
   return taken;
 }
 
-// Só entra em sorteio, loja e recompensa o que a classe do herói pode usar.
-const usable = () => ITEMS.filter((i) => itemFits(i, G.h));
+// Só entra em sorteio, loja e recompensa o que a classe do herói pode usar e, com a subclasse escolhida, o que não foi feito para a outra.
+const usable = () => ITEMS.filter((i) => itemDrops(i, G.h));
 
 // Em que ponto do caminho o jogador está: no História, o tier da sala; no Arcade, o andar (os três primeiros).
 function progressPoint(r) {
@@ -49,7 +48,7 @@ export function rollShopItems(r, count) {
 // quando o miniboss é o chefe do andar no Arcade. É a única origem dos itens fortes.
 export function rollStrongItem() {
   const taken = takenItems(), pool = usable().filter((i) => i.tier === 'forte' && !taken.has(i.n));
-  return pool.length ? pool[rnd(pool.length)] : null;
+  return pickPiece(pool, Math.random);
 }
 
 // Pilha de dobrões do chefe grande do Arcade, quando ele não tem item novo para dar. Cresce a cada bloco de andares.
@@ -67,7 +66,7 @@ export function grantBossReward(plan) {
     reward.gold = bossPile(); // a Fênix do Arcade deixa só o tesouro do andar: a Pena vem do Selo
   } else if (G.mode === 'historia' || !plan || plan.includes('capitao')) {
     const taken = takenItems();
-    if (!give(usable().find((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n))) && G.mode !== 'historia') reward.gold = bossPile();
+    if (!give(pickPiece(usable().filter((i) => i.tier === 'epico' && i.n !== PENA && !taken.has(i.n)), Math.random)) && G.mode !== 'historia') reward.gold = bossPile();
   } else {
     const strong = give(rollStrongItem());
     if (plan.length > 1) reward.gold = bossPile();
@@ -86,6 +85,6 @@ function lootHTML() {
   if (typeof loot === 'number') loot = { gold: loot }; else if (typeof loot === 'string') loot = { item: loot };
   if (!loot) return '';
   const it = ITEM_BY_NAME[loot.item];
-  return (it ? `<p>Você recebeu ${itemIconHTML(it)}<b>${it.n}</b><br><small>${mdesc(it)} · está na mochila.</small></p>` : '')
+  return (it ? `<p>Você recebeu ${itemIconHTML(it)}<b>${it.n}</b><br><small>${mdesc(it)} · está na mochila.${fxHTML(it)}</small></p>` : '')
     + (loot.gold ? `<p>Você recebeu <b>${loot.gold} dobrões</b> do tesouro do andar.</p>` : '');
 }

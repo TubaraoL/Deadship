@@ -13,7 +13,7 @@ body[data-pc]{overflow:hidden}
 [data-pc] #pcHud{display:block;position:absolute;left:var(--pc-x);top:var(--pc-y);width:var(--pc-w);height:var(--pc-h);transform:scale(var(--pc-k));transform-origin:0 0;z-index:2;pointer-events:none}
 #pcL,#pcR,#pcHand>*{pointer-events:auto}
 #pcL,#pcR{position:absolute;top:12px;width:210px;box-sizing:content-box;padding:8px;background:#080412b3;display:flex;flex-direction:column;gap:10px}#pcL{left:8px}#pcR{right:8px;bottom:200px;min-height:0}
-.pcHero{display:flex;gap:12px;align-items:center}#pcFace{width:64px;height:64px;image-rendering:pixelated;border:8px solid;border-image:url(hud/escuro.png) 8 fill/16px;flex:none}
+.pcHero{display:flex;gap:12px;align-items:center}#pcFace{width:72px;height:72px;box-sizing:content-box;image-rendering:pixelated;border:8px solid;border-image:url(hud/escuro.png) 8 fill/16px;flex:none}
 .pcHero b{display:block;font:12px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:2px 2px 0 #6a3fc4}.pcHero small{color:#7be4ff}
 [data-pc] #hl{flex:none}[data-pc] #pcL .hp{height:32px}[data-pc] #pcL .hp span{font-size:11px}[data-pc] #pcL .mp{height:26px;margin-top:4px}[data-pc] #levelRow{font-size:9px;margin-top:8px}
 #pcStats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;text-align:center}#pcStats div{border:6px solid;border-image:url(hud/escuro.png) 6 fill/10px}#pcStats dt{font:7px/1.4 'Press Start 2P',monospace;color:#a99bd0}#pcStats dd{margin:3px 0 0;font:12px/1.3 'Press Start 2P',monospace;color:#fff}

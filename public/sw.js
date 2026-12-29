@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v32';
+const VERSION = 'v41';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -34,8 +34,11 @@ const GAME_FILES = [
   '/js/screens/pc.js',
   '/js/arcade-floors.js',
   '/js/arcade-map.js',
+  '/js/allies.js',
   '/js/areas.js',
+  '/js/attack-shape.js',
   '/js/art/canvas.js',
+  '/js/art/hand.js',
   '/js/art/hud-atlas.js',
   '/js/art/projectiles.js',
   '/js/art/shot-draw.js',
@@ -48,6 +51,8 @@ const GAME_FILES = [
   '/js/chars.js',
   '/js/combat.js',
   '/js/config.js',
+  '/js/crew-plan.js',
+  '/js/crew.js',
   '/js/data/builds.js',
   '/js/data/cards.js',
   '/js/data/classes.js',
@@ -63,11 +68,13 @@ const GAME_FILES = [
   '/js/data/subclasses.js',
   '/js/data/vila-places.js',
   '/js/data/vila.js',
+  '/js/data/weapon-list.js',
   '/js/dice.js',
   '/js/effects.js',
   '/js/fenix.js',
   '/js/forge.js',
   '/js/input.js',
+  '/js/isle.js',
   '/js/level.js',
   '/js/loot.js',
   '/js/main.js',
@@ -110,6 +117,7 @@ const GAME_FILES = [
   '/js/upgrades.js',
   '/js/util.js',
   '/js/vila.js',
+  '/js/weapons.js',
 ];
 // Folhas de quadros das cenas (geradas por tools/cenas). O teste test/game-files.test.ts acusa a que faltar aqui.
 const SCENE_FILES = [

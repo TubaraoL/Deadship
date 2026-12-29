@@ -8,10 +8,10 @@
 const soma = (l, f) => l.reduce((a, b) => a + f(b), 0);
 const umAlvo = (mult, extra = 0) => ({ quando: 'antes', v: (x) => (x.alvo ? x.bate(x.alvo, typeof mult === 'function' ? mult(x) : mult) + (typeof extra === 'function' ? extra(x) : extra) : 0) });
 const area = (mult, extra = 0) => ({ quando: 'antes', v: (x) => soma(x.casas, (e) => x.bate(e, typeof mult === 'function' ? mult(e, x) : mult) + extra) });
-const VIDA = 1.6; // cada ponto de vida do herói vale mais que um ponto de dano num inimigo
+export const VIDA = 1.6; // cada ponto de vida do herói vale mais que um ponto de dano num inimigo
 const defesa = (f) => ({ quando: 'fim', v: (x) => f(x) * VIDA });
 const depois = (f) => ({ quando: 'fim', v: f }); // dano que vem depois (armadilhas e chão), sem o peso da vida do herói
-const empurra = (c) => ({ ...c, quando: 'fim' }); // golpe que afasta o alvo: primeiro os ataques básicos, senão ele sai da linha de tiro
+const empurra = (c) => ({ ...c, quando: 'fim', afasta: true }); // golpe que afasta o alvo: primeiro os ataques básicos, senão ele sai da linha de tiro
 const reforco = (f) => ({ quando: 'antes', v: f });
 const armadura = (n) => (x) => Math.min(x.ameaca, x.golpes * n);
 const durar = (dano, rodadas) => (x) => Math.min(x.alvo ? x.alvo.hp : 0, dano * rodadas) * 0.7; // dano por rodada: nem sempre o alvo vive até o fim
@@ -51,7 +51,7 @@ export const VALOR = {
   campo_minado: depois((x) => (x.g.traps.length ? 0 : x.atq * 1.4)), tempestade_flechas: area((e, x) => (x.preso(e) ? 2 : 1)),
   // Mago
   escudo_arcano: defesa((x) => Math.min(6, x.ameaca)), piscar: { ...defesa((x) => (x.perto.length ? x.ameaca * 0.35 : 0)), move: true },
-  meditar: { ...reforco((x) => -(x.ataques * x.basico)), mana: 2 }, explosao_arcana: empurra(area(1.5, 1)),
+  meditar: { ...reforco((x) => Object.keys(x.g.cd).filter((k) => k !== 'meditar' && x.g.cd[k] > 0).length * x.atq * 0.8 + 0.6), mana: 2 }, explosao_arcana: empurra(area(1.5, 1)),
   bola_fogo: umAlvo(1.5, durar(2, 3)), faisca: umAlvo(1, durar(2, 2)), rastro_chamas: reforco((x) => (x.perto.length ? 3 : 0)),
   aticar: { quando: 'antes', v: (x) => soma(x.casas, (e) => Math.min(e.hp, e.burn ? e.burn.dmg * e.burn.turns : 0)) }, explosao_chamas: area(1, 3),
   propagar: { quando: 'antes', v: (x) => Math.max(0, x.casas.length - 1) * 4 }, parede_fogo: depois((x) => Math.min(3, x.golpes) * 4),

@@ -6,16 +6,43 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 27/12/2026, com os sons aprovados pelo autor.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 29/12/2026, com as armas concluídas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
+**Armas (29/12/2026): concluídas, à espera de o autor jogar.** São 240 armas, 80 por classe, e as 120 fortes e épicas têm efeito próprio. Números, sons, projéteis e régua do simulador estão ajustados, e tudo está commitado até `a7115c1`. O que vigiar quando ele jogar está em `docs/integracao-armas.md`, "Ponto de retomada". Armaduras novas ficaram para mais tarde, por decisão dele: não propor.
+
+**Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
+
+| Nº | Pergunta | Recomendação | Resposta do autor |
+|---|---|---|---|
+| Q1 | Quanto cada luta deve durar? | Miniboss de 4 a 6 turnos, chefe grande de 6 a 9. Hoje: no Arcade, 2 turnos do andar 2 em diante, com 0% de vida perdida do 5 em diante; no História, a Nayru dura 2,7 | Sim, 29/12/2026 |
+| Q2 | No Arcade, chefe de andar cresce por andar, em vida e também em ATQ? | Sim: +45 de vida e +0,8 de ATQ por andar (`CONFIG_MINI`), e o Vesbend com 95 de vida e +100 por bloco. Só vida não basta: com 300 de vida o miniboss ainda tirava 3% do herói | Sim, 29/12/2026 |
+| Q3 | No História, aliviar os inimigos comuns do Arco 1 para compensar? | Sim: `hpAdd` de [7,19] para [5,14]. Sem isso o Arco 1 cai de 52% para 42% de passagem; com isso fica em 57% | Sim, 29/12/2026 |
+| Q4 | Meditar | Custo 0 e recarga 2, como hoje: +2 MP no turno e as outras cartas em recarga voltam 1 turno antes. Sem perder o ataque básico, antes ou depois de atacar | Sim, 29/12/2026 |
+
+  Como ficou: os números da tabela, com duas diferenças. O Vesbend tem 95 de vida base e `bossHpAdd` 40, que dão os mesmos 149 no Arco 1; e no Arcade o ganho por andar conta todos os andares, porque recomeçar a conta na ilha deixaria a miniboss do andar 21 com um terço da vida da do 20. Os comuns do Arco 2 também perderam um pouco de vida (`hpAdd` de [31,49] para [28,45]), para o Mago e o Patrulheiro não caírem do piso de 40%.
+  Medido depois, com as armas novas (História, 80 viagens por subclasse, ±11), passar de primeira: Arco 1 de 54% a 70%; Arco 2 Bárbaro 51%, Templário 65%, Caçador 60%, Patrulheiro 48%, Mago de Fogo 41%, Mago de Gelo 38%. **Os dois magos estão no limite do piso no Arco 2: vigiar.** Miniboss: 4 a 6 turnos no Arco 1 e no Arcade, 6 a 8 no Arco 2.
+
+**Monstros novos (29/12/2026): os 6 do navio estão no jogo, à espera de o autor jogar.** Ele pediu 6 por arco, com interação em vez de só andar e bater. Aprovou os desenhos de primeira e as 12 regras da rodada, todas como recomendadas; elas estão em `docs/regras-de-combate.md`, "Monstros do navio". O que mudou ao programar e medir:
+  - **Fusão dos Ratos:** eles avisam (+) no fim da fase em que se encostam e só se fundem na seguinte, para dar o turno de separá-los.
+  - **Pesos:** Sereia e Papagaio ficaram em 1, não 1,5: medidos, custam menos que um Marujo a mais.
+  - **Medição:** salas do mesmo peso custam o mesmo com ou sem eles (peso 5, no fim do Arco 1: 49% da vida só com os simples, 47% a 51% com os novos). História, passar o Arco 1 de primeira: 62% e 54% em duas amostras, contra 68% e 60% antes (alvo 50% a 65%). Arcade (90 viagens): 87% acabam entre os andares 5 e 20, com mediana 8; antes, 96% e 10. Ficou um pouco mais difícil nos dois, dentro dos alvos.
+  - **Conserto que apareceu na medição:** com a Espada do Último Voto, a poção que derrubava o último inimigo não encerrava a sala, e a porta do chefe não abria.
+  - **Falta:** sons próprios (usam vozes aprovadas em outro tom) e ele jogar.
+
+**Monstros da ilha (29/12/2026): 7 no jogo, à espera de o autor jogar.** Tema decidido por ele: folclore brasileiro em chamas. Trocou o Javali que propus pela **Mula sem Cabeça**, pediu o **Boitatá comprido**, com só a cabeça frágil, e um curandeiro, que virou a **Mãe-do-Ouro**; "Saci Tição" virou **Saci Fagulha**. Regras em `docs/regras-de-combate.md`, "Monstros da ilha".
+  - **Alvo novo, decidido por ele:** o Arco 2 é mais difícil que o 1: 45% a 55% de passar de primeira (o Arco 1 segue em 50% a 65%), e nenhuma subclasse abaixo de 35%. Se alguma cair, ajustam-se os monstros, não a classe.
+  - **Medição (540 viagens):** Arco 1, 59%; Arco 2, 52%: Bárbaro 56%, Templário 62%, Caçador 51%, Patrulheiro 42%, Fogo 48%, Gelo 56% (±10). Nenhuma luta travou.
+  - **O que mudou ao medir:** a Colmeia pesa 2 e o Boitatá, 1. O Boitatá podia se enrolar em volta da própria cabeça e ninguém mais a alcançava; agora a mordida arranca a ponta da cauda e abre passagem.
+  - **Falta:** sons próprios (usam vozes aprovadas em outro tom), medir a ilha do Arcade (andar 21 em diante, aonde o jogador automático quase não chega) e ele jogar.
+
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 
 **Encerramento (a antiga Fase 7): parado até o autor pedir.** Não começar nem propor antes disso. Quando ele pedir, inclui um balanceamento novo.
 
 **Efeitos sonoros: concluídos.** Em 27/12/2026 o autor disse que está bom assim. Falta só ouvir em celular de verdade. O guia é `docs/guias/6-efeitos-sonoros.md`.
 
-1. **O que está no jogo:** 278 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
+1. **O que está no jogo:** 285 receitas: luta, cartas, monstros, mapa, loja, vila, cenas, falas, final e ambientes, com volumes de Efeitos e de Ambiente.
 2. **O gosto dele até aqui:** grave, pesado e com eco de porão na luta; som frequente não pode cobrir os golpes nem chegar atrasado; ambiente tem de combinar com o que o mapa mostra.
 
 ### Também em aberto
@@ -29,7 +56,7 @@ O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi es
 **Tela baixa, encerrado em 27/12/2026: o autor decidiu deixar como está.** Só no iPhone SE pelo Safari (375×553) a gaveta CARTAS cobre o ▼ e parte do A e do B nas lutas; rolar a página ou instalar o jogo resolve. Em 390×664 e 375×667 fica tudo livre; em 360×616, só o ▼ perde um pedaço.
 
 ### O que está sem commit
-Neste documento, a decisão sobre a tela baixa e o novo nome do Encerramento. O resto que aparecer sem commit é da alteração em andamento na vila. Os consertos de 27/12/2026 foram commitados e enviados: um passo por toque fora de combate (`27d8c3d`), a âncora da praça (`7a5a53c`) e o ícone do fantasminha (`88884cd`). Confira o `git status` ao retomar.
+Em 29/12/2026, nada desta frente, além deste ponto de parada. `tools/atelie/validacao.js`, dos monstros novos, é de outra sessão. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a primeira parte do Encerramento (até o balanceamento), a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.

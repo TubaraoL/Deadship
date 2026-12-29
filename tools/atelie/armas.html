@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Catálogo de armas · Ateliê do Vesbend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Mesmas cores e letras do ateliê (index.html). Uma coluna de fichas por faixa; o palco é sempre o piso do navio. */
+:root{--bg:#dbe9e8;--sf:#f3fafa;--tx:#14262b;--mu:#46636a;--ac:#8a5a00;--bd:#5f8890;--ok:#1f7a2e;--roxo:#7a3ab8;--no:#b3261e;--palco:#0b1218;--palco-borda:#805b35;
+  --display:'Press Start 2P',ui-monospace,monospace;--corpo:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a22;--sf:#0a1117;--tx:#e8f4f2;--mu:#8fb0b0;--ac:#f2d230;--bd:#3d6670;--ok:#5fd16e;--roxo:#b27aff;--no:#ef6a62;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--corpo)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.6;text-wrap:balance}
+h1{font-size:18px;color:var(--ac)} h2{font-size:12px;color:var(--ac)} h3{font-size:10px}
+p{margin:0;max-width:70ch} a{color:var(--ac)} .mu{color:var(--mu)}
+.filtros{position:sticky;top:0;z-index:2;background:var(--bg);border-block:2px solid var(--bd);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.filtros div{display:flex;flex-wrap:wrap;gap:6px}
+button{font:400 9px/1 var(--display);padding:9px;background:var(--sf);color:var(--tx);border:2px solid var(--bd);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:12px}
+.grade{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ficha{background:var(--sf);border:2px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.palco{background:var(--palco);border:3px solid var(--palco-borda);padding:8px;display:flex;gap:12px;align-items:center;justify-content:space-around;flex-wrap:wrap}
+canvas{image-rendering:pixelated;display:block}
+.inicial .ico{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.55))}
+.intermediario .ico{filter:drop-shadow(0 0 2px #5fd16e) drop-shadow(0 0 6px rgba(95,209,110,.7))}
+.forte .ico{filter:drop-shadow(0 0 2px #b27aff) drop-shadow(0 0 6px rgba(178,122,255,.75))}
+.epico .ico{filter:drop-shadow(0 0 2px #f2d230) drop-shadow(0 0 7px rgba(242,210,48,.8))}
+.selos{display:flex;flex-wrap:wrap;gap:4px}
+.selo{font:600 11px var(--mono);border:1px solid var(--bd);padding:1px 6px;color:var(--mu)}
+.forte .faixa{border-color:var(--roxo);color:var(--roxo)} .epico .faixa{border-color:var(--ac);color:var(--ac)} .intermediario .faixa{border-color:var(--ok);color:var(--ok)}
+.ficha ul{margin:0;padding:0;list-style:none;font:600 14px/1.5 var(--mono)}
+.novo{font:400 11px var(--mono);color:var(--mu)}
+.esp{border-left:3px solid var(--ac);padding-left:9px;font-size:14px} .esp b{display:block}
+.nota{font-size:13px;color:var(--mu)}
+/* Revisão: duas caixas que se excluem e, em "Mudar", a descrição do que mudar. */
+.rev{border-top:2px solid var(--bd);padding-top:9px;display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.rev div{display:flex;gap:8px}
+.rev label{flex:1;display:flex;gap:7px;align-items:center;min-height:40px;padding:4px 9px;border:2px solid var(--bd);cursor:pointer;font-size:14px}
+.rev input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.rev textarea{width:100%;min-height:76px;font:16px/1.4 var(--corpo);padding:7px;background:var(--bg);color:var(--tx);border:2px solid var(--ac);resize:vertical}
+.rev small{color:var(--mu);min-height:1.2em} .rev small.erro{color:var(--no);font-weight:600}
+.aprovada{border-color:var(--ok)} .mudar{border-color:var(--ac)}
+.aprovada .rev .sim{border-color:var(--ok);color:var(--ok);font-weight:600} .mudar .rev .nao{border-color:var(--ac);color:var(--ac);font-weight:600}
+#andamento{font:600 14px var(--mono)}
+.jogo .ficha{padding:8px;gap:6px} .jogo .grade{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.jogo .topo{display:flex;gap:10px;align-items:center;font-size:13px} .jogo .topo span{display:block}
+.jogo .palco{padding:4px} #onda3 .grade{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
+@media (max-width:700px){.filtros{position:static}}
+</style>
+</head>
+<body>
+<main>
+  <header><p><a href="/">← Ateliê</a></p><h1>Catálogo de armas</h1><p id="conta"></p><p id="andamento" role="status"></p></header>
+  <section class="jogo" id="onda3"><h2>Desenhos novos, esperando você</h2><p class="mu">Desenhos que alguma arma pede. Só entram no jogo depois do seu sim.</p><div class="grade" id="desenhos"></div></section>
+  <div class="filtros" id="filtros"></div>
+  <section id="novas"></section>
+  <section class="jogo"><h2>Já no jogo</h2><p class="mu">Entram na conta das 80. As fortes e as épicas ganham um efeito próprio, com os números ajustados, e entram na revisão.</p><div class="grade" id="jogo"></div></section>
+</main>
+<script type="module">
+import { ARMAS, ATRIBUTOS, ATUAIS, ATUAIS_APROVADAS, CLASSES, DESENHOS, ELEMENTOS, FAIXAS, SUBS, TIPOS, TOTAL } from '/armas.js';
+import { FRAME, inHand } from '/js/art/hand.js';
+import { SHOTS } from '/js/art/projectiles.js';
+import { drawHit, drawShot } from '/js/art/shot-draw.js';
+import { HERO_ARMOR, HERO_BODY, HERO_GEAR, HERO_HELMET, HERO_SHIELD, P, SP } from '/js/art/sprites.js';
+import { BASE_ART as ITEM_ART, BASE_ITEMS as ITEMS } from '/js/data/item-list.js';
+
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const escuro = (h) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * .7).toString(16).padStart(2, '0')).join('');
+const ROUPA = { warrior: ['#3a6fd8', '#f2d230', '#b9bfcc'], mage: ['#7044a0', '#5ad2ea', '#d3c5ed'], archer: ['#477c4a', '#d8bb74', '#b9bfcc'] };
+const tela = (px, piso) => { const c = el('canvas'); c.width = c.height = 16; c.style.width = c.style.height = px + 'px'; if (piso) c.style.background = piso; return c; };
+const pinta = (c, linhas, pal) => { const x = c.getContext('2d'); linhas.forEach((l, j) => [...l].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); } })); return c; };
+const icone = (linhas, px, piso) => pinta(tela(px, piso), linhas, P);
+
+const antigas = ITEMS.filter((i) => i.sl === 'w');
+// ---- Revisão: grava sozinha em tools/atelie/armas-revisao.json a cada marcação e pouco depois de cada pausa na escrita.
+const tipoAntigo = (i) => (i.cls === 'archer' ? 'arcoLongo' : i.cls === 'mage' ? 'cajado' : i.n === 'Tampa de Barril' ? 'escudo' : i.n === 'Machadinha de Abordagem' ? 'machado' : 'espada');
+const idAntiga = (n) => 'jogo' + n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const revisoes = await fetch('/api/armas-revisao').then((r) => r.json());
+const prontas = new Set([...ARMAS.filter((a) => a.aprovada).map((a) => a.id), ...(ATUAIS_APROVADAS ? Object.keys(ATUAIS).map(idAntiga) : [])]), estadoDe = (id) => revisoes[id]?.estado ?? (prontas.has(id) ? 'aprovada' : '');
+const paraRever = [...ARMAS.map((a) => a.id), ...antigas.filter((i) => ATUAIS[i.n]).map((i) => idAntiga(i.n))];
+function andamento() {
+  const n = (e) => paraRever.filter((id) => estadoDe(id) === e).length;
+  document.querySelector('#andamento').textContent = `Revisão: ${n('aprovada')} aprovadas · ${n('mudar')} para mudar · ${n('')} faltam, de ${paraRever.length}`;
+}
+function revisa(f, id, nome) {
+  const r = el('div', 'rev'), linha = el('div'), aviso = el('small'), txt = el('textarea'), caixa = (c, n) => { const l = el('label', c), i = el('input'); i.type = 'checkbox'; l.append(i, n); linha.append(l); return i; };
+  const sim = caixa('sim', 'Aprovada'), nao = caixa('nao', 'Mudar algo'); let espera = 0;
+  txt.placeholder = 'O que mudar: nome, número, efeito, desenho…'; txt.setAttribute('aria-label', 'O que mudar em ' + nome); txt.maxLength = 2000; txt.value = revisoes[id]?.texto || ''; aviso.setAttribute('role', 'status');
+  const veste = () => { const e = estadoDe(id); f.classList.toggle('aprovada', e === 'aprovada'); f.classList.toggle('mudar', e === 'mudar'); sim.checked = e === 'aprovada'; nao.checked = e === 'mudar'; txt.hidden = e !== 'mudar'; };
+  const grava = async (sai) => {
+    clearTimeout(espera); espera = 0; aviso.className = ''; aviso.textContent = 'Gravando…';
+    try {
+      const resp = await fetch('/api/armas-revisao/' + id, { method: 'PUT', keepalive: !!sai, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome, estado: estadoDe(id), texto: txt.value }) });
+      if (!resp.ok) throw new Error(); if (!espera) aviso.textContent = estadoDe(id) === 'mudar' && !txt.value.trim() ? 'Gravado. Falta dizer o que mudar.' : 'Gravado.';
+    } catch { aviso.className = 'erro'; aviso.textContent = 'Não gravou. O ateliê está ligado? Marque de novo para tentar.'; }
+  };
+  const marca = (e) => { revisoes[id] = { estado: e, texto: txt.value }; veste(); andamento(); grava(); if (e === 'mudar') txt.focus(); };
+  sim.onchange = () => marca(sim.checked ? 'aprovada' : ''); nao.onchange = () => marca(nao.checked ? 'mudar' : '');
+  txt.oninput = () => { revisoes[id] = { estado: 'mudar', texto: txt.value }; clearTimeout(espera); aviso.textContent = '…'; espera = setTimeout(grava, 600); };
+  txt.onblur = () => { if (espera) grava(true); }; addEventListener('pagehide', () => { if (espera) grava(true); });
+  veste(); r.append(linha, txt, aviso); f.append(r);
+}
+
+// O herói com a arma na mão (hand.js, no jogo). O quadro é maior que ele: a arma passa da casa, como passaria no jogo.
+const tinta = (x, linhas, ox, oy, pal = P) => linhas.forEach((l, j) => [...l].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(ox + i, oy + j, 1, 1); } }));
+function heroi(x, a, ox, oy) {
+  const [pano, detalhe, elmo] = ROUPA[a.classe], y = { y: detalhe, Y: escuro(detalhe) }, m = inHand(a.linhas, a.tipo, a.id);
+  tinta(x, HERO_BODY, ox, oy); tinta(x, a.classe === 'mage' ? HERO_GEAR.robe : HERO_ARMOR, ox, oy, { ...P, ...y, b: pano, B: escuro(pano) });
+  if (a.classe === 'warrior') tinta(x, HERO_SHIELD, ox, oy, { ...P, ...y });
+  tinta(x, HERO_HELMET, ox, oy, { ...P, ...y, l: elmo, L: escuro(elmo) });
+  tinta(x, m.linhas, ox + m.x, oy + m.y); for (const [i, j, c] of m.punho) tinta(x, [c], ox + i, oy + j);
+}
+function retrato(a, z) { const c = el('canvas'); c.width = FRAME.w; c.height = FRAME.h; c.style.width = FRAME.w * z + 'px'; c.style.height = FRAME.h * z + 'px'; heroi(c.getContext('2d'), a, FRAME.x, FRAME.y); return c; }
+// Como aparece no tabuleiro: casas de 40 px, o herói entre dois Marujos.
+function tabuleiro(a) {
+  const c = el('canvas'), x = c.getContext('2d'); c.width = 64; c.height = 24; c.style.width = '160px'; c.style.height = '60px'; c.title = 'tamanho do jogo, com um inimigo de cada lado';
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { x.fillStyle = (i + j) % 2 ? '#4a3826' : '#54402c'; x.fillRect(i * 16, j * 16 - 8, 16, 16); }
+  tinta(x, SP.marujo, 8, 7); tinta(x, SP.marujo, 40, 7); heroi(x, a, 24, 7); return c;
+}
+function ficha(a) {
+  const f = el('article', 'ficha ' + a.faixa);
+  if (a.linhas) {
+    const p = el('div', 'palco'), ico = icone(a.linhas, 80); ico.classList.add('ico'); p.append(ico, retrato(a, 4), tabuleiro(a)); f.append(p);
+  }
+  f.append(el('h3', '', a.nome));
+  const s = el('div', 'selos'); s.append(el('span', 'selo faixa', FAIXAS[a.faixa]), el('span', 'selo', TIPOS[a.classe][a.tipo]));
+  if (a.elemento) s.append(el('span', 'selo', ELEMENTOS[a.elemento]));
+  if (a.faixa === 'forte' || a.faixa === 'epico') s.append(el('span', 'selo', a.sub ? 'mira: ' + SUBS[a.sub] : 'qualquer subclasse'));
+  s.append(el('span', 'selo', a.preco + ' dobrões')); f.append(s);
+  const u = el('ul'); for (const [k, v] of Object.entries(a.efeitos)) { const l = el('li', '', `+${v} ${ATRIBUTOS[k].t} `); if (ATRIBUTOS[k].novo) l.append(el('span', 'novo', '(novo)')); u.append(l); } f.append(u);
+  if (a.especial) { const d = el('div', 'esp'); d.append(el('b', '', a.especial.nome), a.especial.texto); f.append(d); }
+  if (a.nota) f.append(el('p', 'nota', a.nota));
+  revisa(f, a.id, a.nome);
+  return f;
+}
+// Projétil: voa em laço, com a flecha de hoje na linha de cima e o desenho novo na de baixo, ambos até um Marujo.
+function voa(d, c, x) {
+  SHOTS[d.id] = { n: d.nome, ...d.projetil, frames: [d.linhas] }; c.width = 160; c.height = 80; c.style.width = '100%'; c.style.maxWidth = '320px'; c.style.height = 'auto'; c.style.imageRendering = 'pixelated'; c.title = 'em cima, a flecha de hoje; embaixo, o desenho novo'; x.imageSmoothingEnabled = false;
+  const alvo = pinta(tela(16), SP.marujo, P), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quadro = (t) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { x.fillStyle = (i + j) % 2 ? '#4a3826' : '#54402c'; x.fillRect(i * 40, j * 40, 40, 40); }
+    ['flecha', d.id].forEach((id, j) => { const y = j * 40 + 20; x.drawImage(alvo, 120, j * 40, 40, 40); if (t < 700) drawShot(x, id, [12, y], [140, y], t / 700, t); else drawHit(x, id, [140, y], (t - 700) / 280); }); };
+  if (parado) return quadro(320); const anda = (n) => { quadro(n % 1700); requestAnimationFrame(anda); }; requestAnimationFrame(anda);
+}
+// Desenhos novos: grande, e no tamanho do jogo ao lado do Marujo. A bomba aparece como fica no inimigo.
+document.querySelector('#onda3').hidden = !DESENHOS.length;
+for (const d of DESENHOS) {
+  const f = el('article', 'ficha epico'), p = el('div', 'palco'), c = el('canvas'), x = c.getContext('2d'); p.append(icone(d.linhas, 128)); c.width = 80; c.height = 40; c.style.width = '160px'; c.style.height = '80px'; c.title = 'no tamanho do jogo';
+  for (let i = 0; i < 2; i++) { x.fillStyle = i ? '#4a3826' : '#54402c'; x.fillRect(i * 40, 0, 40, 40); }
+  const poe = (l, X, Y, S) => { const t = pinta(tela(16), l, P); x.imageSmoothingEnabled = false; x.drawImage(t, X, Y, S, S); };
+  if (d.projetil) voa(d, c, x); else { poe(SP.marujo, 40, 0, 40); if (d.id === 'bomba') for (let i = 0; i < 3; i++) poe(d.linhas, 40 + i * 12, 16, 16); else poe(d.linhas, 0, 0, 40); }
+  p.append(c); f.append(p, el('h3', '', d.nome), el('p', 'nota', `${d.arma}. ${d.nota}`)); revisa(f, 'desenho' + d.id, d.nome); document.querySelector('#desenhos').append(f);
+}
+const filtro = { classe: '', faixa: '', estado: '' };
+const bate = (cls, fx, id) => (!filtro.classe || filtro.classe === cls) && (!filtro.faixa || filtro.faixa === fx) && (!filtro.estado || (estadoDe(id) || 'falta') === filtro.estado);
+function mostra() {
+  const novas = document.querySelector('#novas'); novas.replaceChildren();
+  for (const [cls, nome] of Object.entries(CLASSES)) {
+    const l = ARMAS.filter((a) => a.classe === cls && bate(cls, a.faixa, a.id)); if (!l.length) continue;
+    novas.append(el('h2', '', nome));
+    for (const [fx, n] of Object.entries(FAIXAS)) {
+      const t = l.filter((a) => a.faixa === fx); if (!t.length) continue;
+      const q = el('div', 'grade'); q.append(...t.map(ficha)); novas.append(el('h3', '', `${nome} · ${n} · ${t.length}`), q);
+    }
+  }
+  document.querySelector('#jogo').replaceChildren(...antigas.filter((i) => bate(i.cls, i.tier, idAntiga(i.n)) && (!filtro.estado || ATUAIS[i.n])).map((i) => {
+    const f = el('article', 'ficha ' + i.tier), t = el('div', 'topo'), p = el('div', 'palco'), ico = icone(ITEM_ART[i.n], 40), d = el('div'); ico.classList.add('ico'); p.append(ico, retrato({ classe: i.cls, linhas: ITEM_ART[i.n], tipo: tipoAntigo(i) }, 2));
+    d.append(el('b', '', i.n), el('span', 'mu', Object.entries(ATUAIS[i.n]?.efeitos || i.m).map(([k, v]) => `+${v} ${ATRIBUTOS[k].t}`).join(', '))); t.append(p, d); f.append(t);
+    const e = ATUAIS[i.n]?.especial; if (e) { const x = el('div', 'esp'); x.append(el('b', '', e.nome), e.texto); f.append(x); revisa(f, idAntiga(i.n), i.n); }
+    return f; }));
+}
+const grupo = (campo, opcoes) => { const d = el('div'); for (const [k, n] of [['', 'Todas'], ...Object.entries(opcoes)]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', filtro[campo] === k);
+  b.onclick = () => { filtro[campo] = k; for (const o of d.children) o.setAttribute('aria-pressed', o === b); mostra(); }; d.append(b); } return d; };
+document.querySelector('#filtros').append(grupo('classe', CLASSES), grupo('faixa', FAIXAS), grupo('estado', { falta: 'Falta revisar', aprovada: 'Aprovadas', mudar: 'Para mudar' }));
+document.querySelector('#conta').textContent = `${ARMAS.length} armas novas e ${antigas.length} que já estão no jogo. Marque "Aprovada" ou "Mudar algo" em cada ficha; grava sozinho. Todas já estão no jogo, com os números medidos.`;
+mostra(); andamento();
+</script>
+</body>
+</html>

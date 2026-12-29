@@ -24,7 +24,7 @@ const HAND = {
   fogo: ['faisca', 'propagar', 'explosao_chamas'], gelo: ['estilhaco_gelo', 'frio_profundo', 'estilhacar'],
 };
 export const DUEL = { boneco: 'Boneco que não morre', sala: 'Sala comum', midna: 'Midna', nayru: 'Nayru', luna: 'Luna' };
-export const ROOM = ['marujo', 'marujo', 'craca', 'canh'];
+export const ROOM = ['marujo', 'marujo', 'craca', 'atirador'];
 export const DUMMY_TURNS = 10; // o boneco apanha por tantos turnos e o General dá o resultado
 
 export function suggest(cls, phase, sub) {

@@ -2,7 +2,7 @@
 // `FX[id](c)` faz o efeito e devolve true se a carta foi usada; `CAN[id]()` diz se ela pode ser usada agora.
 import { afterAction, lineCells, slideUnit } from '../combat.js';
 import { CONFIG_STATES } from '../config.js';
-import { armTrap, inflict, trapSpot } from '../effects.js';
+import { armTrap, inflict, springTrap, trapSpot } from '../effects.js';
 import { H, W } from '../map.js';
 import { petAct, petAdjFoe, petAlpha, petBasic, petBite, petCallBack, petHeal, petNear, petTrade } from '../pet.js';
 import { fl, fx } from '../render.js';
@@ -10,7 +10,8 @@ import { hitAt } from '../shots.js';
 import { G, L, foeAt, free, heroRange, petUp } from '../state.js';
 import { hindered } from '../status.js';
 import { man, toward } from '../util.js';
-import { around8, beside, body, cells8, cellsNear, foes, lineTarget, none, pay, push, strike, sweep, within } from './kit.js';
+import { throwsTraps, trapMax } from '../weapons.js';
+import { around8, beside, body, cardTarget, cells8, cellsNear, foes, lineTarget, none, pay, push, strike, sweep, within } from './kit.js';
 
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // Flecha Perfurante: as casas de uma linha reta de até `n` casas, numa direção (a flecha atravessa inimigos e para em
@@ -39,12 +40,13 @@ function pierceLine(n) {
 const fanFoes = () => within(G.h, heroRange()).sort((a, b) => man(G.h, a) - man(G.h, b) || a.hp - b.hp).slice(0, 3);
 // Campo Minado: até 3 casas livres encostadas no herói, a começar pelas mais perto dos inimigos.
 function mineCells() {
+  if (G.aim && throwsTraps()) { const [ax, ay] = G.aim; return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [ax + dx, ay + dy]).filter(([x, y], i) => !i || free(x, y)).slice(0, 3); }
   const h = G.h, list = foes();
   const near = (c) => Math.min(...list.map((e) => man({ x: c[0], y: c[1] }, e)), 99);
   return [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([dx, dy]) => [h.x + dx, h.y + dy])
     .filter(([x, y]) => free(x, y) && !G.traps.some((t) => t.x === x && t.y === y)).sort((a, b) => near(a) - near(b)).slice(0, 3);
 }
-const trapCard = (k, text) => (c) => { pay(c); const [x, y] = armTrap(k); fx({ k: 'dust', x, y, d: 320 }); L(`${c.n}: armada ${x === G.h.x && y === G.h.y ? 'onde você está' : 'à sua frente'}. ${text}`); return true; };
+const trapCard = (k, text) => (c) => { pay(c); const [x, y] = armTrap(k); fx({ k: 'dust', x, y, d: 320 }); L(G.aim && throwsTraps() ? `${c.n}: disparada.` : `${c.n}: armada ${x === G.h.x && y === G.h.y ? 'onde você está' : 'à sua frente'}. ${text}`); return true; };
 const shot = (c) => { const e = lineTarget(c.range); if (!e) none(c, 'nenhum alvo na linha e no alcance.'); return e; };
 const wolfGone = (c) => none(c, 'o lobo não está na luta.');
 
@@ -96,8 +98,9 @@ export const FX = {
   bomba_fumaca(c) { pay(c); fx({ k: 'boom', x: G.h.x, y: G.h.y, d: 420 }); for (const e of within(G.h, 2)) inflict(e, 'blind', { turns: 1 }); G.dodged = true; G.tb.free = 1; L(`${c.n}: neste turno você anda sem teste de Esquiva.`); return true; },
   campo_minado(c) {
     const cells = mineCells(); if (!cells.length) return none(c, 'sem casa livre ao redor.');
-    pay(c); const keep = CONFIG_STATES.trapMax - cells.length; G.traps = keep > 0 ? G.traps.slice(-keep) : []; // cabem só trapMax na sala: as mais antigas saem
+    pay(c); const keep = trapMax() - cells.length; G.traps = keep > 0 ? G.traps.slice(-keep) : []; // cabem só trapMax() na sala: as mais antigas saem
     for (const [x, y] of cells) { G.traps.push({ k: 'caca', x, y }); fx({ k: 'dust', x, y, d: 320 }); }
+    if (throwsTraps()) { const e = foeAt(...cells[0]); if (e && !e.under) springTrap(e); }
     L(`${c.n}: ${cells.length} armadilha${cells.length > 1 ? 's' : ''} de caça armada${cells.length > 1 ? 's' : ''} ao redor.`); return true;
   },
   tempestade_flechas(c) { const list = foes(); if (!list.length) return none(c, 'nenhum inimigo à vista.'); pay(c); fx({ k: 'screen', d: 260 }); for (const e of list) sweep([e], hindered(e) ? 2 : 1, c.n); return true; },
@@ -109,12 +112,12 @@ const empty = ([x, y]) => !foeAt(x, y);
 export const FLIGHT = {
   flecha_perfurante: () => { const t = pierceLine(5); if (!t) return null; const [x, y] = pierceCells(t.dir[0], t.dir[1], 5).pop(); return [{ to: { x, y }, hit: false, also: t.list }]; },
   tiro_leque: () => fanFoes().map((e) => ({ to: e })),
-  chuva_flechas: () => { const e = lineTarget(4); return e ? rain([e, ...around8(e)], cells8(e).filter(empty)) : null; },
+  chuva_flechas: () => { const e = cardTarget('chuva_flechas'); return e ? rain([e, ...around8(e)], cells8(e).filter(empty)) : null; },
   tempestade_flechas: () => rain(foes(), cellsNear(G.h, 99).filter((c) => empty(c) && (c[0] * 5 + c[1] * 3) % 6 === 0)),
 };
 
 // Casas que a prévia acende antes de confirmar. Sem alvo, null: a prévia volta para a de `kind` (a linha de tiro ou a casa do herói).
-const onTarget = (range, cells) => () => { const e = lineTarget(range); return e ? cells(e) : null; };
+const onTarget = (id, cells) => () => { const e = cardTarget(id); return e ? cells(e) : null; };
 const bodies = (list) => (list.length ? list.flatMap(body) : null);
 export const AREA = {
   flecha_perfurante: () => { const t = pierceLine(5); return t ? pierceCells(t.dir[0], t.dir[1], 5) : [...lineCells(5)].map((k) => k.split(',').map(Number)); },
@@ -123,10 +126,10 @@ export const AREA = {
   cuidar_lobo: () => { const w = petUp(); return w ? body(w) : null; },
   armadilha_caca: () => [trapSpot()], armadilha_fumaca: () => [trapSpot()], armadilha_espinhos: () => [trapSpot()], rede: () => [trapSpot()],
   mordida_feroz: () => { const e = petUp() && petAdjFoe(); return e ? body(e) : null; },
-  chuva_flechas: onTarget(4, (e) => [...body(e), ...cells8(e)]),
-  flecha_explosiva: onTarget(4, (e) => [...body(e), ...cellsNear(e, 1)]),
+  chuva_flechas: onTarget('chuva_flechas', (e) => [...body(e), ...cells8(e)]),
+  flecha_explosiva: onTarget('flecha_explosiva', (e) => [...body(e), ...cellsNear(e, 1)]),
   // o alvo e a casa em que o empurrão o deixa (calculada numa cópia: a prévia não mexe em ninguém)
-  flecha_impacto: onTarget(4, (e) => { const [dx, dy] = toward(G.h, e), to = { x: e.x, y: e.y }; return !(e.size > 1) && slideUnit(to, dx, dy, 2) ? [...body(e), [to.x, to.y]] : body(e); }),
+  flecha_impacto: onTarget('flecha_impacto', (e) => { const [dx, dy] = toward(G.h, e), to = { x: e.x, y: e.y }; return !(e.size > 1) && slideUnit(to, dx, dy, 2) ? [...body(e), [to.x, to.y]] : body(e); }),
   tiro_leque: () => bodies(fanFoes()),
   bomba_fumaca: () => cellsNear(G.h, 2),
   campo_minado: () => mineCells(),
