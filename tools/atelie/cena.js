@@ -105,6 +105,22 @@ async function comXablau(id) {
 }
 // Sala da Fênix: o Arco 2 com as minibosses derrotadas. A cena de entrada só toca nas telas "cena-...". Devolve a Fênix.
 function naFenix() { naIlha(); avanca(4); derrotaMinis(); Mp.enter(sala('boss'), 'w'); if (!cena.startsWith('cena-')) Cut.skipCutscene(); return G().es[0]; }
+// Sala com uma porta de cada lado, para as salas pedidas: [em cima, à esquerda, à direita, embaixo].
+function mostraPortas(lugar, tipos, luta) {
+  S.newGame(classe); exemplo(); const g = G(); if (lugar === 2) g.cy = 20;
+  g.rooms = { '1,1': { t: 'fight', plan: [], dim: [6, 5], obs: [], spikes: [], cleared: true, visited: 1, look: 0 } };
+  ['1,0', '0,1', '2,1', '1,2'].forEach((k, i) => { const t = tipos[i]; g.rooms[k] = { cleared: t === 'shop' || t === 'rest', ...(typeof t === 'string' ? { t } : t), ...(t === 'boss' ? { plan: [lugar === 2 ? 'fenix' : 'capitao'] } : {}) }; });
+  g.cur = '1,1'; Mp.enter('1,1', 'w'); g.h.x = g.h.vx = 2; g.h.y = g.h.vy = 2; if (luta) { const e = Mp.mk(lugar === 2 ? 'curupira' : 'marujo', 4, 1); e.vx = 4; e.vy = 1; g.es.push(e); } document.querySelector('#toast').hidden = true; Hud.R();
+}
+const QUATRO = ['double', 'shop', { t: 'mini', mini: 'midna' }, 'fight'];
+// O painel dos dados com uma luta de exemplo em laço; `quadro` (de 0 a 5) para num duelo só.
+async function mostraDados() {
+  const Ro = await import('/js/rolls.js'), { h, poe } = convoca([4, 3]), e = poe('marujo', 5, 3), o = poe('craca', 4, 5), D = (die, rolls, pick, mais) => ({ die, rolls, pick, ...mais }), def = (die, v) => ({ die, v, none: v === 1 });
+  const L = [
+    () => Ro.resultHit(Ro.showRoll({ a: h, atk: D(6, [5, 2], 0), b: e, def: def(4, 2) }), 7), () => Ro.resultHit(Ro.showRoll({ a: e, atk: D(4, [3], 0), b: h, def: def(6, 6) }), 0), () => Ro.resultHit(Ro.showRoll({ a: h, atk: D(20, [20, 11], 0, { crit: true }), b: e, def: def(8, 1) }), 38, { crit: true, none: true }),
+    () => Ro.resultMiss(Ro.showRoll({ a: h, atk: D(12, [1, 9], 0, { miss: true }), b: e, def: def(6, 4) })), () => Ro.resultDodge(Ro.showRoll({ a: h, atk: D(8, [3, 7], 1, { ok: true }) }), true), () => { for (const [u, v] of [[e, 5], [o, 6]]) Ro.resultHit(Ro.showRoll({ a: h, ic: '✶', b: u, def: def(6, 3) }), v); },
+  ], fixo = params.get('quadro'); let i = 0; const toca = () => { L[fixo == null ? i++ % L.length : +fixo](); Hud.R(); }; toca(); setInterval(toca, 1500);
+}
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
@@ -197,6 +213,9 @@ const CENAS = {
   },
   'ilha-investida': () => { const { g, poe } = convoca([4, 3], { arvores: ['1,3', '6,1', '9,6'], look: 1 }); poe('mula', 8, 3, { area: { k: 'run', cells: ['7,3', '6,3', '5,3', '4,3', '3,3', '2,3', '1,3'], dir: [-1, 0] } }); poe('colmeia', 6, 5); poe('vespa', 5, 6); poe('vespa', 7, 6); poe('maeOuro', 9, 1); g.embers = [[3, 5], [3, 6]].map(([x, y]) => ({ x, y, t: 2 })); Hud.R(); },
   'monstros-aviso': () => { const { poe } = convoca([2, 3]); poe('barril', 5, 3); poe('sereia', 7, 4); Sv.change((s) => { s.vila = { ...s.vila, vistos: {} }; }); Hud.R(); Cw.meet(['barril', 'sereia']); },
+  'portas-navio': () => mostraPortas(1, QUATRO), 'portas-navio-luta': () => mostraPortas(1, QUATRO, true), 'portas-ilha': () => mostraPortas(2, QUATRO), 'portas-ilha-luta': () => mostraPortas(2, QUATRO, true),
+  'portas-raras': () => { mostraPortas(1, ['boss', 'rest', { t: 'mini', mini: 'luna', cleared: true, visited: 1 }, { t: 'shop', lock: 1 }]); G().mode = 'historia'; G().arc = 1; G().rooms['3,1'] = { t: 'mini', mini: 'midna' }; Hud.R(); },
+  'dados': () => mostraDados(),
   'estados': () => {
     S.newGame('archer'); exemplo(); comSub(); Mp.enter(sala('fight'), 'w');
     const g = G(), h = g.h, poe = (id, x, y, extra) => { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; Object.assign(e, extra); g.es.push(e); };

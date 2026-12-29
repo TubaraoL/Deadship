@@ -9,7 +9,7 @@ import { SUBS } from '../data/subclasses.js';
 import { isPC, onPC } from '../device.js';
 import { keyLabel, onKeys } from '../keys.js';
 import { H, T, W, spikeAt } from '../map.js';
-import { boardCam, pcView, resizeBoard } from '../render.js';
+import { boardCam, doorBox, pcView, resizeBoard } from '../render.js';
 import { aiming, canAim, cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
 import { G, atkNow, cmv, doorLocked, foeAt, free, heroMov, objAt, skillSlots } from '../state.js';
 import { $, sizeOf, sleep, toward } from '../util.js';
@@ -101,7 +101,7 @@ setInterval(() => { if (!on || document.hidden) return; paint(); hover(); if (V)
 // ---- mouse no tabuleiro ----
 let mouse = null, vmouse = null, stop = 0; // casa sob o mouse, no tabuleiro e na vila; `stop` muda para interromper uma caminhada
 const doorAt = (x, y) => G.doors.find((d) => d.x === x && d.y === y);
-function cellAt(e) { const cam = boardCam(), r = $('#b').getBoundingClientRect(); if (!cam || !G) return null; const x = Math.floor((e.clientX - r.left - cam.x) / (T * cam.z)), y = Math.floor((e.clientY - r.top - cam.y) / (T * cam.z)); return (x >= 0 && y >= 0 && x < W && y < H) || doorAt(x, y) ? [x, y] : null; }
+function cellAt(e) { const cam = boardCam(), r = $('#b').getBoundingClientRect(); if (!cam || !G) return null; const px = (e.clientX - r.left - cam.x) / cam.z, py = (e.clientY - r.top - cam.y) / cam.z, x = Math.floor(px / T), y = Math.floor(py / T); if (x >= 0 && y >= 0 && x < W && y < H) return [x, y]; const d = G.doors.find((o) => { const b = doorBox(o); return px >= b.x && px < b.x + b.w && py >= b.y && py < b.y + b.h; }); return d ? [d.x, d.y] : null; } // a porta vale inteira, mesmo onde o desenho passa da casa dela
 // Caminho mais curto até uma casa, desviando de espinhos quando dá. A última casa pode ser uma porta ou algo para usar.
 function route(tx, ty) {
   const h = G.h, cost = { [h.x + ',' + h.y]: 0 }, from = {}, q = [[h.x, h.y]], calm = !G.es.length;

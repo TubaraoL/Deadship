@@ -67,7 +67,7 @@ function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
  else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+foeGrowth(cy+1,CONFIG_ARCADE).n+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);list=crew(n,placeOf()==2?1:crewPoint(cy+1,CONFIG_CREW),r.t=='double'||cy>=8)}
  return list}
 // Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
-const isFenixRoom=r=>!!r.plan&&r.plan.includes('fenix');
+export const isFenixRoom=r=>!!r.plan&&r.plan.includes('fenix');
 function roomDims(r){const C=CONFIG_MAP;
  if(isFenixRoom(r))return[...CONFIG_FENIX.room];
  if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}

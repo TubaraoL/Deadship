@@ -9,7 +9,8 @@ import { dealFoe } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_PET, CONFIG_STATES } from './config.js';
 import { basicDamage, counterDamage, rollAttack, rollDefense, skillDamage } from './dice.js';
 import { H, W, spikeAt } from './map.js';
-import { fd, fl, fx } from './render.js';
+import { fl, fx } from './render.js';
+import { resultHit, resultMiss, showRoll } from './rolls.js';
 import { fly, hitAt, shotOf } from './shots.js';
 import { foeSnd, snd } from './sound.js';
 import { R } from './screens/hud.js';
@@ -73,7 +74,6 @@ export function petHurt(v, label) {
   if (w.hp <= 0) { w.hp = 0; w.down = true; fx({ k: 'ghost', s: w.s, z: 1, x: w.x, y: w.y, d: 450 }); w.x = w.y = w.vx = w.vy = -99; L(`${label}: o lobo cai. Ele volta na próxima sala de combate.`); }
 }
 const dice = (r, mode) => `dado${r.rolls.length > 1 ? 's' : ''} ${r.rolls.join(' e ')}${mode === 'dis' ? ' (desvantagem)' : ''}`;
-const show = (u, r) => { fx({ k: 'dice', d: 520 }); fd(u, r.rolls.map((v, i) => ({ v, on: i === r.pick, bad: i === r.pick && r.miss }))); };
 
 // O dano do lobo. G.byPet diz a quem o abate pertence (weapons.js).
 function maul(e, v) { G.byPet = 1; v = dealFoe(e, v, '#d8b48a'); G.byPet = 0; mauled(e, v); return v; }
@@ -88,10 +88,10 @@ function bite(e, o = {}) {
     return v;
   }
   const atk = rollAttack(w.die, o.counter ? 'one' : 'adv', rnd), def = rollDefense(e.die || 4, rnd);
-  show(w, atk);
-  if (atk.miss) { fl(w, 'ERROU', '#c8d0d8', 260); L(`Lobo → ${e.n}: ${dice(atk)} · ERROU.`); return 0; }
+  const seen = showRoll({ a: w, atk, b: e, def });
+  if (atk.miss) { resultMiss(seen); L(`Lobo → ${e.n}: ${dice(atk)} · ERROU.`); return 0; }
   let v = basicDamage(w.atk + bonus, atk, def, e.red || 0, C, e); if (o.counter) v = counterDamage(v, C);
-  v = maul(e, v);
+  v = maul(e, v); resultHit(seen, v, { crit: atk.crit, none: def.none });
   L(`Lobo → ${e.n}${o.counter ? ' (contra-ataque)' : ''}: ${dice(atk)} · defesa ${def.v} = ${v} de dano.`);
   return v;
 }
@@ -101,10 +101,10 @@ export async function foeHitsPet(e, o = {}) {
   const mode = G.prov || e.blind > 0 || e.cow > 0 ? 'dis' : o.counter ? 'one' : 'adv';
   const atk = rollAttack(e.die || 4, mode, rnd, cmv('enemyDie')), def = rollDefense(w.die, rnd), [dx, dy] = toward(e, w);
   if (far) { if (!atk.miss) hitAt(shotOf(e), w); } else { foeSnd(e, 'ataque'); fx({ k: 'lunge', u: e, dx, dy, d: 220 }); }
-  show(e, atk);
-  if (atk.miss) { fl(e, 'ERROU', '#c8d0d8', 260); L(`${e.n} → Lobo: ${dice(atk, mode)} · ERROU.`); }
+  const seen = showRoll({ a: e, atk, b: w, def });
+  if (atk.miss) { resultMiss(seen); L(`${e.n} → Lobo: ${dice(atk, mode)} · ERROU.`); }
   else {
-    let v = basicDamage(e.atk, atk, def, 0, C, {}); if (o.counter) v = counterDamage(v, C);
+    let v = basicDamage(e.atk, atk, def, 0, C, {}); if (o.counter) v = counterDamage(v, C); resultHit(seen, v, { crit: atk.crit, none: def.none });
     L(`${e.n} → Lobo${o.counter ? ' (contra-ataque)' : ''}: ${dice(atk, mode)} · defesa ${def.v} = ${v} de dano.`);
     petHurt(v, e.n);
   }

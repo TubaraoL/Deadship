@@ -10,7 +10,8 @@ import { crossFire, endOfEnemyPhase, fireAt, springTrap, thornAt } from './effec
 import { clearFootprint, fenixGate } from './fenix.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { foeHitsPet, petArea, petReturn, petTargetFor } from './pet.js';
-import { fd, fl, fx } from './render.js';
+import { fl, fx } from './render.js';
+import { resultDodge, showRoll } from './rolls.js';
 import { R } from './screens/hud.js';
 import { fly } from './shots.js';
 import { foeSnd, snd } from './sound.js';
@@ -67,10 +68,10 @@ function trapStop(e,c){e.crossed=false;e.pricked=0;if(!G.traps.length&&!G.zones.
 export function dodgeAway(e,c){const hold=[...(G.stealth>0?[]:[G.h]),...(petUp()?[G.pet]:[])].filter(u=>man(e,u)==1),to={x:c[0],y:c[1]}; // quem segura o inimigo: o herói (se visível) e o lobo
  if(e.dodged||!hold.length||hold.some(u=>man(to,u)==1)||(petUp()&&man(to,G.pet)==1)||(!(G.stealth>0)&&man(to,G.h)==1))return true;
  const mode=dodgeMode(e.rng>1,hold.map(u=>u===G.h&&heroRanged())),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
- fx({k:'dice',d:520});fd(e,r.rolls.map((v,i)=>({v,on:i==r.pick,bad:i==r.pick&&!r.ok})));
+ resultDodge(showRoll({a:e,atk:r}),r.ok);
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}`;
- snd(r.ok?'esquivou':'bloqueado',{vol:.7});if(r.ok){fl(e,'ESQUIVOU','#9fe8a0',200);L(`${e.n} tenta se afastar: ${dice}. Esquivou.`);return true}
- e.mvLeft=0;fl(e,'BLOQUEADO','#ff9a4a',200);L(`${e.n} tenta se afastar: ${dice}. BLOQUEADO: não se move.`);return false}
+ snd(r.ok?'esquivou':'bloqueado',{vol:.7});if(r.ok){L(`${e.n} tenta se afastar: ${dice}. Esquivou.`);return true}
+ e.mvLeft=0;L(`${e.n} tenta se afastar: ${dice}. BLOQUEADO: não se move.`);return false}
 // ---- Mecânicas dos minibosses (Fase 3B) ----
 // Midna: a cada jetEvery turnos, com o herói em linha reta e sem nada no caminho, lança um jato que causa dano de skill e o empurra.
 export function lineDir(e,range){const h=G.h,d=man(e,h);if((e.x!=h.x&&e.y!=h.y)||d<1||d>range||(foggy()&&d>1))return null;

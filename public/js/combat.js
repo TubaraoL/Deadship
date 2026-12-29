@@ -12,6 +12,7 @@ import { bringHome } from './forge.js';
 import { crewDied, crewReset, settleCrew } from './crew.js';
 import { hidden, isleHurt } from './isle.js';
 import { CONFIG_ARCADE, CONFIG_CLASSES, CONFIG_COMBAT, CONFIG_CREW, CONFIG_FENIX, CONFIG_LEVEL, CONFIG_LOOT, CONFIG_MANA, CONFIG_STATES } from './config.js';
+import { CARDS } from './data/cards.js';
 import { CLASSES } from './data/classes.js';
 import { FOES } from './data/foes.js';
 import { basicDamage, counterDamage, dodgeMode, nextDie, rollAttack, rollDefense, rollDodge, skillDamage } from './dice.js';
@@ -20,7 +21,8 @@ import { awardXP, levelThen } from './level.js';
 import { bossLootHTML, grantBossReward } from './loot.js';
 import { H, W, enter, genMap, hasVesbend, hazardHit, useDoor, updateHeat } from './map.js';
 import { submitRunScore } from './ranking.js';
-import { fd, fl, fx } from './render.js';
+import { fl, fx } from './render.js';
+import { result, resultDodge, resultHit, resultMiss, showRoll } from './rolls.js';
 import { change, clearRun, saveRun } from './save.js';
 import { playCutscene } from './screens/cutscene.js';
 import { R } from './screens/hud.js';
@@ -70,9 +72,6 @@ const isRanged=u=>u===G.h?heroRanged():u.rng>1;
 // O golpe vai pelo ar? Todo ataque de quem não está encostado, inclusive o do Guerreiro com alcance a mais.
 const fromAfar=(a,b)=>(a===G.h||a.rng>1)&&man(a,b)>1;
 export const heroArmor=()=>G.h.red+cmv('red')+(G.armorTmp||0)+(G.cardArmor||0);
-// Dados que sobem sobre o combatente: o usado fica em destaque, o 1 em vermelho e o crítico em dourado.
-function showRoll(u,r){fx({k:'dice',d:520});fd(u,r.rolls.map((v,i)=>({v,on:i==r.pick,bad:i==r.pick&&(r.miss||r.ok===false),gold:i==r.pick&&!!r.crit})))}
-function showDefense(u,d){fd(u,[{v:d.v,on:true,bad:d.none,def:true}])}
 // Dano no herói: o escudo absorve primeiro. Devolve o que passou e o que o escudo segurou.
 // `hit` = é um golpe (não a queimadura): soma o "sofre +N de dano por golpe" das cartas e desconta a Pele Grossa do Bárbaro.
 function hurtHero(v,hit=true){const h=G.h;if(undying()){fl(h,'NADA','#ffe45a');return{v:0,absorbed:0}}if(hit){v+=pb('takeMore')+cmv('takeMore');if(pb('thick'))v=Math.max(0,v-missingSteps())}
@@ -95,16 +94,16 @@ function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=!o.sky&&isR
  const base=(hero?atkNow()+bonusVs(d,false)+basicBonus(d,!!o.counter):a.atk-(a.slow&&a.frost?1:0)-chilledHit(a))+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=o.roll?{...o.roll,used:Math.max(0,o.roll.raw+mod)}:rollAttack(dieOf(a),mode,rnd,mod);if(first&&pairCrit(atk))atk.crit=true;if(first&&sentenced(d)){atk.miss=false;atk.crit=true;atk.pick=atk.rolls.indexOf(atk.raw)}if(first)swing=atk;const def=pierce?{die:dieOf(d),v:0,none:false}:rollDefense(dieOf(d),rnd);
  let v=basicDamage(base,atk,def,armor,C,d);const full=hero&&o.counter&&fullCounter();if(o.counter&&!full)v=counterDamage(v,C);if(o.mult)v=Math.ceil(v*o.mult);if(!hero&&armor&&!atk.miss){const raw=basicDamage(base,atk,def,0,C,d);stored((o.counter?counterDamage(raw,C):raw)-v)} // Guerreiro cercado ou Represália: contra-ataque com dano inteiro
  const more=hero&&o.counter?counterBonus():0;if(!atk.miss){v+=more;if(hero)v=finish(d,v)} // o que a arma soma ao contra-ataque entra depois da divisão
- if(!o.roll)showRoll(a,atk);showDefense(d,def);
+ const seen=showRoll({a,atk,b:d,def});
  const far=o.sky||!o.near&&fromAfar(a,d);if(!hero&&!far)foeSnd(a,'ataque');if(!far)lunge(a,d);else if(!atk.miss)hitAt(shotOf(a),d); // de longe, o projétil já voou (fly): aqui é a chegada
  const who=`${a.n} → ${d.n}${o.counter?' (contra-ataque)':''}`,dice=`dado${atk.rolls.length>1?'s':''} ${atk.rolls.join(' e ')}${mode=='dis'?' (desvantagem)':''}${atk.mod?` (${atk.mod>0?'+':''}${atk.mod})`:''}`;
- if(atk.miss){snd('golpe-erra',{delay:.03});fl(a,'ERROU','#c8d0d8',260);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);if(first)basicDone(true);return 0}
- if(!hero&&v>0&&(vaultDoor(a)||rnd(100)<parryChance())){stored(v);snd('aparou',{delay:.09});fl(h,'APAROU','#ffe9a0',260);fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);blocked(a);return 0} // passiva do Templário, ou a Porta do Cofre Real
+ if(atk.miss){snd('golpe-erra',{delay:.03});resultMiss(seen);L(`${who}: ${dice} · defesa ${def.v} · ERROU.`);if(first)basicDone(true);return 0}
+ if(!hero&&v>0&&(vaultDoor(a)||rnd(100)<parryChance())){stored(v);snd('aparou',{delay:.09});result(seen,'APAROU','held');fx({k:'guard',d:400});L(`${who}: ${dice} · APAROU: o golpe não causa dano.`);blocked(a);return 0} // passiva do Templário, ou a Porta do Cofre Real
  const sum=`${base}+${atk.used}${def.none?`+${C.noDefBonus}`:`−${def.v}`}${armor?`−${armor}`:''}`,extra=`${atk.crit?' · CRÍTICO, dano em dobro':''}${o.counter?full?' · dano inteiro no contra-ataque':' · metade no contra-ataque':''}${more?` · +${more} da arma`:''}${o.mult==.5?' · metade do dano':o.mult==1.5?' · emboscada, metade a mais':o.mult>1?' · dano em dobro':''}`;
  let absorbed=0;
  if(hero){v=hurtFoe(d,v);isleHurt(d,v);fl(d,v?'-'+v:'0',v?'#ffe45a':'#c8d0d8');if(v>0){if(!far)fx({k:'slash',x:mid(d,'x'),y:mid(d,'y'),d:260,crit:!!atk.crit});if(atk.crit)snd('golpe-critico',{delay:.06});cry(d);fx({k:'flash',u:d,c:'w',d:240});fx({k:'shake',u:d,d:280})}else snd('golpe-zero',{delay:.09})}
  else{const r=hurtHero(v);if(!r.v&&!r.absorbed)snd('golpe-zero',{delay:.09});v=r.v;absorbed=r.absorbed;if(!v)blocked(a)}
- if(atk.crit)fl(d,'CRÍTICO','#f2d230',260);if(def.none){fl(d,'SEM DEFESA','#ff9a4a',260);snd('sem-defesa',{delay:.28,vol:.8})}
+ resultHit(seen,v,{crit:atk.crit,none:def.none,absorbed});if(def.none)snd('sem-defesa',{delay:.28,vol:.8});
  L(`${who}: ${dice} · defesa ${def.v}${def.none?' (sem defesa)':''} · ${sum}${extra} = ${v} de dano${absorbed?` (${absorbed} absorvido pelo escudo)`:''}.`);
  if(first){const t=G.tb; // efeitos do "próximo ataque básico": Sede de Sangue, Toque Gélido e Rompante valem para um golpe só
   if(t.leech&&v>0&&h.hp<h.max){const heal=healHero(Math.ceil(v*t.leech));fl(h,'+'+heal,'#5aff7a');snd('cura',{delay:.2});L(`Sede de Sangue: +${heal} de vida.`)}
@@ -141,7 +140,7 @@ export async function enemyBasic(e,o={}){const g=G;e.dealt=duel(e,G.h,o);
  if(heroCanCounter(e)){snd('contra-ataque',{delay:.2});await sleep(COUNTER_MS);if(G!==g||G.over||!G.es.includes(e)||!await strikeFrom(G.h,e))return;duel(G.h,e,{counter:true});R()}}
 // Skill de inimigo com dano (o jato da Midna e os ataques em área): acerta sempre; o herói rola o dado para reduzir. Não provoca contra-ataque.
 export function foeSkillHit(e,base,label){const def=rollDefense(dieOf(G.h),rnd),armor=heroArmor(),v0=skillDamage(base-chilledHit(e),def,armor,CONFIG_COMBAT);
- fx({k:'dice',d:520});showDefense(G.h,def);stored(skillDamage(base-chilledHit(e),def,0,CONFIG_COMBAT)-v0);const r=hurtHero(v0);
+ const seen=showRoll({a:e,b:G.h,def});stored(skillDamage(base-chilledHit(e),def,0,CONFIG_COMBAT)-v0);const r=hurtHero(v0);resultHit(seen,r.v,{none:def.none,absorbed:r.absorbed});
  L(`${label} → ${G.h.n}: ${base} − metade da defesa ${def.v}${armor?` − ${armor} de armadura`:''} = ${r.v} de dano${r.absorbed?` (${r.absorbed} absorvido pelo escudo)`:''}.`);stealthCheck();return r.v}
 // Queimadura (a Labareda da Fênix): tira vida no fim de cada fase inimiga. A armadura não reduz; o escudo absorve.
 export function burnTick(){const r=hurtHero(CONFIG_FENIX.burn,false);G.burn--;
@@ -171,8 +170,8 @@ export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
  const t=tgt();if(!t){snd('ui-negado');L('Nada ao alcance.');return R()}heroBasic(t)}
 // Skill do herói com dano: acerta sempre; o alvo rola o dado e reduz metade do que tirar. Não provoca contra-ataque.
 function skillDmg(e,v,label,color,card=G.byCard){const def=sureCard(card)?{die:dieOf(e),v:0,none:false}:rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=finish(e,skillDamage(v,def,armor,CONFIG_COMBAT));if(G.echo)dmg=Math.ceil(dmg/2);
- fx({k:'dice',d:520});showDefense(e,def);
- dmg=hurtFoe(e,dmg);isleHurt(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(!dmg)snd('golpe-zero',{delay:.09});if(dmg>0){cry(e);if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260,card});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
+ const seen=showRoll({a:G.h,ic:CARDS[card]?.ic,b:e,def});
+ dmg=hurtFoe(e,dmg);resultHit(seen,dmg,{none:def.none});isleHurt(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(!dmg)snd('golpe-zero',{delay:.09});if(dmg>0){cry(e);if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260,card});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
  L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v}${armor?` − ${armor}`:''} = ${dmg} de dano.`);cardHit(e,card,dmg);if(e.hp<=0&&G.es.includes(e))die(e);return dmg}
 export function skillHit(e,v,label,ranged=false){breakStealth();G.hit=1;
  if(!ranged)lunge(G.h,e); // de longe, o projétil da carta já chegou (useCard, em skills.js)
@@ -199,10 +198,10 @@ export function wait(){if(!G||G.turn!='p'||G.modal||!G.es.length)return;G.skillP
 // Inimigo dançando não bloqueia, e ninguém bloqueia o herói invisível. Devolve true se o passo pode acontecer.
 function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  const near=e=>!(e.stun>0)&&!e.frog,bl=G.es.filter(e=>near(e)&&man(e,h)==1);if(!bl.length||G.es.some(e=>near(e)&&man(e,{x,y})==1))return true;
- const mode=dodgeMode(isRanged(h),bl.map(isRanged)),r=rollDodge(dieOf(h),mode,rnd,CONFIG_COMBAT);G.dodged=true;showRoll(h,r);
+ const mode=dodgeMode(isRanged(h),bl.map(isRanged)),r=rollDodge(dieOf(h),mode,rnd,CONFIG_COMBAT);G.dodged=true;resultDodge(showRoll({a:h,atk:r}),r.ok);
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}${mode=='adv'?' (vantagem)':mode=='dis'?' (desvantagem)':''}`;
- if(r.ok){snd('esquivou');fl(h,'ESQUIVOU','#9fe8a0',200);L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
- G.blocked=true;G.mvLeft=0;snd('bloqueado');fl(h,'BLOQUEADO','#ff9a4a',200);fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
+ if(r.ok){snd('esquivou');L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
+ G.blocked=true;G.mvLeft=0;snd('bloqueado');fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
 export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];const x=h.x+dx,y=h.y+dy,o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
 const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos

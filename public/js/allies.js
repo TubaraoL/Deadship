@@ -8,7 +8,8 @@ import { dealFoe } from './combat.js';
 import { CONFIG_COMBAT as C, CONFIG_PET, CONFIG_STATES } from './config.js';
 import { basicDamage, counterDamage, rollAttack, rollDefense, skillDamage } from './dice.js';
 import { chase, petStats, spotNear } from './pet.js';
-import { fd, fl, fx } from './render.js';
+import { fl, fx } from './render.js';
+import { resultHit, resultMiss, showRoll } from './rolls.js';
 import { R } from './screens/hud.js';
 import { fly, hitAt, shotOf } from './shots.js';
 import { foeSnd, snd } from './sound.js';
@@ -46,12 +47,11 @@ function hurt(a, v, label) {
   if (a.hp <= 0) { leave(a); L(`${label}: ${a.n} se desfaz.`); }
 }
 function leave(a) { G.allies = G.allies.filter((o) => o !== a); fx({ k: 'poof', x: a.x, y: a.y, d: 380 }); }
-const show = (u, r) => { fx({ k: 'dice', d: 520 }); fd(u, r.rolls.map((v, i) => ({ v, on: i === r.pick, bad: i === r.pick && r.miss }))); };
 // Um golpe entre um inimigo e um aliado, com o duelo de dados de sempre. Devolve quando acaba.
 function clash(from, to, { mode = 'adv', half = false } = {}) {
-  const atk = rollAttack(from.die || 4, mode, rnd), def = rollDefense(to.die || 4, rnd), [dx, dy] = toward(from, to); fx({ k: 'lunge', u: from, dx, dy, d: 220 }); show(from, atk);
-  if (atk.miss) { fl(from, 'ERROU', '#c8d0d8', 260); return L(`${from.n} → ${to.n}: ERROU.`); }
-  let v = basicDamage(from.atk + (to.mark > 0 ? CONFIG_STATES.markBonus : 0), atk, def, to.red || 0, C, to); if (half) v = counterDamage(v, C);
+  const atk = rollAttack(from.die || 4, mode, rnd), def = rollDefense(to.die || 4, rnd), [dx, dy] = toward(from, to); fx({ k: 'lunge', u: from, dx, dy, d: 220 }); const seen = showRoll({ a: from, atk, b: to, def });
+  if (atk.miss) { resultMiss(seen); return L(`${from.n} → ${to.n}: ERROU.`); }
+  let v = basicDamage(from.atk + (to.mark > 0 ? CONFIG_STATES.markBonus : 0), atk, def, to.red || 0, C, to); if (half) v = counterDamage(v, C); resultHit(seen, v, { crit: atk.crit, none: def.none });
   L(`${from.n} → ${to.n}${half ? ' (contra-ataque)' : ''}: ${v} de dano.`); if (G.es.includes(to)) dealFoe(to, v, '#9fd8ff'); else hurt(to, v, from.n);
 }
 // Ataque básico de um inimigo num aliado. O gêmeo não revida.

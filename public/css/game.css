@@ -199,5 +199,5 @@ button{font-size:9px;background:var(--sf);color:var(--tx);border:2px solid var(-
 .cd.r4{border-color:#ff6a3a;box-shadow:0 3px 0 #000,0 0 12px #ff6a3a88}
 .cd .tier{display:block;font:6px 'Press Start 2P',monospace;color:#bfa874;margin:2px 0}.cd.r4 .tier{color:#ff9a6a}.cd.r3 .tier{color:#f2d230}
 /* Efeitos de carta e passivas valendo agora: etiquetas no canto do tabuleiro, sem tapar o toque. */
-#fxs{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;z-index:1}
+#fxs{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;z-index:1}
 #fxs span{font:7px/1.2 'Press Start 2P',monospace;padding:3px 5px;background:#000c;border:1px solid currentColor;border-radius:3px;white-space:nowrap}

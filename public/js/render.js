@@ -1,5 +1,7 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
-import { CV, RD, WH, drawHero, heroFrame, itemIcon, wash } from './art/canvas.js';
+import { CV, RD, WH, drawHero, heroFrame, heroSprite, itemIcon, wash } from './art/canvas.js';
+import { drawRolls } from './art/dice-panel.js';
+import { doorSize, drawDoor } from './art/doors.js';
 import { FRAME } from './art/hand.js';
 import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
@@ -10,7 +12,8 @@ import { CONFIG_CREW, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
 import { DIRS } from './data/map.js';
-import { H, T, W, roomName } from './map.js';
+import { H, T, W, hasVesbend, isFenixRoom, roomName } from './map.js';
+import { rolls } from './rolls.js';
 import { previewCells, previewTarget } from './skills.js';
 import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
@@ -28,10 +31,7 @@ let anim=0;
 export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);fxSound(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
 // Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
 // Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
-export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>!f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
-// Dados rolados, mostrados acima da unidade: cada um é {v, on, bad, gold, def}. `on` = o resultado usado; `bad` = 1 que custou caro
-// (erro, sem defesa ou Esquiva falha); `gold` = crítico; `def` = dado de defesa.
-export const fd=(u,dice)=>{const t=now(),row=FL.filter(f=>f.dice&&f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,dice,t,row});kick()};
+export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
 const cv=$('#b');
 const cx=cv.getContext('2d');
 const mm=$('#mm').getContext('2d');
@@ -80,14 +80,24 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
-// Moldura da sala, que contorna também as portas: cada camada é pintada na sala e em todas as portas antes da seguinte.
-function drawHull(){[[18,DOOR_FRAME],[14,7],[8,3],[4,1]].forEach(([b,p],i)=>{cx.fillStyle=TH.hull[i];cx.fillRect(-b,-b,W*T+2*b,H*T+2*b);for(const d of G.doors)cx.fillRect(d.x*T-p,d.y*T-p,T+2*p,T+2*p)})}
+// Moldura da sala.
+function drawHull(){[18,14,8,4].forEach((b,i)=>{cx.fillStyle=TH.hull[i];cx.fillRect(-b,-b,W*T+2*b,H*T+2*b)})}
+// ---- Portas (art/doors.js) ---- Ficam para fora do tabuleiro, de pé, cada uma com a cara da sala a que leva. A trancada do História tem um cadeado
+// até os três minibosses caírem.
+const DOT=2.5; // pixels do tabuleiro por ponto de arte
+const DOOR_OF={shop:'shop',rest:'rest',double:'double',mini:'mini'};
+const doorKind=d=>{const r=G.rooms[d.to];return doorLocked(d.to)?'locked':r.t=='boss'?(hasVesbend(r)||isFenixRoom(r)?'boss':'mini'):DOOR_OF[r.t]||'plain'};
+// O retângulo que a porta ocupa, em pixels do tabuleiro.
+export function doorBox(d){const[a,b]=doorSize(doorKind(d),TH.place),w=a*DOT,h=b*DOT;return{x:d.dx<0?-w:d.dx>0?W*T:d.x*T+T/2-w/2,y:d.dy<0?-h:d.dy>0?H*T:d.y*T+T-h,w,h}}
+const doorArt={};
+function doorImage(kind,open,calm){const key=[kind,open,calm,TH.place,TH.level.toFixed(2)].join();if(doorArt[key])return doorArt[key];const c=document.createElement('canvas'),[w,h]=doorSize(kind,TH.place);c.width=w;c.height=h;const g=c.getContext('2d');
+ drawDoor((x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(x,y,a,b)},kind,open,TH,calm);return doorArt[key]=c}
+function drawDoors(open){for(const d of G.doors){const b=doorBox(d);cx.drawImage(doorImage(doorKind(d),open,!!G.rooms[d.to].cleared),b.x,b.y,b.w,b.h)}}
 // Sala inteira: a câmera deixa de seguir o herói e enquadra o tabuleiro todo, em qualquer tamanho de sala, até o jogador centralizar no
 // personagem, arrastar ou mexer no zoom. O zoom de antes volta ao centralizar.
 let FIT=false;
 const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
-const DOOR_FRAME=10; // moldura em volta de cada porta, que fica para fora do tabuleiro
-const fitBox=()=>{const e=(dx,dy)=>G.doors.some(d=>d.dx==dx&&d.dy==dy)?T+DOOR_FRAME+4:FIT_EDGE,l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
+const fitBox=()=>{const e=(dx,dy)=>G.doors.filter(d=>d.dx==dx&&d.dy==dy).reduce((m,d)=>Math.max(m,(dx?doorBox(d).w:doorBox(d).h)+4),FIT_EDGE),l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
 const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,cv.height/b.h)};
 // Tela cheia do PC (screens/pc.js): o canvas ocupa a janela inteira e a sala fica no espaço livre entre os painéis (l, t, r e b, em
 // pixels), com 1 a `max`×2,5 pixels por ponto do sprite. Se ela não couber com casas de 48 px, a câmera segue o herói sem passar da borda.
@@ -136,9 +146,11 @@ function drawPortal(f,p){const X=f.x*T+T/2,Y=f.y*T+31,open=Math.min(1,p/.2,(1-p)
  const s=1-pull;if(s>.03){const w=T*s;cx.globalAlpha=.35+.65*s;cx.drawImage(CV[f.s],X-w/2,Y+3-w*(1-pull*.25),w,w);cx.globalAlpha=1}
  for(let i=0;i<6;i++){const g=a*1.7+i*Math.PI/3,r=(22-14*pull)*open;cx.fillStyle=`rgba(216,180,255,${.8*open})`;cx.fillRect(X+Math.cos(g)*r-1.5,Y+Math.sin(g)*r*.42-1.5-pull*6,3,3)}
  cx.restore()}
-// Dado em pixel art que rola no canto de cima do tabuleiro a cada rolagem. É só um sinal: os quadros se alternam e ele some sem mostrar resultado.
-function drawCornerDie(f,p){const q=Math.floor(p*f.d/70),s=CV[['dado1','dado2','dado3','dado2'][q%4]],b=Math.abs(Math.sin(p*Math.PI*3))*9*(1-p);
- cx.save();cx.imageSmoothingEnabled=false;cx.globalAlpha=Math.min(1,(1-p)*5);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(14,54,36,5);cx.drawImage(s,8,10-b,48,48);cx.restore()}
+// O painel dos dados (rolls.js), no canto de cima à esquerda; no treino do celular, abaixo da faixa de instruções. Devolve true enquanto há o que animar.
+let faceKey=null,heroFace=null;
+const faceOf=u=>{if(u!==G.h&&u.k!='twin')return CV[u.s];const f=heroFrame(G.h);if(f!==faceKey){faceKey=f;heroFace=heroSprite(G.h)}return heroFace};
+function drawPanel(n){const list=rolls();if(!list.length)return false;const el=$('#coach'),k=pcView.on?pcView.max/2:1,under=!pcView.on&&!el.hidden?el.offsetHeight*cv.height/cv.clientHeight:0;
+ cx.save();drawRolls(cx,list,pcView.on?pcView.l+14*k:9,pcView.on?pcView.t+4*k:9+under,3*k,n,faceOf,calm());cx.restore();return true}
 // Buraco de terra remexida: onde a Luna entrou no chão.
 function drawBurrow(x,y){const X=x*T+T/2,Y=y*T+T/2+4;cx.fillStyle='#1c120a';cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.fill();cx.strokeStyle='#7d4e26';cx.lineWidth=3;cx.beginPath();cx.ellipse(X,Y,15,8,0,0,7);cx.stroke();
  cx.strokeStyle='#553319';cx.lineWidth=2;for(const[a,b,c,d]of[[-18,-3,-25,-9],[17,-2,25,-7],[-13,8,-19,14],[13,8,20,13]]){cx.beginPath();cx.moveTo(X+a,Y+b);cx.lineTo(X+c,Y+d);cx.stroke()}}
@@ -254,12 +266,7 @@ if(G.turn=='p'){const ar=attackCells();for(const key of ar){const[x,y]=key.split
 const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(2,T/8)]);for(const key in rr){const[x,y]=key.split(',').map(Number);if(x==G.h.x&&y==G.h.y)continue;const X=x*T,Y=y*T;cx.fillStyle=`rgba(${MOVE_RGB},.15)`;cx.fillRect(X+2,Y+2,T-4,T-4);cx.strokeStyle=`rgba(${MOVE_RGB},.92)`;cx.lineWidth=Math.max(1,T/20);cx.strokeRect(X+3,Y+3,T-6,T-6)}cx.restore();if(G.skillPreview){for(const key of previewCells()){const[x,y]=key.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle='rgba(242,210,48,.16)';cx.fillRect(X+4,Y+4,T-8,T-8);cx.strokeStyle='rgba(242,210,48,.95)';cx.lineWidth=2;cx.strokeRect(X+4,Y+4,T-8,T-8)}}}
 }
 for(const e of G.es)if(e.area&&e.area.k=='song')for(const c of e.area.cells){const[x,y]=c.split(',').map(Number),Y=y*T+15+(calm()?0:Math.sin(n/220+x+y)*2);cx.fillStyle='rgba(255,120,190,.3)';cx.fillRect(x*T+3,y*T+3,T-6,T-6);cx.font='bold 17px monospace';cx.textAlign='center';cx.strokeStyle='#0b0b0f';cx.lineWidth=4;cx.strokeText('♪',x*T+9,Y);cx.fillStyle='#ff9ad0';cx.fillText('♪',x*T+9,Y)} // o Canto por cima das casas de movimento: é nelas que se decide para onde fugir
-for(const d of G.doors){const X=d.x*T,Y=d.y*T;cx.fillStyle='#000';cx.fillRect(X+2,Y+2,T-4,T-3);
-if(!lk&&doorLocked(d.to)){ // porta trancada do História: fechada, com um cadeado dourado, até os três minibosses caírem
- cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+8,T-8,4);cx.fillRect(X+4,Y+30,T-8,4);
- cx.strokeStyle='#d9b459';cx.lineWidth=3;cx.strokeRect(X+15.5,Y+12.5,9,9);cx.fillStyle='#f2d230';cx.fillRect(X+12,Y+18,16,11);cx.fillStyle='#1a110a';cx.fillRect(X+19,Y+21,2,5)}
-else if(lk){cx.fillStyle=TH.doorWood;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle=TH.doorIron;cx.fillRect(X+4,Y+10,T-8,4);cx.fillRect(X+4,Y+26,T-8,4);cx.fillStyle='#d93a32';cx.fillRect(X+16,Y+16,8,8);cx.fillStyle='#000';cx.fillRect(X+19,Y+19,2,3)}
-else{cx.fillStyle=TH.doorOpen;cx.fillRect(X+4,Y+4,T-8,T-6);cx.fillStyle='rgba(120,240,240,.25)';cx.fillRect(X+8,Y+8,T-16,T-12);cx.fillStyle=TH.doorArrow;cx.font='bold 18px monospace';cx.textAlign='center';cx.fillText(d.g,X+20,Y+26)}}
+drawDoors(!lk);
 if(rm.t=='safe'){for(const o of[rm.o,rm.o2]){const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}}
 else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(rm.used?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
 drawGroundMarks(n);
@@ -317,36 +324,31 @@ if(f.k=='quake'){const a=1-p,j=p<.4?Math.sin(p*60)*3:0;for(const c of f.cells){c
 if(f.k=='guard'){const X=h.vx*T,Y=h.vy*T,r=8+p*22;cx.strokeStyle=`rgba(140,240,255,${1-p})`;cx.lineWidth=3;cx.strokeRect(X+20-r,Y+20-r,r*2,r*2)}}
 cx.textAlign='center';
 for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
- if(f.dice){ // dados: quadradinhos acima da cabeça; o usado em destaque, o 1 que custou caro em vermelho e o crítico em dourado
-  const S=15,w=f.dice.length*(S+2)-2,Y=f.y*T-19-f.row*(S+3)-a*5;cx.globalAlpha=Math.min(1,(1-a)*4);cx.font='bold 11px monospace';
-  f.dice.forEach((d,i)=>{const x=X-w/2+i*(S+2);cx.fillStyle='#000';cx.fillRect(x-1,Y-1,S+2,S+2);cx.fillStyle=d.gold?'#f2d230':d.bad?'#d93a32':d.on?(d.def?'#b9d8ff':'#f4f4f4'):'#6f7480';cx.fillRect(x,Y,S,S);
-   cx.fillStyle=d.bad?'#fff':'#12161c';cx.fillText(d.v,x+S/2,Y+11.5)});cx.globalAlpha=1;continue}
  const big=f.txt.length<=4,Y=f.y*T+18+f.row*19-a*11;cx.font=big?'bold 22px monospace':'bold 13px monospace';cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
 cx.setTransform(1,0,0,1,0,0);
-for(const f of FX)if(f.k=='dice')drawCornerDie(f,Math.min(1,(n-f.t)/f.d));
-if(busy||FX.length||FL.length)kick()}
+if(drawPanel(n)||busy||FX.length||FL.length)kick()}
 // Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada, a do chefe ou a da porta trancada).
 // Sala de miniboss (só no História; no Arcade o miniboss é o chefe do andar): aparece depois de descoberta. Derrotado, o símbolo fica apagado.
-const miniShown=r=>r.t=='mini'&&(r.visited||G.mode!='historia');
-const roomColor=r=>miniShown(r)?(r.cleared?'#7a8b5a':'#8a2f6a'):r.visited?(r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874';
-const roomKnown=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return r.visited||r.t=='boss'||r.lock||miniShown(r)||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
-const roomMark=r=>r.t=='boss'?'☠':miniShown(r)?'◆':'';
+const roomColor=k=>{const r=G.rooms[k];return roomSeen(k)?(r.t=='mini'?(r.cleared?'#7a8b5a':'#8a2f6a'):r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874'};
+const roomSeen=k=>{const r=G.rooms[k],[c,rw]=k.split(',').map(Number);return!!r.visited||r.t=='boss'||DIRS.some(d=>{const q=G.rooms[(c+d[0])+','+(rw+d[1])];return q&&q.visited})};
+const roomKnown=k=>roomSeen(k)||!!G.rooms[k].lock;
+const roomMark=k=>{const t=G.rooms[k].t;return t=='boss'?'☠':t=='mini'&&roomSeen(k)?'◆':''};
 // Minimapa: mostra 6 colunas. No navio comprido do História, a janela acompanha o jogador.
 export function mmap(){mm.clearRect(0,0,108,54);const off=Math.max(0,Math.min(mapCols()-6,+G.cur.split(',')[0]-2));
-for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(c<off||c>=off+6||!roomKnown(k))continue;const X=(c-off)*18,Y=rw*18,mark=roomMark(r);
-mm.fillStyle=roomColor(r);mm.fillRect(X+1,Y+1,16,16);
+for(const k in G.rooms){const r=G.rooms[k],[c,rw]=k.split(',').map(Number);if(c<off||c>=off+6||!roomKnown(k))continue;const X=(c-off)*18,Y=rw*18,mark=roomMark(k);
+mm.fillStyle=roomColor(k);mm.fillRect(X+1,Y+1,16,16);if(!r.visited&&r.t!='boss'){mm.fillStyle='rgba(10,6,22,.5)';mm.fillRect(X+3,Y+3,12,12)} // vista pela porta, ainda não visitada: o miolo escuro
 if(mark){mm.fillStyle=r.t=='mini'&&r.cleared?'rgba(255,255,255,.4)':'#fff';mm.font='10px monospace';mm.fillText(mark,X+(r.t=='boss'?3:5),Y+13)}
 if(doorLocked(k)){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+6.5,Y+4,5,5);mm.fillStyle='#1a110a';mm.fillRect(X+4,Y+7,10,7)} // cadeado
 if(k==G.cur){mm.strokeStyle='#1a110a';mm.lineWidth=2;mm.strokeRect(X+2,Y+2,14,14)}}}
 // Mapa completo (toque no minimapa ou aba Mapa do menu): casas grandes com o símbolo de cada sala, as mesmas cores
 // do minimapa e uma legenda. No navio comprido do História ele rola para os lados.
 const ROOM_ICON={start:'⚑',shop:'$',rest:'☾',double:'‼',boss:'☠',mini:'◆'};
-const LEGEND=[['#3f7a46','⚑','Entrada'],['#a8322e','⚔','Combate'],['#7a8b5a','✓','Sala limpa'],['#e0752a','‼','Sala dupla'],['#c9972b','$','Loja'],['#3a7fa0','☾','Redes'],['#8a2f6a','◆','Guardião'],['#4a2a6a','☠','Chefe'],['#bfa874','?','Não visitada']];
+const LEGEND=[['#3f7a46','⚑','Entrada'],['#a8322e','⚔','Combate'],['#7a8b5a','✓','Sala limpa'],['#e0752a','‼','Sala dupla'],['#c9972b','$','Loja'],['#3a7fa0','☾','Redes'],['#8a2f6a','◆','Guardião'],['#4a2a6a','☠','Chefe'],['#a8322e','','Ainda não visitada']];
 export function fullMapHTML(){const cols=mapCols(),cur=G.rooms[G.cur];let h=`<div class="mapScroll"><div class="fullmap" style="grid-template-columns:repeat(${cols},42px)">`,minis=0,locked=0;
  for(let rw=0;rw<3;rw++)for(let c=0;c<cols;c++){const k=c+','+rw,r=G.rooms[k];if(!r||!roomKnown(k)){h+='<i class="none"></i>';continue}
-  const seen=r.visited||r.t=='boss'||miniShown(r),lock=doorLocked(k),mark=lock?'🔒':seen?(ROOM_ICON[r.t]||(r.cleared?'✓':'⚔')):'?';if(r.t=='mini')minis++;if(lock)locked++;
-  h+=`<i class="${k==G.cur?'cur':''}${r.t=='mini'&&r.cleared?' dim':''}${r.visited||miniShown(r)?'':' unk'}" style="background:${roomColor(r)}" title="${seen?roomName(r):'Ainda não visitada'}">${mark}</i>`}
- const leg=LEGEND.filter(l=>l[1]!='◆'||minis).map(l=>l[1]=='☾'?[l[0],l[1],placeText().rest]:l).map(l=>`<span><i style="background:${l[0]}${l[1]=='?'?';color:#5a4a2a':''}">${l[1]}</i>${l[2]}</span>`).join('')+(locked?'<span><i style="background:#c9972b">🔒</i>Porta trancada</span>':'');
+  const seen=roomSeen(k),lock=doorLocked(k),mark=lock?'🔒':seen?(ROOM_ICON[r.t]||(r.cleared?'✓':'⚔')):'?';if(r.t=='mini')minis++;if(lock)locked++;
+  h+=`<i class="${k==G.cur?'cur':''}${r.t=='mini'&&r.cleared?' dim':''}${r.visited||r.t=='boss'?'':seen?' ahead':' unk'}" style="background-color:${roomColor(k)}" title="${seen?roomName(r)+(r.visited?'':' · ainda não visitada'):'Ainda não visitada'}">${mark}</i>`}
+ const leg=LEGEND.filter(l=>l[1]!='◆'||minis).map(l=>l[1]=='☾'?[l[0],l[1],placeText().rest]:l).map(l=>`<span><i${l[1]?'':' class="ahead"'} style="background-color:${l[0]}">${l[1]}</i>${l[2]}</span>`).join('')+(locked?'<span><i style="background:#c9972b">🔒</i>Porta trancada</span>':'');
  return h+`</div></div><p><small>Você está em <b>${placeText().sec[secOf()]} · ${roomName(cur)}</b> (casa com a borda amarela).${cols>6?` Arraste o mapa para os lados para ver ${placeText().whole}.`:''}</small></p><div class="mapLegend">${leg}</div>`}
 export const setFX=v=>{FX=v};
 export const setFL=v=>{FL=v};
