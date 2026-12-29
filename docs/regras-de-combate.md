@@ -120,6 +120,26 @@ No Arco 1 e nos andares do Arcade que se passam no navio. Regras em `public/js/c
 - **Quando aparecem:** no primeiro terço do Arco 1, Marujo, Craca, Atirador e até 2 Ratos; no segundo, Barril e Naufragado; no último, Sereia, Papagaio e o terceiro Rato, que traz a Praga. No Arcade: andar 1, andares 2 e 3, e do 4 em diante.
 - Na primeira vez de cada um, um aviso no alto da tela diz o truque dele (guardado em `vila.vistos`).
 
+## Monstros da ilha
+
+No Arco 2 e nos andares do Arcade que se passam na ilha, do folclore brasileiro em chamas. Regras em `public/js/isle.js` e números em `CONFIG_ISLE`. O Diabrete de Brasa, a Casca-Viva e a Salamandra só têm o ataque básico.
+
+**Chão em brasa:** o herói que pisa nela, ou termina o turno em cima, queima por 2 rodadas (3 de vida cada, a mesma queimadura da Labareda da Fênix, sem acumular). Dura 2 turnos, não fere os inimigos e é escura, com fendas vermelhas; o fogo das cartas continua laranja e não fere o herói.
+
+| Monstro | Habilidade |
+|---|---|
+| Onça de Cinza | **Emboscada:** a 3 casas ou mais do herói vira fumaça: só os olhos aparecem, sem barra de vida, e ela não pode ser alvo. Golpes em área acertam, e o lobo a encontra. Ferida ou marcada, fica visível até o fim do turno seguinte. O primeiro golpe saindo da fumaça causa metade a mais. |
+| Mula sem Cabeça | **Investida:** a cada 3 turnos, alinhada com o herói e sem nada no meio, marca a linha até a parede ou a primeira árvore. No turno seguinte corre por ela e para no herói: ATQ × 2, como skill, e empurra 1 casa. Se bater numa **árvore**, derruba-a de vez e fica atordoada. |
+| Colmeia Andante | **Enxamear:** cada golpe que a fere sem matar solta uma **Vespa**, até 3 por luta. Queimadura, sangramento e veneno não contam. As Vespas quase não têm vida e não dão XP nem dobrões. |
+| Filhote de Boitatá | Ocupa 4 casas em fila: a cabeça e 3 de cauda, que segue o caminho dela. Só a **cabeça** sofre dano; a cauda bloqueia a passagem e os tiros. A casa que a ponta deixa fica em brasa. Anda 4 casas: vai até o herói, morde uma vez e gasta o resto serpenteando em volta. **Sem saída, morde a própria cauda:** perde a ponta, que volta a crescer quando ele anda, e fica atordoado. A sala dele tem no mínimo 11×8. |
+| Saci Fagulha | Atira fagulhas do cachimbo a até 3 casas. **Travessura:** o tiro que fere esconde uma carta da mão por 2 turnos, nunca a principal, e ele foge num redemoinho. Cair devolve a carta na hora. |
+| Curupira | **Acorda a mata:** a cada 3 turnos marca uma árvore encostada no herói, com as 8 casas em volta; no turno seguinte ela bate em quem ficou (ATQ × 2, como skill). Sem árvore ali, planta uma, até 2 por sala, sem fechar o caminho das portas. |
+| Mãe-do-Ouro | A cada turno cura 20% da vida máxima do aliado mais ferido a até 3 casas (não a si mesma). Ao cair, deixa 8 dobrões no chão. |
+
+- Atordoados, congelados ou encantados, a Mula e o Curupira perdem o golpe que tinham marcado.
+- **Presença:** as mesmas regras do navio. Mula vale 1,5 e Colmeia, 2; os outros, 1. No máximo um entre Saci, Curupira e Mãe-do-Ouro, ou dois em sala dupla e em andar alto, e um Boitatá.
+- **Quando aparecem:** no primeiro terço do Arco 2, a Onça; no segundo, a Mula, a Colmeia e o Boitatá; no último, o Saci, o Curupira e a Mãe-do-Ouro. No Arcade, todos desde o andar 21.
+
 ## Minibosses
 
 | Miniboss | Mecânica |

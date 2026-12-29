@@ -371,7 +371,7 @@ Cada inimigo tem até três sons: **ataque**, **ferido** e **morte**. Ferido e m
 |---|---|---|---|---|---|---|
 | Marujo (`marujo`) | Sabre enferrujado | Gemido de osso | Ossos caindo no convés | 1 | A | ☑ |
 | Craca Viva (`craca`) | Concha fechando | Estalo de casca | Casca rachando com água | 2 | A | ☑ |
-| Monstros do navio de 29/12/2026 (`barrilMau`, `naufragado`, `atirador`, `rato`, `enxame`, `praga`, `sereia`, `papagaio`) | emprestados | emprestados | emprestados | 2 | A | ☐ sons próprios; hoje usam vozes já aprovadas em outro tom (`BORROWED`, em `sound.js`) |
+| Monstros de 29/12/2026: navio (`barrilMau`, `naufragado`, `atirador`, `rato`, `enxame`, `praga`, `sereia`, `papagaio`) e ilha (`onca`, `mula`, `colmeia`, `vespa`, `boitata`, `saci`, `curupira`, `maeOuro`) | emprestados | emprestados | emprestados | 2 | A | ☐ sons próprios; hoje usam vozes já aprovadas em outro tom (`BORROWED`, em `sound.js`) |
 | Canhoneiro (`canh`) | `mira` + `balaCanhao` | Ferro oco | Barril desmontando | 2 | A | ☑ |
 | CAPITÃO!! Vesbend (`capitao`) | Lâmina pesada com eco fantasma | Riso baixo | `portal`, com um grito que some | 1 | A | ☑ |
 | Midna (`midna`) | Golpe de água | Sibilo | `portal` | 2 | S | ☑ |

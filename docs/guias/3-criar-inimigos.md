@@ -47,8 +47,8 @@ Dados em `public/js/data/foes.js` (`FOES`) e números em `public/js/config.js` (
 **Mob simples, com um dos três papéis e sem mecânica nova**
 1. `data/foes.js` e `CONFIG_FOES`.
 2. Desenho em `art/sprites.js`.
-3. Sorteio: no navio, `CONFIG_CREW` diz o peso, a chance e a partir de que ponto do arco cada um aparece (`crew-plan.js`). A ilha ainda tem três, com pesos 40/30/30, em `enemyPlan` (`map.js`) e `ISLE_FOE`, até a rodada dos monstros de lá.
-   Habilidade própria: `kind` na ficha e o código em `crew.js`. O que tira movimento do herói entra no fôlego (`hex`).
+3. Sorteio: `CONFIG_CREW` (navio) e `CONFIG_ISLE` (ilha) dizem o peso, a chance e a partir de que ponto do arco cada um aparece (`crew-plan.js`).
+   Habilidade própria: `kind` na ficha e o código em `crew.js` ou `isle.js`. O que tira movimento do herói entra no fôlego (`hex`).
 4. `tools/atelie/build.mjs`, se o desenho for declarado fora de `const SP=` (acrescentar em `TRECHOS`).
 
 **Miniboss**

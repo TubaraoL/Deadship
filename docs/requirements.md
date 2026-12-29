@@ -128,7 +128,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - O sorteio escolhe primeiro o espaço do corpo e depois a peça, para as armas, que são a maioria, não tomarem o lugar do resto. O épico do Vesbend é sorteado entre os que o jogador não tem.
 - O sorteio nunca repete um item que o jogador já tem, que está no chão de alguma sala ou numa loja. Sem carta ou item novo para entregar, a sala dá dobrões.
 - No Arcade, as salas só deixam cartas: uma a cada duas salas comuns limpas (a primeira não dá, a segunda dá). A sala dupla dá sempre uma carta e não entra na contagem.
-- Dobrões: cada sala limpa dá 2 fixos mais o valor de cada inimigo (Marujo e Craca 1; Atirador, Barril, Naufragado, Sereia e Papagaio 2; Rato 0,5; miniboss 5). No Arcade, o fixo e o valor de cada inimigo sobem 1 a cada bloco de andares. A pilha que substitui uma carta vale 5.
+- Dobrões: cada sala limpa dá 2 fixos mais o valor de cada inimigo (Marujo e Craca 1; Atirador, Barril, Naufragado, Sereia e Papagaio 2; Rato 0,5; Onça 1; Mula, Colmeia, Boitatá, Saci, Curupira e Mãe-do-Ouro 2, e ela ainda deixa 8 no chão; miniboss 5). No Arcade, o fixo e o valor de cada inimigo sobem 1 a cada bloco de andares. A pilha que substitui uma carta vale 5.
 - A loja compra os itens da mochila (não os equipados) por 40% do preço, inclusive fortes e o épico. O item vendido vai para a prateleira daquela loja, pelo preço cheio: dá para recomprar, e enquanto estiver lá ele não volta a ser sorteado. Cartas não são vendidas.
 
 ## Progresso salvo

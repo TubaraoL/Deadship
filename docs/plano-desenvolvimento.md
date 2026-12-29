@@ -29,7 +29,12 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
   - **Medição:** salas do mesmo peso custam o mesmo com ou sem eles (peso 5, no fim do Arco 1: 49% da vida só com os simples, 47% a 51% com os novos). História, passar o Arco 1 de primeira: 62% e 54% em duas amostras, contra 68% e 60% antes (alvo 50% a 65%). Arcade (90 viagens): 87% acabam entre os andares 5 e 20, com mediana 8; antes, 96% e 10. Ficou um pouco mais difícil nos dois, dentro dos alvos.
   - **Conserto que apareceu na medição:** com a Espada do Último Voto, a poção que derrubava o último inimigo não encerrava a sala, e a porta do chefe não abria.
   - **Falta:** sons próprios (usam vozes aprovadas em outro tom) e ele jogar.
-  - **Segunda rodada, a seguir: 6 da ilha.** Começa por ideias minhas, com perguntas; depois desenho no ateliê e integração. Até lá a ilha segue com os três dela.
+
+**Monstros da ilha (29/12/2026): 7 no jogo, à espera de o autor jogar.** Tema decidido por ele: folclore brasileiro em chamas. Trocou o Javali que propus pela **Mula sem Cabeça**, pediu o **Boitatá comprido**, com só a cabeça frágil, e um curandeiro, que virou a **Mãe-do-Ouro**; "Saci Tição" virou **Saci Fagulha**. Regras em `docs/regras-de-combate.md`, "Monstros da ilha".
+  - **Alvo novo, decidido por ele:** o Arco 2 é mais difícil que o 1: 45% a 55% de passar de primeira (o Arco 1 segue em 50% a 65%), e nenhuma subclasse abaixo de 35%. Se alguma cair, ajustam-se os monstros, não a classe.
+  - **Medição (540 viagens):** Arco 1, 59%; Arco 2, 52%: Bárbaro 56%, Templário 62%, Caçador 51%, Patrulheiro 42%, Fogo 48%, Gelo 56% (±10). Nenhuma luta travou.
+  - **O que mudou ao medir:** a Colmeia pesa 2 e o Boitatá, 1. O Boitatá podia se enrolar em volta da própria cabeça e ninguém mais a alcançava; agora a mordida arranca a ponta da cauda e abre passagem.
+  - **Falta:** sons próprios (usam vozes aprovadas em outro tom), medir a ilha do Arcade (andar 21 em diante, aonde o jogador automático quase não chega) e ele jogar.
 
 **As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
 
