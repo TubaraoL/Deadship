@@ -127,9 +127,9 @@ Um `snd()` de som ainda sem receita não faz nada: dá para deixar a ligação p
 | `ui-negado` | SEM MANA, JÁ USADA, RECARGA, AGORA NÃO, sem alvo, botão apagado | `useCard()`, `none()`, `usePotion()` | Zumbido grave e seco, sem irritar | 1 | S | ☑ |
 | `ui-aba` | Trocar de aba no menu e de herói no carrossel | `menu()`, `shiftClass()` | Tique leve | 3 | S | ☑ |
 | `ui-aviso` | Aviso rápido no alto da tela | `toast()` | Sino abafado | 2 | S | ☑ |
-| `gaveta-abre` / `gaveta-fecha` | Gaveta CARTAS e tecla do baralho | `setDeck()` | Maço de cartas arrastado | 2 | A | ☑ |
+| `gaveta-abre` / `gaveta-fecha` | Menu de cartas e tecla do baralho | `toggleDeck()` | Maço de cartas arrastado | 2 | A | ☑ |
 | `carta-previa` | Escolher a carta: B, toque ou 1 a 4 | `previewCard()` | Carta virada | 1 | S | ☑ |
-| `carta-encaixa` / `carta-solta` | Pôr ou tirar carta da mão | `deckEquip()`, `deckRemove()` | Encaixe / papel solto | 2 | S | ☑ |
+| `carta-encaixa` / `carta-solta` | Pôr ou tirar carta da mão | `putCard()`, `swapCards()`, `takeCard()` | Encaixe / papel solto | 2 | S | ☑ |
 | `pocao-escolhe` | Y: mostra qual poção | `potion()`, `swap()` | Vidro batendo de leve | 2 | S | ☑ |
 | `letra` | Cada 2 ou 3 letras das falas | `say()` da cena, `nextLine()` da vila, `type()` do final | Blip curtíssimo; um tom por personagem | 2 | S | ☑ |
 | `fala-passa` | Passar para a próxima fala | `advance()` | Tique | 3 | S | ☑ |

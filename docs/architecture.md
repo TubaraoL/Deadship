@@ -32,9 +32,10 @@ Navegador / app instalado (PWA)
 
 | Caminho | Papel |
 |---|---|
-| `public/index.html` | Só a marcação da página: painel, tabuleiro, console de controles e a gaveta do baralho |
+| `public/index.html` | Só a marcação da página: painel, tabuleiro, console de controles as cartas grandes e a barra CARTAS |
 | `public/css/game.css` | Estilo do jogo |
 | `public/css/hud.css`, `public/css/hud/` | A aparência da HUD, que entra depois de `game.css`, e as peças dela em PNG, geradas por `tools/hud/hud.mjs` |
+| `public/css/telas.css` | As cartas abaixo do controle, as telas cheias (cartas, EQUIP e loja), a prateleira e as janelas com botões fixos |
 | `public/js/` | O jogo, em módulos ES carregados direto pelo navegador (ver "Módulos do jogo") |
 | `public/manifest.webmanifest`, `public/icons/` | Manifesto do PWA (tela cheia, retrato, cores e ícones 192/512/maskable) |
 | `public/sw.js` | Service worker: guarda o jogo e a fonte para abrir offline; `/api` sempre vai à rede |
@@ -88,8 +89,11 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `device.js`, `keys.js`, `screens/controls.js` | É um PC? (`isPC`, `onPC`, e `hint`, que escolhe entre a tecla e o botão num texto); o mapa de teclas, sem tela e com testes; e a janela Controles. Ação nova no teclado: uma linha em `ACTIONS` e o que ela faz em `input.js` |
 | `screens/pc.js`, `css/pc.css` | A Tela cheia do PC: leva as peças da tela do celular para os painéis (e as devolve), calcula o bloco central, desenha as cartas e cuida do mouse. A câmera dela é `pcCamera`, em `render.js`. Todo o CSS vale só com `body[data-pc]`. Só é montada na primeira vez que a janela é de PC |
 | `story/` | Modo História: sorteio do mapa do arco, com os minibosses e a popa fixa (`map.js`), dificuldade por tier e força dos minibosses (`difficulty.js`), cadência de recompensas e sorteio de itens (`loot.js`) e começo de arco, derrota, checkpoint e status (`run.js`) |
-| `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `shop.js`, `deck.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
+| `screens/` | Telas e janelas: `nick.js`, `title.js`, `ranking.js`, `menu.js`, `hud.js` e `cutscene.js` (cenas de introdução e de transição, com a caixa de texto) |
 | `screens/console.js`, `art/hud-atlas.js` | O console: monta o desenho num canvas a partir da folha `css/hud/console.png`, com os botões transparentes por cima, e cuida do X, do Y e do fantasminha. O atlas é gerado e diz onde está cada peça |
+| `screens/hand.js` | A mão no celular: mede o espaço que sobra e mostra as cartas grandes ou só a barra. `cardFace` é o desenho de uma carta |
+| `screens/deck.js`, `screens/equip.js`, `screens/shop.js` | As telas cheias: menu de cartas (e os avisos, `toast`), EQUIP e loja. Uma tela cheia é uma **função** em `G.modal`, que `R()` chama a cada mudança; as outras janelas continuam sendo texto |
+| `screens/carousel.js`, `screens/shelf.js` | As peças delas: página, carrossel e arrasto; a prateleira, a ficha e a diferença para o item em uso. A prateleira também é usada no baú e na cama (`screens/vila.js`) |
 | `ranking.js`, `pwa.js` | Envio do resultado com fila offline; instalação do app e registro do service worker |
 | `art/projectiles.js`, `art/shot-draw.js`, `shots.js` | Projéteis: os desenhos e os tempos; o desenho do voo e do choque num canvas, sem estado (o ateliê usa o mesmo); e o disparo em jogo. O dano só acontece quando o projétil chega |
 | `mana.js` | Contas da mana, sem estado: máximo por nível, desconto da recarga das cartas (`coolDown`) e o enfraquecimento de Oração e Escudo da Fé. Quem aplica é `state.js` (`syncMana`, `turnMana`). O máximo é sempre recalculado, então partidas salvas antigas se acertam ao entrar na sala |

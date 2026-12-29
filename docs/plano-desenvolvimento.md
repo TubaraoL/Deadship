@@ -8,6 +8,13 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 **Atualizado em 29/12/2026, depois do merge do PR #8 (`d6a1e20`), com as armas, os chefes e os 13 monstros novos.** Quem retomar o trabalho começa por aqui.
 
+### Telas de cartas e itens (29/12/2026): no jogo, à espera de o autor jogar
+O autor pediu para redesenhar o menu de cartas, o EQUIP e as lojas, porque a coleção se empilhava e as listas empurravam os botões para fora da tela. Aprovou as 12 perguntas da rodada como recomendadas e, entre três formatos de carta abaixo do controle, escolheu o C (cartas limpas com uma faixa de texto). As regras estão em `docs/requirements.md`, "Interface e controles".
+- **Espaço medido:** em nenhum iPhone no Safari as cartas grandes cabem (sobram de 0 a 41 px); instalado, cabem do iPhone mini em diante (17 Pro conferido no simulador; os outros, pelo tamanho da tela no navegador). Decidido: no Safari fica só a barra, sem encolher o tabuleiro.
+- **Conserto que apareceu no caminho:** no iOS 26, o jogo instalado abria com uma faixa vazia de 62 px embaixo da barra CARTAS. Resolvido com o `min-height` do `html`, em `css/telas.css`.
+- **Conferido:** navegador (toque, mouse e teclado; de 375×553 a 2560×1440) e simulador do iPhone 17 Pro, no Safari e instalado. Falta celular de verdade.
+- **Ateliê:** `&app=1` no endereço de uma cena tira o manifesto, para instalar aquela cena na Tela de Início do simulador.
+
 ### Três ajustes pedidos depois dos testes (29/12/2026): no jogo, à espera de o autor jogar
 1. **Botão X (R no teclado) troca de alvo,** sem andar (`targetSides` e `nextTarget`, em `skills.js`). Outra carta se escolhe tocando nela.
 2. **Painel dos dados** no canto de cima à esquerda, no lugar dos quadradinhos e das palavras sobre a cabeça (`rolls.js`, `art/dice-panel.js`).
