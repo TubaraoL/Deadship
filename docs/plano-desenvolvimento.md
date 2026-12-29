@@ -6,10 +6,10 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 ## Ponto de retomada
 
-**Atualizado em 29/12/2026, com as três ondas das armas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 29/12/2026, com as armas concluídas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
 
 ### Próximo passo
-**Armas (29/12/2026).** O catálogo inteiro está no jogo: 240 armas, 80 por classe, e as 120 fortes e épicas com efeito próprio. Tudo commitado até `c4ef951`. Os ajustes de números foram feitos em 29/12/2026, e os chefes em grupo do Arcade ficaram mais curtos. A rodada de seis perguntas foi respondida no mesmo dia. A onda do Remo do Barqueiro e os sons do sino, do canhão e do Tridente também entraram. **O que falta das armas só se resolve com o autor jogando; ver `docs/integracao-armas.md`, "Ponto de retomada", item 4.** Armaduras novas ficaram para mais tarde, por decisão dele. Falta também o autor jogar com elas.
+**Armas (29/12/2026): concluídas, à espera de o autor jogar.** São 240 armas, 80 por classe, e as 120 fortes e épicas têm efeito próprio. Números, sons, projéteis e régua do simulador estão ajustados, e tudo está commitado até `a7115c1`. O que vigiar quando ele jogar está em `docs/integracao-armas.md`, "Ponto de retomada". Armaduras novas ficaram para mais tarde, por decisão dele: não propor.
 
 **Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
 
@@ -43,7 +43,7 @@ O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi es
 **Tela baixa, encerrado em 27/12/2026: o autor decidiu deixar como está.** Só no iPhone SE pelo Safari (375×553) a gaveta CARTAS cobre o ▼ e parte do A e do B nas lutas; rolar a página ou instalar o jogo resolve. Em 390×664 e 375×667 fica tudo livre; em 360×616, só o ▼ perde um pedaço.
 
 ### O que está sem commit
-Em 28/12/2026, toda a primeira onda das armas, sobre o `30f06a4`: jogo, ateliê, simulador, testes e documentos. Confira o `git status` ao retomar.
+Em 29/12/2026, nada desta frente, além deste ponto de parada. `tools/atelie/validacao.js`, dos monstros novos, é de outra sessão. Confira o `git status` ao retomar.
 
 ### Onde estamos
 - **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a primeira parte do Encerramento (até o balanceamento), a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.

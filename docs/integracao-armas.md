@@ -4,25 +4,30 @@ Levantamento feito em 28/12/2026, sobre o commit `30f06a4` e o catálogo `tools/
 
 São 240 armas: 120 comuns e intermediárias, que só têm atributos, e 120 fortes e épicas, que têm efeito próprio (108 novas e 12 que já estão no jogo).
 
-## Ponto de retomada (29/12/2026, catálogo completo no jogo)
+## Ponto de retomada (29/12/2026, armas concluídas)
 
-**Quem continuar começa por aqui.** Esta seção basta para seguir; "Onda 2" e "Onda 3", no fim, explicam as decisões e as medidas.
+**Quem continuar começa por aqui.** Esta seção basta para seguir; "Onda 2", "Onda 3" e "Ajustes de números", no fim, explicam as decisões e as medidas.
 
 ### Onde paramos
-- **Feito:** as 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste. Sons próprios de veneno (`est-veneno`) e raio (`raio-salta`), virote das bestas, chefes com mais vida e Meditar refeito.
-- **Commits do autor:** tudo, até `30c51bc`. Faltava o push: confira com `git status`.
-- **Conferido:** 97 testes sem banco e tipos sem erro; as armas vistas no navegador, em celular e PC.
-- **Não conferido:** celular de verdade, os sons novos ouvidos numa luta, e uma viagem inteira jogada por gente com as épicas.
+- **Feito:** as 240 armas estão no jogo, 80 por classe, e as 120 fortes e épicas têm efeito e teste. Números ajustados, simulador ensinado, régua regravada e a rodada de seis perguntas toda aplicada. **Não há ajuste de arma pendente que dê para fazer sem o autor.**
+- **Commits do autor:** tudo, até `a7115c1`. Eram 7 commits à frente do remoto, sem push: confira com `git status`.
+- **Conferido:** 97 testes sem banco, tipos sem erro e os testes de cada arma; no navegador, em luta, a onda do Remo, o canhão e o inimigo por cima da arma.
+- **Não conferido:** celular de verdade, os sons ouvidos numa luta, e uma viagem inteira jogada por gente com as épicas. O sino e a onda do Tridente só passaram pelos testes automáticos.
 - **Outra sessão** trabalha nos monstros novos: `tools/atelie/validacao.js` é dela. Não mexer nem incluir em commit.
 
-### Próximo passo: os ajustes pendentes, nesta ordem
-O autor pediu para seguir com eles em 29/12/2026.
+### Próximo passo: o autor joga e diz o que achou
+**1. O que perguntar ou vigiar quando ele jogar**
+- **Som:** se o do raio cansa com o Para-Raios e o Arco do Olho do Furacão, que o tocam quase todo golpe; se o sino e o canhão ficam altos demais no meio da luta; se o jato emprestado da Midna serve para a onda do Remo.
+- **Armas que o simulador não avalia,** de dobrões e de movimento: Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração.
+- **Emboscada e Frio Cortante,** que ficam quase sempre ligados com armas que põem estado em todo golpe.
+- **Chefes em grupo do Arcade:** nos andares 16 e 20 a medida é grosseira (3 ou 4 viagens), e os 32, 36 e 40, na ilha, não foram medidos.
+- **Sabre Fantasma do CAPITÃO!!** sem bônus de ATQ: se ainda parece épico.
 
-**1. Só números: feito em 29/12/2026.** Ver "Ajustes de números", no fim do documento.
+**2. De olho, se for mexer em dificuldade:** o Patrulheiro passa o Arco 2 em 43% (±11), o mais perto do piso de 40%; Porta do Cofre Real, Arco do Lobisomem e Arco do Nevoeiro Sem Fim encostam no teto de 30 pontos.
 
-**2. Ensinar o simulador: feito em 29/12/2026.** O jogador automático já paga cartas com vida (Adaga do Pacto), abre o turno com a carta que mais rende em dobro (Espelho) e repete a última carta (Livro em Branco).
+**3. Limpeza opcional, só se ele quiser:** `HERO_GEAR.arco0` a `arco2`, `cajado0` e `cajado1`, `HERO_WEAPONS.heavy` e as cores de arcos e cajados em `ITEM_LOOK` não aparecem mais no jogo. Mexe no ateliê e nos testes.
 
-**3. Rodada de seis perguntas, respondida em 29/12/2026**
+### Rodada de seis perguntas, respondida em 29/12/2026
 
 | Pergunta | Resposta | Situação |
 |---|---|---|
@@ -32,13 +37,6 @@ O autor pediu para seguir com eles em 29/12/2026.
 | Projétil próprio para o Remo do Barqueiro? | Sim, com aprovação | Feito: ele escolheu a onda (`ondaRemo`, em `art/projectiles.js`). O som é emprestado: o jato da Midna, mais agudo e baixo |
 | Sons próprios para o sino, o canhão e a onda do Tridente? | Sim, três ideias de cada | Feito: sino A (`sino-dobra`), canhão C (`abordagem-solta` e `abordagem-choca`) e onda A (`tridente-onda`) |
 | Mais armaduras? | **Não agora: ele quer fazer mais para a frente** | Não propor de novo; ele puxa o assunto |
-
-**4. Só jogando se resolve**
-- Armas de dobrões e de movimento, que o simulador não avalia: Vara de Pescar, Esfregão, Cardápio, Escudo do Agiota, Gancho de Amarração.
-- Emboscada e Frio Cortante, que ficam quase sempre ligados com armas que põem estado em todo golpe.
-- O som do raio com o Para-Raios e o Arco do Olho do Furacão, que o tocam quase todo golpe.
-
-**5. Limpeza opcional:** `HERO_GEAR.arco0` a `arco2`, `cajado0` e `cajado1`, `HERO_WEAPONS.heavy` e as cores de arcos e cajados em `ITEM_LOOK` não aparecem mais no jogo. Mexe no ateliê e nos testes.
 
 ### Como mexer numa arma
 1. Mudar em `tools/atelie/armas.js`; conferir com `node tools/atelie/confere-armas.mjs`; levar ao jogo com `npm run atelie:armas`.
