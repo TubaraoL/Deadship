@@ -12,6 +12,15 @@ export const FOES={marujo:{n:'Marujo Esqueleto',s:'marujo',hp:5,atk:2,mov:3,rng:
  praga:{n:'Praga Amaldiçoada',s:'praga',hp:9,atk:5,mov:1,rng:1,kind:'praga',xp:1.5},
  sereia:{n:'Sereia de Proa',s:'sereia',hp:10,atk:2,mov:1,rng:1,kind:'sereia',keep:3,xp:1},
  papagaio:{n:'Papagaio Espectral',s:'papagaio',hp:7,atk:1,mov:2,rng:1,kind:'papagaio',keep:3,xp:1},
+ // Os sete da ilha (29/12/2026), do folclore, com as habilidades em isle.js. A Vespa só sai da Colmeia. `fixed` = não ganha o movimento a mais do História.
+ onca:{n:'Onça de Cinza',s:'onca',hp:4,atk:2,mov:2,rng:1,kind:'onca'},
+ mula:{n:'Mula sem Cabeça',s:'mula',hp:13,atk:4,mov:1,rng:1,kind:'mula',xp:1.5},
+ colmeia:{n:'Colmeia Andante',s:'colmeia',hp:9,atk:1,mov:1,rng:1,kind:'colmeia',xp:2},
+ vespa:{n:'Vespa',s:'vespa',hp:2,atk:1,mov:3,rng:1,kind:'vespa',grow:[.1,.3],xp:0},
+ boitata:{n:'Filhote de Boitatá',s:'boitata',hp:8,atk:7,mov:4,rng:1,kind:'boitata',grow:[.7,1],fixed:1,xp:1},
+ saci:{n:'Saci Fagulha',s:'saci',hp:4,atk:1,mov:2,rng:3,kind:'saci',shot:'faisca',xp:1},
+ curupira:{n:'Curupira',s:'curupira',hp:8,atk:3,mov:1,rng:1,kind:'curupira',keep:3,xp:1},
+ maeOuro:{n:'Mãe-do-Ouro',s:'maeOuro',hp:12,atk:1,mov:1,rng:1,kind:'maeOuro',keep:3,xp:1},
  // Minibosses (`kind` = que mecânica cada uma tem): a vida e o dano daqui são os do começo; a tabela completa está em CONFIG_MINI.
  midna:{n:'Midna',s:'midna',hp:64,atk:3,mov:2,rng:1,mini:1,kind:'midna'},nayru:{n:'Nayru',s:'nayru',hp:52,atk:2,mov:4,rng:1,mini:1,kind:'nayru'},luna:{n:'Luna',s:'luna',hp:54,atk:3,mov:2,rng:1,mini:1,kind:'luna'},
  // A ilha (Arco 2): os comuns partem dos números dos do navio; as minibosses XABLAU!! têm a mecânica da original e um ataque em área.
@@ -22,5 +31,3 @@ export const FOES={marujo:{n:'Marujo Esqueleto',s:'marujo',hp:5,atk:2,mov:3,rng:
 for(const k in CONFIG_FOES)Object.assign(FOES[k],CONFIG_FOES[k]); // aplica mov/acc/bounty configuráveis
 export const MINI_IDS=Object.keys(FOES).filter(k=>FOES[k].mini&&!FOES[k].xablau);
 export const XABLAU_IDS=Object.keys(FOES).filter(k=>FOES[k].xablau);
-// Quem ocupa na ilha o papel de cada inimigo comum do navio.
-export const ISLE_FOE={marujo:'diabrete',craca:'casca',canh:'salamandra'};

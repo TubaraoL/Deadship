@@ -22,7 +22,7 @@ export function storyFoe(base, f, S, baseHpPct) {
   const [gh, ga] = base.grow || [1, 1], hpAdd = base.boss ? S.bossHpAdd : Math.round(between(S.hpAdd, f) * gh); // `grow`: os Ratos crescem menos
   const atkAdd = base.boss ? S.bossAtkAdd : Math.round(between(S.atkAdd, f) * ga);
   const hp = Math.max(1, Math.round((base.hp + hpAdd) * (1 + baseHpPct / 100)));
-  const mov = base.mov + (!base.boss && f >= S.movFrom ? S.movBonus : 0);
+  const mov = base.mov + (!base.boss && !base.fixed && f >= S.movFrom ? S.movBonus : 0);
   const die = !base.boss && f >= S.dieUpFrom ? nextDie(base.die) : base.die;
   return { ...base, hp, max: hp, atk: Math.max(1, base.atk + atkAdd), mov, die, bounty: base.bounty || 0 };
 }

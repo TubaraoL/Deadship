@@ -3,11 +3,12 @@ import { blockOf, bossGrowth, fenixGrowth, foeGrowth, floorBoss, floorLook, mini
 import { genArcadeMap } from './arcade-map.js';
 import { die, lose, stealthCheck } from './combat.js';
 import { crewReset, meet } from './crew.js';
-import { crewPoint, shipCrew } from './crew-plan.js';
+import { crewPoint, roomCrew } from './crew-plan.js';
 import { groundHit } from './effects.js';
+import { emberStep, isleEnter } from './isle.js';
 import { petEnter } from './pet.js';
-import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_CREW, CONFIG_DIFF, CONFIG_FENIX, CONFIG_HAZARD, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
-import { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } from './data/foes.js';
+import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_CREW, CONFIG_DIFF, CONFIG_FENIX, CONFIG_HAZARD, CONFIG_ISLE, CONFIG_LOOT, CONFIG_MAP, CONFIG_MINI, CONFIG_STORY } from './config.js';
+import { FOES, MINI_IDS, XABLAU_IDS } from './data/foes.js';
 import { DIRS, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
 import { fl, fx, setFX } from './render.js';
@@ -59,19 +60,18 @@ export function updateHeat(){const D=CONFIG_DIFF,h=G.h,loss=(G.roomDmg||0)/h.max
  const nh=clamp((G.heat||0)+d,D.min,D.max);if(nh!=G.heat){L(d>0?'Sala limpa sem esforço: a tripulação inimiga se reforça! (dificuldade +)':'Você sofreu bastante: os inimigos hesitam. (dificuldade −)');G.heat=nh}}
 // Plano de inimigos da sala: definido na 1ª visita (antes do tamanho), para dimensionar a sala pela quantidade.
 function enemyPlan(r){const sec=secOf(),cy=G.cy,C=CONFIG_MAP;let list=[];
- const pick=()=>{const q=rnd(10),k=q<4?'marujo':q<7?'craca':'canh';return placeOf()==2?ISLE_FOE[k]:k};
- const crew=(n,f,big)=>placeOf()==2?Array.from({length:n},pick):shipCrew(n,f,CONFIG_CREW,rnd,big); // a ilha segue com os três dela até a rodada dos monstros de lá
+ const crew=(n,f,big)=>roomCrew(n,f,placeOf()==2?CONFIG_ISLE:CONFIG_CREW,rnd,big);
  if(G.mode=='historia')return storyPlan(r,crew);
  if(r.t=='mini')return[r.mini];
  if(r.t=='boss')list=['capitao']; // só para viagens salvas antes dos andares: hoje o chefe do andar já vem decidido em genMap
- else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+foeGrowth(cy+1,CONFIG_ARCADE).n+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);list=crew(n,crewPoint(cy+1,CONFIG_CREW),r.t=='double'||cy>=8)}
+ else if(r.t=='fight'||r.t=='double'){let n=clamp(C.ENEMY_BASE+(sec>1?1:0)+foeGrowth(cy+1,CONFIG_ARCADE).n+heatCount(),2,C.ENEMY_MAX+4);if(r.t=='double')n=clamp(Math.round(n*C.DOUBLE_MULT),4,(C.ENEMY_MAX+4)*C.DOUBLE_MULT);list=crew(n,placeOf()==2?1:crewPoint(cy+1,CONFIG_CREW),r.t=='double'||cy>=8)}
  return list}
 // Tamanho da sala: area = inimigos x CELLS_PER_ENEMY (proporção 4:3), com limites; chefe e sala dupla têm faixas próprias.
 const isFenixRoom=r=>!!r.plan&&r.plan.includes('fenix');
 function roomDims(r){const C=CONFIG_MAP;
  if(isFenixRoom(r))return[...CONFIG_FENIX.room];
  if(r.t=='boss'){const area=(C.BOSS_WEIGHT+Math.max(0,r.plan.length-1))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.BOSS_MIN_W,C.BOSS_MAX_W);return[w,clamp(Math.round(w*.75),C.BOSS_MIN_H,C.BOSS_MAX_H)]}
- if(r.t=='fight'||r.t=='double'||r.t=='mini'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=(r.t=='mini'?CONFIG_MINI.roomWeight:Math.max(1,r.plan.length))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);return[w,clamp(Math.round(w*.75),C.MIN_H,mxh)]}
+ if(r.t=='fight'||r.t=='double'||r.t=='mini'){const mxw=r.t=='double'?C.DOUBLE_MAX_W:C.MAX_W,mxh=r.t=='double'?C.DOUBLE_MAX_H:C.MAX_H,area=(r.t=='mini'?CONFIG_MINI.roomWeight:Math.max(1,r.plan.length))*C.CELLS_PER_ENEMY,w=clamp(Math.round(Math.sqrt(area*4/3)),C.MIN_W,mxw);const big=(r.plan||[]).includes('boitata')?CONFIG_ISLE.room:[0,0];return[Math.max(w,big[0]),Math.max(big[1],clamp(Math.round(w*.75),C.MIN_H,mxh))]} // o Boitatá é comprido: a sala dele cresce
  return C.QUIET[r.t]||C.QUIET.start}
 // Os inimigos só nascem em casas com caminho até o herói: um canto cercado por obstáculos deixaria um inimigo fora do alcance
 // de quem luta corpo a corpo, e a sala não acabaria.
@@ -98,7 +98,7 @@ G.obs=new Set(r.obs);G.spk=new Set(r.spikes||[]);G.drops=r.drops||(r.drops=[]);c
 // A porta fica uma casa para fora do tabuleiro, na moldura: aberta, fechada ou trancada, nunca ocupa uma casa de jogo.
 for(const d of DIRS){const to=(c+d[0])+','+(rw+d[1]);if(G.rooms[to])G.doors.push({x:d[0]<0?-1:d[0]>0?W:midX,y:d[1]<0?-1:d[1]>0?H:midY,dx:d[0],dy:d[1],g:d[4],to})}
 const ANCH={w:[1,midY],e:[W-2,midY],n:[midX,1],s:[midX,H-2]},a=ANCH[side];G.h.x=G.h.vx=a[0];G.h.y=G.h.vy=a[1];
-crewReset();if(!r.cleared)spawn(r,a);if(G.es.length)snd('porta-tranca',{delay:.4});
+crewReset();if(!r.cleared){spawn(r,a);isleEnter()}if(G.es.length)snd('porta-tranca',{delay:.4});
 G.es.forEach(e=>{e.vx=e.x;e.vy=e.y});
 turnMana(); // sala nova: mana cheia e nenhuma carta recarregando
 petEnter(); // o lobo do Caçador entra junto
@@ -109,7 +109,7 @@ if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mi
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 // O que o chão faz a quem acabou de pisar: armadilha e chão em chamas (só inimigos) e espinhos. Devolve true se algo aconteceu.
-export function hazardHit(u){if(u===G.pet)return false; // o lobo não dispara armadilhas nem pisa em espinhos
+export function hazardHit(u){if(u===G.pet)return false;if(u===G.h)emberStep(); // o lobo não dispara armadilhas nem pisa em espinhos
  const ground=u!==G.h&&groundHit(u);if(ground&&!G.es.includes(u))return true;if(!spikeAt(u.x,u.y))return ground;snd('espinhos');const hero=u===G.h,d=hero&&undying()?0:CONFIG_HAZARD.spikeDmg;fx({k:'flash',u,c:'r',d:240});
  if(hero){G.h.hp-=d;G.roomDmg=(G.roomDmg||0)+d;fl(G.h,'-'+d,'#ff6a5a');L(`Espinhos! −${d} PV.`);fx({k:'shake',u:G.h,d:280});if(G.h.hp<=0){lose();return true}stealthCheck()}
  else{u.hp-=d;fl(u,'-'+d,'#ff9a4a');L(`${u.n} pisa nos espinhos: −${d}.`);if(u.hp<=0)die(u)}return true}

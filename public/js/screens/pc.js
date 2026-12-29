@@ -13,6 +13,7 @@ import { boardCam, pcView, resizeBoard } from '../render.js';
 import { aiming, canAim, cardCooldown, cardCost, previewCells, previewTarget, skill, tapCard } from '../skills.js';
 import { G, atkNow, cmv, doorLocked, foeAt, free, heroMov, objAt, skillSlots } from '../state.js';
 import { $, sizeOf, sleep, toward } from '../util.js';
+import { hidden } from '../isle.js';
 import { V, interact, thingAt, verbOf, vilaBusy, vilaStep, walkable } from '../vila.js';
 import { elHTML, toggleDeck } from './deck.js';
 import { R } from './hud.js';
@@ -66,7 +67,7 @@ function size() {
 
 // ---- painéis ----
 const STATE = { burn: 'queimando', bleed: 'sangrando', slow: 'lento', blind: 'cego', root: 'preso', stun: 'atordoado', mark: 'marcado', vuln: 'vulnerável', cow: 'acuado' };
-const visible = (x, y) => { const e = foeAt(x, y); return e && !e.under ? e : null; }; // quem está debaixo da terra ou no ar não se entrega ao mouse
+const visible = (x, y) => { const e = foeAt(x, y); return e && !e.under && !hidden(e) ? e : null; }; // quem está debaixo da terra ou no ar não se entrega ao mouse
 let over = null; // inimigo sob o mouse
 function foeHTML(e) {
   if (!e) return `<p class="none">${G.es.length ? 'Ninguém ao alcance. Passe o mouse sobre um inimigo.' : 'Nenhum inimigo por perto.'}</p>`;

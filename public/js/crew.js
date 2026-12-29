@@ -13,6 +13,7 @@ import { dealFoe, enemyBasic, foeSkillHit, slideUnit } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_CREW } from './config.js';
 import { FOES } from './data/foes.js';
 import { rollDefense, skillDamage } from './dice.js';
+import { ISLE_TRICK, isleAct, isleDied, isleHit, isleReset, isleSettle, isleTick, isleWarn } from './isle.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
 import { petArea, petTargetFor } from './pet.js';
 import { fl, fx } from './render.js';
@@ -54,11 +55,13 @@ export function gripCheck() {
   const e = G.held; if (!e || (awakeHold(e) && man(e, G.h) === 1)) return;
   G.held = null; if (!G.blocked) return; G.blocked = false; G.mvLeft = heroMov(); G.hexed = null; fl(G.h, 'SOLTO', '#9fe8a0', 200); L('Você se solta e recupera o movimento.');
 }
+// Entre uma ação e outra do herói, e no fim da fase inimiga: solta quem não está mais preso e resolve o que a ilha deixou pendente.
+export function settleCrew() { gripCheck(); isleSettle(); }
 const awakeHold = (e) => G.es.includes(e) && !(e.stun > 0) && !e.frog;
 
 // ---- Depois de um golpe no herói ----
 export function crewHit(e) {
-  if (!(e.dealt > 0) || G.h.hp <= 0 || !G.es.includes(e)) return;
+  if (!(e.dealt > 0) || G.h.hp <= 0 || !G.es.includes(e)) return; isleHit(e);
   if (e.kind === 'barril' && (e.grabbed == null || G.t - e.grabbed >= C.grab) && hex('held', e)) { e.grabbed = G.t; e.mvLeft = 0; fl(e, 'AGARROU', '#c48bff'); snd('est-preso', { delay: 0.2 }); L(`Os tentáculos de ${e.n} enrolam você.`); }
   if (e.kind === 'praga' && G.curse !== e) { G.curse = e; fl(G.h, 'MALDIÇÃO', '#c48bff', 260); snd('est-veneno', { delay: 0.2 }); L(`${e.n} amaldiçoa você: −${C.curse} de vida por rodada, até ela cair.`); }
 }
@@ -67,6 +70,7 @@ export const cursed = () => (G.curse && G.es.includes(G.curse) ? G.curse : null)
 // ---- No lugar do ataque: Puxão e peixe. O Papagaio não ataca. Devolve true se o inimigo já gastou a vez ----
 export async function crewAct(e) {
   if (e.kind === 'papagaio') return true;
+  if (isleAct(e)) return true;
   if (e.kind !== 'naufragado' || G.stealth > 0 || petTargetFor(e) !== G.h) return false;
   const h = G.h, d = man(e, h), dir = (e.pullCd || 0) >= C.pull.every && d > 1 ? lineDir(e, C.pull.range) : null;
   if (dir && !G.hex && !G.braced) {
@@ -93,7 +97,7 @@ export async function song(e, cells) {
 }
 // ---- Avisos para o próximo turno, no fim da fase inimiga. Devolve true se o inimigo é daqui ----
 export function crewWarn(e) {
-  const had = e.warn;
+  if (isleWarn(e)) return true; const had = e.warn;
   if (e.kind === 'naufragado') e.warn = (e.pullCd || 0) + 1 >= C.pull.every ? 'pull' : null;
   else if (e.kind === 'rato' || e.kind === 'enxame') e.warn = awakeHold(e) && mates(e).some((o) => man(e, o) === 1) ? 'fuse' : null;
   else if (e.kind === 'sereia') {
@@ -125,12 +129,14 @@ export async function fuse(act) {
 export const kegCells = (k) => { const out = []; for (let y = k.y - 1; y <= k.y + 1; y++) for (let x = k.x - 1; x <= k.x + 1; x++) if (x >= 0 && y >= 0 && x < W && y < H) out.push(x + ',' + y); return out; };
 // Alguém caiu (combat.js, die). O Barril deixa o pavio aceso, a não ser que fosse o último da sala.
 export function crewDied(e) {
+  isleDied(e);
   if (G.curse === e) { G.curse = null; fl(G.h, 'LIVRE', '#9fe8a0', 300); L('A Maldição acaba com ela.'); }
   if (e.kind !== 'barril' || !G.es.length || G.obs.has(e.x + ',' + e.y)) return;
   G.kegs.push({ x: e.x, y: e.y, t: C.fuse, foe: e }); G.obs.add(e.x + ',' + e.y); snd('camada-pavio', { delay: 0.25 }); L('O barril continua aceso: saia de perto! Ele fere todo mundo em volta.');
 }
 const douse = (k) => { G.kegs = G.kegs.filter((o) => o !== k); G.obs.delete(k.x + ',' + k.y); };
 export async function kegsTick() {
+  isleTick();
   for (const k of [...G.kegs]) {
     if (--k.t > 0) continue; const cells = kegCells(k), base = k.foe.atk * C.blast, hit = cells.includes(G.h.x + ',' + G.h.y); douse(k);
     L('O barril explode!'); snd('abordagem-choca'); fx({ k: 'quake', cells, d: 700 }); fx({ k: 'boom', x: k.x, y: k.y, d: 480, big: 1 }); fx({ k: 'screen', d: 320 }); await sleep(240);
@@ -139,10 +145,11 @@ export async function kegsTick() {
   }
 }
 // Sala nova ou sala limpa: nada disto passa de uma para a outra.
-export function crewReset() { for (const k of G.kegs || []) G.obs.delete(k.x + ',' + k.y); G.kegs = []; G.hex = null; G.hexed = null; G.held = null; G.curse = null; G.braced = false; }
+export function crewReset() { for (const k of G.kegs || []) G.obs.delete(k.x + ',' + k.y); G.kegs = []; G.hex = null; G.hexed = null; G.held = null; G.curse = null; G.braced = false; G.burn = 0; isleReset(); }
 
 // ---- Aviso na primeira vez de cada um: o truque dele, em uma frase ----
 const TRICK = {
+  ...ISLE_TRICK,
   atirador: 'atira de longe. Saia do alcance dele ou chegue perto.', barril: 'agarra e não deixa andar. Ao cair, fica aceso e explode um turno depois.',
   naufragado: 'puxa você em linha reta a cada 3 turnos. De longe, atira peixe, que tira movimento.', rato: 'procura outro Rato. Encostados, os dois viram um Enxame no turno seguinte.',
   enxame: 'com mais um Rato, vira a Praga.', praga: `se acertar, você perde ${C.curse} de vida por rodada até ela cair.`,

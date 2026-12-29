@@ -74,7 +74,8 @@ const FEET = [1, 0.9, 1.04, 0.88], STRIDE = 200; let foot = 0, lastStep = 0;
 export function footstep(ground, slow = false) { const t = performance.now(); if (t - lastStep < (slow ? STRIDE / 2 : STRIDE)) return; lastStep = t; snd(`passo-${ground}`, { rate: FEET[foot++ % 4] }); }
 // O som de um inimigo: 'ataque', 'ferido' ou 'morte', pelo desenho dele. As XABLAU!! usam os da irmã, mais graves e com fogo.
 // Os monstros do navio de 29/12/2026 usam vozes já aprovadas, em outro tom, até ganharem as deles: [desenho emprestado, tom].
-const BORROWED = { barrilMau: ['craca', 0.8], naufragado: ['craca', 0.7], atirador: ['canh', 1.15], rato: ['diabrete', 1.35], enxame: ['diabrete', 1.1], praga: ['casca', 0.7], sereia: ['casca', 1.3], papagaio: ['nayru', 1.4] };
+const BORROWED = { barrilMau: ['craca', 0.8], naufragado: ['craca', 0.7], atirador: ['canh', 1.15], rato: ['diabrete', 1.35], enxame: ['diabrete', 1.1], praga: ['casca', 0.7], sereia: ['casca', 1.3], papagaio: ['nayru', 1.4],
+  onca: ['luna', 1.2], mula: ['luna', 0.85], colmeia: ['casca', 0.85], vespa: ['diabrete', 1.5], boitata: ['salamandra', 0.8], saci: ['diabrete', 1.2], curupira: ['casca', 1.2], maeOuro: ['nayru', 1.2] };
 export function foeSnd(e, what, o = {}) {
   const lent = BORROWED[e.s]; if (lent) { const id = lent[0] + '-' + what; return snd(SOUNDS[id] ? id : 'inimigo-cai', { ...o, rate: lent[1] }); }
   const x = /X$/.test(e.s); snd(e.s.replace(/X$/, '') + '-' + what, { ...o, rate: x ? 0.84 : 1 });

@@ -520,6 +520,8 @@ const TELAS = [
   ['Subclasses (Fase 6.5)', 'baralho-sub', 'Baralho · com a subclasse', 'screens/deck.js', 'renderDeck'],
   ['Monstros do navio', 'monstros', 'Habilidades · preso no Barril, Maldição, Puxão avisado, Ratos prestes a se juntar e barril aceso', 'crew.js e render.js', 'crewWarn, drawArea, drawKeg e drawU'],
   ['Monstros do navio', 'monstros-canto', 'Canto da Sereia marcado e o Papagaio por perto', 'crew.js', 'crewWarn e song'],
+  ['Monstros da ilha', 'ilha', 'Boitatá e brasas, árvore acordada, Onça de perto e na fumaça, Saci e Curupira', 'isle.js e render.js', 'isleWarn, snakeTurn, drawTail e drawU'],
+  ['Monstros da ilha', 'ilha-investida', 'Investida da Mula marcada até a árvore, Colmeia com Vespas e Mãe-do-Ouro, na ilha em chamas', 'isle.js e render.js', 'isleWarn, run e drawArea'],
   ['Monstros do navio', 'monstros-aviso', 'Aviso na primeira vez de cada um', 'crew.js', 'meet'],
   ['Subclasses (Fase 6.5)', 'estados', 'Tabuleiro · lobo, armadilhas, chão marcado e estados', 'render.js', 'drawGroundMarks, stateRow e stateOverlay'],
   ['Subclasses (Fase 6.5)', 'luta-sub', 'Luta · com a subclasse e as cartas dela', 'cards/*.js e pet.js', 'FX e petEnter'],

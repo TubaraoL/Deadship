@@ -1,11 +1,11 @@
-// Quanto custa uma sala com estes inimigos (29/12/2026): % da vida perdida, turnos e derrotas, na média das três classes.
+// Quanto custa uma sala com estes inimigos (29/12/2026): % da vida perdida, turnos e derrotas, na média das três classes (ou das seis subclasses, nas etapas da ilha).
 //   node tools/balanceamento/salas.mjs <etapa> <lutas> <sala> [<sala>...]      sala = inimigos separados por vírgula
 // Serve para pesar um monstro ao lado dos outros, o que `npm run balancear -- inimigo` não mostra: lá são quatro iguais.
 import { carrega, limpaFila, semear } from './jogo.mjs';
 import { entra, monta } from './cenarios.mjs';
 import { criaJogador } from './jogador.mjs';
 
-const [etapa, n, ...salas] = process.argv.slice(2), M = await carrega(), J = criaJogador(M), quem = ['warrior', 'archer', 'mage'];
+const [etapa, n, ...salas] = process.argv.slice(2), M = await carrega(), J = criaJogador(M), quem = ['ilha', 'fim'].includes(etapa) ? ['barbaro', 'templario', 'cacador', 'patrulheiro', 'fogo', 'gelo'] : ['warrior', 'archer', 'mage'];
 for (const sala of salas) {
   const r = { pv: [], turnos: 0, quedas: 0, fim: 0 }, por = quem.map(() => []);
   for (const [c, id] of quem.entries()) for (let i = 0; i < Number(n); i++) {

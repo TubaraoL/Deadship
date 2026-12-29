@@ -1,6 +1,7 @@
 // A forma do ataque básico (28/12/2026). Quase toda arma acerta um alvo só; algumas épicas acertam uma linha, um leque ou as três casas à
 // frente. Aqui se decide quais casas e quais inimigos; quem rola os dados é combat.js (heroBasic), um duelo por inimigo. Só o alvo principal,
 // o primeiro da lista, contra-ataca.
+import { hidden } from './isle.js';
 import { H, W } from './map.js';
 import { G, foeAt, heroRange } from './state.js';
 import { man } from './util.js';
@@ -38,7 +39,7 @@ const cellsOf = (s, at, d) => s(at, d[0], d[1]).filter(([x, y]) => inside(x, y) 
 export function aim(e = null, at = G.h) {
   const s = shape(); if (!s) return null;
   const all = D4.map((dir) => {
-    const cells = cellsOf(s, at, dir), list = [...new Set(cells.map(([x, y]) => foeAt(x, y)))].filter((o) => o && !o.under).sort((a, b) => man(at, a) - man(at, b));
+    const cells = cellsOf(s, at, dir), list = [...new Set(cells.map(([x, y]) => foeAt(x, y)))].filter((o) => o && !o.under && !hidden(o)).sort((a, b) => man(at, a) - man(at, b));
     return { dir, cells, list: e && list.includes(e) ? [e, ...list.filter((o) => o !== e)] : list };
   }).filter((t) => (e ? t.list.includes(e) : t.list.length));
   return all.find((t) => t.dir[0] === G.face[0] && t.dir[1] === G.face[1]) || all.sort((a, b) => b.list.length - a.list.length || man(at, a.list[0]) - man(at, b.list[0]))[0] || null;

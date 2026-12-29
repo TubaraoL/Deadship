@@ -3,7 +3,8 @@ import { alliesTick, charmed, foeHitsAlly } from './allies.js';
 import { gustCells, tideCells, tremorCells } from './areas.js';
 import { burnTick, curseTick, enemyBasic, foeSkillHit, lose, slideUnit, win } from './combat.js';
 import { CONFIG_COMBAT, CONFIG_FENIX, CONFIG_MINI, CONFIG_XABLAU } from './config.js';
-import { crewAct, crewHit, crewWarn, cursed, fuse, hexTurn, kegsTick, mateOf, shout, song } from './crew.js';
+import { crewAct, crewHit, crewWarn, cursed, fuse, hexTurn, kegsTick, mateOf, settleCrew, shout, song } from './crew.js';
+import { isleBlow, isleStart, run, snakeTurn, wake } from './isle.js';
 import { dodgeMode, rollDodge } from './dice.js';
 import { crossFire, endOfEnemyPhase, fireAt, springTrap, thornAt } from './effects.js';
 import { clearFootprint, fenixGate } from './fenix.js';
@@ -18,7 +19,7 @@ import { firstTrap, pathCells } from './status.js';
 import { covers, man, mid, rnd, sleep } from './util.js';
 import { courted, foeReach, foggy, leavesTrail, turnStart, walkMatters } from './weapons.js';
 
-async function shoot(e){const h=G.h;L(e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);if(!e.shot)foeSnd(e,'mira');fx({k:'aim',a:e,d:320});await sleep(320);
+async function shoot(e){const h=G.h;L(e.kind=='saci'?`${e.n} sopra fagulhas do cachimbo!`:e.shot?`${e.n} cospe uma bola de fogo!`:`${e.n} mira e dispara!`);if(!e.shot)foeSnd(e,'mira');fx({k:'aim',a:e,d:320});await sleep(320);
 fx({k:'muzzle',x:e.x,y:e.y,d:220});fx({k:'lunge',u:e,dx:-Math.sign(h.x-e.x),dy:-Math.sign(h.y-e.y),d:200});
 await fly(e,h)}
 // ---- IA: movimento com orçamento por inimigo (antes e depois do ataque) ----
@@ -63,7 +64,7 @@ function trapStop(e,c){e.crossed=false;e.pricked=0;if(!G.traps.length&&!G.zones.
  return i<0?c:[path[i][0],path[i][1],e.mvLeft]} // pisou: gasta todo o movimento do turno, mesmo que a armadilha esteja na casa de chegada
 // ---- Bloqueio/Esquiva dos inimigos: encostado no herói e indo para uma casa longe dele, o inimigo testa (uma vez por turno).
 // Falhou: não se move neste turno. O herói invisível não bloqueia.
-function dodgeAway(e,c){const hold=[...(G.stealth>0?[]:[G.h]),...(petUp()?[G.pet]:[])].filter(u=>man(e,u)==1),to={x:c[0],y:c[1]}; // quem segura o inimigo: o herói (se visível) e o lobo
+export function dodgeAway(e,c){const hold=[...(G.stealth>0?[]:[G.h]),...(petUp()?[G.pet]:[])].filter(u=>man(e,u)==1),to={x:c[0],y:c[1]}; // quem segura o inimigo: o herói (se visível) e o lobo
  if(e.dodged||!hold.length||hold.some(u=>man(to,u)==1)||(petUp()&&man(to,G.pet)==1)||(!(G.stealth>0)&&man(to,G.h)==1))return true;
  const mode=dodgeMode(e.rng>1,hold.map(u=>u===G.h&&heroRanged())),r=rollDodge(e.die||4,mode,rnd,CONFIG_COMBAT);e.dodged=true;
  fx({k:'dice',d:520});fd(e,r.rolls.map((v,i)=>({v,on:i==r.pick,bad:i==r.pick&&!r.ok})));
@@ -146,7 +147,7 @@ async function strike(e){if(!G.es.includes(e)||G.stealth>0)return false;
  if(!wolf&&man(e,G.h)>foeReach(e))return false;
  if(wolf){await sleep(120);if(t===G.pet)await foeHitsPet(e);else await foeHitsAlly(e,t);await sleep(120);return true}
  if(e.rng>1)await shoot(e);else await sleep(120);
- await enemyBasic(e);crewHit(e);R();if(G.h.hp>0)await sleep(e.rng>1?220:80);return true}
+ await enemyBasic(e,isleBlow(e));crewHit(e);R();if(G.h.hp>0)await sleep(e.rng>1?220:80);return true}
 export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90);G.hit=0;
  const b=G.es.find(e=>e.boss&&e.kind!='fenix'); // só o Capitão convoca Marujos: a Fênix luta sozinha
  if(b&&G.t%4==0&&G.es.filter(e=>e.s=='marujo').length<2)for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(free(b.x+dx,b.y+dy)){const m=mk('marujo',b.x+dx,b.y+dy);m.vx=b.x;m.vy=b.y;G.es.push(m);L('O Capitão convoca um Marujo!');snd('capitao-convoca');break}
@@ -157,8 +158,10 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  // A Fênix resolve o turno inteiro dela aqui (pouso, voo, Bicada ou Labareda).
  for(const e of act){if(e.kind!='fenix'||!G.es.includes(e))continue;await fenixTurn(e);R();if(await heroDown())return;await sleep(160)}
  // Depois, os ataques em área já marcados das minibosses: acontecem mesmo com o herói invisível e gastam o turno delas.
- for(const e of act){if(!e.area||e.kind=='fenix'||!G.es.includes(e))continue;const{k,cells}=e.area,lost=k=='song'&&e.skip;e.area=null;e.areaCd=0;e.skip=true;if(lost)continue; // a Sereia que perdeu o turno não canta
-  if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;await(k=='tide'?tide:k=='gust'?gust:k=='song'?song:tremor)(e,cells);R();if(await heroDown())return;await sleep(200)}
+ for(const e of act){if(!e.area||e.kind=='fenix'||!G.es.includes(e))continue;const area=e.area,{k,cells}=area,lost=['song','run','tree'].includes(k)&&e.skip;e.area=null;e.areaCd=0;e.skip=true;if(lost)continue; // a Sereia, a Mula e o Curupira que perderam o turno não fazem o que avisaram
+  if(e.kind=='midna')e.jetCd=(e.jetCd||0)+1;await(k=='tide'?tide:k=='gust'?gust:k=='song'?song:k=='run'?run:k=='tree'?wake:tremor)(e,cells,area);R();if(await heroDown())return;await sleep(200)}
+ isleStart(act);
+ for(const e of act)if(e.kind=='boitata'&&!e.skip&&G.es.includes(e)){await snakeTurn(e,strike);e.skip=true;R();if(await heroDown())return;await sleep(120)} // o Boitatá resolve o turno inteiro dele aqui
  await fuse(act); // Ratos que terminaram o turno passado encostados
  for(const e of act)if(e.charm&&!e.skip&&G.es.includes(e)){e.skip=true;await charmed(e)} // Arco da Sereia: o encantado gasta o turno num companheiro
  for(const e of act){if(e.skip||!G.es.includes(e))continue;
@@ -193,7 +196,7 @@ export async function enemyTurn(){G.turn='e';G.t++;R();await sleep(G.hit?220:90)
  for(const e of G.es){if(e.slow&&!courted(e)&&--e.slow.turns<=0){delete e.slow;delete e.frost;e.mvCarry=0}setWarn(e)}
  for(const e of G.es)if(e.frog&&--e.frog<=0){delete e.frog;fl(e,'VOLTOU','#c8d0d8')}
  await kegsTick();if(await heroDown())return; // barris acesos
- endOfEnemyPhase();alliesTick();petReturn();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
+ endOfEnemyPhase();alliesTick();petReturn();settleCrew();R(); // chão marcado, queimadura e sangramento dos inimigos, e a contagem dos estados
  if(!G.es.length){endNow();return win()}
  if(G.prov&&--G.prov.t<=0){G.prov=null;G.armorTmp=0}
  G.cardArmor=0;G.parryUp=0;G.ward=0;G.pb={};if(G.eagle>0)G.eagle--;if(G.stealth>0)G.stealth--; // efeitos de carta que duram até aqui (Escudo Arcano, Represália, Pele Grossa...) acabam

@@ -5,6 +5,7 @@ import { drawHit, drawShot } from './art/shot-draw.js';
 import { P } from './art/sprites.js';
 import { attackCells, basicTargets } from './combat.js';
 import { cursed, kegCells } from './crew.js';
+import { hidden, tailAt } from './isle.js';
 import { CONFIG_CREW, CONFIG_MINI, CONFIG_STORY } from './config.js';
 import { CARDS } from './data/cards.js';
 import { ITEM_BY_NAME } from './data/items.js';
@@ -143,7 +144,7 @@ function drawBurrow(x,y){const X=x*T+T/2,Y=y*T+T/2+4;cx.fillStyle='#1c120a';cx.b
  cx.strokeStyle='#553319';cx.lineWidth=2;for(const[a,b,c,d]of[[-18,-3,-25,-9],[17,-2,25,-7],[-13,8,-19,14],[13,8,20,13]]){cx.beginPath();cx.moveTo(X+a,Y+b);cx.lineTo(X+c,Y+d);cx.stroke()}}
 // Ataque em área de uma miniboss XABLAU!!, avisado um turno antes: as casas ficam marcadas com listras e uma borda que pulsa.
 // Cor por golpe: Maré em azul, Rajada em branco e Tremor em laranja.
-const AREA_RGB={tide:'90,170,255',gust:'235,245,255',tremor:'255,150,40',land:'255,200,80',song:'255,120,190',keg:'255,80,40'}; // land = a sombra do pouso da Fênix; song = o Canto da Sereia; keg = a explosão do Barril
+const AREA_RGB={tide:'90,170,255',gust:'235,245,255',tremor:'255,150,40',land:'255,200,80',song:'255,120,190',keg:'255,80,40',run:'255,150,40',tree:'120,220,90'}; // land = a sombra do pouso da Fênix; song = o Canto da Sereia; keg = a explosão do Barril; run = a Investida da Mula; tree = a árvore do Curupira
 function drawArea(a,n){const rgb=AREA_RGB[a.k],p=calm()?.5:.5+.5*Math.sin(n/170);
  for(const c of a.cells){const[x,y]=c.split(',').map(Number),X=x*T,Y=y*T;cx.fillStyle=`rgba(${rgb},${.2+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);
   cx.save();cx.beginPath();cx.rect(X+2,Y+2,T-4,T-4);cx.clip();cx.strokeStyle=`rgba(${rgb},.5)`;cx.lineWidth=3;for(let i=-T;i<T;i+=12){cx.beginPath();cx.moveTo(X+i,Y+T);cx.lineTo(X+i+T,Y);cx.stroke()}cx.restore();
@@ -190,11 +191,20 @@ function drawGroundMarks(n){
   else if(z.k=='thorn'){for(let i=0;i<6;i++){const q=hs(z.x,z.y,i+40),x=X+4+(i%3)*12+q%4,y=Y+12+(i>2?14:0)+(q>>3)%5;cx.fillStyle='#0b0b0f';cx.fillRect(x-1,y-8,6,10);cx.fillStyle='#8a44c8';cx.fillRect(x,y-5,4,6);cx.fillStyle='#df5aa0';cx.fillRect(x+1,y-7,2,4)}}
   else{const p=calm()?.5:.5+.5*Math.sin(n/260+z.x+z.y);cx.fillStyle=`rgba(255,228,120,${.16+.1*p})`;cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(255,228,120,${.55+.3*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
    cx.fillStyle=`rgba(255,244,190,${.5+.4*p})`;cx.fillRect(X+18,Y+11,4,18);cx.fillRect(X+12,Y+16,16,4)}}
+ for(const z of G.embers||[]){const X=z.x*T,Y=z.y*T,p=calm()?.6:.5+.5*Math.sin(n/190+z.x*2+z.y);cx.fillStyle='rgba(24,10,12,.72)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(225,40,60,${.55+.35*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4); // chão em brasa: carvão com fendas vermelhas, para não se confundir com o fogo das cartas
+  for(let i=0;i<5;i++){const q=hs(z.x,z.y,i+60),x=X+5+(q%7)*4,y=Y+6+((q>>3)%7)*4;cx.fillStyle=`rgba(220,40,50,${.6+.4*p})`;cx.fillRect(x,y,8,3);cx.fillRect(x+3,y+3,3,5);cx.fillStyle=`rgba(255,176,70,${p})`;cx.fillRect(x+3,y+1,3,3)}}
  for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4)}}
+// Uma peça que olha para a direita, desenhada na casa (X, Y) virada para `dir`: para a esquerda, espelhada; para cima e para baixo, girada.
+function drawTurned(img,X,Y,S,[dx,dy]){cx.save();cx.translate(X+S/2,Y+S/2);if(dy)cx.rotate(dy*Math.PI/2);else if(dx<0)cx.scale(-1,1);cx.drawImage(img,-S/2,-S/2,S,S);cx.restore()}
+// Um pedaço da cauda do Boitatá: a ponta, o corpo reto ou a curva (que liga a esquerda a baixo e gira de 90 em 90 graus).
+const BEND={'-1,0|0,1':0,'-1,0|0,-1':1,'0,-1|1,0':2,'0,1|1,0':3};
+function drawTail({e,i},X,Y){const c=e.tail,at=c[i],to=i?c[i-1]:[e.x,e.y],from=c[i+1],d=(a)=>[a[0]-at[0],a[1]-at[1]],a=d(to);cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+4,Y+34,32,4);if(!from)return drawTurned(CV.boitataCauda,X,Y,T,a);
+ const b=d(from),q=BEND[[a,b].map(String).sort().join('|')];if(q==null)return drawTurned(CV.boitataCorpo,X,Y,T,a);cx.save();cx.translate(X+T/2,Y+T/2);cx.rotate(q*Math.PI/2);cx.drawImage(CV.boitataCurva,-T/2,-T/2,T,T);cx.restore()}
+// A Mula é desenhada de lado: vira-se para o herói.
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=u===G.h,s=u.frog&&CV.sapo?'sapo':u.s,body=tint=>hero?drawHero(cx,u,X,Y,S,tint):cx.drawImage((tint=='r'?RD:tint=='w'?WH:CV)[s],X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
+const hero=u===G.h,s=u.frog&&CV.sapo?'sapo':hidden(u)?'oncaFumaca':u.s,img=tint=>(tint=='r'?RD:tint=='w'?WH:CV)[s],body=tint=>hero?drawHero(cx,u,X,Y,S,tint):u.tail&&u.tail[0]&&!u.frog?drawTurned(img(tint),X,Y,S,[Math.sign(u.x-u.tail[0][0]),Math.sign(u.y-u.tail[0][1])]):u.kind=='mula'&&G.h.x<u.x?drawTurned(img(tint),X,Y,S,[-1,0]):cx.drawImage(img(tint),X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
 // Aliados das armas: o desenho de quem são, banhado em cor de fantasma, com a barra azul de quem tem vida e os turnos que faltam.
 const WASH={ghost:'rgba(120,235,225,.55)',pack:'rgba(150,130,255,.5)',twin:'rgba(150,225,255,.6)'};
@@ -229,7 +239,7 @@ for(let i=0;i<4;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.18)';cx.fillR
 cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3)}
 cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T);
 if(G.spk&&G.spk.has(x+','+y))drawSpike(X,Y,lk);
-if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st){drawStatue(st,X,Y);continue}const keg=(G.kegs||[]).find(k=>k.x==x&&k.y==y);if(keg){drawKeg(keg,X,Y,n);continue}cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
+if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st){drawStatue(st,X,Y);continue}const keg=(G.kegs||[]).find(k=>k.x==x&&k.y==y);if(keg){drawKeg(keg,X,Y,n);continue}const tail=tailAt(x,y);if(tail){drawTail(tail,X,Y);continue}if(G.es.some(e=>e.area&&e.area.tree==x+','+y)){cx.drawImage(CV.arvoreViva,X+(calm()?0:Math.sin(n/60)*1.2),Y,T,T);continue}cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
 drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
@@ -265,7 +275,7 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
 // Os aliados e o herói vêm antes dos inimigos: a arma passa da casa de quem a segura e não pode cobrir o vizinho.
 for(const a of G.allies)drawAlly(a);drawU(h);
 for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);drawBombs(e);
-const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
+if(hidden(e))continue;const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
 if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
 {for(const e of aimed)if(e){const S=T*(e.size||1);cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)}
 cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);

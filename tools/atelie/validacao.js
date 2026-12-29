@@ -24,6 +24,8 @@
 // o General sem ombreiras (pareciam braços finos), o Seu Oscar no balcão da própria casa e placas com o poste no centro, no estilo da do porto.
 // A cama e a escada do andar seguro (27/12/2026), aprovadas de primeira e em sprites.js.
 // Monstros do navio (29/12/2026), aprovados de primeira e em sprites.js: os 10 desenhos (com o Enxame, a Praga e o barril aceso) e o peixe do Naufragado (projectiles.js).
+// Monstros da ilha (29/12/2026), do folclore, aprovados e em sprites.js: 13 desenhos. O Boitatá foi refeito a pedido do autor: verde, com cabeça de cobra em chamas, em vez
+// de laranja e visto de cima ("não parece uma cobra"); e o Curupira ganhou os dois pés virados para o mesmo lado ("parecidos com os do herói").
 window.VALIDACAO = {
   titulo: '',
   desenhos: [],

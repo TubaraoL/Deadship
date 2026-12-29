@@ -47,6 +47,7 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
  // Os seis do navio (crew.js). `grow`, `xp` e `keep` ficam na ficha, em data/foes.js.
  atirador:{mov:1,die:4,bounty:2,role:'ranged'},barril:{mov:1,die:6,bounty:2,role:'tank'},naufragado:{mov:1,die:6,bounty:2,role:'tank'},rato:{mov:2,die:4,bounty:.5,role:'flank'},enxame:{mov:2,die:6,bounty:1,role:'flank'},praga:{mov:1,die:6,bounty:1.5,role:'tank'},sereia:{mov:1,die:4,bounty:2,role:'ranged'},papagaio:{mov:2,die:4,bounty:2,role:'ranged'}, // BALANCE
  midna:{mov:2,die:8,bounty:5,role:'tank'},nayru:{mov:4,die:8,bounty:5,role:'flank',attacks:2},luna:{mov:2,die:8,bounty:5,role:'tank'}, // BALANCE  role: papel em grupo; bounty: dobrões pagos ao limpar a sala
+ onca:{mov:2,die:6,bounty:1,role:'flank'},mula:{mov:1,die:6,bounty:2,role:'tank'},colmeia:{mov:1,die:6,bounty:2,role:'tank'},vespa:{mov:2,die:4,bounty:0,role:'flank'},boitata:{mov:4,die:4,bounty:2,role:'flank'},saci:{mov:2,die:4,bounty:2,role:'ranged'},curupira:{mov:1,die:6,bounty:2,role:'ranged'},maeOuro:{mov:1,die:4,bounty:2,role:'ranged'}, // BALANCE
  // A ilha (Arco 2): os comuns têm o comportamento dos do navio; as minibosses XABLAU!! ganham redução de dano (red).
  diabrete:{mov:2,die:4,bounty:1,role:'flank'},casca:{mov:1,die:6,bounty:1,role:'tank'},salamandra:{mov:1,die:4,bounty:2,role:'ranged'},
  fenix:{mov:0,die:12,bounty:8,role:'tank',red:1}, // a Fênix não anda: voa (ver CONFIG_FENIX)
@@ -59,7 +60,15 @@ export const CONFIG_FOES={marujo:{mov:2,die:4,bounty:1,role:'flank'},craca:{mov:
 export const CONFIG_CREW={grab:3,blast:3,fuse:2,pull:{every:3,range:4,by:2},fish:{range:3,mult:.5,mov:1},curse:3,song:3,shout:2, // BALANCE
  weight:{marujo:1,craca:1,atirador:1,rato:.5,barril:1.5,naufragado:1.5,sereia:1,papagaio:1}, // BALANCE  medido em 29/12/2026 com tools/balanceamento/salas.mjs
  odds:{marujo:26,craca:18,atirador:18,rato:18,barril:15,naufragado:15,sereia:12,papagaio:12}, // BALANCE
- from:{barril:1/3,naufragado:1/3,sereia:2/3,papagaio:2/3},third:2/3,floors:[0,.5,.5,1]}; // BALANCE
+ from:{barril:1/3,naufragado:1/3,sereia:2/3,papagaio:2/3},special:['sereia','papagaio'],heavy:['barril','naufragado'],single:[],third:2/3,floors:[0,.5,.5,1]}; // BALANCE
+// Monstros da ilha (29/12/2026). Habilidades (isle.js): ember = fases inimigas que uma casa fica em brasa; emberBurn = rodadas de queimadura de quem pisa nela; hide = a que distância
+// a Onça some na fumaça; ambush = o dano dela saindo da fumaça; run = a Investida da Mula (a cada `every` turnos, dano em ATQ × mult); brood = quantas Vespas a Colmeia solta;
+// steal = turnos que o Saci esconde uma carta; tree = a mata do Curupira (a cada `every` turnos, ATQ × mult, árvores que ele pode plantar por sala); heal = a cura da Mãe-do-Ouro
+// (% da vida máxima, alcance e dobrões que ela deixa); room = o tamanho mínimo da sala do Boitatá. A presença segue as regras de CONFIG_CREW.
+export const CONFIG_ISLE={ember:3,emberBurn:2,hide:3,ambush:1.5,run:{every:3,mult:2},brood:3,steal:2,tree:{every:3,mult:2,plant:2},heal:{pct:20,range:3,gold:8},tail:3,room:[11,8], // BALANCE
+ weight:{diabrete:1,casca:1,salamandra:1,onca:1,mula:1.5,colmeia:2,boitata:1,saci:1,curupira:1,maeOuro:1}, // BALANCE
+ odds:{diabrete:24,casca:22,salamandra:15,onca:18,mula:16,colmeia:12,boitata:16,saci:12,curupira:12,maeOuro:12}, // BALANCE
+ from:{mula:1/3,colmeia:1/3,boitata:1/3,saci:2/3,curupira:2/3,maeOuro:2/3},special:['saci','curupira','maeOuro'],heavy:['mula','colmeia'],single:['boitata']}; // BALANCE
 // Modo História: o navio é comprido (COLS x 3) e a dificuldade sobe um "tier" a cada sala de combate nova.
 // Os pares vão do primeiro ao último tier do arco, em linha reta. Régua: o primeiro tier é o começo do Arcade
 // e o último é o fim do 2º ciclo do Arcade. O "calor" (dificuldade que reage ao desempenho) não vale no História.

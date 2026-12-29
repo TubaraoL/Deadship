@@ -277,7 +277,7 @@ test('a cadência do História entrega nada, habilidade, item e equipamento a ca
 test('o Arco 2 começa com o dano, o movimento e o dado do fim do Arco 1 e com mais vida, e sobe só vida e dano, com cinco inimigos por sala', async () => {
   const { arcConf, miniFoe, storyEnemyCount, storyFoe } = await load('story/difficulty.js');
   const { CONFIG_ARCS: A, CONFIG_DIFF, CONFIG_MAP: C, CONFIG_MINI: M, CONFIG_STORY: S } = await load('config.js');
-  const { FOES, ISLE_FOE, MINI_IDS, XABLAU_IDS } = await load('data/foes.js');
+  const { FOES, MINI_IDS, XABLAU_IDS } = await load('data/foes.js'), ISLE_FOE = { marujo: 'diabrete', craca: 'casca', canh: 'salamandra' }; // os três simples de cada lugar
   const arc1 = arcConf(S, A, 1), arc2 = arcConf(S, A, 2), pct = CONFIG_DIFF.baseHpPct;
   assert.deepEqual(arc1, S);
 

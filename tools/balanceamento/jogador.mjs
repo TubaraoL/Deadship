@@ -97,6 +97,7 @@ export function criaJogador(M, opcoes = {}) {
       if (querAlvo && !mira.length) nota -= (cam[x + ',' + y] ?? 30) * (parado >= 2 ? 4 : 1.2); // sem alvo: aproxima
       if (Mapa.spikeAt(x, y) && custo) nota -= 6 * medo;
       if (marcadas.has(x + ',' + y)) nota -= 40;
+      if (g.embers.some((z) => z.x === x && z.y === y)) nota -= 5 * medo; // chão em brasa
       if (nota > bs) { bs = nota; best = [x, y]; }
     }
     return best;
