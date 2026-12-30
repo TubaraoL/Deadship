@@ -16,11 +16,12 @@ import { foeReach, roomCleared } from './weapons.js';
 
 // O que é do herói. O resto de G (inimigos, obstáculos, armadilhas, chão marcado, barris, mapa) é dos dois.
 export const HERO = ['h', 'gold', 'inv', 'pots', 'rel', 'hand', 'own', 'pet', 'allies', 'mvLeft', 'face', 'attacksLeft', 'used', 'cd', 'uses', 'dodged', 'blocked', 'def', 'shield', 'ward', 'wt', 'wp', 'armorTmp', 'cardArmor',
-  'prov', 'stealth', 'stealthArmed', 'tb', 'pb', 'burn', 'eagle', 'parryUp', 'hex', 'hexed', 'held', 'braced', 'curse', 'blood', 'aim', 'cardSel', 'skillPreview', 'penaSpent', 'breath', 'pendingUps', 'pendingLv'];
+  'prov', 'stealth', 'stealthArmed', 'tb', 'pb', 'burn', 'eagle', 'parryUp', 'hex', 'hexed', 'held', 'braced', 'curse', 'blood', 'aim', 'cardSel', 'skillPreview', 'penaSpent', 'breath', 'pendingUps', 'pendingLv', 'modal', 'back'];
 const take = (g) => Object.fromEntries(HERO.map((k) => [k, g[k]]));
 
 // Junta os heróis de duas viagens (freshState) na primeira delas.
-export function joinParty(g, mate) { g.party = [take(g), take(mate)]; g.who = 0; g.done = []; return g; }
+// `me` é o herói de quem está neste aparelho: a tela mostra sempre a ficha dele, seja de quem for a vez.
+export function joinParty(g, mate) { g.party = [take(g), take(mate)]; g.who = g.me = 0; g.done = []; return g; }
 export function actAs(i) { if (!G.party || i == null || i === G.who) return; Object.assign(G.party[G.who], take(G)); G.who = i; for (const k of HERO) G[k] = G.party[i][k]; }
 export const sheet = (i, k) => (!G.party || i === G.who ? G[k] : G.party[i][k]);
 const all = () => (G.party ? G.party.map((_, i) => i) : [0]);
@@ -34,6 +35,14 @@ export const allHeroes = (fn) => each(all(), fn);
 export const anyHero = (fn) => { let ok = false; eachHero(() => { ok = ok || !!fn(); }); return ok; };
 export const bestHero = (fn) => { let v = -Infinity; eachHero(() => { v = Math.max(v, fn()); }); return v; };
 export function asHero(i, fn) { if (!G.party || i == null) return fn(); const was = G.who; actAs(i); const out = fn(); actAs(was); return out; }
+
+// Desenha a tela como o herói deste aparelho. Quem já encerrou ou caiu vê o jogo como se não fosse a vez dele (G.turn = 'd').
+let viewing = false;
+export const outside = () => !!G && !!G.party && !viewing;
+export function view(fn) { viewing = true; try { asHero(G.me, () => { const t = G.turn, out = G.es.length > 0 && (G.done[G.me] || G.party[G.me].down); if (t === 'p' && out) G.turn = 'd'; try { fn(); } finally { if (G.turn === 'd') G.turn = t; } }); } finally { viewing = false; } }
+
+// O diário fala com «você». O que aconteceu com o parceiro ganha o nick dele na frente.
+export const voice = (t, who = G.who) => (G.party && who !== G.me && /(^|\s)(você|seus?|suas?)(?=[\s.,:!]|$)/i.test(t) ? `${G.party[who].nick || 'Parceiro'} · ${t}` : t);
 
 // ---- De quem é cada coisa ----
 export const owned = (o) => { if (G.party) o.by = G.who; return o; }; // armadilha, planta: age com os números de quem a pôs
@@ -75,12 +84,13 @@ export function passTurn() { if (!G.party) return false; G.done[G.who] = true; c
 export function fall() {
   const p = G.party[G.who], h = G.h; if (p.down) return; p.down = true; h.hp = 0; G.burn = 0; G.hex = G.held = G.curse = null; G.shield = G.ward = 0; G.allies = []; if (G.pet && !G.pet.down) Object.assign(G.pet, { down: true, hp: 0, x: -99, y: -99, vx: -99, vy: -99 });
   fx({ k: 'poof', x: h.x, y: h.y, d: 520 }); fl(h, 'CAIU', '#ff6a5a', 200); L(`${h.n} cai. Vença a sala para levantar quem caiu.`);
-  if (!living().length) { G.over = 1; G.turn = 'e'; L('Os dois caíram.'); return R(); }
+  if (!living().length) { G.over = 1; G.turn = 'e'; G.end = { how: 'caiu', turns: G.t + 1 }; L('Os dois caíram.'); return R(); }
   if (G.turn === 'e') return; // a fase inimiga continua (heroDown, em ai.js)
   const g = G; G.turn = 'r'; R(); setTimeout(() => { if (G !== g || G.over) return; if (!G.es.length) { actAs(living()[0]); return win(); } if (passTurn()) return; actAs(living()[0]); enemyTurn(); }, 300);
 }
 // Sala limpa: quem caiu se levanta, e os dois recebem os dobrões e a vida de sempre.
 export function partyWin(gold) {
+  if (G.trial) { G.over = 1; G.turn = 'e'; G.end = { how: 'venceu', turns: G.t + 1 }; return R(); } // Prova em dupla: acaba aqui, sem prêmio
   allHeroes(() => {
     const h = G.h, p = G.party[G.who];
     if (p.down) { p.down = false; h.hp = Math.max(1, Math.ceil(h.max * CONFIG_DUO.risePct / 100)); const at = [h.x, h.y]; h.x = -99; [h.x, h.y] = free(...at) ? at : spotNear(...at) || at; fl(h, 'DE PÉ', '#9fe8a0', 200); L(`${h.n} se levanta com ${h.hp} de vida.`); }

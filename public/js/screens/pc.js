@@ -130,7 +130,8 @@ async function walk(path) {
   const me = ++stop, g = G, room = G.cur;
   for (const [x, y] of path) {
     const h = g.h, ox = h.x, oy = h.y; if (me !== stop || G !== g || g.cur !== room || g.modal || g.turn !== 'p' || Math.abs(x - ox) + Math.abs(y - oy) !== 1) return;
-    step(x - ox, y - oy); await sleep(g.es.length ? 150 : 95); if (h.x === ox && h.y === oy) return; // bloqueado, porta ou algo que abriu
+    step(x - ox, y - oy); await sleep(g.es.length ? 150 : 95); for (let i = 0; i < 10 && g.guest && h.x === ox && h.y === oy; i++) await sleep(50); // em dupla, o passo do convidado vai e volta pela rede
+    if (h.x === ox && h.y === oy) return; // bloqueado, porta ou algo que abriu
   }
 }
 const board = $('#b');

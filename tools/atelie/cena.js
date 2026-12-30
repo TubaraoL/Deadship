@@ -123,10 +123,35 @@ async function mostraDados() {
     () => Ro.resultMiss(Ro.showRoll({ a: h, atk: D(12, [1, 9], 0, { miss: true }), b: e, def: def(6, 4) })), () => Ro.resultDodge(Ro.showRoll({ a: h, atk: D(8, [3, 7], 1, { ok: true }) }), true), () => { for (const [u, v] of [[e, 5], [o, 6]]) Ro.resultHit(Ro.showRoll({ a: h, ic: '✶', b: u, def: def(6, 3) }), v); },
   ], fixo = params.get('quadro'); let i = 0; const toca = () => { L[fixo == null ? i++ % L.length : +fixo](); Hud.R(); }; toca(); setInterval(toca, 1500);
 }
+// ---- Prova em dupla (coop): as telas de verdade, com um parceiro de mentira no lugar da conexão ----
+const PLACAS = { // os três formatos em escolha. A é o que está em css/duo.css; B e C só existem aqui
+  a: '', b: '#duo{grid-template-columns:auto 1fr auto!important}#duo .me{display:none!important}#duo .turn{grid-column:1;max-width:150px!important}#duo .mate{grid-column:3;min-width:132px}',
+  c: '#duo{display:flex!important;justify-content:center}#duo .pl{display:none!important}#duo .turn{max-width:none!important;padding:5px 12px!important}',
+};
+async function naDupla({ papel = 'host', foe = 'midna', fase = 'meio', placa = 'a', luta = false } = {}) {
+  const [Du, Sd, Bd] = await Promise.all(['duo', 'screens/duo', 'data/builds'].map((f) => import(`/js/${f}.js`))), elo = { send() {}, close() {}, pc: {}, room: { code: 'K7RMX', key: '' } }, amigo = { warrior: 'mage', archer: 'warrior' }[classe] || 'archer';
+  document.head.insertAdjacentHTML('beforeend', `<style>${PLACAS[params.get('placa') || placa]}</style>`); Sv.useChar(classe); Sd.openDuo(); document.querySelector(`#m [data-act="cls"][data-id="${classe}"]`).click();
+  Sd.start(elo, papel); elo.onmessage({ k: 'oi', v: Du.VERSION, nick: 'Luck', sid: '1', build: Bd.suggest(amigo, fase) }); if (papel === 'host') Du.choose({ foe, phase: fase }); else elo.onmessage({ k: 'sala', foe, phase: fase });
+  Du.session().on.lobby(); if (!luta) return { Du, Sd, elo }; Du.begin(); const g = G(), [a, b] = [0, 1].map((i) => (i ? g.party[1].h : g.h)), e = g.es[0]; Object.assign(a, { x: 3, y: 3, vx: 3, vy: 3 }); Object.assign(b, { x: 5, y: 2, vx: 5, vy: 2 }); if (e) Object.assign(e, { x: 5, y: 4, vx: 5, vy: 4, hp: Math.ceil(e.max * 0.7) });
+  a.hp = Math.ceil(a.max * 0.8); b.hp = Math.ceil(b.max * 0.45); document.querySelector('#toast').hidden = true; Hud.R(); return { Du, Sd, elo, g };
+}
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
   'nick': () => {},
+  // Prova em dupla (coop, etapa 3). Ainda sem entrada no jogo.
+  'dupla-general': () => { explica('patio', 'general'); const b = document.querySelector('#m [data-act="builds"]'), n = b.cloneNode(); n.textContent = 'Prova em dupla'; b.after(n); },
+  'dupla-entrada': async () => { Sv.useChar(classe); (await import('/js/screens/duo.js')).openDuo(); },
+  'dupla-codigo': async () => { Vs.win('<h2>Sala aberta</h2><p>Diga este código ao seu amigo:</p><div class="duoBig">K7RMX</div><p><small>Ele escolhe «Prova em dupla», digita o código e entra. Vale por 10 minutos.</small></p><p class="dots">Esperando</p>' + Vs.btn('copia', 'Copiar código') + Vs.btn('cancela', 'Cancelar')); },
+  'dupla-sala': () => naDupla(),
+  'dupla-sala-convidado': () => naDupla({ papel: 'guest', foe: 'capitao' }),
+  'dupla-luta': () => naDupla({ luta: true }),
+  'dupla-luta-b': () => naDupla({ luta: true, placa: 'b' }),
+  'dupla-luta-c': () => naDupla({ luta: true, placa: 'c' }),
+  'dupla-encerrei': async () => { const { g } = await naDupla({ luta: true, foe: 'sala' }); g.done[0] = true; Hud.R(); },
+  'dupla-caido': async () => { const { g } = await naDupla({ luta: true, foe: 'nayru' }); g.party[1].h.hp = 0; g.party[1].down = true; Hud.R(); },
+  'dupla-espera': async () => { const { Du, Sd } = await naDupla({ luta: true }); Du.session().since = Date.now() - 23000; Sd.paused(true); },
+  'dupla-fim': async () => { const { g, Sd } = await naDupla({ luta: true }); g.party[0].dmg = 214; g.party[1].dmg = 187; g.over = 1; g.turn = 'e'; g.es = []; g.end = { how: 'venceu', turns: 7 }; Sd.result(); },
   'titulo': () => {},
   'titulo-viagem': () => { S.newGame(classe); exemplo(); G().cy = 2; Sv.saveRun(true); Ti.showTitle(); },
   // A vila (Fase 8).

@@ -51,6 +51,18 @@ const faz = async (i, fn) => { const ok = P.play(i, fn); await espera(livre); re
   const g = await dupla(['patrulheiro', 'barbaro'], ['marujo'], { limpa: true, etapa: 'ilha' }), Ef = await import('../public/js/effects.js');
   P.actAs(0); g.face = [0, -1]; for (let n = 0; n < 6; n++) { g.h.x = n; Ef.armTrap('rede'); } const max = g.traps.length; g.h.x = 2; P.actAs(1); g.h.y = 5; Ef.armTrap('rede'); assert.equal(g.traps.length, max + 1); assert.equal(g.traps.filter((t) => t.by === 0).length, max);
 }
+// O que o convidado recebe: a cada jogada, só a diferença; aplicada, a cópia dele fica igual à foto do anfitrião, e quem aponta para um inimigo aponta para o dele.
+const Sy = await import('../public/js/duo-sync.js'), igual = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m); let maior = 0, soma = 0, envios = 0;
+function espelho(g) {
+  Sy.forget(); const pela = (x) => JSON.parse(JSON.stringify(x)), m = pela(Sy.snapshot(g)), units = new Map(); let antes = Sy.snapshot(g); const copia = Sy.hydrate({ log: [], guest: true }, m, units, 1);
+  return () => {
+    const agora = Sy.snapshot(g), d = pela(Sy.diff(antes, agora)), n = JSON.stringify(d).length; antes = agora; Sy.patch(m, d); maior = Math.max(maior, n); soma += n; envios++;
+    const ordena = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, ordena(o[k])])) : Array.isArray(o) ? o.map(ordena) : o); igual(ordena(m), ordena(pela(agora)), 'a cópia ficou diferente da foto');
+    const olhos = new Map(units); Sy.hydrate(copia, m, units, 1); for (const [id, u] of olhos) assert.equal(units.get(id), u, 'cada um continua sendo o mesmo objeto');
+    assert.equal(copia.es.length, g.es.length); assert.equal(copia.h, copia.party[1].h); assert.equal(copia.who, 1); assert.ok(copia.obs instanceof Set); g.es.forEach((e, i) => { assert.equal(copia.es[i].hp, e.hp); assert.equal(copia.es[i].x, e.x); });
+    for (const i of [0, 1]) for (const k of ['held', 'curse']) { const a = P.sheet(i, k), b = copia.party[i][k]; if (a && g.es.includes(a)) assert.equal(b, copia.es[g.es.indexOf(a)], k); }
+  };
+}
 // Comandos embaralhados dos dois, como dois jogadores com pressa: nada trava, ninguém divide casa e quem caiu não age.
 const args = process.argv.slice(2), lutas = Number(args[0] || 60), SALAS = [['marujo', 'marujo', 'atirador', 'craca'], ['barril', 'naufragado', 'sereia', 'papagaio'], ['rato', 'rato', 'rato', 'barril'], ['onca', 'mula', 'saci'], ['boitata', 'curupira', 'maeOuro'], ['colmeia', 'marujo', 'saci'], ['midna'], ['nayru'], ['luna'], ['capitao'], ['fenix']];
 const CLS = ['barbaro', 'templario', 'cacador', 'patrulheiro', 'fogo', 'gelo'], base = { barbaro: 'warrior', templario: 'warrior', cacador: 'archer', patrulheiro: 'archer', fogo: 'mage', gelo: 'mage' }, epicas = ITEMS.filter((i) => i.sl === 'w' && i.tier === 'epico' && i.cls);
@@ -58,15 +70,15 @@ let quedas = 0, vitorias = 0; const arma = (id, n) => { const l = epicas.filter(
 for (let n = 0; n < lutas; n++) {
   const ids = [CLS[n % 6], CLS[(n * 5 + Math.floor(n / 6)) % 6]], sala = SALAS[n % SALAS.length], armas = [arma(ids[0], n), arma(ids[1], n * 7 + 3)], onde = `luta ${n}: ${ids} · ${armas} · ${sala}`;
   try {
-    const g = await dupla(ids, sala, { etapa: 'fim', armas, semente: n + 1 }); g.es.forEach((e) => { e.hp = e.max = Math.ceil(e.max / 2); }); let parado = 0;
+    const g = await dupla(ids, sala, { etapa: 'fim', armas, semente: n + 1 }); g.es.forEach((e) => { e.hp = e.max = Math.ceil(e.max / 2); }); let parado = 0; const confere = espelho(g);
     for (let k = 0; k < 900 && !g.over && g.es.length; k++) {
       const i = S.G.t * 7 + k * 13 + n, quem = Math.floor(Math.random() * 2), acao = Math.random(), t = g.t, antes = JSON.stringify([casa(0), casa(1)]), caido = pv(quem) <= 0;
       const ok = P.play(quem, () => { if (acao < 0.45) C.step(...[[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)]); else if (acao < 0.7) C.atkA(); else if (acao < 0.92) { const c = Math.floor(Math.random() * 4); Sk.tapCard(c); Sk.tapCard(c); } else C.wait(); });
       if (caido) assert.equal(ok, false, 'quem caiu não age'); if (Math.random() < 0.7) await espera(livre); parado = ok ? 0 : parado + 1; if (parado > 25) await espera(livre); assert.ok(parado < 60, `travou em ${g.turn} ${i}`);
-      const vivos = P.living(); if (vivos.length === 2) assert.notDeepEqual(casa(0), casa(1), 'dois heróis na mesma casa'); for (const v of vivos) for (const e of g.es) if (!e.under) assert.ok(!M.U.covers(e, ...casa(v)), `herói dentro de ${e.n}`);
+      if (ok) confere(); const vivos = P.living(); if (vivos.length === 2) assert.notDeepEqual(casa(0), casa(1), 'dois heróis na mesma casa'); for (const v of vivos) for (const e of g.es) if (!e.under) assert.ok(!M.U.covers(e, ...casa(v)), `herói dentro de ${e.n}`);
       for (const v of [0, 1]) { const h = P.sheet(v, 'h'); assert.ok(h.hp <= h.max && Number.isFinite(h.hp) && Number.isFinite(h.mp), 'números inteiros'); } if (g.t === t && antes) continue;
     }
     if (g.over) quedas++; else if (!g.es.length) { await espera(livre); vitorias++; assert.deepEqual(P.living(), [0, 1], 'os dois de pé depois da sala'); }
   } catch (e) { console.error(onde, '\n', G().log.slice(-6).join('\n ')); throw e; }
 }
-console.log(`dupla em jogo: ok (${lutas} lutas embaralhadas: ${vitorias} vencidas, ${quedas} perdidas)`);
+console.log(`dupla em jogo: ok (${lutas} lutas embaralhadas: ${vitorias} vencidas, ${quedas} perdidas; ${envios} envios de ${Math.round(soma / envios)} bytes, o maior com ${maior})`);

@@ -54,8 +54,8 @@ $('#m').addEventListener('change', (e) => {
 
 // ---- lutar ----
 let seen = null; // vida de cada inimigo na última conferida: a diferença é o dano causado
-function hero(b) {
-  const P = PHASES[b.phase], g = freshState(b.cls), h = g.h, L = CONFIG_LEVEL, W = CONFIG_PET.ups, wolf = b.sub === 'cacador'; g.mode = 'treino'; g.cy = P.floor - 1; g.test = { foe, turn: 0, dmg: 0, best: 0, now: 0 };
+export function heroFor(b) {
+  const P = PHASES[b.phase], g = freshState(b.cls), h = g.h, L = CONFIG_LEVEL, W = CONFIG_PET.ups, wolf = b.sub === 'cacador'; g.cy = P.floor - 1;
   h.level = P.level; h.xpNext = 1e9; h.die = P.die; if (b.sub) h.sub = b.sub;
   for (let lv = 2; lv <= P.level; lv++) { // melhorias de nível meio a meio entre ataque e vida; no marco, um ataque a mais
     if (lv % L.milestone === 0) { h.ups.attacks += L.attacksUp; h.attacks += L.attacksUp; } else if (wolf && lv > L.subLevel) { if (lv % 2) { h.max += W.petHp[0]; h.ups.petHp = (h.ups.petHp || 0) + W.petHp[1]; } else { h.atk += W.atk[0]; h.ups.petAtk = (h.ups.petAtk || 0) + W.atk[1]; } } else if (lv % 2) { h.max += L.hp; h.ups.max += L.hp; } else { h.atk += L.dmg; h.ups.atk += L.dmg; }
@@ -66,7 +66,7 @@ function hero(b) {
   h.hp = h.max; g.pots = { hp: 1, mp: 1 }; if (wolf) petSummon(); return g;
 }
 function fight() {
-  closeWin(); if (V) closeVila(); setFL([]); setFX([]); seen = null; const g = hero(build), dummy = foe === 'boneco', plan = dummy ? ['marujo'] : foe === 'sala' ? [...ROOM] : [foe];
+  closeWin(); if (V) closeVila(); setFL([]); setFX([]); seen = null; const g = heroFor(build), dummy = foe === 'boneco', plan = dummy ? ['marujo'] : foe === 'sala' ? [...ROOM] : [foe]; g.mode = 'treino'; g.test = { foe, turn: 0, dmg: 0, best: 0, now: 0 };
   g.rooms = { '0,0': { t: 'fight', plan, dim: dummy ? [8, 6] : [10, 8], obs: dummy ? ['6,1', '1,4'] : ['4,1', '5,6', '8,2'], spikes: [], cleared: false, look: 0 } }; g.cur = '0,0'; enter('0,0', 'w');
   if (dummy) Object.assign(g.es[0], { n: 'Boneco do General', hp: 9999, max: 9999, atk: 0, mov: 0, rng: 0, x: 5, y: 3, vx: 5, vy: 3 });
   R();

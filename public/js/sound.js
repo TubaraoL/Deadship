@@ -1,6 +1,7 @@
 // O som do jogo: abre o áudio no primeiro toque, guarda os sons já prontos e toca pelo nome. As receitas ficam em data/sounds.js, as contas
 // em synth.js e a janela de volume em screens/sound.js. Sem Web Audio (testes, simulador, navegador antigo), nada acontece e nada dá erro.
 // O som nunca é a única pista: tudo que ele avisa também está na tela.
+import { tapped, wire } from './wire.js';
 import { HEAVY_CARDS, OWN_FLIGHT, OWN_HIT, SHOT_SOUNDS, SOUNDS } from './data/sounds.js';
 import { SR, soundOf } from './synth.js';
 
@@ -59,6 +60,7 @@ let lastAt = -1e9;
 export const hushed = (ms = 80) => performance.now() - lastAt > ms;
 // Toca um som. `delay` em segundos; `rate` muda o tom (acima de 1, mais agudo e curto); `vol` multiplica o volume.
 export function snd(id, { delay = 0, rate = 1, vol = 1 } = {}) {
+  if (!wire.quiet && tapped('snd', id, { delay, rate, vol }) === false) return;
   if (!ctx || !set.on || !set.fx || !SOUNDS[id] || (ctx.state !== 'running' && performance.now() - opened > 600)) return; // parado: não acumula sons para tocar tudo na volta
   if (!/^(ui-toque|passo-|letra-)/.test(id)) lastAt = performance.now();
   const b = buffer(id), at = ctx.currentTime + delay, r = rate * (1 + (Math.random() * 2 - 1) * DETUNE), end = at + b.duration / r, list = busy[id] = (busy[id] || []).filter((p) => p[1] > ctx.currentTime);

@@ -11,9 +11,10 @@ import { $ } from '../util.js';
 import { ARROWS, carousel, dragging, justDragged, page } from './carousel.js';
 import { cardFace, con, lockHTML } from './hand.js';
 import { R } from './hud.js';
+import { tapped } from '../wire.js';
 
 let toastT = null;
-export function toast(title, text, ms = 3200) { const el = $('#toast'); if (!el) return; if (hushed()) snd('ui-aviso', { delay: 0.03 }); el.innerHTML = `<b>${title}</b><br><small>${text}</small>`; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
+export function toast(title, text, ms = 3200) { const el = $('#toast'); if (!el || tapped('toast', title, text, ms) === false) return; if (hushed()) snd('ui-aviso', { delay: 0.03 }); el.innerHTML = `<b>${title}</b><br><small>${text}</small>`; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 
 let tab = 'skill', pick = null, spot = 0; // aba; o que está escolhido ({ id } na coleção ou { i } na mão); a carta no meio do carrossel
 const LIST = { skill: 'skills', equip: 'equips' };

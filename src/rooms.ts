@@ -15,10 +15,13 @@ const MAX_ROOMS = 500;
 const TRIES = 5;
 
 export const sdpSchema = z.object({ sdp: z.string().max(12_000).startsWith('v=0') });
+/** Quem criou pode reabrir a sala dele, com o mesmo código e a mesma chave, para o parceiro voltar depois de uma queda. */
+export const openSchema = sdpSchema.extend({ again: z.object({ code: z.string().regex(CODE), key: z.string().regex(/^[0-9a-f]{32}$/) }).optional() });
+export type Again = z.output<typeof openSchema>['again'];
 
 export interface RoomRepository {
   /** Abre uma sala e devolve o código e a chave de quem criou; null se há salas demais. */
-  open(offer: string): Promise<{ code: string; key: string } | null>;
+  open(offer: string, again?: Again): Promise<{ code: string; key: string } | null>;
   /** A oferta de uma sala que ainda espera alguém. */
   offer(code: string): Promise<string | null>;
   /** Entra na sala. false se ela não existe mais ou já tem alguém. */
@@ -38,12 +41,13 @@ export function neonRooms(url = process.env.DATABASE_URL): RoomRepository {
   };
 
   return {
-    async open(offer) {
-      const sql = db(), key = newKey();
-      for (let i = 0; i < TRIES; i++) {
-        const code = newCode();
+    async open(offer, again) {
+      const sql = db(), key = again?.key ?? newKey();
+      for (let i = 0; i < (again ? 1 : TRIES); i++) {
+        const code = again?.code ?? newCode();
         const [, rows] = await sql.transaction([
-          sql`DELETE FROM shipdead_coop_rooms WHERE created_at < now() - make_interval(mins => ${LIFE_MIN})`,
+          sql`DELETE FROM shipdead_coop_rooms
+              WHERE created_at < now() - make_interval(mins => ${LIFE_MIN}) OR (code = ${code} AND host_key = ${key})`,
           sql`INSERT INTO shipdead_coop_rooms (code, host_key, offer)
               SELECT ${code}, ${key}, ${offer}
               WHERE (SELECT COUNT(*) FROM shipdead_coop_rooms) < ${MAX_ROOMS}
@@ -89,12 +93,12 @@ export function memoryRooms(now: () => number = Date.now): RoomRepository {
     return room && now() - room.at < LIFE_MIN * 60_000 ? room : null;
   };
   return {
-    async open(offer) {
-      for (const code of rooms.keys()) if (!live(code)) rooms.delete(code);
-      if (rooms.size >= MAX_ROOMS) return null;
-      let code = newCode();
+    async open(offer, again) {
+      for (const [code, room] of rooms) if (!live(code) || (code === again?.code && room.key === again.key)) rooms.delete(code);
+      if (rooms.size >= MAX_ROOMS || (again && rooms.has(again.code))) return null;
+      let code = again?.code ?? newCode();
       while (rooms.has(code)) code = newCode();
-      const key = newKey();
+      const key = again?.key ?? newKey();
       rooms.set(code, { key, offer, answer: null, at: now() });
       return { code, key };
     },

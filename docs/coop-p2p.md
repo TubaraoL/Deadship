@@ -1,6 +1,34 @@
 # Coop para duas pessoas por P2P: levantamento e propostas
 
-**29/12/2026.** O autor pediu para saber o trabalho de um coop P2P e ver propostas; aprovou o **Arcade em dupla**. A etapa 2 (dois heróis no motor) está pronta e não aparece para quem joga. Ver "Andamento". As decisões estão nas duas rodadas, no fim.
+**29/12/2026.** O autor pediu para saber o trabalho de um coop P2P e ver propostas; aprovou o **Arcade em dupla**. A etapa 2 (dois heróis no motor) está pronta e não aparece para quem joga. Ver "Andamento". As decisões estão nas rodadas, mais abaixo.
+
+## Ponto de parada (29/12/2026)
+
+**Quem retomar começa por aqui.** Próximo trabalho: **etapa 4, o Arcade em dupla**. O autor decidiu ir direto para ele: a Prova em dupla não ganha botão no jogo e fica só como página de teste (`/teste/dupla.html`).
+
+**Pronto:** o motor com dois heróis (etapa 2), a conexão testada pelo autor no Wi-Fi e no 4G (etapa 1) e uma luta inteira pela rede, com queda e volta (etapa 3). Os detalhes estão em "Andamento". As etapas 1 e 2 têm commit e push (`33347b9`); **a etapa 3 está sem commit**.
+
+**Por onde começar:**
+1. `rtk git status`, para ver se a etapa 3 já foi commitada.
+2. Perguntar se ele jogou `/teste/dupla.html` em dois aparelhos: ainda não contou.
+3. Aplicar o **formato B das placas** (só o parceiro e o aviso da vez), aprovado. O jogo ainda desenha o A: em `css/duo.css`, usar o CSS de `PLACAS.b` (`tools/atelie/cena.js`) e, em `paintDuo` (`screens/duo.js`), não montar a placa do próprio jogador. Tirar A e C do ateliê.
+4. Abrir a **Rodada 4** antes do código da viagem.
+
+**Já decidido para o Arcade (rodadas 1 e 2):** turno dos dois; amigos por código; quem cai volta com 30% da vida ao vencer a sala; dobrões iguais, e carta, item de chefe e loja de cada um; classes repetidas, com o nick; cada um leva o personagem da vila; experiência inteira para os dois; porta, escada e cama com um chamando e o outro confirmando; sem fogo amigo; na queda, 2 minutos de espera e depois seguir sozinho, com inimigos mais fracos, ou guardar a viagem; dobrões negros inteiros para cada um; fora do ranking; viagem salva num lugar próprio.
+
+**A perguntar na Rodada 4:** onde se entra (a cama é o caminho natural, porque é por ela que se começa o Arcade); como os dois retomam uma viagem guardada; como aparece o pedido de porta, escada e cama; o que um faz enquanto o outro escolhe a melhoria de nível ou a subclasse; se o descanso cura os dois de uma vez; e quem resolve o Selo da Fênix. Tela nova passa antes por prévia no ateliê.
+
+**O que ainda é de um herói só, no código:**
+- **Fim de sala:** `partyWin` (`party.js`) só dá dobrões e vida. Faltam as cartas (`spawnDrops`), as janelas de nível e subclasse (`levelThen`) e o chefe do andar (`grantBossReward`, `cycleDone`).
+- **Viagem:** portas (`useDoor`), escada, andar seguro, cama e fim (`loop`, `safeFloor`, `wake`, `payDream`), loja (`r.stock`) e descanso (`r.used`).
+- **Comandos do convidado:** só os de luta passam pela rede (`DO`, em `duo.js`). Faltam vestir item, mexer nas cartas, comprar, vender, pegar do chão e confirmar.
+- **O que viaja:** só a sala atual. O convidado precisa do mapa, das portas e dos dobrões no chão (`snapshot` e `hydrate`, em `duo-sync.js`).
+- **Salvamento:** `saveRun` ignora o modo `dupla`.
+- **Fênix:** o Selo e as cenas de entrada abrem só no aparelho do anfitrião.
+
+**Como conferir:** o jogo de uma pessoa tem de continuar idêntico (mesma semente, mesmo resultado, comparando com a versão anterior); `test/dupla-em-jogo.mjs`, com as lutas embaralhadas; e a partida pela rede em dois navegadores separados, com armazenamento próprio. O navegador de dentro do aplicativo do Claude não alcança outros aparelhos da rede.
+
+**Com o autor:** jogar em dois aparelhos; fazer os commits e o push; e **criar a tabela `shipdead_coop_rooms` no banco `production` antes de juntar na `main`**.
 
 ## Resposta curta
 
@@ -94,13 +122,43 @@ O encontro troca poucas mensagens, então consultar a API a cada um ou dois segu
 ### Etapas de A e B
 1. **Teste de conexão:** uma página fora do jogo, para o autor ligar dois celulares em Wi-Fi e 4G. Responde cedo se o retransmissor é indispensável.
 2. **Dois heróis no motor, sem rede:** o jogo de uma pessoa tem de continuar idêntico. O simulador aprende a dupla.
-3. **Prova em dupla pela rede:** primeira versão jogável (proposta A). Ponto de decisão.
+3. **Prova em dupla pela rede:** primeira versão jogável (proposta A). Pronta, só como página de teste: o autor decidiu ir direto para a etapa 4.
 4. **Arcade em dupla:** mapa, saque, loja, nível, salvamento e reconexão (proposta B).
 5. **Números e retransmissor,** antes de abrir para todo mundo.
 
 ## Andamento
 
-**Etapa 1, teste de conexão: funciona no Wi-Fi e no 4G (29/12/2026); falta repetir com os tamanhos reais e o bloqueio de tela.** A página é `/teste/`; o jogo não tem link para ela.
+**Etapa 3, Prova em dupla pela rede: funcionando em 29/12/2026.** Por decisão do autor, não ganha botão no jogo. Joga-se em `/teste/dupla.html`; as prévias estão no ateliê, em "Telas e menus", grupo "Prova em dupla".
+
+- **Quem manda:** o aparelho de quem cria a sala roda as regras (`public/js/duo.js`). O convidado envia comandos e recebe só o que mudou (`duo-sync.js`): em média 118 bytes por jogada, sem compressão. Quem o jogo aponta (quem segura o herói, a presa do arpão) viaja por número e continua sendo o mesmo do outro lado.
+- **Encaixe no jogo:** `wire.js`, um desvio nos comandos (andar, atacar, carta, poção, alvo, encerrar) e nos efeitos e sons. Vazio, não faz nada. A tela mostra sempre a ficha do dono do aparelho (`view`, em `party.js`).
+- **Queda:** depois de 3 s parada, a luta pausa e avisa. Se a ligação cair, quem criou reabre a mesma sala e o convidado volta sozinho, por até 2 minutos. No teste, voltou em 2,8 s com a luta igual.
+- **Versões:** os dois aparelhos comparam `VERSION`, de `duo.js`; um teste a prende à do service worker. **Ao subir uma, suba a outra.**
+- **Conferido:** celular com PC e PC com celular, em dois navegadores separados nesta máquina: lutas inteiras, revanche, troca de luta, queda e volta, saída, menu aberto durante a ação do outro, prévia de carta e clique no tabuleiro. A cópia do convidado foi comparada com a do anfitrião em mais de 40 mil jogadas embaralhadas. **Falta jogar em dois aparelhos de verdade.**
+- **Fora da Prova:** a Fênix (o Selo e a cena final entram na etapa 4), e seguir sozinho depois dos 2 minutos.
+
+**Dificuldade com as builds sugeridas** (`tools/balanceamento/prova.mjs`, jogador automático, 36 a 45 lutas por linha):
+
+| Adversário | Começo | Meio | Fim |
+|---|---|---|---|
+| Sala comum | vence 100% | 100% | 100% |
+| Midna | 100% | 100% | 87% |
+| Nayru | 100% | 98% | 51% |
+| Luna | 100% | 100% | 100% |
+| Vesbend | 56% | 100% | 100% |
+| As três irmãs (com 63% da vida e 80% do ataque) | 92% | 84% | 44% |
+
+### Rodada 3: respondida (29/12/2026)
+
+| Nº | Pergunta | Resposta do autor |
+|---|---|---|
+| Q14 | Onde fica a entrada da Prova em dupla? | **"Vamos fazer direto o Arcade em dupla."** A Prova não entra no jogo |
+| Q15 | Qual formato das placas na luta? | **B:** só o parceiro e o aviso da vez |
+| Q16 | Quem está na lista de adversários? | Excluída: vai direto para o Arcade |
+| Q17 | De onde vem a build? | Excluída: vai direto para o Arcade |
+| Q18 | A Prova dá prêmio? | Excluída: vai direto para o Arcade |
+
+**Etapa 1, teste de conexão: concluída, funciona no Wi-Fi e no 4G (29/12/2026).** A página é `/teste/`; o jogo não tem link para ela.
 
 - **Encontro:** `src/rooms.ts`, com quatro rotas em `/api/rooms`. A sala tem um código de 5 letras, vale 10 minutos, aceita uma pessoa e some assim que os dois se acham, porque os dados de conexão têm o IP de cada um. No máximo 500 salas abertas.
 - **Conexão:** `public/js/net.js` (`hostRoom`, `joinRoom`), que o jogo também vai usar.
@@ -111,7 +169,10 @@ O encontro troca poucas mensagens, então consultar a API a cada um ou dois segu
 - **Primeiro teste do autor pelo 4G (29/12/2026):** Mac no Wi-Fi e celular no 4G **conectaram direto**, sem retransmissor. Ida e volta de 40 ms (pior: 209) nas mensagens pequenas. Com 10 KB, metade passou de 630 ms e 9 de 50 perguntas ficaram mais de 4 s sem resposta; pelo tempo total da medição, foram as de 10 KB. Um só par de redes: outra operadora pode ser diferente.
 - **Quanto o jogo precisa enviar (medido no simulador, 2.710 estados de lutas em dupla com épicas):** só o que mudou numa jogada, comprimido, tem 192 bytes (95% até 375, maior 924); a fase inimiga inteira, 523 (maior 1.242); o estado completo, 2.056 (maior 2.535). **Decisão para a etapa 3:** enviar só o que mudou, e o estado completo apenas ao entrar na sala e ao reconectar.
 - **Pacote perdido:** o canal comum espera e reenvia cada vez mais devagar, o que explica pausas de segundos. A página compara com um canal em que o próprio jogo reenvia a cada 150 ms.
-- **Ainda sem resposta:** o que acontece ao bloquear a tela, dois celulares no mesmo Wi-Fi e o 4G com os tamanhos reais.
+- **Segundo teste pelo 4G, com os tamanhos reais (29/12/2026, do Mac para o celular):** jogada de 200 bytes, 54 ms (pior: 130); com reenvio próprio, 54 (pior: 244); 1 KB, 70 (pior: 145); estado de 3 KB, 75 (pior: 140); 10 KB, 135 (pior: 259). Nada acima de 1 s nem sem resposta. A lentidão do primeiro teste não se repetiu: nele, os dois aparelhos mediam ao mesmo tempo, e a rede pode ter oscilado.
+- **Decisão:** usar o canal comum do navegador; o reenvio próprio não ajudou. Manter o envio só do que mudou, que protege nos momentos ruins da rede.
+- **Celular fora da página por 12 s (29/12/2026):** a página não recarregou e, na volta, a conexão continuava ligada (`connected`). Pausa curta não derruba a partida; o jogo deve esperar um pouco antes de avisar que o parceiro sumiu.
+- **Ainda sem resposta:** pausas de minutos, o caminho do celular para o Mac e outras operadoras. Reconectar entra na etapa 3 de qualquer jeito.
 - **Service worker:** `/teste` fica fora do cache; sem isso, a página de teste viraria a página inicial do jogo sem internet.
 
 **Etapa 2, dois heróis no motor: pronta em 29/12/2026.** Veio antes da etapa 1 porque não depende do banco. Não há botão nem tela: só os testes e o simulador montam uma dupla.

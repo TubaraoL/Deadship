@@ -19,6 +19,8 @@ import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
+import { outside, sheet, view } from './party.js';
+import { tapped, wire } from './wire.js';
 import { auraCells, foeReach, foggy, shieldNow } from './weapons.js';
 
 let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
@@ -28,10 +30,10 @@ let panState=null;
 let FL=[];
 let FX=[];
 let anim=0;
-export const fx=o=>{o.t=now()+(o.delay||0);FX.push(o);fxSound(o);kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
+export const fx=o=>{if(wire.tap){if(o.k=='guard'||o.k=='aim')o.b=G.h;wire.tap('fx',o)}o.t=now()+(o.delay||0);FX.push(o);wire.quiet=true;fxSound(o);wire.quiet=false;kick()}; // `delay`: o efeito só entra depois (só projéteis e choques usam)
 // Texto que sobe sobre uma unidade. `delay` atrasa a entrada (avisos como CRÍTICO vêm depois do dano).
 // Textos seguidos na mesma casa se empilham para baixo, em vez de se sobreporem.
-export const fl=(u,txt,c,delay=0)=>{const t=now()+delay,row=FL.filter(f=>f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
+export const fl=(u,txt,c,delay=0)=>{tapped('fl',{x:u.x,y:u.y},txt,c,delay);const t=now()+delay,row=FL.filter(f=>f.x==u.x&&f.y==u.y&&Math.abs(t-f.t)<600).length;FL.push({x:u.x,y:u.y,txt,c,t,row});kick()};
 const cv=$('#b');
 const cx=cv.getContext('2d');
 const mm=$('#mm').getContext('2d');
@@ -98,20 +100,21 @@ function drawDoors(open){for(const d of G.doors){const b=doorBox(d);cx.drawImage
 let FIT=false;
 const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
 const fitBox=()=>{const e=(dx,dy)=>G.doors.filter(d=>d.dx==dx&&d.dy==dy).reduce((m,d)=>Math.max(m,(dx?doorBox(d).w:doorBox(d).h)+4),FIT_EDGE),l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
-const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,cv.height/b.h)};
+const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,(cv.height-foot())/b.h)};
 // Tela cheia do PC (screens/pc.js): o canvas ocupa a janela inteira e a sala fica no espaço livre entre os painéis (l, t, r e b, em
 // pixels), com 1 a `max`×2,5 pixels por ponto do sprite. Se ela não couber com casas de 48 px, a câmera segue o herói sem passar da borda.
 export const pcView={on:false,l:0,t:0,r:0,b:0,max:2};
 const PC_MIN=1.2;
-function pcCamera(h){const p=pcView,b=fitBox(),w=cv.width-p.l-p.r,g=cv.height-p.t-p.b,z=Math.max(PC_MIN,Math.min(p.max,Math.floor(Math.min(w/b.w,g/b.h)/.4+1e-6)*.4)),
+function pcCamera(h){const p=pcView,b=fitBox(),w=cv.width-p.l-p.r,g=cv.height-p.t-p.b-(G.party?38*p.max:0),z=Math.max(PC_MIN,Math.min(p.max,Math.floor(Math.min(w/b.w,g/b.h)/.4+1e-6)*.4)),
  axis=(from,room,size,edge,pos)=>Math.round(size*z<=room?from+(room-size*z)/2+edge*z:Math.max(from+room-(size-edge)*z,Math.min(from+edge*z,from+room/2-(pos*T+T/2)*z)));
  return{z,x:axis(p.l,w,b.w,b.l,h.vx),y:axis(p.t,g,b.h,b.t,h.vy)}}
 export const boardCam=()=>pcView.on&&G&&G.h.vx!=null?pcCamera(G.h):null;
 export function resizeBoard(w,h){if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;cx.imageSmoothingEnabled=false}draw()} // mudar o tamanho do canvas apaga o desenho e a configuração
-const camera=h=>{if(pcView.on)return pcCamera(h);if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:cv.height/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
+const foot=()=>G&&G.party&&!pcView.on?84:0; // em dupla, as placas dos dois ocupam o pé do tabuleiro (screens/duo.js)
+const camera=h=>{if(pcView.on)return pcCamera(h);if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-foot()-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:(cv.height-foot())/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
 function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
 // Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
-function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-cv.height/2+(h.vy*T+T/2)*c.z;setFit(false)}
+function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-(cv.height-foot())/2+(h.vy*T+T/2)*c.z;setFit(false)}
 let zoomBefore=ZOOM;
 $('#zoomFit').addEventListener('click',()=>{if(FIT)return centerCamera();zoomBefore=ZOOM;setFit(true)});
 function adjustZoom(d){freeCamera();ZOOM=Math.max(Math.min(.85,fitZoom()),Math.min(2.2,Math.round((ZOOM+d)*100)/100));kick()}
@@ -148,7 +151,7 @@ function drawPortal(f,p){const X=f.x*T+T/2,Y=f.y*T+31,open=Math.min(1,p/.2,(1-p)
  cx.restore()}
 // O painel dos dados (rolls.js), no canto de cima à esquerda; no treino do celular, abaixo da faixa de instruções. Devolve true enquanto há o que animar.
 let faceKey=null,heroFace=null;
-const faceOf=u=>{if(u!==G.h&&u.k!='twin')return CV[u.s];const f=heroFrame(G.h);if(f!==faceKey){faceKey=f;heroFace=heroSprite(G.h)}return heroFace};
+const faceOf=u=>{if(u.classId&&u!==G.h)return heroSprite(u);if(u!==G.h&&u.k!='twin')return CV[u.s];const f=heroFrame(G.h);if(f!==faceKey){faceKey=f;heroFace=heroSprite(G.h)}return heroFace};
 function drawPanel(n){const list=rolls();if(!list.length)return false;const el=$('#coach'),k=pcView.on?pcView.max/2:1,under=!pcView.on&&!el.hidden?el.offsetHeight*cv.height/cv.clientHeight:0;
  cx.save();drawRolls(cx,list,pcView.on?pcView.l+14*k:9,pcView.on?pcView.t+4*k:9+under,3*k,n,faceOf,calm());cx.restore();return true}
 // Buraco de terra remexida: onde a Luna entrou no chão.
@@ -216,8 +219,14 @@ function drawTail({e,i},X,Y){const c=e.tail,at=c[i],to=i?c[i-1]:[e.x,e.y],from=c
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=u===G.h,s=u.frog&&CV.sapo?'sapo':hidden(u)?'oncaFumaca':u.s,img=tint=>(tint=='r'?RD:tint=='w'?WH:CV)[s],body=tint=>hero?drawHero(cx,u,X,Y,S,tint):u.tail&&u.tail[0]&&!u.frog?drawTurned(img(tint),X,Y,S,[Math.sign(u.x-u.tail[0][0]),Math.sign(u.y-u.tail[0][1])]):u.kind=='mula'&&G.h.x<u.x?drawTurned(img(tint),X,Y,S,[-1,0]):cx.drawImage(img(tint),X,Y,S,S);if(hero&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
+const hero=!!u.classId,s=u.frog&&CV.sapo?'sapo':hidden(u)?'oncaFumaca':u.s,img=tint=>(tint=='r'?RD:tint=='w'?WH:CV)[s],body=tint=>hero?drawHero(cx,u,X,Y,S,tint):u.tail&&u.tail[0]&&!u.frog?drawTurned(img(tint),X,Y,S,[Math.sign(u.x-u.tail[0][0]),Math.sign(u.y-u.tail[0][1])]):u.kind=='mula'&&G.h.x<u.x?drawTurned(img(tint),X,Y,S,[-1,0]):cx.drawImage(img(tint),X,Y,S,S);if(u===G.h&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
+// ---- Dois heróis (coop): o parceiro, o nick de cada um e quem caiu ----
+const lifeBar=(u,color)=>{const x=u.vx*T,y=u.vy*T;cx.fillStyle='#000';cx.fillRect(x+4,y+35,32,5);cx.fillStyle=color;cx.fillRect(x+5,y+36,Math.max(0,30*u.hp/u.max),3)};
+function drawFallen(u){const X=u.vx*T,Y=u.vy*T;cx.save();cx.globalAlpha=.75;cx.translate(X+T/2,Y+T/2+6);cx.rotate(-Math.PI/2);drawHero(cx,u,-T/2,-T/2,T);cx.restore()}
+function tagName(i,color){const p=G.party[i],u=sheet(i,'h'),done=G.es.length>0&&G.done[i]&&G.turn!='e',above=[0,1].some(k=>k!==i&&sheet(k,'h').x===u.x&&sheet(k,'h').y===u.y-1),x=u.vx*T+T/2,y=u.vy*T+(above?T+11:-7),text=p.down?'CAIU':p.nick||u.n;
+ cx.font="8px 'Press Start 2P',monospace";cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#0b0b0f';cx.strokeText(text,x,y);cx.fillStyle=p.down?'#ff6a5a':done?'#a4a8b4':color;cx.fillText(text,x,y)}
+export const NAMES={me:'#f2d230',mate:'#9fe8ff'};
 // Aliados das armas: o desenho de quem são, banhado em cor de fantasma, com a barra azul de quem tem vida e os turnos que faltam.
 const WASH={ghost:'rgba(120,235,225,.55)',pack:'rgba(150,130,255,.5)',twin:'rgba(150,225,255,.6)'};
 function drawAlly(a){const X=a.vx*T,Y=a.vy*T;let dx=0,dy=0;for(const f of FX)if(f.u===a){const p=Math.min(1,(now()-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;dx+=f.dx*s;dy+=f.dy*s}else if(f.k=='shake')dx+=Math.sin(p*40)*3*(1-p)}
@@ -232,11 +241,12 @@ function drawKeg(k,X,Y,n){const last=k.t<=1,dx=last&&!calm()?Math.sin(n/28)*1.6:
 // Bombas da Besta-Relógio cravadas no inimigo, uma ao lado da outra.
 function drawBombs(e){if(CV.bomba)for(let i=0;i<(e.bombs||0);i++)cx.drawImage(CV.bomba,e.vx*T+i*12,e.vy*T+16,16,16)}
 const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
-export function draw(){if(!G)return;const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,aimed=G.turn!='p'?[]:G.skillPreview?[previewTarget()]:basicTargets();let busy=false;
+export function draw(){if(!G)return;if(outside())return view(draw);const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,aimed=G.turn!='p'?[]:G.skillPreview?[previewTarget()]:basicTargets();let busy=false;
 useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
-for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[]),...G.allies]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
+const mate=G.party?1-G.who:null,his=k=>sheet(mate,k),crew=mate==null?[]:[his('h'),...(his('pet')&&!his('pet').down?[his('pet')]:[]),...his('allies')];
+for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[]),...G.allies,...crew]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
 cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}drawHull();drawFlames(n);
@@ -280,7 +290,8 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
 // Os aliados e o herói vêm antes dos inimigos: a arma passa da casa de quem a segura e não pode cobrir o vizinho.
-for(const a of G.allies)drawAlly(a);drawU(h);
+for(const u of crew)if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);lifeBar(u,'#5ad2ea')}else drawAlly(u);
+for(const a of G.allies)drawAlly(a);if(G.party&&G.party[G.who].down)drawFallen(h);else drawU(h);
 for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);drawBombs(e);
 if(hidden(e))continue;const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
 if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
@@ -292,10 +303,11 @@ if(G.burn>0){const k=calm()?0:Math.floor(n/140)%2;cx.fillStyle='#d93a32';cx.fill
 if(cursed()){const y=by+2+(calm()?0:Math.sin(n/200));cx.fillStyle='#0b0b0f';cx.fillRect(bx+26,y-1,14,10);cx.fillStyle='#8a44c8';cx.fillRect(bx+27,y,12,8);cx.fillStyle='#f4f4f4';cx.fillRect(bx+29,y+1,8,6);cx.fillStyle='#d93a32';cx.fillRect(bx+32,y+2,3,4)} // amaldiçoado pela Praga: o olho dela
 if(G.held)for(let i=0;i<4;i++){const s=calm()?0:Math.sin(n/160+i)*2,y=by+14+i*6;cx.strokeStyle='#0b0b0f';cx.lineWidth=6;cx.beginPath();cx.moveTo(bx+2,y+s);cx.quadraticCurveTo(bx+20,y+7-s,bx+38,y-s);cx.stroke();cx.strokeStyle=i%2?'#5f2e8f':'#8a44c8';cx.lineWidth=3;cx.stroke()}} // preso nos tentáculos do Barril
 // queimando: a chama e as rodadas que faltam
+if(mate!=null){if(!G.party[mate].down)lifeBar(his('h'),'#5ad2ea');tagName(mate,NAMES.mate);tagName(G.who,NAMES.me)}
 cx.fillStyle='rgba(80,230,230,.06)';cx.fillRect(0,0,W*T,H*T);
 for(const f of FX){const p=(n-f.t)/f.d;
 if(f.k=='slash'){const X=f.x*T,Y=f.y*T,q=Math.min(1,p*2);cx.strokeStyle=`rgba(255,255,255,${1-p})`;cx.lineWidth=4;for(let i=0;i<3;i++){const o=i*8-8;cx.beginPath();cx.moveTo(X+6+o,Y+4);cx.lineTo(X+6+o+q*26,Y+4+q*30);cx.stroke()}}
-if(f.k=='aim'){const a=f.a,x0=a.vx*T+20,y0=a.vy*T+20,x1=h.vx*T+20,y1=h.vy*T+20;cx.save();cx.setLineDash([8,6]);cx.strokeStyle=`rgba(255,80,60,${.45+.5*Math.pow(Math.sin(p*18),2)})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore();
+if(f.k=='aim'){const a=f.a,b=f.b||h,x0=a.vx*T+20,y0=a.vy*T+20,x1=b.vx*T+20,y1=b.vy*T+20;cx.save();cx.setLineDash([8,6]);cx.strokeStyle=`rgba(255,80,60,${.45+.5*Math.pow(Math.sin(p*18),2)})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore();
 const r=14+(1-p)*12;cx.strokeStyle='#ff5a3a';cx.lineWidth=3;cx.strokeRect(x1-r,y1-r,r*2,r*2);cx.strokeStyle='#f2d230';cx.lineWidth=2;cx.strokeRect(a.vx*T+1,a.vy*T+1,T-2,T-2)}
 if(f.k=='proj')drawShot(cx,f.id,[f.x0*T+20,f.y0*T+20],[f.x1*T+20,f.y1*T+20],p,n-f.t,f.fall);
 if(f.k=='hit')drawHit(cx,f.id,[f.x*T+20,f.y*T+20],p);
@@ -321,7 +333,7 @@ if(f.k=='gust'){const a=1-p,q=Math.min(1,p*1.8),n=Math.ceil(f.cells.length*q);fo
 if(f.k=='quake'){const a=1-p,j=p<.4?Math.sin(p*60)*3:0;for(const c of f.cells){const[x,y]=c.split(',').map(Number),X=x*T+j,Y=y*T,q=hs(x,y,7);cx.fillStyle=`rgba(255,140,40,${.42*a})`;cx.fillRect(X+1,Y+1,T-2,T-2);
   cx.strokeStyle=`rgba(40,14,6,${a})`;cx.lineWidth=3;cx.beginPath();cx.moveTo(X+4+q%10,Y+3);cx.lineTo(X+18+(q>>3)%8,Y+17);cx.lineTo(X+10+(q>>5)%14,Y+26);cx.lineTo(X+28-(q>>7)%8,Y+37);cx.stroke();
   cx.strokeStyle=`rgba(255,220,120,${a})`;cx.lineWidth=1;cx.stroke();cx.fillStyle=`rgba(125,78,38,${a})`;cx.fillRect(X+6+q%24,Y+20-p*22,4,4);cx.fillRect(X+26-(q>>4)%20,Y+26-p*16,3,3)}}
-if(f.k=='guard'){const X=h.vx*T,Y=h.vy*T,r=8+p*22;cx.strokeStyle=`rgba(140,240,255,${1-p})`;cx.lineWidth=3;cx.strokeRect(X+20-r,Y+20-r,r*2,r*2)}}
+if(f.k=='guard'){const b=f.b||h,X=b.vx*T,Y=b.vy*T,r=8+p*22;cx.strokeStyle=`rgba(140,240,255,${1-p})`;cx.lineWidth=3;cx.strokeRect(X+20-r,Y+20-r,r*2,r*2)}}
 cx.textAlign='center';
 for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
  const big=f.txt.length<=4,Y=f.y*T+18+f.row*19-a*11;cx.font=big?'bold 22px monospace':'bold 13px monospace';cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}

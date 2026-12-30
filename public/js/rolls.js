@@ -6,6 +6,8 @@ export const ROLL_MS = 1900, SPIN_MS = 220; // quanto um duelo fica na tela e qu
 const TOGETHER_MS = 60; // golpes do mesmo ataque, ou da mesma carta, em vários alvos: um duelo só no painel
 let list = [];
 export const rolls = () => (list = list.filter((r) => now() - r.t < ROLL_MS));
+// O convidado de uma dupla recebe os duelos prontos (duo.js): cada um começa a girar quando chega, e `id` diz quais já estavam na tela.
+export function setRolls(l) { list = l.map(({ t: id, ...r }) => ({ ...r, id, t: list.find((o) => o.id === id)?.t ?? now() })); }
 
 // `a` rolou `atk` (rollAttack ou rollDodge) contra `b`, que rolou `def` (rollDefense). Sem `atk`, foi um golpe que não rola ataque: vale o símbolo `ic`.
 // Sem `b`, é um teste de um só (a Esquiva). `def` com v = 0: a defesa foi ignorada e não aparece.

@@ -1,0 +1,42 @@
+/* Partida em dupla (screens/duo.js). */
+#duo[hidden],#duoWait[hidden]{display:none}
+/* As placas dos dois no pé do tabuleiro, com o aviso da vez no meio. */
+#duo{position:absolute;left:3px;right:3px;bottom:3px;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;pointer-events:none;line-height:1.3}
+#duo .pl{display:flex;gap:5px;align-items:center;background:#0a0616e6;border:2px solid #4b2a94;padding:3px 5px 3px 3px;min-width:0}
+#duo .pl canvas{width:34px;height:34px;image-rendering:pixelated;flex:none}
+#duo .pl>div{flex:1;min-width:0}
+#duo .pl b{display:block;font:7px/1.5 'Press Start 2P',monospace;color:#f2d230;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duo .mate{border-color:#1fa3f5;flex-direction:row-reverse;padding:3px 3px 3px 5px;text-align:right}
+#duo .mate b{color:#9fe8ff}
+#duo .bar{display:block;height:6px;background:#000;border:1px solid #000;margin:2px 0}
+#duo .bar i{display:block;height:100%;background:#3fb04a}
+#duo .mate .bar i{background:#5ad2ea;margin-left:auto}
+#duo small{display:flex;justify-content:space-between;font:9px/1.3 ui-monospace,Menlo,monospace;color:#cfc6dc}
+#duo .mate small{flex-direction:row-reverse}
+#duo em{font-style:normal;color:#a99bd0}#duo em.joga{color:#62efcb}#duo em.caiu{color:#ff7d9c}
+#duo .down{border-color:#ff7d9c;filter:saturate(.35)}
+#duo .turn{margin:0;align-self:center;max-width:104px;text-align:center;font:7px/1.6 'Press Start 2P',monospace;color:#0b0618;background:#7be4ff;padding:4px 6px;box-shadow:0 0 0 2px #000}
+#duo .turn:empty{display:none}
+#duo .turn.go{background:#f2d230}#duo .turn.wait{background:#a99bd0}#duo .turn.foes{background:#ff7d9c}#duo .turn.down{background:#ff7d9c}
+[data-pc] #duo{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--pc-y) + 200px*var(--pc-k));width:620px;zoom:var(--pc-k)}
+[data-pc] #duo .pl canvas{width:51px;height:51px}[data-pc] #duo .pl b{font-size:10px}[data-pc] #duo small{font-size:12px}[data-pc] #duo .bar{height:9px}[data-pc] #duo .turn{font-size:9px;max-width:170px;padding:7px 9px}
+body.vila #duo{display:none}
+
+/* A sala: os dois lado a lado, o código e a escolha da luta. */
+.duoPair{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:8px 0}
+.duoHero{flex:1;min-width:0;max-width:180px}.duoPair.one .duoHero{max-width:240px}
+.duoHero canvas{display:block;width:96px;height:96px;margin:0 auto;image-rendering:pixelated}
+.duoHero .nk{display:block;font:9px/1.6 'Press Start 2P',monospace;color:#f2d230;overflow-wrap:anywhere}.duoHero~.duoHero .nk{color:#9fe8ff}
+.duoHero small{display:block}.duoHero .sug{color:var(--mu)}
+.duoHero .kit{display:flex;justify-content:center;gap:4px;min-height:24px;margin-top:3px}.duoHero .kit i{font-style:normal;font-size:17px}.duoHero .kit img,.duoHero .kit canvas{width:24px;height:24px;margin:0;image-rendering:pixelated}
+.duoPair .mais{align-self:center;font:16px 'Press Start 2P',monospace;color:var(--mu)}
+.duoCode{display:flex;gap:6px;align-items:stretch}.card .duoCode button{width:auto;min-width:104px;margin:0;flex:none}
+#duoIn{flex:1;min-width:0;font:16px 'Press Start 2P',monospace;text-align:center;text-transform:uppercase;color:#fff;background:#0b0618;border:2px solid var(--bd);padding:10px 4px;border-radius:0;-webkit-user-select:text;user-select:text}
+#duoIn:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.duoBig{font:34px/1.3 'Press Start 2P',monospace;letter-spacing:.08em;color:#f2d230;text-shadow:3px 3px 0 #000;margin:12px 0}.duoBig.small{font-size:20px;color:var(--ac)}
+.duoFoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.card .duoFoes button{margin:0;font-size:7px;line-height:1.5;opacity:.65;padding:6px 2px}.card .duoFoes button.on{opacity:1;outline:2px solid var(--ac);outline-offset:-2px}.duoFoes img{display:block;width:40px;height:40px;margin:0 auto 4px;image-rendering:pixelated}
+.card .ac{color:var(--ac)}.card .or{margin:10px 0 4px}
+.dots::after{content:'...';display:inline-block;width:3ch;text-align:left;overflow:hidden;animation:duoDots 1.4s steps(4) infinite}@keyframes duoDots{from{max-width:0}to{max-width:3ch}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none}}
+.duoEnd{width:100%;border-collapse:collapse;margin:8px 0}.duoEnd td{width:36%;padding:5px 2px;font-weight:700;overflow-wrap:anywhere}.duoEnd th{font-weight:400;color:var(--mu)}.duoEnd .me{color:#f2d230}.duoEnd .mate{color:#9fe8ff}
+#duoWait{position:fixed;inset:0;z-index:12;display:flex;padding:14px;background:#05020ccc}

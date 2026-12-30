@@ -9,6 +9,7 @@ import { CONFIG_MANA } from '../config.js';
 import { toast } from './deck.js';
 import { aiming, cardsLeft, nextTarget, targetSides } from '../skills.js';
 import { snd } from '../sound.js';
+import { outside, view as asMe } from '../party.js';
 import { G, attacksPerTurn, cardReady, heroMov } from '../state.js';
 import { $ } from '../util.js';
 import { V, target, verbOf } from '../vila.js';
@@ -55,12 +56,12 @@ export function ghostFace() {
 }
 function face(n) {
   if (n < moodUntil) return mood; if (!G) return n % 3600 < 160 ? 'pisca' : 'calmo';
-  if (G.turn === 'e' && G.es.length) return 'dorme'; if (G.h.hp / G.h.max < 0.35) return 'medo';
+  if ((G.turn === 'e' || G.turn === 'd') && G.es.length) return 'dorme'; if (G.h.hp / G.h.max < 0.35) return 'medo';
   return n % 3600 < 160 ? 'pisca' : 'calmo';
 }
 
 function draw() {
-  if (!cx || !sheet || !lay) return; const n = performance.now(), v = view(), W = lay.w, T = lay.topo, still = calm(), f = still ? 0 : Math.floor(n / 100) % FIRE_FRAMES;
+  if (outside()) return asMe(draw); if (!cx || !sheet || !lay) return; const n = performance.now(), v = view(), W = lay.w, T = lay.topo, still = calm(), f = still ? 0 : Math.floor(n / 100) % FIRE_FRAMES;
   cx.clearRect(0, 0, lay.w, lay.h); put(`fogo${W}_${f}`, lay.fogo[0], T - 14);
   put(`L${W}_${down === 'sel' ? 1 : 0}`, 5, T); put(`R${W}_${down === 'start' ? 1 : 0}`, W - 5 - lay.ombro, T); put('corpo' + W, 0, 0);
   put(`pad${W}_${['up', 'down', 'left', 'right'].includes(down) ? down : ''}`, lay.pad[0] - 1, lay.pad[1] + T);

@@ -19,6 +19,7 @@ import { G, L, atkNow, cardReady, cmv, foeAt, free, objAt } from './state.js';
 import { toward } from './util.js';
 import { bloodPrice, cardRange, cardUsed, cheaper, mirrors, rewrites, seesThrough, shatter, statueAhead, throwsTraps, twinShot } from './weapons.js';
 import { H, W } from './map.js';
+import { routed } from './wire.js';
 import { man } from './util.js';
 
 // Casas em volta de um alvo para onde o Assassino pode se teleportar: primeiro a de trás, depois as outras.
@@ -94,7 +95,7 @@ export function targetSides(){const h=G.h,was=G.face,own=h.x+','+h.y,list=[],pic
  for(const d of[[0,-1],[1,0],[0,1],[-1,0]]){G.face=d;const to=pickOf();if(!to||list.some(t=>t.to===to))continue;let dir=d;if(to.x!=null){const s=toward(h,to);G.face=s;if(Math.abs(s[0])+Math.abs(s[1])==1&&pickOf()===to)dir=s}list.push({to,dir})} // sem ninguém de um lado, vale o alvo de outro: o herói vira para ele
  G.face=was;const now=pickOf();return{list,at:list.findIndex(t=>t.to===now)}}
 // Vira o herói para o próximo alvo, sem andar e sem gastar nada. Na mira livre das armadilhas, pula de inimigo em inimigo.
-export function nextTarget(){if(!G||G.turn!='p'||G.modal)return;const no=why=>{snd('ui-negado');toast('Trocar de alvo',why)};if(!G.es.length)return no('Só em combate.');
+export function nextTarget(){if(routed('alvo')||!G||G.turn!='p'||G.modal)return;const no=why=>{snd('ui-negado');toast('Trocar de alvo',why)};if(!G.es.length)return no('Só em combate.');
  if(aiming()){const l=G.es.filter(e=>!e.under&&canAim(e.x,e.y));if(!l.length)return no('Nenhum inimigo ao alcance.');const e=l[(l.indexOf(foeAt(...G.aim))+1)%l.length];snd('ui-toque');G.aim=[e.x,e.y];return R()}
  const{list,at}=targetSides();if(list.length<2)return no(list.length?'Só há um alvo ao alcance.':G.skillPreview?'Esta carta não tem outro alvo.':'Nenhum inimigo ao alcance.');
  snd('ui-toque');G.face=list[(at+1)%list.length].dir;R()}
@@ -123,8 +124,8 @@ function pay(cost){bleedFor(cost);G.h.mp-=cost}
 function resolve(id,cd,heard){const paid=cardCost(id),was=G.h.mp,blood=bleedFor(paid),again=rewrites(id)&&(G.used[id]||G.cd[id]>0),double=mirrors(id),copy=twinShot(id);G.byCard=id;const ok=cd.cls?SKILLS[cd.cls](CLASSES[cd.cls],CONFIG_CLASSES[cd.cls]):CARD_FX[id]({...cd,cost:cardCost(id),range:cardRange(id)||cd.range});if(!ok&&cd.cls)snd('ui-negado');if(!ok){G.byCard=null;if(blood){G.h.hp+=blood;G.h.mp=was}}if(!ok)G.blood=0;if(ok){if(again)G.wt.rewrote=1;if(double&&G.es.length){fl(G.h,'REFLEXO','#c9a0ff',300);replay(id)}if(copy&&G.es.length){fx({k:'poof',x:copy.x,y:copy.y,d:260});replay(id,{at:copy})}if(!(heard&&(CARD_LEAD[id]||OWN_FLIGHT.has(id))))cardSound(id);G.used[id]=1;cardUsed(id,paid);G.blood=0;G.aim=null;const wait=cardCooldown(id);G.byCard=null;if(wait)G.cd[id]=wait+1; // +1: o próximo começo de turno já desconta um
   if(ok==='wait')R();else afterAction()}else R()} // 'wait': a carta ainda está acontecendo (Atacar!) e ela mesma devolve o turno
 function previewCard(idx){const id=G.hand.skills[idx];if(!id)return R();snd('carta-previa');G.cardSel=idx;G.skillPreview=true;startAim(id);const c=CARDS[id],price=bloodPrice(cardCost(id));if(price>0){fl(G.h,`CUSTA ${price} DE VIDA`,'#ff6a5a');L(`Sem mana: ${c.n} vai custar ${price} de vida.`)}L(`${c.n}: custo ${cardCost(id)} MP · ${cooldownText(id)} · toque de novo para usar.`);R()}
-export function skill(){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
+export function skill(){if(routed('carta')||!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');G.skillPreview=false;toast('Cartas de ação','Só podem ser usadas em combate.');return R()}
  const idx=G.cardSel==null?nextCard():G.cardSel;if(!G.hand.skills[idx])return R();
  if(!G.skillPreview||G.cardSel!=idx)previewCard(idx);else useCard(idx)}
-export function tapCard(i){if(!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');toast('Cartas de ação','Só podem ser usadas em combate.');return}
+export function tapCard(i){if(routed('toque',i)||!G||G.turn!='p'||G.modal)return;if(!G.es.length){snd('ui-negado');toast('Cartas de ação','Só podem ser usadas em combate.');return}
  if(G.skillPreview&&G.cardSel==i)useCard(i);else previewCard(i)}

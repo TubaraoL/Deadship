@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { zValidator } from '@hono/zod-validator';
 import { neonRepository, type RankingRepository } from './db.js';
-import { CODE, FULL_ERROR, ROOM_ERROR, neonRooms, sdpSchema, type RoomRepository } from './rooms.js';
+import { CODE, FULL_ERROR, ROOM_ERROR, neonRooms, openSchema, sdpSchema, type RoomRepository } from './rooms.js';
 import { NICKNAME_ERROR, RESULT_ERROR, scoreSchema } from './score.js';
 
 const MAX_BODY = 4096;
@@ -54,8 +54,11 @@ export function createApp(repo: RankingRepository = neonRepository(), rooms: Roo
   });
   const codeOf = (raw: string) => (CODE.test(raw.toUpperCase()) ? raw.toUpperCase() : null);
 
-  api.post('/rooms', roomBody, sdp, async (c) => {
-    const room = await rooms.open(c.req.valid('json').sdp);
+  const opening = zValidator('json', openSchema, (result, c) => {
+    if (!result.success) return c.json({ error: 'invalid_sdp' }, 400);
+  });
+  api.post('/rooms', roomBody, opening, async (c) => {
+    const { sdp: offer, again } = c.req.valid('json'), room = await rooms.open(offer, again);
     return room ? c.json(room, 201) : c.json({ error: FULL_ERROR }, 503);
   });
   api.get('/rooms/:code', async (c) => {

@@ -17,7 +17,7 @@ async function api(path, options = {}) {
   if (r.status === 404) throw new NetError('codigo', body.error || 'Código não encontrado.');
   throw new NetError('servidor', 'O servidor não respondeu direito. Tente de novo em instantes.');
 }
-const post = (path, sdp) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sdp }) });
+const post = (path, sdp, again) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sdp, again }) });
 
 // Junta todos os endereços na descrição antes de enviá-la: assim basta uma mensagem de cada lado.
 async function describe(pc, make) {
@@ -41,11 +41,12 @@ function link(pc) {
 // Se algo der errado no caminho, a conexão é fechada, e o erro segue para quem chamou, com o `pc` para diagnóstico.
 const guard = async (pc, fn) => { try { return await fn(); } catch (e) { e.pc = pc; if (e.kind !== 'conexao') pc.close(); throw e; } };
 
-// Cria a sala. `onCode(codigo)` é chamado assim que há o que ditar; `signal` (AbortSignal) desiste da espera.
-export function hostRoom({ onCode, signal, ice = ICE } = {}) {
+// Cria a sala. `onCode(codigo)` é chamado assim que há o que ditar; `signal` (AbortSignal) desiste da espera. O elo traz `room`, com o código e a
+// chave: passados em `again`, reabrem a mesma sala depois de uma queda.
+export function hostRoom({ onCode, signal, again, ice = ICE } = {}) {
   const pc = new RTCPeerConnection({ iceServers: ice }), l = link(pc);
   return guard(pc, async () => {
-    l.use(pc.createDataChannel('jogo')); const { code, key } = await post('', await describe(pc, () => pc.createOffer())); if (onCode) onCode(code);
+    l.use(pc.createDataChannel('jogo')); const { code, key } = await post('', await describe(pc, () => pc.createOffer()), again); l.room = { code, key }; if (onCode) onCode(code);
     for (;;) {
       if (signal?.aborted) throw new NetError('desistiu', 'Espera cancelada.');
       let got; try { got = await api(`/${code}/answer`, { headers: { 'x-room-key': key } }); } catch (e) { if (e.kind === 'codigo') throw new NetError('codigo', 'Ninguém entrou a tempo: a sala venceu. Crie outra.'); got = {}; } // uma falha passageira não derruba a espera

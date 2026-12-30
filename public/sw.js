@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v44';
+const VERSION = 'v45';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -11,6 +11,7 @@ const GAME_FILES = [
   '/css/pc.css',
   '/css/telas.css',
   '/css/vila.css',
+  '/css/duo.css',
   '/css/hud/borda.png',
   '/css/hud/campo.png',
   '/css/hud/carta0.png',
@@ -38,6 +39,10 @@ const GAME_FILES = [
   '/js/allies.js',
   '/js/party.js',
   '/js/net.js',
+  '/js/wire.js',
+  '/js/duo-sync.js',
+  '/js/duo.js',
+  '/js/screens/duo.js',
   '/js/areas.js',
   '/js/attack-shape.js',
   '/js/art/canvas.js',
@@ -230,7 +235,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
-  if (url.origin === self.location.origin && url.pathname.startsWith('/teste')) return; // página de teste do coop: fora do cache, senão ela viraria a página inicial offline
+  if (url.origin === self.location.origin && (url.pathname.startsWith('/teste') || url.search === '?teste')) return; // páginas de teste do coop: fora do cache, senão uma delas viraria a página inicial offline
   if (request.mode === 'navigate') return event.respondWith(networkFirst(request, '/'));
   const sameOrigin = url.origin === self.location.origin;
   if (sameOrigin && (url.pathname.startsWith('/js/') || url.pathname.startsWith('/css/'))) return event.respondWith(networkFirst(request, request));

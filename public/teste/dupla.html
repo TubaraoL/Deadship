@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Deadship: Prova em dupla (teste)</title>
+<style>body{margin:0;background:#0b0618;color:#ece6ff;font:17px/1.5 system-ui,sans-serif;padding:24px}</style>
+</head>
+<body>
+<p>Abrindo a Prova em dupla…</p>
+<script>
+// A página do jogo com outra entrada: em vez da tela inicial, abre a Prova em dupla, que ainda não tem botão no jogo.
+fetch('/?teste', { cache: 'no-store' }).then((r) => r.text()).then((t) => {
+  const own = '<script type="module" src="/js/main.js"><\/script>'; if (!t.includes(own)) throw new Error('entrada');
+  document.open(); document.write(t.replace(own, '<script type="module" src="/teste/dupla.js"><\/script>').replace('<link rel="manifest" href="/manifest.webmanifest">', '')); document.close();
+}).catch(() => { document.querySelector('p').textContent = 'Não deu para abrir. Confira a internet e recarregue a página.'; });
+</script>
+</body>
+</html>

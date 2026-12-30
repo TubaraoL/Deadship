@@ -54,3 +54,14 @@ test('há um limite de salas abertas, e as vencidas liberam lugar', async () => 
   assert.equal((await post('/api/rooms', { sdp: OFFER })).status, 503);
   later(11); assert.equal((await post('/api/rooms', { sdp: OFFER })).status, 201);
 });
+
+test('quem criou reabre a mesma sala depois de uma queda, e só ele', async () => {
+  const { app, post, wait } = setup();
+  const { code, key } = await (await post('/api/rooms', { sdp: OFFER })).json();
+  assert.equal((await post('/api/rooms', { sdp: OFFER, again: { code, key: 'f'.repeat(32) } })).status, 503, 'com outra chave não toma a sala');
+  assert.deepEqual(await (await post('/api/rooms', { sdp: OFFER + '2', again: { code, key } })).json(), { code, key });
+  assert.deepEqual(await (await app.request(`/api/rooms/${code}`)).json(), { sdp: OFFER + '2' });
+  await post(`/api/rooms/${code}/answer`, { sdp: ANSWER }); await wait(code, key);
+  assert.equal((await post('/api/rooms', { sdp: OFFER, again: { code, key } })).status, 201, 'depois de entregue também');
+  assert.equal((await post('/api/rooms', { sdp: OFFER, again: { code: 'x', key } })).status, 400);
+});

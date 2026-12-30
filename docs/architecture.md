@@ -80,6 +80,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `crew.js`, `isle.js`, `crew-plan.js` | As habilidades dos monstros do navio e da ilha, chamadas por `ai.js` em cada momento do turno (`crew.js` repassa a `isle.js`), e quem aparece em cada sala (função pura). |
 | `allies.js` | Os aliados que as armas trazem, além do lobo: entrada, turno, quem o inimigo escolhe atacar e o inimigo encantado. |
 | `party.js` | Dois heróis na mesma viagem (coop): a ficha de cada um, quem está agindo, em quem o inimigo mira, o turno dos dois, a queda e a volta. Sem `G.party`, o jogo é de uma pessoa e nada disso muda. |
+| `duo.js`, `duo-sync.js`, `screens/duo.js` | A partida em dupla: sessão (anfitrião e convidado, comandos, queda e volta), o estado que viaja (foto, diferença e cópia) e as telas. |
+| `wire.js` | O desvio de comandos, efeitos e sons que a dupla usa. Vazio, o jogo segue como sempre. |
 | `net.js` | A conexão direta entre dois aparelhos (WebRTC) do coop: criar a sala, entrar pelo código, enviar mensagens e perceber a queda. |
 | `attack-shape.js` | A forma do ataque básico das épicas que acertam vários: que casas e que inimigos, e quem é o alvo principal. |
 | `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
@@ -117,7 +119,7 @@ Regras de convivência entre os módulos:
 | `GET /api/health` | `{"ok":true}` |
 | `GET /api/leaderboard` | Top 10 (`?all=1` traz até 5.000), total de Nicks e estatísticas por classe |
 | `POST /api/scores` | Recebe `{ nickname, classId, cycle, rooms, level, runId }`; valida com Zod e grava |
-| `POST /api/rooms` | Coop: abre uma sala com a oferta de conexão e devolve `{ code, key }` |
+| `POST /api/rooms` | Coop: abre uma sala com a oferta de conexão e devolve `{ code, key }`; com `again: { code, key }`, reabre a mesma depois de uma queda |
 | `GET /api/rooms/:code` | A oferta de uma sala que ainda espera alguém |
 | `POST /api/rooms/:code/answer` | Quem entra deixa a resposta; 404 se a sala não existe ou já está cheia |
 | `GET /api/rooms/:code/answer` | Quem criou (cabeçalho `x-room-key`) pergunta pela resposta; ao entregá-la, a sala é apagada |

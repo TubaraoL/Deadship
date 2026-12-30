@@ -28,6 +28,7 @@ import { roomStart, undying } from './weapons.js';
 export let W=16;
 export let H=12;
 export let T=40;
+export const setRoom=([w,h])=>{W=w;H=h;T=40}; // o convidado de uma dupla recebe a sala pronta (duo.js)
 // Miniboss do andar no Arcade, em rodízio: um diferente a cada andar, até os três terem aparecido; então a ordem recomeça.
 function nextMini(){const ids=placeOf()==2?XABLAU_IDS:MINI_IDS;let seen=(G.miniSeq||[]).filter(id=>ids.includes(id));if(seen.length>=ids.length)seen=[];
  const pool=ids.filter(id=>!seen.includes(id)),id=pool[rnd(pool.length)];G.miniSeq=[...seen,id];return id} // na ilha, as XABLAU!!

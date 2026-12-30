@@ -34,6 +34,7 @@ import { testDone } from './screens/builds.js';
 import { actAs, allHeroes, asHero, fall, mateAt, mateUnitAt, partyWin, passTurn, waiting } from './party.js';
 import { cardUsable, moveAim } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
+import { routed } from './wire.js';
 import { fly, hitAt, launch, shotOf, throwBack } from './shots.js';
 import { foeSnd, footstep, snd } from './sound.js';
 import { G, L, M, atkNow, leap, attacksPerTurn, cmv, free, heroMov, heroRange, heroRanged, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
@@ -65,7 +66,7 @@ if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um 
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
 const cry=e=>{if(e.hp>0)foeSnd(e,'ferido',{delay:.2})}; // quem continua de pé reclama do golpe
 // Dano num inimigo. No História a Fênix não cai: fica com 1 de vida e o final da história assume (ver fenix.js).
-function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));if(undying())v*=2;if(G.party)e.by=G.who;e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);shareHurt(e,v);return v} // vulnerável (Cristalizar) leva mais dano de tudo
+function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));if(undying())v*=2;if(G.party){const p=G.party[G.who];e.by=G.who;p.dmg=(p.dmg||0)+Math.min(v,Math.max(0,e.hp))}e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);shareHurt(e,v);return v} // vulnerável (Cristalizar) leva mais dano de tudo
 // ---- Dados (Fase 3C). As contas são funções puras, em dice.js; aqui elas encontram o estado e a tela. ----
 const COUNTER_MS=380,RESOLVE_MS=160;
 const dieOf=u=>u===G.h?(G.h.die||CONFIG_COMBAT.heroDie):(u.die||4);
@@ -165,7 +166,7 @@ async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)r
 export function afterAction(){settleCrew();if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
 const note=m=>{if(G.log[G.log.length-1]!==m)L(m)};
 const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou PULAR TURNO.';
-export function atkA(){if(!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
+export function atkA(){if(routed('atk')||!G||G.turn!='p'||G.modal)return;G.skillPreview=false;
  {const o=objAt(G.h.x+G.face[0],G.h.y+G.face[1]);if(o&&o.k=='retrato'&&!tgt())return interact(o)} // atacar o retrato do Capitão
  if(!G.es.length)return;
  if(G.attacksLeft<=0){snd('ui-negado');note(NO_ATTACK);return R()}
@@ -194,7 +195,7 @@ export function stealthCheck(){const h=G.h;if(h.classId!='assassin'||h.hp<=0)ret
  if(G.stealthArmed&&!(G.stealth>0)){G.stealthArmed=false;G.stealth=cf.stealthTurns+1; // +1: o restante da fase inimiga atual não conta
   L('As sombras te envolvem: invisível!');fl(h,'INVISÍVEL','#d8b4ff')}}
 export function slideUnit(u,dx,dy,n){if(u===G.h&&G.wt.planted){fl(u,'FIRME','#5ad2ea');return 0}let m=0;for(let i=0;i<n;i++){const x=u.x+dx,y=u.y+dy;if(!free(x,y))break;u.x=x;u.y=y;m++;if(u!==G.h&&G.traps.some(t=>t.x==x&&t.y==y))break}if(m)snd('empurrao',{delay:.12});return m} // o inimigo empurrado para em cima da primeira armadilha, que dispara no hazardHit de quem chamou; // portas sempre bloqueiam empurrão/recuo, mesmo com a sala já limpa // anda até onde for legal (parede/obstáculo/unidade/porta/limite)
-export function wait(){if(!G||G.turn!='p'||G.modal||!G.es.length)return;G.skillPreview=false;L('Você encerra o turno.');endP()}
+export function wait(){if(routed('fim')||!G||G.turn!='p'||G.modal||!G.es.length)return;G.skillPreview=false;L('Você encerra o turno.');endP()}
 // Bloqueio/Esquiva do herói: encostado num inimigo e indo para uma casa sem nenhum inimigo ao lado, ele testa a Esquiva
 // (uma vez por turno). Passou: segue livre até o fim do turno. Falhou: fica Bloqueado e perde o movimento que restava.
 // Inimigo dançando não bloqueia, e ninguém bloqueia o herói invisível. Devolve true se o passo pode acontecer.
@@ -204,7 +205,7 @@ function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}${mode=='adv'?' (vantagem)':mode=='dis'?' (desvantagem)':''}`;
  if(r.ok){snd('esquivou');L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
  G.blocked=true;G.mvLeft=0;snd('bloqueado');fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
-export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];let x=h.x+dx,y=h.y+dy,cost=1;const o=objAt(x,y);if(o)return interact(o);
+export function step(dx,dy){if(routed('anda',dx,dy)||!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];let x=h.x+dx,y=h.y+dy,cost=1;const o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
 const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos
 if(door){if(useDoor(door)=='locked'){fx({k:'lunge',u:h,dx,dy,d:220});R()}return}
@@ -254,7 +255,7 @@ export function loop(){snd('andar-sobe');const was=placeOf();G.penaSpent=false;n
 // A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.
 export function gainMana(n,label){G.h.mp+=n;if(G.byCard&&G.h.mp>G.h.maxMp)snd('mana-sobra',{delay:.4,vol:.8}); // a poção já tem o som dela
  fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}
-export function usePotion(type){if(!G||G.modal||G.turn!='p')return;const h=G.h,fight=G.es.length>0; // com o Último Voto, a cura pode derrubar o último inimigo
+export function usePotion(type){if(routed('pocao',type)||!G||G.modal||G.turn!='p')return;const h=G.h,fight=G.es.length>0; // com o Último Voto, a cura pode derrubar o último inimigo
 if(!G.pots[type]){snd('ui-negado');L(type=='hp'?'Sem poção de vida.':'Sem poção de mana.');return R()}if(type=='hp'){if(h.hp>=h.max&&!healsWhenFull()){snd('ui-negado');L('Vida já está cheia; poção preservada.');return R()}const heal=healHero(Math.ceil(h.max*.4*(cmv('potHalf')?.5:1)));G.pots.hp--;snd('pocao-vida');L(`Poção de Vida: +${heal} PV.`)}else{if(!G.es.length){snd('ui-negado');L('A mana volta cheia a cada turno: guarde a poção para uma luta.');toast('Poção de Mana','Só serve em combate: dá mana extra para um turno.');return R()}G.pots.mp--;snd('pocao-mana');gainMana(CONFIG_MANA.potion,'Poção de Mana');return R()}if(fight)endP();else{saveRun();R()}}
 // Fim automático do turno: só quando não sobra nada utilizável. Movimento, um ataque com alvo ou uma carta de ação
 // que possa ser usada agora (com mana e, se pedir alvo, com alvo) mantêm o turno aberto; aí quem encerra é o PULAR TURNO.

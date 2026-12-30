@@ -31,6 +31,8 @@ export function suggest(cls, phase, sub) {
   const p = PHASES[phase], s = p.sub ? (SUBS[sub]?.cls === cls ? sub : subsOf(cls)[0]) : null;
   return { cls, phase, sub: s, cards: [...HAND[s || cls]], gear: { ...COMMON[phase], ...GEAR[phase][cls] }, equips: [] };
 }
+// A build na fase pedida: a que o jogador montou, se for daquela fase; senão, a sugerida para a mesma classe e subclasse.
+export function fitPhase(raw, phase) { const b = tidy(raw); return b.phase === phase ? b : suggest(b.cls, phase, b.sub); }
 export const cardChoices = (b) => skillPool({ classId: b.cls, sub: b.sub });
 export const gearChoices = (b, sl) => ITEMS.filter((i) => i.sl === sl && itemFits(i, { classId: b.cls }));
 export const equipChoices = () => Object.keys(CARDS).filter((id) => CARDS[id].t === 'equip');

@@ -19,7 +19,8 @@ import { snd } from './sound.js';
 import { storyArcDone } from './story/run.js';
 import { applyUps } from './upgrades.js';
 import { packUp } from './forge.js';
-import { mateAt, mateUnitAt } from './party.js';
+import { mateAt, mateUnitAt, voice } from './party.js';
+import { tapped } from './wire.js';
 import { app } from './screens/shop.js';
 import { covers, rnd } from './util.js';
 import { moonUp, reefWith, rewrites, weaponAtk } from './weapons.js';
@@ -34,7 +35,7 @@ export const mapCols=()=>G&&G.mode=='historia'?CONFIG_STORY.COLS:6;
 export const placeOf=()=>!G?1:G.mode=='historia'?(G.arc||1):placeOfFloor(G.cy+1,CONFIG_ARCADE);
 export const placeText=()=>PLACE_TEXT[placeOf()]||PLACE_TEXT[1]; // nomes e falas do lugar
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
-export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
+export const L=t=>{tapped('log',t,G.who);G.log.push(G.party?voice(t):t);if(G.log.length>30)G.log.shift()};
 export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r?[r.o,r.o2].find(o=>o&&o.x==x&&o.y==y)||null:null}; // `o2`: só o andar seguro tem dois objetos
 // O lobo do Caçador, se estiver de pé nesta sala.
 export const petUp=()=>G&&G.pet&&!G.pet.down?G.pet:null;
