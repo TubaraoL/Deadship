@@ -40,7 +40,7 @@ Navegador / app instalado (PWA)
 | `public/manifest.webmanifest`, `public/icons/` | Manifesto do PWA (tela cheia, retrato, cores e ícones 192/512/maskable) |
 | `public/sw.js` | Service worker: guarda o jogo e a fonte para abrir offline; `/api` sempre vai à rede |
 | `api/index.ts` | Entrada da função Vercel; restaura o caminho original da API e repassa ao Hono |
-| `src/api.ts` | App Hono com as rotas `/api/health`, `GET /api/leaderboard` e `POST /api/scores` |
+| `src/api.ts` | App Hono com as rotas `/api/health`, `GET /api/leaderboard`, `POST /api/scores` e as do coop em `/api/rooms` (regras em `src/rooms.ts`) |
 | `src/score.ts` | Schema Zod do envio, normalização do Nick, chave do Nick e cálculo do `rank_score` |
 | `src/db.ts` | Acesso à Neon (driver HTTP `@neondatabase/serverless`) por trás da interface `RankingRepository` |
 | `src/dev.ts` | Servidor local (`npm run dev`): a mesma API mais os arquivos de `public/` |
@@ -79,6 +79,8 @@ O jogo é carregado por `<script type="module" src="/js/main.js">`. Não há emp
 | `weapons.js` | Os efeitos das armas, por momento do combate: quanto somam ao golpe, o que acontece ao acertar, errar, abater, usar carta, curar, entrar na sala. Também concentra a cura e os dois escudos do herói. |
 | `crew.js`, `isle.js`, `crew-plan.js` | As habilidades dos monstros do navio e da ilha, chamadas por `ai.js` em cada momento do turno (`crew.js` repassa a `isle.js`), e quem aparece em cada sala (função pura). |
 | `allies.js` | Os aliados que as armas trazem, além do lobo: entrada, turno, quem o inimigo escolhe atacar e o inimigo encantado. |
+| `party.js` | Dois heróis na mesma viagem (coop): a ficha de cada um, quem está agindo, em quem o inimigo mira, o turno dos dois, a queda e a volta. Sem `G.party`, o jogo é de uma pessoa e nada disso muda. |
+| `net.js` | A conexão direta entre dois aparelhos (WebRTC) do coop: criar a sala, entrar pelo código, enviar mensagens e perceber a queda. |
 | `attack-shape.js` | A forma do ataque básico das épicas que acertam vários: que casas e que inimigos, e quem é o alvo principal. |
 | `pet.js` | O lobo do Caçador: entrada na sala, turno próprio, mordida, dano que ele sofre, queda e volta. |
 | `cards/` | Efeitos das cartas de ação, um arquivo por classe (`warrior.js`, `archer.js`, `mage.js`), e `kit.js`, com as ferramentas comuns (alvo, dano, cura, empurrão). Os dados das cartas ficam em `data/cards.js`. |
@@ -115,6 +117,10 @@ Regras de convivência entre os módulos:
 | `GET /api/health` | `{"ok":true}` |
 | `GET /api/leaderboard` | Top 10 (`?all=1` traz até 5.000), total de Nicks e estatísticas por classe |
 | `POST /api/scores` | Recebe `{ nickname, classId, cycle, rooms, level, runId }`; valida com Zod e grava |
+| `POST /api/rooms` | Coop: abre uma sala com a oferta de conexão e devolve `{ code, key }` |
+| `GET /api/rooms/:code` | A oferta de uma sala que ainda espera alguém |
+| `POST /api/rooms/:code/answer` | Quem entra deixa a resposta; 404 se a sala não existe ou já está cheia |
+| `GET /api/rooms/:code/answer` | Quem criou (cabeçalho `x-room-key`) pergunta pela resposta; ao entregá-la, a sala é apagada |
 
 - Respostas da API levam `Cache-Control: no-store`. Erros de validação devolvem 400 com mensagem em português; corpo acima de 4 KB devolve 413; banco indisponível devolve 503 ("Ranking temporariamente indisponível.").
 - O limite de envios por IP fica numa regra de rate limit do firewall da Vercel para `POST /api/scores`, porque memória de processo não é compartilhada entre instâncias serverless.
@@ -123,6 +129,7 @@ Regras de convivência entre os módulos:
 
 - `shipdead_leaderboard`: um melhor recorde por Nick normalizado (`nick_key`, sem diferenciar maiúsculas/minúsculas). A classificação usa `rank_score = cycle × 1.000.000 + rooms × 1.000 + level`, ou seja, andar, depois salas limpas, depois nível. O recorde só é trocado quando o novo é estritamente maior.
 - `shipdead_runs`: histórico deduplicado pelo UUID da partida (`run_id`), usado para partidas, andar médio, melhor andar e média de salas limpas por classe.
+- `shipdead_coop_rooms`: encontro de dois aparelhos do coop. Cada sala vale 10 minutos e some quando os dois se acham, porque guarda os dados de conexão, com o IP de cada um.
 - O Nick fica no armazenamento local do navegador (`shipdeadNick`) e, se válido, dispensa a pergunta nas aberturas seguintes; é público no placar.
 - A viagem em andamento fica em `shipdeadSave` (`localStorage`), com número de versão (`SAVE_VERSION`), por personagem (`chars.<classe>`, com `ups`, `pearls`, `kit` e `best`), e em cada um uma gaveta por modo: `arcade.run` e, para o Modo História, `historia.run` (viagem em andamento), `historia.status` (classe, nível, experiência e melhorias de nível, que sobrevivem à morte) e `historia.checkpoint` (o que se leva de um arco concluído para o próximo). Só os campos de `RUN_KEYS` são gravados; inimigos, portas e efeitos são recriados por `enter()` ao continuar. A gravação acontece fora de combate (`saveRun`). Mudança incompatível no formato pede aumentar `SAVE_VERSION`; campo novo recebe o padrão de `freshState()`. Não há conta, e-mail nem verificação de identidade. Como a partida roda no cliente, os resultados enviados não são prova antitrapaça.
 - `last` diz onde o jogador estava (`vila`, `arcade` ou `historia`), `char` é o personagem em uso e `vila` guarda os passos da primeira visita. Progresso gravado antes da vila é convertido ao ler: cada viagem vai para o personagem da classe dela.
