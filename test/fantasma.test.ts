@@ -16,7 +16,7 @@ test('o Fantasma ensina todos os botões do console e as teclas da luta, e cada 
     if (s.pc) assert.match(s.pc, /\{k\}/, `${s.id}: o texto do PC diz a tecla, que o jogador pode ter trocado`);
   }
   assert.deepEqual([...new Set(STEPS.filter((s: any) => s.cel).flatMap((s: any) => s.btns))].sort(), [...BUTTONS].sort());
-  for (const a of ['atk', 'use', 'wait', 'c1', 'c2', 'hp', 'eq']) assert.ok(STEPS.some((s: any) => s.pc && s.acts.includes(a)), a);
+  for (const a of ['atk', 'use', 'wait', 'c1', 'swap', 'hp', 'eq']) assert.ok(STEPS.some((s: any) => s.pc && s.acts.includes(a)), a);
 });
 
 test('o Fantasma tem o que dizer em cada momento, e as alfinetadas cabem no balão', async () => {

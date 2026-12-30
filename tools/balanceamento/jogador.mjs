@@ -121,7 +121,7 @@ export function criaJogador(M, opcoes = {}) {
   const prontas = () => { const g = G(); return g.hand.skills.filter((id) => id && S.cardReady(id)).map(Sk.cardCost); };
   function medeMana() { const l = prontas(), n = G().h.level, f = n < 4 ? '1-3' : n < 8 ? '4-7' : n < 12 ? '8-11' : n < 16 ? '12-15' : '16+'; if (l.length < 2) return; const m = mana[f] ||= [0, 0, 0]; m[0]++; if (l.reduce((a, b) => a + b, 0) <= G().h.mp) { m[1]++; if (l.length === G().hand.skills.filter(Boolean).length) m[2]++; } }
   async function turno() {
-    medeMana(); const g = G(), acabou = () => g.over || !g.es.length, t = g.t, meu = () => !acabou() && g.turn === 'p' && g.t === t;
+    medeMana(); const g = G(), acabou = () => g.over || !g.es.length, t = g.t, quem = g.who, meu = () => !acabou() && g.turn === 'p' && g.t === t && g.who === quem; // em dupla, a vez pode passar ao parceiro no meio
     if (g.h.hp < g.h.max * 0.35 && g.pots.hp > 0) { C.usePotion('hp'); await espera(livre); return; }
     if (g.pots.mp > 0 && (g.es[0].boss || g.es[0].mini) && prontas().reduce((a, b) => a + b, 0) >= g.h.mp + 2) C.usePotion('mp'); // mana extra, sem gastar o turno
     await vaiPara(casaBoa(true)); if (!meu()) return;
@@ -138,8 +138,8 @@ export function criaJogador(M, opcoes = {}) {
     C.wait(); await espera(livre);
   }
   // Joga a sala em que o herói está. Devolve o que aconteceu.
-  async function sala(maxTurnos = 60) {
-    const g = G(), pv0 = g.h.hp; parado = 0; let turnos = 0, sofrido = 0, antes = 0;
+  async function sala(maxTurnos = 60, segue = false) { // `segue`: continua a luta de antes, sem esquecer há quantos turnos nada acontece
+    const g = G(), pv0 = g.h.hp; if (!segue) parado = 0; let turnos = 0, sofrido = 0, antes = 0;
     // no História a Fênix não cai: a luta acaba aos 25% da vida dela
     const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.mode === 'historia' && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
     while (!g.over && g.es.length && !caiu() && turnos < maxTurnos) {

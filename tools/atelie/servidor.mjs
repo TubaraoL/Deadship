@@ -128,7 +128,7 @@ const servidor = http.createServer(async (req, res) => {
       const entrada = '<script type="module" src="/js/main.js"></script>';
       if (!pagina.includes(entrada)) return json(res, 500, { erro: 'não achei a entrada do jogo em public/index.html' });
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' });
-      return res.end(req.method === 'HEAD' ? undefined : pagina.replace(entrada, '<script type="module" src="/cena.js"></script>'));
+      return res.end(req.method === 'HEAD' ? undefined : pagina.replace(entrada, '<script type="module" src="/cena.js"></script>').replace(url.searchParams.has('app') ? '<link rel="manifest" href="/manifest.webmanifest">' : '\0', '')); // `&app=1`: instalada na Tela de Início, abre nesta cena
     }
     if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || /^\/(cenas|vila)\/[a-z0-9-]+\.png$/.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
       const alvo = path.normalize(path.join(PUBLICO, decodeURIComponent(url.pathname)));

@@ -4,9 +4,10 @@ import { CONFIG_FENIX, CONFIG_SEAL } from './config.js';
 import { ITEM_BY_NAME, PENA } from './data/items.js';
 import { H, W, hazardHit } from './map.js';
 import { fl, fx } from './render.js';
-import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { openFinale } from './screens/finale.js';
+import { allHeroes, eachHero } from './party.js';
+import { bothWatch } from './trip.js';
 import { R } from './screens/hud.js';
 import { openSealPanel } from './screens/seal.js';
 import { G, L, free, petUp } from './state.js';
@@ -20,7 +21,8 @@ function moveOut(e,u,text){const seen=new Set([u.x+','+u.y]),q=[[u.x,u.y]];
   if(free(nx,ny)){u.x=nx;u.y=ny;if(text)fl(u,text,'#ffd27a',200);hazardHit(u);return true}
   if(covers(e,nx,ny))q.push([nx,ny])}}
  return false}
-export function clearFootprint(e,text){for(const u of[G.h,...G.es,...(petUp()?[G.pet]:[]),...G.allies.filter(a=>!a.air)])if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)}
+export function clearFootprint(e,text){const out=l=>{for(const u of l)if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)};
+ eachHero(()=>out([G.h]));out([...G.es]);eachHero(()=>out([...(petUp()?[G.pet]:[]),...G.allies.filter(a=>!a.air)]))}
 const hasPena=()=>[...G.inv,...Object.values(G.h.eq)].some(it=>it&&it.n==PENA);
 
 // Chamado sempre que o controle volta ao jogador (fim de um ataque, de uma carta e da fase inimiga). Abre o Selo ou o final da
@@ -44,6 +46,6 @@ function closeSeal(e,first,broken){if(!G||G.over)return;G.seal=null;const S=CONF
  if(broken){const v=Math.round(e.max*S.hitPct/100);e.hp=Math.max(1,e.hp-v);fl(e,'-'+v,'#ffe45a');fx({k:'cardpop',x:mid(e,'x'),y:mid(e,'y'),d:700});L(`Selo rompido! ${e.n} perde ${v} de vida.`)}
  else{const v=Math.round((e.max-e.hp)*S.healPct/100);e.hp+=v;fl(e,'+'+v,'#5aff7a');L(`O selo resistiu: ${e.n} recupera ${v} de vida.`)}
  // A Pena só vem do primeiro Selo da luta, rompido; errando esse, ela queima.
- if(first&&broken&&!hasPena()){G.inv.push(ITEM_BY_NAME[PENA]);toast('🪶 Pena da Fênix','Amuleto épico: renasce uma vez com 30% da vida. Está na mochila: equipe pelo botão EQUIP.');L('Item obtido: Pena da Fênix (na mochila).')}
+ if(first&&broken)allHeroes(()=>{if(hasPena())return;G.inv.push(ITEM_BY_NAME[PENA]);toast('🪶 Pena da Fênix','Amuleto épico: renasce uma vez com 30% da vida. Está na mochila: equipe pelo botão EQUIP.');L('Item obtido: Pena da Fênix (na mochila).')});
  const resume=()=>{if(!G||G.over)return;if(fenixGate())return;G.turn='p';R()};
- R();if(first)playCutscene(broken?'selo-rompido':'selo-resiste',resume);else resume()}
+ R();if(first)bothWatch(broken?'selo-rompido':'selo-resiste',resume);else resume()}

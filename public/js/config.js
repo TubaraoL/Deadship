@@ -118,6 +118,9 @@ export const CONFIG_SEAL={die:12,dice:6,tries:3,pick:[2,4],at:50,hitPct:5,healPc
 export const CONFIG_ARCADE={blockFloors:4,safeEvery:4,placeFloors:20,bossHpPerBlock:100,bossAtkEveryBlocks:2,fenixHpPerBlock:90,fenixAtkEveryBlocks:2,packHpPct:{3:70,4:45}, // BALANCE
  foes:{slow:4,hp:[3,8],atk:[.25,1.5],n:[.5,1]}, // BALANCE
  bigBosses:[{vesbend:1,minis:0},{vesbend:1,minis:1},{vesbend:0,minis:3},{vesbend:1,minis:2},{vesbend:1,minis:3}]}; // andares 4, 8, 12, 16 e do 20 em diante
+// Dois heróis (coop, party.js): a vida dos inimigos multiplica por hpMult, para a luta durar o mesmo que sozinho, e o ATQ por atkMult, porque os golpes se dividem
+// entre os dois; quem caiu se levanta com risePct% da vida quando a sala é vencida.
+export const CONFIG_DUO={hpMult:1.75,atkMult:1.2,risePct:30}; // BALANCE
 // Dobrões. roomGold = fixo por sala limpa (+roomGoldPerBlock por bloco do Arcade); o resto da sala vem do bounty de cada inimigo
 // (CONFIG_FOES, +bountyPerBlock por bloco). pileGold = pilha no chão quando não há carta nova para cair. miniGold = pilha do
 // miniboss quando o jogador já tem todos os itens fortes. bossGold = pilha do chefe grande do Arcade quando ele não tem item

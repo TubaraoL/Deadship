@@ -51,7 +51,7 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 | `armas.html`, `armas.js`, `confere-armas.mjs` | Catálogo de armas novas (`/armas`), ainda fora do jogo, e o comando que confere as regras dele |
 | `exporta-armas.mjs` | Leva ao jogo as faixas já integradas do catálogo (`npm run atelie:armas`) |
 | `armas-revisao.json` | O que o autor marcou em `/armas`: aprovada ou mudar, com a descrição. A página grava sozinha |
-| `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida |
+| `cena.js` | Roda dentro do jogo, no preview "Telas e menus": monta um estado de exemplo e abre a tela pedida. Com `&app=1` no endereço, a cena pode ser instalada na Tela de Início do simulador |
 | `exporta-itens.mjs` | Gera a lista de itens do jogo a partir de `rascunhos.json` (`npm run atelie:itens`) |
 | `jogo.js` | Gerado a cada abertura. Fica fora do git |
 | `rascunhos.json` | A lista de itens e os sprites em rascunho. Vai para o git |

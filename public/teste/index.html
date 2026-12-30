@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Deadship: teste de conexão</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0f16;color:#e8e2d0;font:17px/1.5 system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+main{max-width:460px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:#f2d230}
+h2{font-size:17px;margin:0 0 8px;color:#f2d230}
+p{margin:0 0 12px}
+small{color:#a8b0bc}
+section{background:#151b26;border:2px solid #2b3546;padding:16px;margin:14px 0}
+button,input,select{font:inherit;width:100%;min-height:48px;border:2px solid #4a5a74;background:#1e2737;color:inherit;padding:8px 12px;border-radius:0}
+button{font-weight:700;cursor:pointer}
+button.pri{background:#f2d230;border-color:#f2d230;color:#14100a}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9fe8ff;outline-offset:2px}
+input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:24px}
+label{display:block;margin:0 0 6px}
+.code{font:700 44px/1.2 ui-monospace,monospace;letter-spacing:.16em;text-align:center;color:#9fe8ff;margin:8px 0}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px 12px;font-size:16px;margin:0 0 12px}
+dt{color:#a8b0bc}dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+.ok{color:#7ee08a}.bad{color:#ff8a7a}
+ol{margin:0;padding-left:20px;font-size:15px}
+.gap{height:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Teste de conexão</h1>
+<p><small>Para o modo em dupla do Deadship. Abra esta página nos dois aparelhos.</small></p>
+
+<section id="start">
+<label for="net">Em que rede este aparelho está?</label>
+<select id="net"><option>Wi-Fi</option><option>4G ou 5G</option><option>Cabo</option></select>
+<div class="gap"></div>
+<button class="pri" id="host" type="button">Criar sala</button>
+<div class="gap"></div>
+<form id="joinForm">
+<label for="code">Ou digite o código do outro aparelho</label>
+<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div class="gap"></div>
+<button id="join">Entrar</button>
+</form>
+<div class="gap"></div>
+<p><small>Na conexão direta, cada aparelho fica sabendo o endereço IP do outro. Teste só com quem você conhece.</small></p>
+</section>
+
+<section id="live" hidden>
+<div id="room" hidden><h2>Código da sala</h2><div class="code" id="shown"></div></div>
+<p id="status" role="status"></p>
+<dl id="out"></dl>
+<div id="hint" hidden><h2>Agora teste o bloqueio</h2><p>Quando os dois terminarem de medir, bloqueie a tela de um por 10 segundos e volte. Depois faça o mesmo com o outro. O que acontecer aparece abaixo.</p></div>
+<ol id="log"></ol>
+<div class="gap"></div>
+<button class="pri" id="copy" type="button" hidden>Copiar resultado</button>
+<div class="gap"></div>
+<button id="again" type="button">Começar de novo</button>
+</section>
+</main>
+<script type="module" src="/teste/teste.js"></script>
+</body>
+</html>

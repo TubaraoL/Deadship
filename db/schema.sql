@@ -28,3 +28,16 @@ CREATE TABLE IF NOT EXISTS shipdead_runs (
 
 CREATE INDEX IF NOT EXISTS shipdead_runs_class_history
   ON shipdead_runs (class_id, created_at);
+
+-- Encontro de dois aparelhos (coop P2P). Cada linha vive no máximo 10 minutos e some assim que os dois se acham.
+-- offer e answer são os dados de conexão do WebRTC e contêm o IP de cada um: por isso nada fica guardado.
+CREATE TABLE IF NOT EXISTS shipdead_coop_rooms (
+  code        CHAR(5)     PRIMARY KEY,
+  host_key    CHAR(32)    NOT NULL,
+  offer       TEXT        NOT NULL CHECK (length(offer) <= 12000),
+  answer      TEXT        CHECK (length(answer) <= 12000),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS shipdead_coop_rooms_age
+  ON shipdead_coop_rooms (created_at);

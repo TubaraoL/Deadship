@@ -1,14 +1,40 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 25/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a primeira rodada de ajustes do autor feita, a versão de PC e os primeiros efeitos sonoros. A `main` tem tudo até a mana nova (PR #4 e PR #5); o que veio depois está só na `feat/beta0.1`. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 29/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a versão de PC, os efeitos sonoros, 240 armas e monstros com habilidades nos dois arcos. A `main` tem tudo, até o PR #8. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 29/12/2026, com as armas concluídas e a vida nova dos chefes.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 29/12/2026, depois do merge do PR #8 (`d6a1e20`), com as armas, os chefes e os 13 monstros novos.** Quem retomar o trabalho começa por aqui.
 
-### Próximo passo
+### Coop para duas pessoas (29/12/2026): é o trabalho em andamento
+O autor pediu o Arcade em dupla, por P2P. Ele se chama **Pesadelos unidos** e está no jogo, pela cama, com as telas aprovadas. **Próximo: o autor jogar em dois aparelhos, criar a tabela em `production` e fazer o PR.** Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.
+
+### Telas de cartas e itens (29/12/2026): no jogo, à espera de o autor jogar
+O autor pediu para redesenhar o menu de cartas, o EQUIP e as lojas, porque a coleção se empilhava e as listas empurravam os botões para fora da tela. Aprovou as 12 perguntas da rodada como recomendadas e, entre três formatos de carta abaixo do controle, escolheu o C (cartas limpas com uma faixa de texto). As regras estão em `docs/requirements.md`, "Interface e controles".
+- **Espaço medido:** em nenhum iPhone no Safari as cartas grandes cabem (sobram de 0 a 41 px); instalado, cabem do iPhone mini em diante (17 Pro conferido no simulador; os outros, pelo tamanho da tela no navegador). Decidido: no Safari fica só a barra, sem encolher o tabuleiro.
+- **Conserto que apareceu no caminho:** no iOS 26, o jogo instalado abria com uma faixa vazia de 62 px embaixo da barra CARTAS. Resolvido com o `min-height` do `html`, em `css/telas.css`.
+- **Conferido:** navegador (toque, mouse e teclado; de 375×553 a 2560×1440) e simulador do iPhone 17 Pro, no Safari e instalado. Falta celular de verdade.
+- **Ateliê:** `&app=1` no endereço de uma cena tira o manifesto, para instalar aquela cena na Tela de Início do simulador.
+
+### Três ajustes pedidos depois dos testes (29/12/2026): no jogo, à espera de o autor jogar
+1. **Botão X (R no teclado) troca de alvo,** sem andar (`targetSides` e `nextTarget`, em `skills.js`). Outra carta se escolhe tocando nela.
+2. **Painel dos dados** no canto de cima à esquerda, no lugar dos quadradinhos e das palavras sobre a cabeça (`rolls.js`, `art/dice-panel.js`).
+3. **Portas das salas,** com um desenho por tipo, de madeira no navio e em arco de plantas na ilha (`art/doors.js`). O mapa passou a mostrar o tipo das salas vizinhas.
+
+O autor aprovou as oito perguntas da rodada como recomendadas. No ateliê: "Telas e menus", grupos "Portas" e "Tabuleiro".
+
+### Do jogo de uma pessoa, falta ouvir o que o autor achou
+O autor disse que faria uma rodada de testes antes de continuar, e em seguida fez o merge. **Ele ainda não contou como foi.** Comece perguntando, e separe o que vier em três: defeito (corrigir), número (medir e ajustar) e decisão (rodada de perguntas). O coop começou por pedido dele, sem esse retorno.
+
+**O que foi pedido para ele observar:** onde morreu e se achou justo; golpes que pegam sem dar para entender o porquê; se os chefes ainda caem antes de atacar; se a vez dos inimigos demora em sala cheia (cerca de 3 segundos com 5 ou 6); armas fortes demais, inúteis ou com som cansativo; se a fumaça da Onça incomoda o Arqueiro e o Mago; e se dá para perceber que só a cabeça do Boitatá se machuca.
+
+**Depois disso, já combinado ou em aberto:**
+- **Sons próprios dos monstros novos.** Os 16 desenhos usam vozes já aprovadas em outro tom (`BORROWED`, em `sound.js`). Som novo passa pelo ouvido dele no ateliê.
+- **Medir a ilha do Arcade,** do andar 21 em diante: o jogador automático quase não chega lá. Só foi conferido que as salas funcionam.
+
+### O que entrou por último
 **Armas (29/12/2026): concluídas, à espera de o autor jogar.** São 240 armas, 80 por classe, e as 120 fortes e épicas têm efeito próprio. Números, sons, projéteis e régua do simulador estão ajustados, e tudo está commitado até `a7115c1`. O que vigiar quando ele jogar está em `docs/integracao-armas.md`, "Ponto de retomada". Armaduras novas ficaram para mais tarde, por decisão dele: não propor.
 
 **Chefes e Meditar (29/12/2026): respondida e no jogo.** O autor jogou e mata minibosses e chefes com uma rotação de cartas, antes de eles atacarem; e o Meditar ficou sem uso com a mana nova. O que a medição mostrou e o que foi recomendado:
@@ -23,7 +49,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
   Como ficou: os números da tabela, com duas diferenças. O Vesbend tem 95 de vida base e `bossHpAdd` 40, que dão os mesmos 149 no Arco 1; e no Arcade o ganho por andar conta todos os andares, porque recomeçar a conta na ilha deixaria a miniboss do andar 21 com um terço da vida da do 20. Os comuns do Arco 2 também perderam um pouco de vida (`hpAdd` de [31,49] para [28,45]), para o Mago e o Patrulheiro não caírem do piso de 40%.
   Medido depois, com as armas novas (História, 80 viagens por subclasse, ±11), passar de primeira: Arco 1 de 54% a 70%; Arco 2 Bárbaro 51%, Templário 65%, Caçador 60%, Patrulheiro 48%, Mago de Fogo 41%, Mago de Gelo 38%. **Os dois magos estão no limite do piso no Arco 2: vigiar.** Miniboss: 4 a 6 turnos no Arco 1 e no Arcade, 6 a 8 no Arco 2.
 
-**Monstros novos (29/12/2026): os 6 do navio estão no jogo, à espera de o autor jogar.** Ele pediu 6 por arco, com interação em vez de só andar e bater. Aprovou os desenhos de primeira e as 12 regras da rodada, todas como recomendadas; elas estão em `docs/regras-de-combate.md`, "Monstros do navio". O que mudou ao programar e medir:
+**Monstros do navio (29/12/2026): 6 no jogo, à espera de o autor jogar.** Ele pediu 6 por arco, com interação em vez de só andar e bater. Aprovou os desenhos de primeira e as 12 regras da rodada, todas como recomendadas; elas estão em `docs/regras-de-combate.md`, "Monstros do navio". O que mudou ao programar e medir:
   - **Fusão dos Ratos:** eles avisam (+) no fim da fase em que se encostam e só se fundem na seguinte, para dar o turno de separá-los.
   - **Pesos:** Sereia e Papagaio ficaram em 1, não 1,5: medidos, custam menos que um Marujo a mais.
   - **Medição:** salas do mesmo peso custam o mesmo com ou sem eles (peso 5, no fim do Arco 1: 49% da vida só com os simples, 47% a 51% com os novos). História, passar o Arco 1 de primeira: 62% e 54% em duas amostras, contra 68% e 60% antes (alvo 50% a 65%). Arcade (90 viagens): 87% acabam entre os andares 5 e 20, com mediana 8; antes, 96% e 10. Ficou um pouco mais difícil nos dois, dentro dos alvos.
@@ -36,7 +62,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
   - **O que mudou ao medir:** a Colmeia pesa 2 e o Boitatá, 1. O Boitatá podia se enrolar em volta da própria cabeça e ninguém mais a alcançava; agora a mordida arranca a ponta da cauda e abre passagem.
   - **Falta:** sons próprios (usam vozes aprovadas em outro tom), medir a ilha do Arcade (andar 21 em diante, aonde o jogador automático quase não chega) e ele jogar.
 
-**As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. A em andamento é a dos moradores e lugares novos da vila (`docs/fase-8-vila.md`, "Moradores e lugares novos").
+**As alterações que o autor pedir.** Em 27/12/2026 ele disse que ainda há muitas antes de fechar o jogo. Moradores, lugares novos, forja e teste de builds (`docs/fase-8-vila.md`) estão prontos; falta ele revisar as falas e dizer o que achou dos preços da forja.
 
 **Encerramento (a antiga Fase 7): parado até o autor pedir.** Não começar nem propor antes disso. Quando ele pedir, inclui um balanceamento novo.
 
@@ -56,11 +82,11 @@ O documento da fase, `docs/fase-8-vila.md`, tem o que foi decidido, o que foi es
 **Tela baixa, encerrado em 27/12/2026: o autor decidiu deixar como está.** Só no iPhone SE pelo Safari (375×553) a gaveta CARTAS cobre o ▼ e parte do A e do B nas lutas; rolar a página ou instalar o jogo resolve. Em 390×664 e 375×667 fica tudo livre; em 360×616, só o ▼ perde um pedaço.
 
 ### O que está sem commit
-Em 29/12/2026, nada desta frente, além deste ponto de parada. `tools/atelie/validacao.js`, dos monstros novos, é de outra sessão. Confira o `git status` ao retomar.
+Só este ponto de parada (29/12/2026). Nenhuma outra sessão tinha arquivos abertos. Confira o `git status` ao retomar.
 
 ### Onde estamos
-- **Na `main`:** tudo até o commit `b3506f0` (PR #4 e PR #5): fases 0 a 6.5, a primeira parte do Encerramento (até o balanceamento), a HUD e a mana nova. A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
-- **Só na branch `feat/beta0.1`:** os projéteis (`314bfcd`), as portas fora do tabuleiro (`6db8f1a`) a vila (`a65d593`), os ajustes dela (`e4bccb4`), a recarga das cartas e a mana (`686023f`), a versão de PC (`233ef7f`, de outra sessão), o guia de sons (`6b9887d`) e os efeitos sonoros (`554ec25`). Tudo isso commitado e enviado.
+- **Na `main`:** tudo, até o commit `56ed3a1` (PR #4, #5, #7 e #8, o último em 29/12/2026, `d6a1e20`). A `main` publica sozinha em https://deadship.vercel.app; a publicação não foi conferida por nós.
+- **Só na branch `feat/beta0.1`:** nada, além deste ponto de parada.
 - **Branch:** o trabalho segue na `feat/beta0.1`, com um commit por assunto. A regra era ir para a `main` só no fim de todas as fases; em 24/12/2026 o autor decidiu antecipar o merge do que estava pronto. Não abrir branch nova por fase; quando juntar de novo é decisão dele.
 - **Testers:** só voltam a testar quando tudo estiver finalizado. O retorno antigo deles já foi usado.
 - Documentos: as regras do combate estão em `docs/regras-de-combate.md`; o que o jogo faz, em `docs/requirements.md`; os módulos, em `docs/architecture.md`; a lore, na seção "História do jogo (lore)" deste arquivo.

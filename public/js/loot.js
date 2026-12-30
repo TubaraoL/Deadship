@@ -3,6 +3,7 @@ import { itemIconHTML } from './art/canvas.js';
 import { blockOf } from './arcade-floors.js';
 import { CONFIG_ARCADE, CONFIG_LOOT } from './config.js';
 import { ITEMS, ITEM_BY_NAME, PENA, fxHTML, itemDrops, mdesc } from './data/items.js';
+import { mine } from './party.js';
 import { G, secOf } from './state.js';
 import { tierFraction } from './story/difficulty.js';
 import { interChance, pickPiece, rollItem } from './story/loot.js';
@@ -12,8 +13,8 @@ import { interChance, pickPiece, rollItem } from './story/loot.js';
 export function takenItems() {
   const taken = new Set([...G.inv, ...Object.values(G.h.eq)].filter(Boolean).map((it) => it.n));
   for (const r of Object.values(G.rooms)) {
-    for (const d of r.drops || []) if (d.item) taken.add(d.item);
-    for (const it of r.stock || []) if (it && it.sl) taken.add(it.n);
+    for (const d of r.drops || []) if (d.item && (!G.party || mine(d))) taken.add(d.item);
+    for (const it of (G.party ? r.stocks?.[G.who] : r.stock) || []) if (it && it.sl) taken.add(it.n);
   }
   return taken;
 }

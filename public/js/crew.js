@@ -15,6 +15,7 @@ import { FOES } from './data/foes.js';
 import { rollDefense, skillDamage } from './dice.js';
 import { ISLE_TRICK, isleAct, isleDied, isleHit, isleReset, isleSettle, isleTick, isleWarn } from './isle.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
+import { allDown, allHeroes, anyHero, eachHero } from './party.js';
 import { petArea, petTargetFor } from './pet.js';
 import { fl, fx } from './render.js';
 import { change, readStore } from './save.js';
@@ -56,7 +57,7 @@ export function gripCheck() {
   G.held = null; if (!G.blocked) return; G.blocked = false; G.mvLeft = heroMov(); G.hexed = null; fl(G.h, 'SOLTO', '#9fe8a0', 200); L('Você se solta e recupera o movimento.');
 }
 // Entre uma ação e outra do herói, e no fim da fase inimiga: solta quem não está mais preso e resolve o que a ilha deixou pendente.
-export function settleCrew() { gripCheck(); isleSettle(); }
+export function settleCrew() { eachHero(gripCheck); isleSettle(); }
 const awakeHold = (e) => G.es.includes(e) && !(e.stun > 0) && !e.frog;
 
 // ---- Depois de um golpe no herói ----
@@ -86,14 +87,14 @@ export async function crewAct(e) {
 // Grito do Papagaio, depois dos ataques: o aliado mais forte por perto que alcança o herói ataca de novo. `strike` é o ataque de ai.js.
 export async function shout(p, strike) {
   if (p.kind !== 'papagaio' || !awake(p) || G.stealth > 0) return;
-  const o = G.es.filter((a) => a !== p && awake(a) && !a.under && !['papagaio', 'sereia'].includes(a.kind) && man(a, p) <= C.shout && man(a, G.h) <= foeReach(a)).sort((a, b) => b.atk - a.atk)[0]; if (!o) return;
+  const o = G.es.filter((a) => a !== p && awake(a) && !a.under && !['papagaio', 'sereia'].includes(a.kind) && man(a, p) <= C.shout && anyHero(() => man(a, G.h) <= foeReach(a))).sort((a, b) => b.atk - a.atk)[0]; if (!o) return;
   fl(p, 'ATACAR!', '#ffd27a'); fx({ k: 'cardpop', x: p.x, y: p.y, d: 420 }); foeSnd(p, 'ataque'); L(`${p.n} grita: ${o.n} ataca de novo!`); R(); await sleep(300); if (G.es.includes(o)) await strike(o);
 }
 
 // ---- Canto da Sereia ----
 export async function song(e, cells) {
-  const h = G.h; L(`${e.n} canta.`); snd('letra-maga', { rate: 0.8 }); fx({ k: 'song', cells, d: 700 }); await sleep(320);
-  if (cells.includes(h.x + ',' + h.y) && hex('lure', e)) { fl(h, 'ENFEITIÇADO', '#ff9ad0', 200); L('O canto entra na sua cabeça: no próximo turno você anda até ela.'); }
+  L(`${e.n} canta.`); snd('letra-maga', { rate: 0.8 }); fx({ k: 'song', cells, d: 700 }); await sleep(320);
+  eachHero(() => { const h = G.h; if (cells.includes(h.x + ',' + h.y) && hex('lure', e)) { fl(h, 'ENFEITIÇADO', '#ff9ad0', 200); L('O canto entra na sua cabeça: no próximo turno você anda até ela.'); } });
 }
 // ---- Avisos para o próximo turno, no fim da fase inimiga. Devolve true se o inimigo é daqui ----
 export function crewWarn(e) {
@@ -130,7 +131,7 @@ export const kegCells = (k) => { const out = []; for (let y = k.y - 1; y <= k.y 
 // Alguém caiu (combat.js, die). O Barril deixa o pavio aceso, a não ser que fosse o último da sala.
 export function crewDied(e) {
   isleDied(e);
-  if (G.curse === e) { G.curse = null; fl(G.h, 'LIVRE', '#9fe8a0', 300); L('A Maldição acaba com ela.'); }
+  eachHero(() => { if (G.curse === e) { G.curse = null; fl(G.h, 'LIVRE', '#9fe8a0', 300); L('A Maldição acaba com ela.'); } });
   if (e.kind !== 'barril' || !G.es.length || G.obs.has(e.x + ',' + e.y)) return;
   G.kegs.push({ x: e.x, y: e.y, t: C.fuse, foe: e }); G.obs.add(e.x + ',' + e.y); snd('camada-pavio', { delay: 0.25 }); L('O barril continua aceso: saia de perto! Ele fere todo mundo em volta.');
 }
@@ -138,14 +139,14 @@ const douse = (k) => { G.kegs = G.kegs.filter((o) => o !== k); G.obs.delete(k.x 
 export async function kegsTick() {
   isleTick();
   for (const k of [...G.kegs]) {
-    if (--k.t > 0) continue; const cells = kegCells(k), base = k.foe.atk * C.blast, hit = cells.includes(G.h.x + ',' + G.h.y); douse(k);
+    if (--k.t > 0) continue; const cells = kegCells(k), base = k.foe.atk * C.blast; douse(k);
     L('O barril explode!'); snd('abordagem-choca'); fx({ k: 'quake', cells, d: 700 }); fx({ k: 'boom', x: k.x, y: k.y, d: 480, big: 1 }); fx({ k: 'screen', d: 320 }); await sleep(240);
     for (const e of [...G.es]) if (G.es.includes(e) && !e.under && cells.some((c) => { const [x, y] = c.split(',').map(Number); return covers(e, x, y); })) { const v = skillDamage(base, rollDefense(e.die || 4, rnd), e.red || 0, CONFIG_COMBAT); L(`Explosão → ${e.n}: ${v} de dano.`); dealFoe(e, v, '#ff9a4a'); }
-    petArea(k.foe, cells, base, 'Explosão'); if (hit) foeSkillHit(k.foe, base, 'Explosão'); R(); if (G.h.hp <= 0) return; await sleep(200);
+    eachHero(() => { petArea(k.foe, cells, base, 'Explosão'); if (cells.includes(G.h.x + ',' + G.h.y)) foeSkillHit(k.foe, base, 'Explosão'); }); R(); if (allDown()) return; await sleep(200);
   }
 }
 // Sala nova ou sala limpa: nada disto passa de uma para a outra.
-export function crewReset() { for (const k of G.kegs || []) G.obs.delete(k.x + ',' + k.y); G.kegs = []; G.hex = null; G.hexed = null; G.held = null; G.curse = null; G.braced = false; G.burn = 0; isleReset(); }
+export function crewReset() { for (const k of G.kegs || []) G.obs.delete(k.x + ',' + k.y); G.kegs = []; allHeroes(() => { G.hex = null; G.hexed = null; G.held = null; G.curse = null; G.braced = false; G.burn = 0; }); isleReset(); }
 
 // ---- Aviso na primeira vez de cada um: o truque dele, em uma frase ----
 const TRICK = {

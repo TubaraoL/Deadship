@@ -19,6 +19,8 @@ import { snd } from './sound.js';
 import { storyArcDone } from './story/run.js';
 import { applyUps } from './upgrades.js';
 import { packUp } from './forge.js';
+import { mateAt, mateUnitAt, voice } from './party.js';
+import { tapped } from './wire.js';
 import { app } from './screens/shop.js';
 import { covers, rnd } from './util.js';
 import { moonUp, reefWith, rewrites, weaponAtk } from './weapons.js';
@@ -33,11 +35,11 @@ export const mapCols=()=>G&&G.mode=='historia'?CONFIG_STORY.COLS:6;
 export const placeOf=()=>!G?1:G.mode=='historia'?(G.arc||1):placeOfFloor(G.cy+1,CONFIG_ARCADE);
 export const placeText=()=>PLACE_TEXT[placeOf()]||PLACE_TEXT[1]; // nomes e falas do lugar
 export const secOf=k=>{const c=+(k||G.cur).split(',')[0],n=mapCols()/3;return c<n?0:c<2*n?1:2};
-export const L=t=>{G.log.push(t);if(G.log.length>30)G.log.shift()};
+export const L=t=>{tapped('log',t,G.who);G.log.push(G.party?voice(t):t);if(G.log.length>30)G.log.shift()};
 export const objAt=(x,y)=>{const r=G&&G.rooms[G.cur];return r?[r.o,r.o2].find(o=>o&&o.x==x&&o.y==y)||null:null}; // `o2`: só o andar seguro tem dois objetos
 // O lobo do Caçador, se estiver de pé nesta sala.
 export const petUp=()=>G&&G.pet&&!G.pet.down?G.pet:null;
-const at=(x,y)=>[G.h,...G.es,...(petUp()?[G.pet]:[])].find(u=>covers(u,x,y))||allyAt(x,y);
+const at=(x,y)=>[G.h,...G.es,...(petUp()?[G.pet]:[])].find(u=>covers(u,x,y))||allyAt(x,y)||mateAt(x,y)||mateUnitAt(x,y);
 // Inimigo que ocupa a casa (a Fênix ocupa quatro).
 export const foeAt=(x,y)=>G.es.find(u=>covers(u,x,y));
 export const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!G.obs.has(x+','+y)&&!at(x,y)&&!objAt(x,y);
@@ -65,9 +67,12 @@ export function syncMana(){const h=G.h,was=h.maxMp;h.maxMp=maxMana(h);h.mp=G.es.
 export function turnMana(){if(Object.values(G.cd).includes(1)&&G.es.length)snd('carta-pronta',{delay:.35});syncMana();G.h.mp=G.h.maxMp;G.used={};G.cd=coolDown(G.cd);G.wt={}}
 export const cardReady=id=>!!id&&(!G.used[id]&&!(G.cd[id]>0)||rewrites(id)); // não foi usada neste turno nem está recarregando (ou o Livro em Branco a reescreve)
 export function addMax(h,v){h.max=Math.max(1,h.max+v);h.hp=v>0?h.hp+v:Math.min(h.hp,h.max);h.hp=Math.max(1,Math.min(h.hp,h.max))}
+// Com um parceiro, o herói passa por cima dele em linha reta: custa as duas casas e só vale se a de trás estiver livre.
+export const leap=(x,y,dx,dy)=>mateAt(x,y)&&free(x+dx,y+dy)?[x+dx,y+dy]:null;
 export function reach(u,lim){const r={[u.x+','+u.y]:[u.x,u.y,0]},q=[[u.x,u.y,0]];
 while(q.length){const[x,y,d]=q.shift();if(d>=lim)continue;
-for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}}}return r}
+for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!r[k]&&free(nx,ny)){r[k]=[nx,ny,d+1];q.push([nx,ny,d+1])}
+ else if(G.party&&u===G.h&&d+2<=lim){const c=leap(nx,ny,dx,dy),j=c&&c.join();if(c&&(!r[j]||r[j][2]>d+2)){r[j]=[...c,d+2];q.push(r[j])}}}}return r}
 // Espaços de habilidade em uso: três, e o quarto abre com a subclasse.
 export const skillSlots=()=>G&&G.h.sub?4:3;
 export function freshState(classId){const c=CLASSES[classId]||CLASSES.warrior;return{h:{n:c.n,classId,s:'tarq',x:1,y:2,hp:c.hp,max:c.hp,atk:c.atk,mp:c.mana,maxMp:c.mana,level:1,xp:0,xpNext:CONFIG_LEVEL.xpBase,die:CONFIG_COMBAT.heroDie,red:0,range:0,healKill:0,eq:{},mov:c.mov,attacks:1,ups:{atk:0,max:0,attacks:0,mov:0},cm:{mov:0,range:0,atk:0,red:0,enemyDie:0,healKill:0,dmgMult:1}},es:[],obs:new Set(),doors:[],rooms:{},cur:'0,1',cy:0,gold:0,inv:[],pots:{hp:1,mp:1},rel:[],k:0,t:0,turn:'p',mvLeft:c.mov,face:[1,0],pendingUps:0,skillPreview:false,def:0,shield:0,ward:0,wt:{},wp:{},armorTmp:0,prov:null,stealth:0,stealthArmed:true,attacksLeft:1,used:{},cd:{},uses:{},dodged:false,blocked:false,roomGold:0,roomDmg:0,heat:0,pendingLv:[],afterLevel:null,cardSel:null,cardArmor:0,hand:{skills:['skill_'+classId,null,null,null],equips:[null,null],life:[0,0]},own:[],drops:[],spk:new Set(),modal:null,log:[],cleared:0,stock:[],back:null,mode:'arcade',side:'w',bossDone:0,over:0,arc:1,tier:0,maxTier:0,loot:0,bossLoot:null,dieUp:0,miniSeq:[],penaSpent:false,breath:0,burn:0,seal:null,traps:[],zones:[],allies:[],statues:[],pet:null,tb:{},pb:{},runId:makeRunId()}}

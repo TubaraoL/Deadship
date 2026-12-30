@@ -2,14 +2,16 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v41';
+const VERSION = 'v46';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
   '/css/game.css',
   '/css/hud.css',
   '/css/pc.css',
+  '/css/telas.css',
   '/css/vila.css',
+  '/css/duo.css',
   '/css/hud/borda.png',
   '/css/hud/campo.png',
   '/css/hud/carta0.png',
@@ -35,9 +37,19 @@ const GAME_FILES = [
   '/js/arcade-floors.js',
   '/js/arcade-map.js',
   '/js/allies.js',
+  '/js/party.js',
+  '/js/net.js',
+  '/js/wire.js',
+  '/js/duo-sync.js',
+  '/js/duo.js',
+  '/js/screens/duo.js',
+  '/js/screens/dream.js',
+  '/js/trip.js',
   '/js/areas.js',
   '/js/attack-shape.js',
   '/js/art/canvas.js',
+  '/js/art/dice-panel.js',
+  '/js/art/doors.js',
   '/js/art/hand.js',
   '/js/art/hud-atlas.js',
   '/js/art/projectiles.js',
@@ -84,11 +96,16 @@ const GAME_FILES = [
   '/js/pwa.js',
   '/js/ranking.js',
   '/js/render.js',
+  '/js/rolls.js',
   '/js/save.js',
   '/js/screens/builds.js',
   '/js/screens/console.js',
   '/js/screens/cutscene.js',
+  '/js/screens/carousel.js',
   '/js/screens/deck.js',
+  '/js/screens/equip.js',
+  '/js/screens/hand.js',
+  '/js/screens/shelf.js',
   '/js/screens/finale.js',
   '/js/screens/ghost.js',
   '/js/screens/hud.js',
@@ -220,6 +237,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
+  if (url.origin === self.location.origin && (url.pathname.startsWith('/teste') || url.search === '?teste')) return; // páginas de teste do coop: fora do cache, senão uma delas viraria a página inicial offline
   if (request.mode === 'navigate') return event.respondWith(networkFirst(request, '/'));
   const sameOrigin = url.origin === self.location.origin;
   if (sameOrigin && (url.pathname.startsWith('/js/') || url.pathname.startsWith('/css/'))) return event.respondWith(networkFirst(request, request));

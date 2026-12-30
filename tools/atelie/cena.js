@@ -39,6 +39,7 @@ const item = (nome) => I.ITEM_BY_NAME[nome];
 // Toda tela do História começa de uma história zerada: várias molduras do Ateliê abrem ao mesmo tempo e dividem o mesmo armazenamento.
 const comeca = () => { Sv.useChar(classe); St.resetStory(); St.startArc(classe); };
 const fechaJanela = () => { G().modal = null; Hud.R(); };
+const abreCartas = () => { Cut.skipCutscene(); fechaJanela(); Dk.toggleDeck(); document.querySelector('#toast').hidden = true; }; // a cena da subclasse segura o jogo até acabar
 
 // Herói de exemplo: alguns itens equipados, outros na mochila, cartas na mão e dobrões.
 function exemplo() {
@@ -70,6 +71,7 @@ function convoca([x, y], ilha = null) { // `ilha`: { arvores, look } monta a sal
   S.newGame(classe); exemplo(); if (ilha) G().cy = 20; const g = G(), h = g.h, k = sala('fight'); Object.assign(g.rooms[k], { dim: ilha ? [11, 8] : [10, 8], obs: ilha ? ilha.arvores : ['5,7'], spikes: ['8,6'], look: ilha ? ilha.look : 0 }); Mp.enter(k, 'w'); g.es.length = 0; g.obs = new Set(g.rooms[k].obs); h.x = h.vx = x; h.y = h.vy = y; g.face = [1, 0]; document.querySelector('#toast').hidden = true;
   return { g, h, poe: (id, ex, ey, o) => { const e = Mp.mk(id, ex, ey); e.vx = ex; e.vy = ey; Object.assign(e, o); g.es.push(e); return e; } };
 }
+const mochila = (n) => G().inv.push(...Object.values(I.ITEM_BY_NAME).filter((i) => i.sl && I.itemFits(i, { classId: classe })).filter((_, i) => i % 7 === 0).slice(0, Number(params.get('n')) || n));
 // Limpa algumas salas de combate, para o mapa e o resumo terem o que mostrar.
 function avanca(quantas) {
   const salas = Object.keys(G().rooms).filter((k) => G().rooms[k].t === 'fight').slice(0, quantas);
@@ -105,10 +107,71 @@ async function comXablau(id) {
 }
 // Sala da Fênix: o Arco 2 com as minibosses derrotadas. A cena de entrada só toca nas telas "cena-...". Devolve a Fênix.
 function naFenix() { naIlha(); avanca(4); derrotaMinis(); Mp.enter(sala('boss'), 'w'); if (!cena.startsWith('cena-')) Cut.skipCutscene(); return G().es[0]; }
+// Sala com uma porta de cada lado, para as salas pedidas: [em cima, à esquerda, à direita, embaixo].
+function mostraPortas(lugar, tipos, luta) {
+  S.newGame(classe); exemplo(); const g = G(); if (lugar === 2) g.cy = 20;
+  g.rooms = { '1,1': { t: 'fight', plan: [], dim: [6, 5], obs: [], spikes: [], cleared: true, visited: 1, look: 0 } };
+  ['1,0', '0,1', '2,1', '1,2'].forEach((k, i) => { const t = tipos[i]; g.rooms[k] = { cleared: t === 'shop' || t === 'rest', ...(typeof t === 'string' ? { t } : t), ...(t === 'boss' ? { plan: [lugar === 2 ? 'fenix' : 'capitao'] } : {}) }; });
+  g.cur = '1,1'; Mp.enter('1,1', 'w'); g.h.x = g.h.vx = 2; g.h.y = g.h.vy = 2; if (luta) { const e = Mp.mk(lugar === 2 ? 'curupira' : 'marujo', 4, 1); e.vx = 4; e.vy = 1; g.es.push(e); } document.querySelector('#toast').hidden = true; Hud.R();
+}
+const QUATRO = ['double', 'shop', { t: 'mini', mini: 'midna' }, 'fight'];
+// O painel dos dados com uma luta de exemplo em laço; `quadro` (de 0 a 5) para num duelo só.
+async function mostraDados() {
+  const Ro = await import('/js/rolls.js'), { h, poe } = convoca([4, 3]), e = poe('marujo', 5, 3), o = poe('craca', 4, 5), D = (die, rolls, pick, mais) => ({ die, rolls, pick, ...mais }), def = (die, v) => ({ die, v, none: v === 1 });
+  const L = [
+    () => Ro.resultHit(Ro.showRoll({ a: h, atk: D(6, [5, 2], 0), b: e, def: def(4, 2) }), 7), () => Ro.resultHit(Ro.showRoll({ a: e, atk: D(4, [3], 0), b: h, def: def(6, 6) }), 0), () => Ro.resultHit(Ro.showRoll({ a: h, atk: D(20, [20, 11], 0, { crit: true }), b: e, def: def(8, 1) }), 38, { crit: true, none: true }),
+    () => Ro.resultMiss(Ro.showRoll({ a: h, atk: D(12, [1, 9], 0, { miss: true }), b: e, def: def(6, 4) })), () => Ro.resultDodge(Ro.showRoll({ a: h, atk: D(8, [3, 7], 1, { ok: true }) }), true), () => { for (const [u, v] of [[e, 5], [o, 6]]) Ro.resultHit(Ro.showRoll({ a: h, ic: '✶', b: u, def: def(6, 3) }), v); },
+  ], fixo = params.get('quadro'); let i = 0; const toca = () => { L[fixo == null ? i++ % L.length : +fixo](); Hud.R(); }; toca(); setInterval(toca, 1500);
+}
+// ---- Prova em dupla (coop): as telas de verdade, com um parceiro de mentira no lugar da conexão ----
+async function naDupla({ papel = 'host', foe = 'midna', fase = 'meio', luta = false } = {}) {
+  const [Du, Sd, Bd] = await Promise.all(['duo', 'screens/duo', 'data/builds'].map((f) => import(`/js/${f}.js`))), elo = { send() {}, close() {}, pc: {}, room: { code: 'K7RMX', key: '' } }, amigo = { warrior: 'mage', archer: 'warrior' }[classe] || 'archer';
+  Sv.useChar(classe); Sd.openDuo(); document.querySelector(`#m [data-act="cls"][data-id="${classe}"]`).click();
+  Sd.start(elo, papel); elo.onmessage({ k: 'oi', v: Du.VERSION, nick: 'Luck', sid: '1', build: Bd.suggest(amigo, fase) }); if (papel === 'host') Du.choose({ foe, phase: fase }); else elo.onmessage({ k: 'sala', foe, phase: fase });
+  Du.session().on.lobby(); if (!luta) return { Du, Sd, elo }; Du.begin(); const g = G(), [a, b] = [0, 1].map((i) => (i ? g.party[1].h : g.h)), e = g.es[0]; Object.assign(a, { x: 3, y: 3, vx: 3, vy: 3 }); Object.assign(b, { x: 5, y: 2, vx: 5, vy: 2 }); if (e) Object.assign(e, { x: 5, y: 4, vx: 5, vy: 4, hp: Math.ceil(e.max * 0.7) });
+  a.hp = Math.ceil(a.max * 0.8); b.hp = Math.ceil(b.max * 0.45); document.querySelector('#toast').hidden = true; Hud.R(); return { Du, Sd, elo, g };
+}
+// Pesadelos unidos: o mesmo parceiro de mentira, na viagem.
+async function noSonho({ papel = 'host', salva = false, comeca = true } = {}) {
+  const [Du, Sd, Tr, Pt] = await Promise.all(['duo', 'screens/duo', 'trip', 'party'].map((f) => import(`/js/${f}.js`))), elo = { send() {}, close() {}, pc: {}, room: { code: 'K7RMX', key: '' } }, amigo = { warrior: 'mage', archer: 'warrior' }[classe] || 'archer', bag = (cls, n) => Tr.tidyBag({ cls, gear: [{ n }] });
+  Sv.useChar(classe); if (salva) { Tr.startTrip([bag(classe, 'Botas de Maré'), bag(amigo, 'Botas de Convés')], ['Vesbend', 'Luck']); Object.assign(G(), { cy: 2, cleared: 19 }); G().h.level = 8; G().party[1].h.level = 8; Sv.saveRun(true); } else Sv.change((s) => { s.me.dupla.run = null; });
+  const run = Tr.savedTrip(); Sd.openDream(); if (!comeca) return { Du, Sd, Tr, Pt }; Sd.start(elo, papel); elo.onmessage({ k: 'oi', v: Du.VERSION, nick: 'Luck', sid: '1', bag: bag(amigo, 'Botas de Convés'), run: run && { id: run.runId, seq: run.seq }, done: [] });
+  const dorme = () => { Du.sleepTogether(); const g = G(), b = g.party[1].h; Object.assign(g.h, { x: 2, y: 3, vx: 2, vy: 3 }); Object.assign(b, { x: 3, y: 2, vx: 3, vy: 2 }); document.querySelector('#toast').hidden = true; Hud.R(); return g; };
+  return { Du, Sd, Tr, Pt, elo, dorme, amigo };
+}
+const abreCama = async () => { Sv.change((s) => { s.vila.step = 'livre'; }); Vs.backToVila('casa', 'cama'); Vs.useThing('casa:B'); };
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
   'nick': () => {},
+  // Prova em dupla (coop, etapa 3). Ainda sem entrada no jogo.
+  'sono-cama': abreCama,
+  'sono-entrada': () => noSonho({ comeca: false }),
+  'sono-guardado': () => noSonho({ comeca: false, salva: true }),
+  'sono-dupla': () => noSonho(),
+  'sono-convidado': () => noSonho({ papel: 'guest', salva: true }),
+  'sono-pedido': async () => { const { dorme, Tr, Pt } = await noSonho(), g = dorme(); Pt.asHero(1, () => Tr.want('porta:' + g.doors[0].to)); },
+  'sono-pedi': async () => { const { dorme, Tr } = await noSonho(), g = dorme(); Tr.want('porta:' + g.doors[0].to); },
+  'sono-chao': async () => { const { dorme } = await noSonho(), g = dorme(); g.obs.clear(); g.drops = g.rooms[g.cur].drops = [{ id: 'passo_rapido', x: 1, y: 1, by: 0, t0: 0 }, { item: 'Botas de Maré', x: 4, y: 1, by: 1, t0: 0 }]; g.traps = [{ k: 'rede', x: 4, y: 2, by: 1 }, { k: 'caca', x: 1, y: 2, by: 0 }]; g.party[1].allies = [{ k: 'ghost', s: 'marujo', x: 4, y: 3, vx: 4, vy: 3, hp: 6, max: 9, t: 3 }]; Hud.R(); },
+  'sono-andar': async () => { const { dorme, Tr, Pt } = await noSonho(), g = dorme(), r = g.rooms[g.cur]; Object.assign(r, { t: 'boss', plan: ['midna'] }); Tr.endRoom(r); Hud.R(); Pt.asHero(1, () => Tr.want('sobe')); },
+  'sono-sair': async () => { const { dorme } = await noSonho(); dorme(); (await import('/js/screens/menu.js')).exitRun(); },
+  'sono-sair-pedido': async () => { const { dorme, Tr, Pt } = await noSonho(); dorme(); Pt.asHero(1, () => Tr.want('sai')); },
+  'sono-cama-segura': async () => { const { dorme } = await noSonho(); const g = dorme(), C = await import('/js/combat.js'); g.cy = 3; C.safeFloor(); (await import('/js/screens/shop.js')).interact({ k: 'cama' }); },
+  'sono-selo': async () => { const { dorme, Pt } = await noSonho(), g = dorme(), M = await import('/js/map.js'), k = g.doors[0].to; g.cy = 23; g.rooms[k] = { t: 'boss', plan: ['fenix'] }; M.enter(k, 'w'); (await import('/js/screens/cutscene.js')).skipCutscene(); g.watch = null; g.turn = 'p'; const e = g.es[0]; e.hp = Math.floor(e.max * 0.45); (await import('/js/fenix.js')).fenixGate(); setTimeout(async () => { const { SEAL_DO } = await import('/js/screens/seal.js'); Pt.asHero(1, () => SEAL_DO.brasa(1)); }, 2000); },
+  'sono-queda': async () => { const { dorme, Du, Sd } = await noSonho(); dorme(); Du.session().since = Date.now() - 23000; Sd.paused(true); },
+  'sono-encerrar': async () => { const { dorme, Sd } = await noSonho(); dorme(); Sd.paused(true, true); document.querySelector('#duoWait [data-w="acaba"]').click(); },
+  'sono-guardou': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 2; g.over = 1; g.end = { how: 'guardou' }; Sd.result(); },
+  'sono-acordou': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 3; g.cleared = 31; (await import('/js/combat.js')).safeFloor(); g.over = 1; g.end = { how: 'acordou' }; Sd.result(); },
+  'sono-caiu': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 6; g.cleared = 52; g.over = 1; g.end = { how: 'caiu' }; Sd.result(); },
+  'dupla-entrada': async () => { Sv.useChar(classe); (await import('/js/screens/duo.js')).openDuo(); },
+  'dupla-codigo': async () => { Vs.win('<h2>Sala aberta</h2><p>Diga este código ao seu amigo:</p><div class="duoBig">K7RMX</div><p><small>Ele escolhe «Prova em dupla», digita o código e entra. Vale por 10 minutos.</small></p><p class="dots">Esperando</p>' + Vs.btn('copia', 'Copiar código') + Vs.btn('cancela', 'Cancelar')); },
+  'dupla-sala': () => naDupla(),
+  'dupla-sala-convidado': () => naDupla({ papel: 'guest', foe: 'capitao' }),
+  'dupla-luta': () => naDupla({ luta: true }),
+  'dupla-encerrei': async () => { const { g } = await naDupla({ luta: true, foe: 'sala' }); g.done[0] = true; Hud.R(); },
+  'dupla-caido': async () => { const { g } = await naDupla({ luta: true, foe: 'nayru' }); g.party[1].h.hp = 0; g.party[1].down = true; Hud.R(); },
+  'dupla-espera': async () => { const { Du, Sd } = await naDupla({ luta: true }); Du.session().since = Date.now() - 23000; Sd.paused(true); },
+  'dupla-fim': async () => { const { g, Sd } = await naDupla({ luta: true }); g.party[0].dmg = 214; g.party[1].dmg = 187; g.over = 1; g.turn = 'e'; g.es = []; g.end = { how: 'venceu', turns: 7 }; Sd.result(); },
   'titulo': () => {},
   'titulo-viagem': () => { S.newGame(classe); exemplo(); G().cy = 2; Sv.saveRun(true); Ti.showTitle(); },
   // A vila (Fase 8).
@@ -180,7 +243,7 @@ const CENAS = {
   'mapa-arcade': () => { S.newGame(classe); exemplo(); avanca(3); Mn.openMap(); },
   'equipamentos': () => { S.newGame(classe); exemplo(); Mn.openEq(); },
   'loja': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); },
-  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); Sh.sellList(); },
+  'loja-venda': () => { S.newGame(classe); exemplo(); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); botao('Vender').click(); },
   'baralho': () => { S.newGame(classe); exemplo(); Dk.toggleDeck(); },
   // Fase 6.5: subclasses. A escolha abre no nível 9; depois dela, a mão ganha o quarto espaço.
   // Marcas no tabuleiro e estados (Fase 6.5). Dados de exemplo: as regras ainda não estão no jogo.
@@ -197,6 +260,9 @@ const CENAS = {
   },
   'ilha-investida': () => { const { g, poe } = convoca([4, 3], { arvores: ['1,3', '6,1', '9,6'], look: 1 }); poe('mula', 8, 3, { area: { k: 'run', cells: ['7,3', '6,3', '5,3', '4,3', '3,3', '2,3', '1,3'], dir: [-1, 0] } }); poe('colmeia', 6, 5); poe('vespa', 5, 6); poe('vespa', 7, 6); poe('maeOuro', 9, 1); g.embers = [[3, 5], [3, 6]].map(([x, y]) => ({ x, y, t: 2 })); Hud.R(); },
   'monstros-aviso': () => { const { poe } = convoca([2, 3]); poe('barril', 5, 3); poe('sereia', 7, 4); Sv.change((s) => { s.vila = { ...s.vila, vistos: {} }; }); Hud.R(); Cw.meet(['barril', 'sereia']); },
+  'portas-navio': () => mostraPortas(1, QUATRO), 'portas-navio-luta': () => mostraPortas(1, QUATRO, true), 'portas-ilha': () => mostraPortas(2, QUATRO), 'portas-ilha-luta': () => mostraPortas(2, QUATRO, true),
+  'portas-raras': () => { mostraPortas(1, ['boss', 'rest', { t: 'mini', mini: 'luna', cleared: true, visited: 1 }, { t: 'shop', lock: 1 }]); G().mode = 'historia'; G().arc = 1; G().rooms['3,1'] = { t: 'mini', mini: 'midna' }; Hud.R(); },
+  'dados': () => mostraDados(),
   'estados': () => {
     S.newGame('archer'); exemplo(); comSub(); Mp.enter(sala('fight'), 'w');
     const g = G(), h = g.h, poe = (id, x, y, extra) => { const e = Mp.mk(id, x, y); e.vx = x; e.vy = y; Object.assign(e, extra); g.es.push(e); };
@@ -215,11 +281,11 @@ const CENAS = {
   'subclasse-escolhida': () => { S.newGame(classe); exemplo(); G().h.level = 9; Lv.levelThen(null); document.querySelector('#m .subOpt').click(); },
   'mao-sub': () => { S.newGame(classe); exemplo(); Mp.enter(sala('fight'), 'w'); },
   'mao-sub-aberta': () => { S.newGame(classe); exemplo(); comSub(); Mp.enter(sala('fight'), 'w'); },
-  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); Dk.toggleDeck(); },
+  'baralho-sub': () => { S.newGame(classe); exemplo(); comSub(); abreCartas(); },
   'menu-status-sub': () => { S.newGame(classe); exemplo(); comSub(); Mn.openMenu(); },
   // Herói com a subclasse e a mão cheia de cartas dela, numa luta (o Caçador entra com o lobo).
   'luta-sub': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); },
-  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Dk.toggleDeck(); },
+  'baralho-cheio': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); abreCartas(); },
   // Efeitos de carta valendo agora, em etiquetas sobre o tabuleiro (aqui, um Bárbaro ferido com várias cartas usadas).
   'efeitos-ativos': () => { S.newGame('warrior'); exemplo(); comSub(0); Mp.enter(sala('fight'), 'w'); const g = G(); g.h.hp = Math.ceil(g.h.max * 0.4); g.tb.leech = 0.5; g.tb.atk = 3; g.tb.pierce = true; g.pb.takeMore = 2; g.pb.thick = 1; g.cardArmor = 2; Hud.R(); },
   // Prévia de uma carta em área: o Golpe Circular do Templário acende as 8 casas em volta antes de confirmar.
@@ -228,6 +294,12 @@ const CENAS = {
   'previa-area-mago': () => previa('mage', 0, 'parede_fogo'),
   // Cartas de equipamento das faixas mais altas na mão.
   'baralho-epico': () => { S.newGame(classe); exemplo(); Cd.unequipCard(0); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); Cd.equipCard('pirata', 0); Cd.equipCard('polvora', 1); Dk.toggleDeck(); },
+  // Telas de cartas e itens cheios. `&n=` muda quantos itens entram na mochila.
+  'mao-cartas': () => { S.newGame(classe); exemplo(); comSub(); cartasDaSub(); Mp.enter(sala('fight'), 'w'); document.querySelector('#toast').hidden = true; },
+  'baralho-equip': () => { S.newGame(classe); exemplo(); comSub(); G().own.push('pirata', 'polvora', 'gancho', 'chapeu'); abreCartas(); botao('Equipamentos').click(); },
+  'equipamentos-cheio': () => { S.newGame(classe); exemplo(); mochila(24); Mn.openEq(); },
+  'equipamentos-luta': () => { S.newGame(classe); exemplo(); mochila(24); Mp.enter(sala('fight'), 'w'); Mn.openEq(); },
+  'loja-venda-cheia': () => { S.newGame(classe); exemplo(); mochila(24); const k = sala('shop'); Mp.enter(k, 'w'); Sh.interact(G().rooms[k].o); botao('Vender').click(); },
   'nivel': () => { S.newGame(classe); Lv.awardXP(60, 'exemplo'); Lv.levelThen(null); },
   'fim-viagem': () => { S.newGame(classe); exemplo(); avanca(3); C.lose(); },
   'ciclo': () => { S.newGame(classe); exemplo(); venceChefe(); },

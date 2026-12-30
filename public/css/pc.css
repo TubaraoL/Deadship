@@ -45,7 +45,7 @@ body[data-pc]{overflow:hidden}
 #pcSel{position:absolute;box-sizing:border-box;pointer-events:none;z-index:1;border:4px solid #b4f1ff}#pcSel.atk{border-color:#ff5d8f;background:#ff5d8f33}#pcSel.no{border-color:#7f789c;border-style:dashed}#pcSel.use{border-color:#f2d230;background:#f2d23022}.vila #pcSel{z-index:3}
 #pcTip{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-100%);font:9px/1.4 'Press Start 2P',monospace;color:#fff;background:#080412;border:2px solid #7be4ff;padding:5px 7px;white-space:nowrap;zoom:1}
 #pcSel[hidden],#pcTip[hidden]{display:none}
-[data-pc] #fxs{left:calc(var(--pc-x) + 250px*var(--pc-k));top:calc(var(--pc-y) + 16px)}[data-pc] #fxs span{font-size:9px;padding:5px 7px;zoom:var(--pc-k)}
+[data-pc] #fxs{right:calc(var(--pc-x) + 250px*var(--pc-k));top:calc(var(--pc-y) + 16px)}[data-pc] #fxs span{font-size:9px;padding:5px 7px;zoom:var(--pc-k)}
 [data-pc] #coach{left:50%;right:auto;top:calc(var(--pc-y) + 14px);transform:translateX(-50%);width:max-content;max-width:min(720px,48vw);border:2px solid var(--ac);padding:10px 16px;font-size:calc(11px*var(--pc-k))}
 [data-pc] #cut:not([hidden]){left:0;right:0;margin:auto;height:100%;aspect-ratio:4/3;box-sizing:border-box;box-shadow:0 0 0 4px #bb97ff,0 0 0 100vmax #05020ccc}[data-pc] #cutText{font-size:calc(14px*var(--pc-k))}[data-pc] #cutTitle b{font-size:calc(22px*var(--pc-k))}[data-pc] #cutTitle small,[data-pc] #cutWho,[data-pc] #cutSkip{font-size:calc(11px*var(--pc-k))}[data-pc] #cutWho{top:calc(-15px*var(--pc-k))}
 [data-pc] #gb.sealOn{position:fixed;left:50%;top:auto;bottom:16px;transform:translateX(-50%);z-index:3;width:560px;zoom:var(--pc-k)}
@@ -53,7 +53,8 @@ body[data-pc]{overflow:hidden}
 /* ---- janelas, avisos e baralho ---- */
 [data-pc] #m{z-index:10;padding:20px}[data-pc] #m>*{zoom:var(--pc-k)}[data-pc] #m .card{max-width:620px;font-size:15px}[data-pc] #m .nickWrap{max-width:620px}
 [data-pc] #toast{top:calc(var(--pc-y) + 16px);max-width:460px;zoom:var(--pc-k);z-index:11}
-[data-pc] #deck{display:none}[data-pc] #deck.open{display:block;left:0;right:0;top:0;bottom:0;margin:auto;height:max-content;max-height:88vh;max-width:860px;transform:none;transition:none;z-index:9;zoom:var(--pc-k)}[data-pc] #deckMini{display:none}[data-pc] #deckHandle{cursor:default}[data-pc] #deckShade{z-index:8}[data-pc] #deck .row.four{grid-template-columns:repeat(4,1fr)}[data-pc] #deckBody,[data-pc] #m,[data-pc] #m .card *{scrollbar-width:thin;scrollbar-color:#4b2a94 #0c0719}
+[data-pc] #deck{display:none}[data-pc] #m,[data-pc] #m .card *{scrollbar-width:thin;scrollbar-color:#4b2a94 #0c0719}
+[data-pc] #m.full{background:#05020ccc}[data-pc] #m.full .page{max-width:620px;max-height:800px;margin:auto;border:16px solid;border-image:url(hud/painel.png) 8 fill/16px;padding:2px 10px;background:none;image-rendering:pixelated}
 [data-pc] #m.titulo{background-size:cover;background-position:center 60%}[data-pc] #m.titulo .card{max-width:520px}[data-pc] .logo{font-size:15px}[data-pc] .logo b{font-size:25px}[data-pc] #playBtn{font-size:17px}
 [data-pc] .classCard canvas{width:96px;height:96px}
 .ctlGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;text-align:left}.ctlRow{display:flex;align-items:center;justify-content:space-between;gap:10px}.card .ctlRow button{width:auto;min-width:96px;margin:0;flex:none}.card .ctlRow button.pick{border-image-source:url(hud/magia.png);color:var(--gelo)}

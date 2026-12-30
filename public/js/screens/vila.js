@@ -25,15 +25,18 @@ import { toast } from './deck.js';
 import { showNickPrompt } from './nick.js';
 import { openRanking } from './ranking.js';
 import { openSound } from './sound.js';
+import { pieceHTML, sheetHTML } from './shelf.js';
 import { snd } from '../sound.js';
 import { classHTML, showTitle } from './title.js';
+import { openDream } from './duo.js';
 
 const plural=(n,one,many)=>`${n} ${n==1?one:many}`;
 export const pearlText=n=>plural(n,'dobrão negro','dobrões negros'); // no código a moeda se chama `pearls`, o nome antigo, para não perder o que já foi guardado
 const COIN='<i class="coin"></i>',PEARL='<i class="pearl"></i>';
 
-// ---- janelas: o HTML e o que cada botão faz (data-act) ----
-export function win(html,acts={}){const m=$('#m');m.classList.remove('titulo');m.innerHTML=`<div class="card">${html}</div>`;m.hidden=false;
+// ---- janelas: o HTML e o que cada botão faz (data-act). `foot` são os botões que ficam sempre à vista: aí só o miolo rola ----
+export function win(html,acts={},foot=''){const m=$('#m'),name=()=>m.querySelector('.card.fix h2')?.firstChild.textContent,was=name(),top=was?m.querySelector('.body').scrollTop:0;m.classList.remove('titulo','full');m.innerHTML=foot?`<div class="card fix"><div class="body">${html}</div><div class="foot">${foot}</div></div>`:`<div class="card">${html}</div>`;m.hidden=false;
+ if(top&&name()===was)m.querySelector('.body').scrollTop=top; // a janela se refaz a cada compra: fica onde estava
  m.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const f=acts[b.dataset.act];if(f)f(b.dataset.id);else closeWin()}));paintFaces(m)}
 export function closeWin(){$('#m').hidden=true;$('#m').innerHTML='';if(V)hud()}
 const GO=new Set(['continua','dorme','parte','treina','troca']); // botões que levam a uma viagem, ao treino ou a outro herói: soam como confirmação
@@ -55,8 +58,8 @@ export function wakeUp(n,woke){const first=!readStore().vila.perolas;backToVila(
 // Caiu na História: o amuleto traz o herói para a casa da Setealém.
 export function amuletHome(){backToVila('maga','amuleto');noteFall();if(!V.vila.step)return;playCutscene('amuleto',()=>say('magaVolta'))}
 // Dobrões negros de um pesadelo que acabou (por queda ou abandono). Devolve quantas foram.
-export function payDream(run){const floor=(Number(run.cy)||0)+1,safe=run.rooms?.[run.cur]?.t=='safe',end={floor:floor+(safe?1:0),rooms:Number(run.cleared)||0}, // no andar seguro, o andar já foi vencido
- n=pearlsFor(end,CONFIG_ARCADE.blockFloors);change(s=>{s.me.pearls+=n;s.me.best=Math.max(s.me.best,floor)});return n}
+export function payDream(run,duo){const floor=(Number(run.cy)||0)+1,safe=run.rooms?.[run.cur]?.t=='safe',end={floor:floor+(safe?1:0),rooms:Number(run.cleared)||0}, // no andar seguro, o andar já foi vencido
+ n=pearlsFor(end,CONFIG_ARCADE.blockFloors);change(s=>{s.me.pearls+=n;if(!duo)s.me.best=Math.max(s.me.best,floor)});return n}
 
 // ---- cada coisa da vila ----
 const NAME={fantasma:'o fantasma da praça',mercador:'o Seu Oscar, na Rua do Mercado',ferreiro:'o Tião Bigorna, na Rua do Mercado',general:'o General Lisado, no pátio'};
@@ -113,9 +116,10 @@ function arrivePort(){if(!V.vila.porto)mark({porto:true});if(nextArc(readStore()
 const trainTip=()=>V.vila.treinou?'':'<p><small>Você ainda não treinou. O boneco do pátio de treino ensina a lutar em dois minutos.</small></p>';
 const upsLine=me=>{const l=UPGRADES.filter(u=>upLevel(me.ups,u.id)).map(u=>u.d(upLevel(me.ups,u.id))),k=me.kit;if(k.hp)l.push(`+${plural(k.hp,'poção','poções')} de vida do Seu Oscar`);if(k.mp)l.push(`+${plural(k.mp,'poção','poções')} de mana do Seu Oscar`);return l.length?`<p><small>Você leva: ${l.join(', ')}.</small></p>`:'<p><small>Você ainda não tem melhorias. Elas vêm do caldeirão da Setealém e valem só no pesadelo.</small></p>'};
 const start=fn=>{closeWin();closeVila();fn()};
-function bed(){const s=readStore(),run=savedRun('arcade'),rooms=run?Number(run.cleared)||0:0;
- win(`<h2>Dormir</h2><p>O pesadelo é um navio sem fim. Cada andar é mais fundo que o anterior.</p>${run?btn('continua','Continuar o pesadelo')+`<small class="runSummary">andar ${(Number(run.cy)||0)+1} · ${plural(rooms,'sala limpa','salas limpas')}</small>`+btn('outro','Começar outro'):upsLine(s.me)+packHTML(s.me)+trainTip()+(crowded(s.me)?btn('bau','Abrir o baú'):btn('dorme','Dormir'))}${s.me.best?`<p><small>Seu andar mais fundo: ${s.me.best}.</small></p>`:''}${CLOSE}`,
- {leva:i=>{change(st=>togglePiece(st.me,+i));snd('equipa-arma');bed()},bau:chest,continua:()=>{snd('vila-cama');start(()=>continueRun('arcade'))},dorme:()=>{snd('vila-cama');mark({dormiu:true});start(()=>newGame(readStore().char))},outro:()=>win('<h2>Começar outro pesadelo?</h2><p><small>Este acaba aqui: o resultado vai para o ranking e os dobrões negros dele são seus. As peças que você levou ficam lá.</small></p>'+btn('sim','Acabar com este')+btn('nao','Voltar'),{sim:()=>{const n=abandonDream();closeWin();if(n)snd('vila-perolas');if(n)toast('Dobrões negros',`Você guarda ${pearlText(n)}.`);bed()},nao:bed})})}
+function bed(i=null){const s=readStore(),run=savedRun('arcade'),rooms=run?Number(run.cleared)||0:0,e=run||i==null||crowded(s.me)?null:s.me.chest[+i];
+ win(`<h2>Dormir</h2><p>O pesadelo é um navio sem fim. Cada andar é mais fundo que o anterior.</p>${run?btn('continua','Continuar o pesadelo')+`<small class="runSummary">andar ${(Number(run.cy)||0)+1} · ${plural(rooms,'sala limpa','salas limpas')}</small>`+btn('outro','Começar outro'):upsLine(s.me)+packHTML(s.me,i)+trainTip()}${s.me.best?`<p><small>Seu andar mais fundo: ${s.me.best}.</small></p>`:''}`,
+ {peca:bed,leva:n=>{change(st=>togglePiece(st.me,+n));snd('equipa-arma');bed(n)},bau:chest,continua:()=>{snd('vila-cama');start(()=>continueRun('arcade'))},dorme:()=>{snd('vila-cama');mark({dormiu:true});start(()=>newGame(readStore().char))},outro:()=>win('<h2>Começar outro pesadelo?</h2><p><small>Este acaba aqui: o resultado vai para o ranking e os dobrões negros dele são seus. As peças que você levou ficam lá.</small></p>'+btn('sim','Acabar com este')+btn('nao','Voltar'),{sim:()=>{const n=abandonDream();closeWin();if(n)snd('vila-perolas');if(n)toast('Dobrões negros',`Você guarda ${pearlText(n)}.`);bed()},nao:bed}),dupla:()=>{closeWin();openDream(bed)}},
+ (e?pieceSheet(e)+btn('leva',e.on?'Deixar':'Levar',{id:String(i)}):'')+(run?'':crowded(s.me)?btn('bau','Abrir o baú'):btn('dorme','Dormir'))+(!crowded(s.me)||s.me.dupla.run?btn('dupla','Pesadelos unidos'):'')+CLOSE)}
 // Pesadelo abandonado: vai para o ranking como se tivesse terminado ali, e é apagado.
 export function abandonDream(){const run=savedRun('arcade');let n=0;if(run){try{M.best=Math.max(M.best,(Number(run.cy)||0)+1);save();n=payDream(run);queueRun(runPayload(run));flushPendingRuns()}catch(e){}}clearRun('arcade');return n}
 
@@ -130,10 +134,10 @@ function ship(){const s=readStore(),data=s.historia,run=savedRun('historia'),st=
 
 // ---- a loja do Seu Oscar e o caldeirão ----
 function provisions(){const me=readStore().me,K=CONFIG_VILA.kit,item=(id,sp,n,d='')=>`<div class="vlRow"><img class="ico" src="${spriteURL(sp)}" alt=""><span><b>${n}</b><small>${d}na bolsa: ${me.kit[id]} de ${K.max}</small></span>${btn('compra',`${PEARL} ${K[id]}`,{id,off:me.kit[id]>=K.max||me.pearls<K[id]})}</div>`;
- win(`<h2>Provisões<br>${PEARL} ${me.pearls}</h2><p><small>Poções a mais para o próximo pesadelo. O Seu Oscar só aceita dobrões negros.</small></p>${item('hp','pocaoVida','Poção de vida')}${item('hp','pao','Pão do Seu Oscar','Bom substituto da poção de vida: conta como uma.<br>')}${item('mp','pocaoMana','Poção de mana')}${btn('duvida','Tenho uma dúvida')}${CLOSE}`,{compra:id=>{snd('compra');change(s=>buyKit(s.me,id));provisions()},duvida:()=>topics('mercador',provisions)})}
+ win(`<h2>Provisões<br>${PEARL} ${me.pearls}</h2><p><small>Poções a mais para o próximo pesadelo. O Seu Oscar só aceita dobrões negros.</small></p>${item('hp','pocaoVida','Poção de vida')}${item('hp','pao','Pão do Seu Oscar','Bom substituto da poção de vida: conta como uma.<br>')}${item('mp','pocaoMana','Poção de mana')}`,{compra:id=>{snd('compra');change(s=>buyKit(s.me,id));provisions()},duvida:()=>topics('mercador',provisions)},btn('duvida','Tenho uma dúvida')+CLOSE)}
 function cauldron(){if(V.vila.step!='livre')return talk([['','Borbulha. Melhor não mexer sem a dona.']]);const me=readStore().me;
  const row=u=>{const l=upLevel(me.ups,u.id),m=upMax(u.id),c=upCost(me.ups,u.id);return`<div class="vlRow"><span><b>${u.ic} ${u.n}</b><small class="pips" aria-label="nível ${l} de ${m}">${'●'.repeat(l)}${'○'.repeat(m-l)}</small><small>${c==null?u.d(l):u.d(l+1)}</small></span>${c==null?'<small>completo</small>':btn('compra',`${PEARL} ${c}`,{id:u.id,off:me.pearls<c})}</div>`};
- win(`<h2>Caldeirão da Setealém<br>${PEARL} ${me.pearls}</h2><p><small>Melhorias de ${CLASSES[V.char].n}. Valem só no pesadelo; no navio de verdade, não.</small></p>${UPGRADES.map(row).join('')}${CLOSE}`,{compra:id=>{snd('vila-caldeirao');change(s=>buyUp(s.me,id));cauldron()}})}
+ win(`<h2>Caldeirão da Setealém<br>${PEARL} ${me.pearls}</h2><p><small>Melhorias de ${CLASSES[V.char].n}. Valem só no pesadelo; no navio de verdade, não.</small></p>${UPGRADES.map(row).join('')}`,{compra:id=>{snd('vila-caldeirao');change(s=>buyUp(s.me,id));cauldron()}},CLOSE)}
 
 // ---- personagens ----
 function charSummary(id){const c=readStore().chars[id];if(!c)return'<small>Ainda não saiu da vila.</small>';const h=c.historia,st=h.status,arc=nextArc(h);
@@ -141,13 +145,15 @@ function charSummary(id){const c=readStore().chars[id];if(!c)return'<small>Ainda
 function heroWindow(id){say(id,()=>win(`<h2>${CLASSES[id].n}</h2>${face(id)}<p>${charSummary(id)}</p><p><small>${classHTML(id)}</small></p>${btn('troca','Jogar com '+CLASSES[id].n)}${CLOSE}`,{troca:()=>switchTo(id)}))}
 // Passa a jogar com outro personagem, no canto em que ele estava.
 function switchTo(id){const at=CORNER[id]||FRIENDS.find(f=>f.id==id).at,place=CORNER[id]?'patio':'praca';useChar(id);snd('mag-salto',{rate:.9,vol:.8});const v=V;closeWin();go(place,place=='patio'?'praca':'casa',()=>{if(V!==v)return;V.char=id;V.owned=Object.keys(readStore().chars);V.x=at[0];V.y=at[1];V.px=at[0]*16;V.py=at[1]*16;V.face=[0,1];hud();toast(CLASSES[id].n,'Agora é com você. Os outros continuam de onde pararam.')})}
-function chest(){const me=readStore().me;win(`<h2>Baú de ${CLASSES[V.char].n}</h2>${face(V.char)}<p>${charSummary(V.char)}</p>${upsLine(me)}${chestHTML(me)}${CLOSE}`,{leva:i=>{change(s=>togglePiece(s.me,+i));snd('equipa-arma');chest()},vende:i=>{change(s=>sellPiece(s.me,+i));snd('vende');chest()}})}
+// Baú: tocar numa peça mostra a ficha dela, com os botões, embaixo da prateleira.
+function chest(i=null){const me=readStore().me,e=i==null?null:me.chest[+i],id={id:String(i)};win(`<h2>Baú de ${CLASSES[V.char].n}</h2>${face(V.char)}<p>${charSummary(V.char)}</p>${upsLine(me)}${chestHTML(me,i)}`,
+ {peca:chest,leva:n=>{change(s=>togglePiece(s.me,+n));snd('equipa-arma');chest(n)},vende:n=>{change(s=>sellPiece(s.me,+n));snd('vende');chest()}},pieceSheet(e)+(e?btn('leva',e.on?'Deixar':'Levar',id)+btn('vende',`Vender ${PEARL} +${pieceValue(e)}`,id):'')+CLOSE)}
 
 // ---- quem explica: Tião Bigorna, o General e o Seu Oscar ----
 // Como fazer cada coisa no aparelho em uso: a tecla, no PC, ou o botão do console, no celular.
 const hints=()=>{const pc=usesKeys(),k=keyLabel;return{pocao:pc?`Aperte ${k('hp')} para a de vida e ${k('mp')} para a de mana.`:'Aperte Y para escolher a poção e Y de novo para beber. X troca de uma para a outra.',
- equip:pc?`Aperte ${k('eq')} para abrir a mochila e vestir.`:'Aperte L para abrir a mochila e vestir.',fim:`Para encerrar, use ${pc?k('wait'):'R'}.`,ataque:`${hint('atk','A')} ataca.`,
- carta:pc?`${k('c1')} a ${k('c4')} escolhem a carta; de novo, usa.`:'B mostra a carta e B de novo usa; X troca de carta.'}};
+ equip:pc?`Aperte ${k('eq')} para abrir a mochila e vestir.`:'Aperte L para abrir a mochila e vestir.',fim:`Para encerrar, use ${pc?k('wait'):'R'}.`,ataque:`${hint('atk','A')} ataca. ${hint('swap','X')} troca de alvo.`,
+ carta:pc?`${k('c1')} a ${k('c4')} escolhem a carta; de novo, usa.`:'B mostra a carta e B de novo usa. Para escolher outra, toque nela.'}};
 // O menu de perguntas de um morador. `back` é a janela a que ele volta; sem ela, o menu fecha com uma despedida.
 const WHO={mercador:'Seu Oscar',ferreiro:'Tião Bigorna',general:'General Lisado'},FACE={mercador:'oscar'};
 export function topics(id,back){const bye=()=>{closeWin();if(id=='general')say('generalTchau')};
@@ -160,12 +166,12 @@ function classTable(){const row=id=>{const c=CLASSES[id],g=CLASS_GUIDE[id];retur
 
 // ---- o baú de peças e a forja ----
 const FC=CONFIG_VILA.forge,crowded=me=>me.chest.length>FC.chest;
-const pieceRow=(e,i,buttons)=>{const it=ITEM_BY_NAME[e.n];return`<div class="vlRow${e.on?' on':''}">${itemIconHTML(it)}<span><b>${it.n}</b><small>${SLN[it.sl]} · ${TIER_NAMES[it.tier]}</small><small>${mdesc(it)}${fxHTML(it)}</small></span><span class="vlBtns">${buttons}</span></div>`};
-const takeBtn=(e,i)=>btn('leva',e.on?'✔ Vai junto':'Levar',{id:String(i)});
+const pieces=(me,i)=>`<div class="shelf">${me.chest.map((e,n)=>pieceHTML(ITEM_BY_NAME[e.n],n,{act:'data-act="peca"',on:i!=null&&n==i,mark:e.on,tag:e.on?'vai junto':''})).join('')}</div>`;
+const pieceSheet=e=>e?`<section>${sheetHTML(ITEM_BY_NAME[e.n])}</section>`:'';
 const RISK='<p><small>Se você morrer, o que foi junto fica no pesadelo. Se acordar num andar seguro, volta para o baú.</small></p>';
-function packHTML(me){if(crowded(me))return`<p><small>O baú passou do limite: ${me.chest.length} de ${FC.chest}. Venda alguma peça antes de dormir.</small></p>`;
- return me.chest.length?`<h3>Levar do baú</h3><p><small>Uma peça por lugar do corpo.</small></p>${me.chest.map((e,i)=>pieceRow(e,i,takeBtn(e,i))).join('')}${me.chest.some(e=>e.on)?RISK:''}`:''}
-function chestHTML(me){return`<h3>Peças: ${me.chest.length} de ${FC.chest}</h3>${crowded(me)?'<p class="warn">O baú passou do limite. Venda até caber: enquanto isso, você não dorme nem forja.</p>':''}${me.chest.length?me.chest.map((e,i)=>pieceRow(e,i,takeBtn(e,i)+btn('vende',`${PEARL} +${pieceValue(e)}`,{id:String(i)}))).join('')+RISK:'<p><small>Vazio. O Tião forja peças, e você traz as do pesadelo quando acorda num andar seguro.</small></p>'}`}
+function packHTML(me,i){if(crowded(me))return`<p><small>O baú passou do limite: ${me.chest.length} de ${FC.chest}. Venda alguma peça antes de dormir.</small></p>`;
+ return me.chest.length?`<h3>Levar do baú</h3><p><small>Uma peça por lugar do corpo. Toque para ver e levar.</small></p>${pieces(me,i)}${me.chest.some(e=>e.on)?RISK:''}`:''}
+function chestHTML(me,i){return`<h3>Peças: ${me.chest.length} de ${FC.chest}</h3>${crowded(me)?'<p class="warn">O baú passou do limite. Venda até caber: enquanto isso, você não dorme nem forja.</p>':''}${me.chest.length?pieces(me,i)+RISK:'<p><small>Vazio. O Tião forja peças, e você traz as do pesadelo quando acorda num andar seguro.</small></p>'}`}
 const oddsHTML=l=>`<div class="vlOdds">${TIERS.map((t,i)=>`<span class="${forgeOdds(l)[i]?'':'none'}"><b>${forgeOdds(l)[i]}%</b><small>${TIER_NAMES[t]}</small></span>`).join('')}</div>`;
 function forge(){const me=readStore().me,l=forgeLevel(me),up=forgeUpCost(me);if(me.bench)return bench2();
  win(`<h2>Forja do Tião<br>${PEARL} ${me.pearls}</h2><p><small>Uma peça ao acaso para ${CLASSES[V.char].n}: arma, armadura, amuleto ou bota. Vale só no pesadelo.</small></p>${oddsHTML(l)}${btn('forja',`Forjar · ${PEARL} ${FC.price}`,{off:me.pearls<FC.price||chestFull(me),cls:'prim'})}<p><small>Baú: ${me.chest.length} de ${FC.chest}.${chestFull(me)?' Cheio: venda uma peça antes de forjar.':''}</small></p>${up==null?'<p><small>A forja está no máximo.</small></p>':`<h3>Melhorar a forja</h3><p><small>O Tião passa a entregar peças melhores, sempre. Ficaria assim:</small></p>${oddsHTML(l+1)}${btn('melhora',`Melhorar · ${PEARL} ${up}`,{off:me.pearls<up})}`}${btn('bau','Abrir o baú')}${btn('volta','Voltar')}`,

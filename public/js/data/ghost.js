@@ -9,8 +9,8 @@ export const STEPS=[
  {id:'usa',btns:['A'],acts:['use'],pc:'Agora {k}. Serve para falar com gente, abrir coisas e me incomodar. Clicar também vale.'},
  {id:'usaA',btns:['A'],acts:['use','atk'],cel:'Agora o A. Ele fala com gente, abre coisas e, na hora da briga, ataca. Um botão, três jeitos de se arrepender.'},
  {id:'ataca',btns:['A'],acts:['atk'],pc:'Na briga, {k} ataca. É a maior tecla que existe. Se errar essa, eu me demito.'},
- {id:'carta',btns:['B'],acts:['c1'],pc:'{k} mostra a sua primeira carta. Aperte de novo e ela sai. Por enquanto, uma vez basta.',cel:'B mostra a sua carta. B de novo, e ela sai. Por enquanto, uma vez basta.'},
- {id:'troca',btns:['X'],acts:['c2'],pc:'As outras cartas moram ao lado. Aperte {k} para a segunda.',cel:'X troca de carta. Para quando a primeira ideia for ruim. Vai ser.'},
+ {id:'carta',btns:['B'],acts:['c1'],pc:'{k} mostra a sua primeira carta. Aperte de novo e ela sai. As outras moram ao lado. Por enquanto, uma vez basta.',cel:'B mostra a sua carta. B de novo, e ela sai. Por enquanto, uma vez basta.'},
+ {id:'troca',btns:['X'],acts:['swap'],pc:'{k} troca de alvo. Para quando você quiser bater no outro. Eles vêm em grupo, os covardes.',cel:'X troca de alvo. Para quando você quiser bater no outro. Eles vêm em grupo, os covardes.'},
  {id:'pocao',btns:['Y'],acts:['hp'],pc:'{k} bebe a poção de vida. Na luta ela gasta o turno, então não beba por sede.',cel:'Y é a poção: um toque escolhe, outro bebe. Na luta ela gasta o turno, então não beba por sede.'},
  {id:'mochila',btns:['sel'],acts:['eq'],pc:'{k} abre a mochila. É onde os seus itens ficam enquanto você esquece que eles existem.',cel:'L, lá em cima, à esquerda: a mochila. É onde os seus itens ficam enquanto você esquece que eles existem.'},
  {id:'turno',btns:['start'],acts:['wait'],pc:'Último: {k} pula o turno. Use quando não tiver mais nada para fazer. Como agora.',cel:'Último: R, lá em cima, à direita. Pula o turno. Use quando não tiver mais nada para fazer. Como agora.'}

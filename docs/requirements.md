@@ -8,6 +8,8 @@ O jogador explora um navio pirata fantasma por salas conectadas, com portas, min
 
 As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas pela luta ou trancadas, nunca ocupam uma casa de jogo.
 
+Cada porta mostra a que sala leva: comum; dupla, com duas portas juntas (o herói passa pelo meio); loja, com toldo e moeda; descanso, com lampião e lua; guardião, de ferro e com caveira, que se apaga depois da vitória; chefe, com a caveira coroada; e trancada, com cadeado. No navio são de madeira e, na ilha, arcos de plantas (com espinheiro e caveira de boi no guardião). Elas amaldiçoam ou queimam com o lugar.
+
 ## Nick e ranking
 - Antes de jogar, é preciso confirmar um Nick de 2 a 16 caracteres. Ele fica lembrado neste navegador: com um Nick válido salvo, o jogo abre direto na tela inicial, e "Trocar Nick" (na tela inicial e no menu da vila) permite mudá-lo.
 - O Nick aparece publicamente no placar; não solicitar nome real, e-mail ou outros dados pessoais.
@@ -41,7 +43,7 @@ As portas ficam na moldura, uma casa para fora do tabuleiro. Abertas, fechadas p
 - A história é dividida em arcos. Por enquanto existe o Arco 1 (o navio); ao concluir o último arco que existe, o porto mostra o próximo como "em breve".
 - O mapa do arco é um navio comprido, numa grade de 12×3 com 20 a 28 salas: entrada na proa, chefe na popa e, em cada metade, uma loja, um descanso e uma sala dupla. O mapa é sorteado a cada tentativa e revelado conforme o jogador explora.
 - A popa é fixa e em linha: porta trancada, Loja final e chefe. A Loja final e a sala do chefe aparecem no mapa desde o início.
-- O minimapa mostra 6 colunas e acompanha o jogador. Tocar nele abre o mapa completo, nos dois modos; o mesmo mapa fica na aba "Mapa" do menu. O mapa completo tem casas grandes com o símbolo de cada sala, legenda, e pode ser arrastado para os lados.
+- O minimapa mostra 6 colunas e acompanha o jogador. Tocar nele abre o mapa completo, nos dois modos; o mesmo mapa fica na aba "Mapa" do menu. O mapa completo tem casas grandes com o símbolo de cada sala, legenda, e pode ser arrastado para os lados. A sala vizinha de uma já visitada aparece com o tipo dela, escurecida até a visita, porque a porta já o mostra.
 - A dificuldade sobe um nível ("tier") a cada sala de combate nova, incluindo as salas de miniboss. Entrada, lojas (também a Loja final), descansos e salas revisitadas não contam. O chefe usa sempre o tier máximo. A vida e o dano dos inimigos sobem em linha reta da primeira à última sala (`CONFIG_STORY` e `CONFIG_ARCS`); no terço final do Arco 1 e em toda a ilha eles andam uma casa a mais e têm um degrau de dado a mais. A sala dupla tem 1,6 vez os inimigos de uma comum. A dificuldade que reage ao desempenho ("calor") não vale no História.
 - Morrer não encerra a história e não envia nada ao ranking: o herói volta ao início do arco com vida e mana cheias, num mapa novo. Ficam o nível, a experiência e as melhorias de nível; perdem-se as cartas, os itens, os dobrões e as poções ganhos no arco.
 - Ao concluir um arco, o jogo grava um checkpoint com as cartas de habilidade, os itens, os dobrões e as poções. As cartas de equipamento não entram.
@@ -156,13 +158,16 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 ## Interface e controles
 - A página não dá zoom (pinça, dois toques ou foco em campo de texto) nem atualiza ao ser puxada para baixo. Campos de texto usam letra de 16px ou mais, porque abaixo disso o Safari do iPhone dá zoom ao focar. A rolagem vertical continua.
 - O console é um portátil fantasma em pixel art: direcional em cruz à esquerda, o orbe do turno no meio (MOV em verde-água, ATQ em roxo) e quatro botões à direita, com X e Y acima do B e do A. EQUIP e PULAR TURNO ficam nas pontas de cima, como L e R. Entre o L e o ▲ há pelo menos 24 px sem nenhum botão. Janela aberta por um botão do console ignora o clique do mesmo dedo e os toques dos primeiros 0,4 s, para nada ser tirado ou comprado sem querer. A ataca; B mostra a prévia da carta e, no segundo toque, usa.
-- X passa para a próxima carta da mão, já com a prévia. Y é a poção: o primeiro toque mostra qual e o segundo bebe; com a escolha aberta, X alterna entre vida e mana, e qualquer outro botão desiste. As teclas estão em "Tela cheia do PC".
+- X troca de alvo sem andar: vira o herói para o próximo inimigo que o ataque, ou a carta em prévia, alcança; com menos de dois alvos ele fica cinza. Outra carta se escolhe tocando nela. Y é a poção: o primeiro toque mostra qual e o segundo bebe; com a escolha aberta, X alterna entre vida e mana, e qualquer outro botão desiste. As teclas estão em "Tela cheia do PC".
 - Botão que não pode ser usado fica cinza, com aviso na legenda (ATACOU, USADA). O fantasminha do console reage ao jogo: pisca, se assusta ao levar dano, treme com menos de 35% da vida, dorme na vez dos inimigos e comemora a sala limpa. Com "reduzir movimento", as animações param.
 - O console tem 180×96 pixels de arte, cada um com 2 pixels na tela; abaixo de 360 px de largura ele usa um desenho de 160. Em telas com até 600 px de altura, o topo e a barra encolhem para o console caber inteiro. Os avisos aparecem sobre o tabuleiro, para não cobrir os botões.
 - As poções têm ícone próprio em pixel art, no painel e na loja: frasco vermelho para a vida e azul para a mana.
 - **Som:** efeitos sonoros feitos por código, ligados de fábrica. Volume de Efeitos, volume de Ambiente e mudo na janela "Som", no menu da viagem, no da vila e na tela inicial; a escolha fica guardada no aparelho. No iPhone, o jogo respeita a chave do silencioso e não interrompe a música do jogador. Tudo que o som avisa também aparece na tela.
 - Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
-- A gaveta de cartas abre com um toque em qualquer ponto da barra ou arrastando a barra para cima. Fecha arrastando para baixo, pelo X no canto superior esquerdo, com um toque fora dela (o resto da tela fica escurecido) ou ao escolher uma carta de ação em combate.
+- **Cartas abaixo do controle:** quando sobram pelo menos 104 px entre o console e a barra, as cartas de ação aparecem grandes (ícone, nome, custo e recarga), com uma faixa que mostra o texto da carta escolhida ou da próxima que o B usa; a barra CARTAS vira uma aba fina, com as duas cartas de equipamento. Sem esse espaço, como em qualquer iPhone no Safari, fica só a barra com as cartas pequenas. O jogo mede a tela, não o modelo do aparelho. Em combate, o primeiro toque mostra o alcance e o segundo usa; segurar o dedo mostra a carta inteira.
+- **Menu de cartas:** abre com um toque ou um puxão para cima na barra, ou tocando numa carta fora de combate. Ocupa a tela toda, com a mão em cima, a coleção num carrossel e as abas Ações e Equipamentos. Arrastar para os lados folheia; puxar a carta para cima até um espaço a põe na mão, e a que estava lá volta para a coleção. Também dá para tocar na carta e depois no espaço. Carta da mão arrastada sobre outra troca as duas de lugar; arrastada para baixo, sai. A principal fica sempre no primeiro espaço. Em combate, o menu é só para olhar.
+- **EQUIP:** o herói com os quatro espaços em volta e a mochila num carrossel, um tipo de item por vez, com os mesmos gestos. Cada item mostra o que muda em relação ao que está em uso. Tocar num espaço mostra o item em uso, com o botão de tirar.
+- **Lojas, baú e peças da cama:** uma prateleira em grade; tocar numa peça mostra a ficha dela. A ficha e os botões ficam sempre à vista, e só a prateleira (ou o miolo da janela) rola. Provisões e caldeirão são listas, também com os botões fixos.
 
 ### Tela cheia do PC
 - **Celular deitado:** o console não cabe; um aviso do Fantasma pede para desvirar (`#gira`).
@@ -179,7 +184,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 | Atacar | Espaço | Equipamentos | Tab |
 | Interagir | E | Baralho | C |
 | Pular turno | Q | Mapa | M |
-| Cartas | 1 a 4 | | |
+| Cartas | 1 a 4 | Trocar de alvo | R |
 
 - **Fixas:** as setas também andam, Esc volta ou abre o menu, Enter confirma nas janelas. Tab e M também fecham a janela que abriram. No Selo, 1 a 6 escolhem as brasas e Enter tenta. Segurar uma tecla só repete o andar.
 - **Controles:** janela no menu da viagem, no da vila e na tela inicial, só no PC. Clicar na ação e apertar a tecla troca; se ela já tinha dono, as duas ações trocam entre si. "Voltar ao padrão" desfaz. A escolha fica neste navegador e vale para todos os personagens. Os botões e o treino mostram as teclas escolhidas.

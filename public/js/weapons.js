@@ -12,6 +12,7 @@ import { CLASSES } from './data/classes.js';
 import { ITEM_BY_NAME } from './data/items.js';
 import { addZone, inflict } from './effects.js';
 import { H, W, hazardHit } from './map.js';
+import { anyHero, eachHero, mine } from './party.js';
 import { petBasic, petHurt, petMend } from './pet.js';
 import { replay } from './skills.js';
 import { fl, fx } from './render.js';
@@ -44,7 +45,7 @@ export const overflows = () => armed('juramento') && (G.shield || 0) < GRACE;
 export const healsWhenFull = () => overflows() || (armed('ultimovoto') && G.es.length > 0); // curar com a vida cheia ainda serve para algo
 export const echoed = (v) => (G.echo ? half(v) : v); // o que a repetição de uma carta causa, cura ou protege vale metade
 export function healHero(v) {
-  v = echoed(v); const h = G.h; if (armed('elo') && v > 0) petMend(v); if (v > 0 && armed('ultimovoto') && !G.vow) { const o = nearest(h, 99); if (o) { G.vow = 1; foeLoses(o, Math.min(20, v), 'Cura que Fere', '#ffe9a0'); G.vow = 0; } } // a cura que vier desse golpe não fere de novo
+  v = echoed(v); const h = G.h; if (G.party && h.hp <= 0) return 0; if (armed('elo') && v > 0) petMend(v); if (v > 0 && armed('ultimovoto') && !G.vow) { const o = nearest(h, 99); if (o) { G.vow = 1; foeLoses(o, Math.min(20, v), 'Cura que Fere', '#ffe9a0'); G.vow = 0; } } // a cura que vier desse golpe não fere de novo
   const got = Math.max(0, Math.min(h.max - h.hp, v)), extra = v - got; h.hp += got;
   if (extra > 0 && G.es.length && overflows()) { const s = Math.min(extra, GRACE - (G.shield || 0)); G.shield = (G.shield || 0) + s; fl(h, `ESCUDO +${s}`, '#5ad2ea', 200); L(`Graça que Sobra: +${s} de escudo.`); }
   return got;
@@ -114,7 +115,7 @@ export const wolfBonus = (e) => (armed('espinhos') && e.bleed ? 1 : 0);
 export const chilledHit = (e) => (armed('geleira') && e.slow ? 2 : 0);
 export const cantCounter = (e) => (armed('gelofino') && !!e.slow) || courted(e) || G.wt.pulled === e || e.kind === 'papagaio'; // o Papagaio não ataca nunca
 // Cajado da Rainha do Gelo: a até 3 casas do herói, o lento não acaba, e inimigo lento não recua nem contra-ataca.
-export const courted = (e) => armed('rainhagelo') && !!e.slow && man(G.h, e) <= 3;
+export const courted = (e) => !!e.slow && anyHero(() => armed('rainhagelo') && man(G.h, e) <= 3);
 // Arco do Nevoeiro Sem Fim: dentro da névoa, só quem está encostado alcança o herói.
 export const foggy = () => armed('semfim') && G.wp.fog > 0;
 export const foeReach = (e) => (foggy() ? Math.min(1, e.rng) : e.rng);
@@ -315,7 +316,7 @@ export function killed(e, { byWolf, burning }) {
   if (armed('ossoroido')) { if (byWolf) mend(2, 'Bom Garoto'); else petMend(4); }
   if (armed('fogofatuo') && burning) { const o = nearest(e, 99); if (o) { bolt(e, o); put(o, 'burn', 2); } }
   if (armed('megalodonte')) { if ((G.wp.meat || 0) < 5) { G.wp.meat = (G.wp.meat || 0) + 1; fl(G.h, '+1 ATQ', '#ffe45a', 200); } if (G.turn !== 'e' && !G.wt.devour) { G.wt.devour = 1; G.attacksLeft++; L('Devorar: o abate devolve 1 ataque.'); } }
-  if (G.wp.prey === e) { G.wp.whale = Math.floor((G.wp.whale || 0) / 2); G.wp.prey = null; }
+  eachHero(() => { if (G.wp.prey === e) { G.wp.whale = Math.floor((G.wp.whale || 0) / 2); G.wp.prey = null; } });
   if (armed('cacadareal') && e.mark > 0 && (G.h.trophy || 0) < 5) { G.h.trophy = (G.h.trophy || 0) + 1; fl(G.h, 'TROFÉU', '#ffd27a', 260); L(`Troféu: +1 de ATQ até o fim do andar (${G.h.trophy} de 5).`); }
   if (armed('vulcao') && burning) { const near = others(e, 1); boom(e); for (const o of near) flames(o); blast(near, atkNow(), 'Reação em Cadeia', '#ff9a4a'); }
   if (armed('inverno') && e.stun > 0 && e.stunK === 'ice') { boom(e); blast(others(e, 1), atkNow(), 'Estátua de Gelo', '#9fe8ff'); }
@@ -323,7 +324,7 @@ export function killed(e, { byWolf, burning }) {
   if (e.bombs) { const n = e.bombs; e.bombs = 0; boom(e); blast(others(e, 1), half(atkNow()) * n, 'Bomba', '#ff9a4a'); } // o alvo caiu antes da hora: explode ali mesmo
   if (armed('sabrefantasma') && !tough(e)) raiseGhost(e);
   if (armed('alcateia')) raiseWolf(e);
-  if (armed('carnivora') && !(e.size > 1)) { const old = G.zones.filter((z) => z.k === 'plant'); if (old.length >= 3) G.zones = G.zones.filter((z) => z !== old[0]); addZone('plant', [[e.x, e.y]], G.turn === 'e' ? 4 : 3); L('Uma planta carnívora brota onde ele caiu.'); }
+  if (armed('carnivora') && !(e.size > 1)) { const old = G.zones.filter((z) => z.k === 'plant' && mine(z)); if (old.length >= 3) G.zones = G.zones.filter((z) => z !== old[0]); addZone('plant', [[e.x, e.y]], G.turn === 'e' ? 4 : 3); L('Uma planta carnívora brota onde ele caiu.'); }
   if (armed('eraglacial') && e.slow && !tough(e) && !(e.size > 1) && !e.under && !G.obs.has(e.x + ',' + e.y)) { G.statues.push({ x: e.x, y: e.y, s: e.s, t: G.turn === 'e' ? 4 : 3 }); G.obs.add(e.x + ',' + e.y); L(`${e.n} vira uma estátua de gelo.`); }
   if (G.blood) { const v = G.blood; G.blood = 0; const got = healHero(v); if (got) { fl(G.h, '+' + got, '#5aff7a'); L(`Pago com Sangue: o abate devolve ${got} de vida.`); } }
   if (armed('abismo') && G.byCard && !G.wt.feast) { G.wt.feast = 1; gainMana(1, 'Fome do Fundo'); }
@@ -358,13 +359,12 @@ export function turnStart() {
     put(e, 'root', 1);
   }
 }
-// O que acontece no fim da fase inimiga, antes de os estados tirarem vida.
-export function phaseEnd() {
+// O que acontece no fim da fase inimiga, antes de os estados tirarem vida. Em dupla roda por herói, e o que é da sala fica para o último.
+export function phaseEnd(last) {
   const star = armed('solpoente') && sun(); if (star) for (const e of G.es.filter((o) => alive(o) && !o.under && man(star, o) <= 1)) { foeLoses(e, half(atkNow()), 'Pequeno Sol', '#ffd27a'); flames(e); }
   if (armed('relogio')) for (const e of [...G.es]) while (e.bombs > 0 && alive(e)) { const near = others(e, 1); e.bombs--; boom(e); foeLoses(e, atkNow(), 'Hora Marcada', '#ff9a4a'); blast(near, half(atkNow()), 'Hora Marcada', '#ff9a4a'); }
-  if (armed('carnivora')) for (const z of G.zones.filter((o) => o.k === 'plant')) for (const e of [...G.es]) if (alive(e) && !e.under && (man(e, z) <= 1 || (e.passed || []).some(([x, y]) => man({ x, y }, z) <= 1))) { foeLoses(e, atkNow(), 'Semente Faminta', '#7ddc6a'); poison(e, 3, 2, 5); }
-  for (const e of G.es) delete e.passed;
-  for (const s of G.statues) if (--s.t <= 0) crumble(s);
+  if (armed('carnivora')) for (const z of G.zones.filter((o) => o.k === 'plant' && mine(o))) for (const e of [...G.es]) if (alive(e) && !e.under && (man(e, z) <= 1 || (e.passed || []).some(([x, y]) => man({ x, y }, z) <= 1))) { foeLoses(e, atkNow(), 'Semente Faminta', '#7ddc6a'); poison(e, 3, 2, 5); }
+  if (last) { for (const e of G.es) delete e.passed; for (const s of G.statues) if (--s.t <= 0) crumble(s); }
   if (armed('maresanta')) { const near = around8(G.h); blast(near, 3, 'Altar que Anda', '#ffe9a0'); if (near.length && G.h.hp > 0) mend(near.length, 'Altar que Anda'); }
   if (armed('medusa')) for (const e of [...G.es]) {
     if (e.under || !alive(e) || !(covers(e, G.h.x, e.y) || covers(e, e.x, G.h.y))) { e.stare = 0; continue; }
@@ -376,7 +376,7 @@ export function phaseEnd() {
 // Lâmina da Lampreia: metade do que a sala sangrou volta como vida.
 export const bledOut = (v) => { if (v > 0 && G.h.hp > 0 && armed('lampreia')) mend(Math.min(5, half(v)), 'Mar de Sangue'); };
 // Orbe do Inferno Líquido: o fogo do chão não apaga, e quem queima deixa chamas nas casas por onde andou.
-export const fireStays = () => armed('infernoliquido');
+export const fireStays = () => anyHero(() => armed('infernoliquido'));
 export const walkMatters = (e) => !!e.burn || G.zones.some((z) => z.k === 'plant');
 export function leavesTrail(e, path) { e.passed = path; if (fireStays() && e.burn && path.length) addZone('fire', [[e.x, e.y], ...path.slice(0, -1)], 2); }
 // Martelo da Maré Santa: as casas consagradas que andam com o herói, para o desenho do chão.
