@@ -55,6 +55,7 @@ import './fenix.js';
 import './status.js';
 import './effects.js';
 import './pet.js';
+import './party.js';
 import './cards/kit.js';
 import './cards/warrior.js';
 import './cards/archer.js';

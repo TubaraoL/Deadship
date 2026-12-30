@@ -15,6 +15,7 @@ Leia antes `0-contexto-base.md` e, em `docs/regras-de-combate.md`, "Classes, sub
 | `jogador.mjs` | o jogador automático |
 | `cartas.mjs` | quanto ele acha que cada carta vale naquele momento |
 | `viagem.mjs` | a viagem inteira: mapa, loja, itens, descanso, subclasse e chefes |
+| `dupla.mjs` | uma sala jogada por uma pessoa e por uma dupla, com a vida e o ataque dos inimigos que você pedir |
 | `jogo.mjs` | carrega o jogo sem tela, com relógio próprio e sorteio repetível |
 | `referencia.json` | a régua: quanto vale a nota 50 |
 

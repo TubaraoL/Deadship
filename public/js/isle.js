@@ -13,6 +13,7 @@ import { foeSkillHit, slideUnit } from './combat.js';
 import { CONFIG_ISLE } from './config.js';
 import { CARDS } from './data/cards.js';
 import { H, W, hazardHit, mk, spikeAt } from './map.js';
+import { aimAt, allDown, asHero, eachHero, gapTo, heroOn } from './party.js';
 import { petArea, petTargetFor, spotNear } from './pet.js';
 import { fl, fx } from './render.js';
 import { R } from './screens/hud.js';
@@ -36,7 +37,7 @@ export function emberStep() {
 }
 
 // ---- Onça ----
-export const hidden = (e) => e.kind === 'onca' && !(e.seen > 0) && !(e.mark > 0) && awake(e) && man(e, G.h) >= C.hide;
+export const hidden = (e) => e.kind === 'onca' && !(e.seen > 0) && !(e.mark > 0) && awake(e) && gapTo(e) >= C.hide;
 // O que muda no golpe que ela dá agora: saindo da fumaça, dói mais e ela se revela.
 export function isleBlow(e) { if (!e.ambush) return {}; e.ambush = false; e.seen = 1; fl(e, 'EMBOSCADA!', '#ffd27a', 120); return { mult: C.ambush }; }
 
@@ -89,10 +90,10 @@ const uproot = (k) => { G.obs.delete(k); const r = G.rooms[G.cur]; r.obs = r.obs
 
 // ---- Golpes já marcados ----
 export async function run(e, cells) {
-  const h = G.h, base = e.atk * C.run.mult, [dx, dy] = [Math.sign(+cells[0].split(',')[0] - e.x), Math.sign(+cells[0].split(',')[1] - e.y)]; L(`${e.n} dispara!`); snd('fenix-labareda', { rate: 1.15 });
+  const base = e.atk * C.run.mult, [dx, dy] = [Math.sign(+cells[0].split(',')[0] - e.x), Math.sign(+cells[0].split(',')[1] - e.y)]; L(`${e.n} dispara!`); snd('fenix-labareda', { rate: 1.15 });
   for (const c of cells) {
     const [x, y] = c.split(',').map(Number);
-    if (h.x === x && h.y === y) { fx({ k: 'screen', d: 320 }); foeSkillHit(e, base, 'Investida'); if (h.hp > 0 && slideUnit(h, dx, dy, 1)) { e.x = x; e.y = y; fl(h, 'ATROPELADO', '#ffb86a', 200); hazardHit(h); } break; }
+    if (heroOn(x, y)) { const h = G.h; fx({ k: 'screen', d: 320 }); foeSkillHit(e, base, 'Investida'); if (h.hp > 0 && slideUnit(h, dx, dy, 1)) { e.x = x; e.y = y; fl(h, 'ATROPELADO', '#ffb86a', 200); hazardHit(h); } break; }
     if (isTree(c)) { uproot(c); fx({ k: 'quake', cells: [c], d: 700 }); fx({ k: 'dust', x, y, d: 520 }); snd('luna-tremor', { vol: 0.8 }); daze(e, 'ATORDOADA', `${e.n} bate de frente numa árvore: derruba o tronco e fica atordoada.`); break; }
     if (!free(x, y)) { petArea(e, [c], base, 'Investida'); break; }
     fx({ k: 'dust', x: e.x, y: e.y, d: 320 }); e.x = x; e.y = y; R(); await sleep(45); if (hazardHit(e) && !G.es.includes(e)) return;
@@ -100,14 +101,14 @@ export async function run(e, cells) {
 }
 export async function wake(e, cells, area) {
   if (!G.obs.has(area.tree)) return; const [x, y] = area.tree.split(',').map(Number), base = e.atk * C.tree.mult;
-  L('A árvore acorda e bate em tudo em volta!'); snd('luna-tremor', { rate: 0.9 }); fx({ k: 'quake', cells, d: 700 }); fx({ k: 'boom', x, y, d: 420 }); await sleep(260); petArea(e, cells, base, 'Mata acordada'); if (cells.includes(key(G.h.x, G.h.y))) { fx({ k: 'screen', d: 320 }); foeSkillHit(e, base, 'Mata acordada'); }
+  L('A árvore acorda e bate em tudo em volta!'); snd('luna-tremor', { rate: 0.9 }); fx({ k: 'quake', cells, d: 700 }); fx({ k: 'boom', x, y, d: 420 }); await sleep(260); eachHero(() => { petArea(e, cells, base, 'Mata acordada'); if (cells.includes(key(G.h.x, G.h.y))) { fx({ k: 'screen', d: 320 }); foeSkillHit(e, base, 'Mata acordada'); } });
 }
 
 // ---- Depois de um golpe no herói, e no lugar do ataque ----
 export function isleHit(e) {
-  if (e.kind !== 'saci' || (e.took && G.cd[e.took] > 0)) return;
+  if (e.kind !== 'saci' || (e.took && asHero(e.from, () => G.cd[e.took] > 0))) return;
   const list = G.hand.skills.filter((id, i) => i > 0 && id && !G.used[id] && !(G.cd[id] > 0)); if (!list.length) return;
-  const id = e.took = list[rnd(list.length)]; G.cd[id] = C.steal + 1; fl(G.h, 'CARTA SUMIU', '#ffb86a', 260); snd('carta-solta', { delay: 0.2 }); L(`${e.n} esconde ${CARDS[id].n} por ${C.steal} turnos. Derrube-o para pegar de volta.`);
+  const id = e.took = list[rnd(list.length)]; G.cd[id] = C.steal + 1; e.from = G.who; fl(G.h, 'CARTA SUMIU', '#ffb86a', 260); snd('carta-solta', { delay: 0.2 }); L(`${e.n} esconde ${CARDS[id].n} por ${C.steal} turnos. Derrube-o para pegar de volta.`);
   const h = G.h, far = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (free(x, y) && !spikeAt(x, y) && man({ x, y }, h) >= 3) far.push([x, y]);
   if (!far.length || e.root > 0) return; const [x, y] = far.sort((a, b) => man({ x: a[0], y: a[1] }, e) - man({ x: b[0], y: b[1] }, e))[rnd(Math.min(4, far.length))];
   fx({ k: 'poof', x: e.x, y: e.y, d: 380 }); e.x = e.vx = x; e.y = e.vy = y; e.mvLeft = 0; fx({ k: 'poof', x, y, d: 380 });
@@ -143,7 +144,7 @@ export async function snakeTurn(e, strike) {
     return daze(e, 'MORDEU A CAUDA', `${e.n} fica sem saída, morde a própria cauda e perde os sentidos.`);
   }
   for (;;) {
-    if (!G.es.includes(e) || G.h.hp <= 0) return; const t = petTargetFor(e);
+    if (!G.es.includes(e) || allDown()) return; aimAt(e); const t = petTargetFor(e);
     if (!bit && man(e, t) === 1) { bit = true; await strike(e); continue; }
     if (left <= 0 || e.root > 0) return; let list = exits(e.x, e.y).filter((c) => !spikeAt(...c)); if (!list.length) list = exits(e.x, e.y); if (!list.length) return; // só restam espinhos: passa por cima deles
     const m = bit ? null : toward(e, t), worth = bit ? ([x, y]) => Math.min(2, exits(x, y).length) * 2 + (man({ x, y }, t) <= 3 ? 1 : -1) + rnd(3) : ([x, y]) => -(m[key(x, y)] ?? 50 + man({ x, y }, t)) + rnd(10) / 20;
@@ -157,14 +158,14 @@ export function tailAt(x, y) { for (const e of G.es) if (e.tail) { const i = e.t
 // ---- Alguém caiu; sala nova ou limpa; fim da fase inimiga ----
 export function isleDied(e) {
   if (e.kind === 'boitata') { for (const [x, y] of e.tail || []) fx({ k: 'poof', x, y, d: 380 }); cut(e); }
-  if (e.kind === 'saci' && e.took && G.cd[e.took] > 0) { delete G.cd[e.took]; fl(G.h, 'CARTA DE VOLTA', '#9fe8a0', 260); L(`Você recupera ${CARDS[e.took].n}.`); }
+  if (e.kind === 'saci' && e.took) asHero(e.from, () => { if (!(G.cd[e.took] > 0)) return; delete G.cd[e.took]; fl(G.h, 'CARTA DE VOLTA', '#9fe8a0', 260); L(`Você recupera ${CARDS[e.took].n}.`); });
   if (e.kind === 'maeOuro') { const r = G.rooms[G.cur]; (r.drops ||= []).push({ gold: C.heal.gold, x: e.x, y: e.y, t0: now() }); G.drops = r.drops; snd('premio-aparece', { delay: 0.2 }); L(`${e.n} se apaga e deixa ${C.heal.gold} dobrões no chão.`); }
 }
 export function isleReset() { G.embers = []; G.hatch = []; G.planted = 0; }
 export const isleEnter = () => { for (const e of G.es) if (e.kind === 'boitata') layTail(e); };
 export function isleTick() { for (const z of G.embers) z.t--; G.embers = G.embers.filter((z) => z.t > 0); }
 // Começo da fase inimiga: quem está na fumaça vai atacar de emboscada, e o herói que ficou na brasa se queima.
-export function isleStart(act) { emberStep(); for (const e of act) if (e.kind === 'onca') e.ambush = hidden(e); }
+export function isleStart(act) { eachHero(emberStep); for (const e of act) if (e.kind === 'onca') e.ambush = hidden(e); }
 export const ISLE_TRICK = {
   onca: 'some na fumaça quando está longe: você só vê os olhos. O bote dela dói mais. Fira-a para ela aparecer.', mula: 'marca uma linha e dispara. Fique na frente de uma árvore, saia, e ela bate de cara.',
   colmeia: 'solta uma Vespa a cada golpe que a fere. Bata pouco e forte.', boitata: 'só a cabeça se machuca, e a cauda deixa brasas. Feche as saídas da cabeça, e ele morde a própria cauda.',

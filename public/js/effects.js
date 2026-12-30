@@ -6,6 +6,7 @@ import { chaining } from './cards/kit.js';
 import { foeLoses, trapHit } from './combat.js';
 import { CONFIG_CLASSES, CONFIG_CREW, CONFIG_STATES, CONFIG_TRAPS } from './config.js';
 import { cursed } from './crew.js';
+import { anyHero, asHero, bestHero, credited, eachHero, mine, owned } from './party.js';
 import { fl, fx } from './render.js';
 import { snd } from './sound.js';
 import { G, L, atkNow, free, missingSteps, petUp } from './state.js';
@@ -36,7 +37,7 @@ export function inflict(e, kind, o = {}) {
   // também: ele é contado no começo do turno do inimigo, não no fim.
   const late = G.turn === 'e' && !['burn', 'bleed', 'poison', 'stun', 'ice'].includes(kind);
   if (late) o = { ...o, turns: (o.turns || 1) + 1 };
-  const got = applyState(e, kind, o, S);
+  const got = applyState(e, kind, o, S); if (got && G.party) e.by = G.who;
   if (!got) { snd('est-imune', { delay: 0.2 }); fl(e, 'IMUNE', '#bbb'); L(`${e.n} é imune${e.noStun > 0 ? ': acabou de perder um turno' : ''}.`); return null; }
   const [word, color, text] = TEXT[got];
   fl(e, word, color); snd(HEARD[got], { delay: AFTER[got] || 0.2 }); // depois do golpe que o causou
@@ -52,8 +53,8 @@ export function trapSpot() { if (G.aim && throwsTraps()) return G.aim; const h =
 export function armTrap(k) {
   const [x, y] = trapSpot();
   G.traps = G.traps.filter((t) => t.x !== x || t.y !== y);
-  G.traps.push({ k, x, y });
-  while (G.traps.length > trapMax()) G.traps.shift();
+  G.traps.push(owned({ k, x, y }));
+  for (let l = G.traps.filter(mine); l.length > trapMax(); l = G.traps.filter(mine)) G.traps.splice(G.traps.indexOf(l[0]), 1);
   const e = G.es.find((o) => !o.under && covers(o, x, y)); if (e && throwsTraps()) springTrap(e); // em cima de um inimigo, dispara na hora
   return [x, y];
 }
@@ -62,7 +63,7 @@ export function armTrap(k) {
 export function springTrap(e) {
   if (e === G.h || e.under) return false;
   const list = G.traps.filter((t) => covers(e, t.x, t.y));
-  for (const t of list) if (G.es.includes(e)) spring(e, t);
+  for (const t of list) if (G.es.includes(e)) asHero(t.by, () => spring(e, t));
   return list.length > 0;
 }
 function spring(e, t) {
@@ -82,7 +83,7 @@ function spring(e, t) {
 // ---- Chão marcado ----
 // Marca casas por `t` rodadas. Uma casa só tem uma marca: a nova substitui a antiga.
 export function addZone(k, cells, t) {
-  for (const [x, y] of cells) { G.zones = G.zones.filter((z) => z.x !== x || z.y !== y); G.zones.push({ k, x, y, t }); }
+  for (const [x, y] of cells) { G.zones = G.zones.filter((z) => z.x !== x || z.y !== y); G.zones.push(owned({ k, x, y, t })); }
 }
 const zonesUnder = (u, k) => G.zones.filter((z) => z.k === k && covers(u, z.x, z.y));
 // Inimigo que entra em chão em chamas fica queimando.
@@ -107,20 +108,21 @@ export function groundHit(e) {
 // Em ordem: o chão marcado age em quem terminou o turno nele; os estados tiram vida (queimadura, sangramento e, com o Mago de
 // Fogo, o calor de um vizinho queimando); as durações andam. Quem cai aqui é abatido normalmente.
 export function endOfEnemyPhase() {
-  const h = G.h; let bled = 0; phaseEnd();
+  let bled = 0; eachHero(phaseEnd);
   for (const e of [...G.es]) {
     if (e.under || !G.es.includes(e)) continue;
     if (zonesUnder(e, 'fire').length && !e.burn) inflict(e, 'burn', { turns: S.zoneBurnTurns });
     if (zonesUnder(e, 'thorn').length) { prick(e, 1); if (!G.es.includes(e)) continue; }
     if (zonesUnder(e, 'holy').length) { foeLoses(e, S.holyDmg, 'Chão consagrado', '#ffe9a0'); snd('chao-sagrado'); }
   }
-  if (h.hp > 0 && h.hp < h.max && zonesUnder(h, 'holy').length) {
+  eachHero(() => {
+    const h = G.h; if (!(h.hp > 0 && h.hp < h.max && zonesUnder(h, 'holy').length)) return;
     const heal = healHero(S.holyHeal);
     snd('chao-sagrado'); fl(h, '+' + heal, '#5aff7a'); L(`Chão consagrado: +${heal} de vida.`);
-  }
+  });
   const LABEL = { burn: 'Queimadura', bleed: 'Sangramento', poison: 'Veneno', spread: 'Calor das chamas' }, COLOR = { burn: '#ff9a4a', bleed: '#ff6a6a', poison: '#7ddc6a', spread: '#ffb86a' };
-  for (const hit of tickStates(G.es, S, { spread: h.sub === 'fogo' })) if (G.es.includes(hit.e)) { if (hit.kind === 'bleed') bled += hit.dmg; hit.e.lastHurt = hit.kind; foeLoses(hit.e, hit.dmg + (hit.kind === 'burn' ? burnUp() : 0), LABEL[hit.kind], COLOR[hit.kind]); delete hit.e.lastHurt; } // lastHurt: de que ele caiu (weapons.js)
-  bledOut(bled);
+  for (const hit of tickStates(G.es, S, { spread: anyHero(() => G.h.sub === 'fogo') })) if (G.es.includes(hit.e)) { if (hit.kind === 'bleed') bled += hit.dmg; hit.e.lastHurt = hit.kind; const v = hit.dmg + (hit.kind === 'burn' ? bestHero(burnUp) : 0); credited(hit.e, () => foeLoses(hit.e, v, LABEL[hit.kind], COLOR[hit.kind])); delete hit.e.lastHurt; } // lastHurt: de que ele caiu (weapons.js)
+  eachHero(() => bledOut(bled));
   for (const z of G.zones) if (z.k !== 'fire' || !fireStays()) z.t--;
   G.zones = G.zones.filter((z) => z.t > 0);
 }

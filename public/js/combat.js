@@ -31,11 +31,12 @@ import { interact } from './screens/shop.js';
 import { payDream, pearlText } from './screens/vila.js';
 import { endTraining } from './training.js';
 import { testDone } from './screens/builds.js';
+import { actAs, allHeroes, asHero, fall, mateAt, mateUnitAt, partyWin, passTurn, waiting } from './party.js';
 import { cardUsable, moveAim } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
 import { fly, hitAt, launch, shotOf, throwBack } from './shots.js';
 import { foeSnd, footstep, snd } from './sound.js';
-import { G, L, M, atkNow, attacksPerTurn, cmv, free, heroMov, heroRange, heroRanged, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
+import { G, L, M, atkNow, leap, attacksPerTurn, cmv, free, heroMov, heroRange, heroRanged, minisDown, missingSteps, foeAt, minisTotal, objAt, pb, petUp, placeOf, placeText, save, turnMana } from './state.js';
 import { armed, basicBonus, basicDone, basicHit, basicMult, basicOver, blocked, cantCounter, cardBonus, cardHit, cardRange, chilledHit, counterBonus, critHit, echoed, extraTurn, finish, fireCannon, foeReach, hangArrow, healHero, healsWhenFull, ignoresDefense, killed, lastStand, newFloor, pairCrit, roomCleared, roomOver, secondShot, seesThrough, sentenced, shareHurt, shareWithWolf, stored, struckBy, sureCard, threeDice, trapBonus, turnEnd, undying, vaultDoor, wounded } from './weapons.js';
 import { covers, man, mid, now, rnd, sizeOf, sleep, toward } from './util.js';
 
@@ -57,14 +58,14 @@ export function tgt(){const a=aim();if(a)return a.list[0];const range=heroRange(
 const PORTAL_MS=1100;
 export function die(e){G.es=G.es.filter(x=>x!==e);G.k++;if(G.tb&&G.tb.frenzy&&G.turn!='e'){G.attacksLeft++;fl(G.h,'+1 ATQ','#ffe45a')} // Frenesi do Bárbaro: cada abate devolve um ataque básico
 G.roomGold=(G.roomGold||0)+Math.max(0,(e.bounty||0)-(e.stolen||0)); // ouro roubado já foi pago: só o bounty restante vai para a sala
-if(e.xp!==0)awardXP(Math.round(CONFIG_LEVEL.xpPerKill*(e.xp||1)),e.n);const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=healHero(hk);if(hl>0)fl(G.h,'+'+hl,'#5aff7a')}
+if(e.xp!==0)allHeroes(()=>awardXP(Math.round(CONFIG_LEVEL.xpPerKill*(e.xp||1)),e.n));const hk=cmv('healKill')+(G.h.healKill||0)+furyHeal();if(hk){const hl=healHero(hk);if(hl>0)fl(G.h,'+'+hl,'#5aff7a')}
 crewDied(e);killed(e,{byWolf:!!G.byPet,burning:!!e.burn||e.lastHurt=='burn'});
 const portal=e.mini||(e.boss&&G.mode=='historia'),at={s:e.s,z:sizeOf(e),x:e.vx==null?e.x:e.vx,y:e.vy==null?e.y:e.vy};
 if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um portal se abre e arrasta ${e.n}!`)}else fx({k:'ghost',...at,d:450});foeSnd(e,'morte',{delay:.12})}
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
 const cry=e=>{if(e.hp>0)foeSnd(e,'ferido',{delay:.2})}; // quem continua de pé reclama do golpe
 // Dano num inimigo. No História a Fênix não cai: fica com 1 de vida e o final da história assume (ver fenix.js).
-function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));if(undying())v*=2;e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);shareHurt(e,v);return v} // vulnerável (Cristalizar) leva mais dano de tudo
+function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));if(undying())v*=2;if(G.party)e.by=G.who;e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);shareHurt(e,v);return v} // vulnerável (Cristalizar) leva mais dano de tudo
 // ---- Dados (Fase 3C). As contas são funções puras, em dice.js; aqui elas encontram o estado e a tela. ----
 const COUNTER_MS=380,RESOLVE_MS=160;
 const dieOf=u=>u===G.h?(G.h.die||CONFIG_COMBAT.heroDie):(u.die||4);
@@ -153,13 +154,14 @@ function revive(){const h=G.h;if(G.over)return false;const pena=h.revive>0&&!G.p
  if(pena){G.penaSpent=true;toast('🪶 Pena da Fênix',`Você renasce com ${h.hp} de vida. A pena só volta a arder depois de um descanso ou de um andar novo.`);L(`A Pena da Fênix arde: você renasce com ${h.hp} de vida.`)}
  else{G.breath=0;toast('☠ Último Fôlego',`Você se levanta com ${h.hp} de vida. Não haverá outra vez neste pesadelo.`);L(`Último Fôlego: você se levanta com ${h.hp} de vida.`)} // melhoria da vila
 
+ if(G.party&&G.turn=='e')return true; // em dupla, a fase inimiga continua
  G.turn='p';G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();R();return true}
 // Trava curta de comandos enquanto uma skill se resolve na tela.
 function settle(ms){const g=G;G.turn='r';R();setTimeout(()=>{if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}},ms)}
 async function endP(){G.skillPreview=false;if(G.h.hp<=0)return;if(!G.es.length)return win();turnEnd();if(!G.es.length)return win();if(fenixFinale())return;if(extraTurn()){G.tb={};G.attacksLeft=attacksPerTurn();turnMana();G.mvLeft=heroMov();G.dodged=false;G.blocked=false;snd('turno-heroi',{delay:.1});return R()}
  snd('turno-inimigo');const g=G;G.tb={};
  if(petUp()||G.allies.length){G.turn='r';await petTurn();if(G===g&&!G.over)await alliesTurn();if(G!==g||G.over)return;if(!G.es.length)return win();if(fenixFinale())return}
- enemyTurn()}
+ if(!passTurn())enemyTurn()}
 export function afterAction(){settleCrew();if(G.h.hp<=0)return;if(!G.es.length)return win();if(fenixGate())return;settle(220)} // carta de ação usada: o turno continua
 const note=m=>{if(G.log[G.log.length-1]!==m)L(m)};
 const NO_ATTACK='Sem ataque neste turno: mova-se, use uma carta de ação ou PULAR TURNO.';
@@ -202,28 +204,31 @@ function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}${mode=='adv'?' (vantagem)':mode=='dis'?' (desvantagem)':''}`;
  if(r.ok){snd('esquivou');L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
  G.blocked=true;G.mvLeft=0;snd('bloqueado');fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
-export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];const x=h.x+dx,y=h.y+dy,o=objAt(x,y);if(o)return interact(o);
+export function step(dx,dy){if(!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];let x=h.x+dx,y=h.y+dy,cost=1;const o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
 const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos
 if(door){if(useDoor(door)=='locked'){fx({k:'lunge',u:h,dx,dy,d:220});R()}return}
-const ally=allyAt(x,y),wolf=petUp()&&G.pet.x==x&&G.pet.y==y; // andar para a casa do lobo troca os dois de lugar
+if(mateAt(x,y)){const c=leap(x,y,dx,dy);if(!c||G.es.length&&!G.blocked&&G.mvLeft==1){note(c?'Passar pelo parceiro gasta 2 de movimento.':'Seu parceiro está no caminho.');return R()}[x,y]=c;cost=2} // passa por cima dele
+const ally=allyAt(x,y)||mateUnitAt(x,y),wolf=petUp()&&G.pet.x==x&&G.pet.y==y; // andar para a casa do lobo troca os dois de lugar
 if(!wolf&&!ally&&!free(x,y))return R();
 if(G.es.length){
  if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou PULAR TURNO.');return R()}
  if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou PULAR TURNO.');return R()}
  if(!dodgeOut(x,y))return settle(260)}
-const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else if(ally){ally.x=ox;ally.y=oy}else petFollow(ox,oy);if(G.es.length){G.mvLeft=Math.max(0,G.mvLeft-1);G.wt.steps=(G.wt.steps||0)+1}
+const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else if(ally){ally.x=ox;ally.y=oy}else petFollow(ox,oy);if(G.es.length){G.mvLeft=Math.max(0,G.mvLeft-cost);G.wt.steps=(G.wt.steps||0)+1}
 if(G.es.length&&G.tb.trail)snd('carta-rastro-casa'),addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
-export function lose(){if(G.test){if(!revive())testDone('caiu');return}if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
+export function lose(){if(G.party){if(!revive())fall();return}if(G.test){if(!revive())testDone('caiu');return}if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
 G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G),lost=[...Object.values(G.h.eq),...G.inv].filter(it=>it&&it.b);
 G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p>${lost.length?`<p><small>Ficou no pesadelo: ${lost.map(it=>it.n).join(', ')}.</small></p>`:''}<p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
  const r=G.rooms[G.cur],big=r.t=='boss';snd(big?G.mode=='historia'?'arco-concluido':'andar-concluido':'sala-limpa',{delay:.45}); // depois do último inimigo cair
- roomOver();crewReset();r.cleared=true;G.cleared++;G.turn='p';G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.parryUp=0;G.eagle=0;G.traps=[];G.zones=[];G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov();
+ allHeroes(roomOver);crewReset();r.cleared=true;G.cleared++;G.turn='p';G.traps=[];G.zones=[];if(G.party)G.done=[];
+ allHeroes(()=>{G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.parryUp=0;G.eagle=0;G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov()});
  if(G.test)return testDone('venceu');
  if(G.mode=='treino')return endTraining(true);
+ if(G.party){updateHeat();return partyWin(CONFIG_LOOT.roomGold+CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1)+(G.roomGold||0))} // níveis, saque e chefe em dupla: etapa 4 de docs/coop-p2p.md
  if(G.pendingUps>0)snd('nivel',{delay:big?2.2:1.5}); // com a janela de nível, depois da frase de vitória
  const story=G.mode=='historia';
  if(!story)updateHeat();
@@ -257,5 +262,7 @@ function canMove(){return !G.blocked&&G.mvLeft>0&&[[1,0],[-1,0],[0,1],[0,-1]].so
 function canAttack(){return G.attacksLeft>0&&!!tgt()}
 function canCard(){return G.hand.skills.some(id=>id&&cardUsable(id,true))} // carta que só sai paga com vida não segura o turno
 const turnOpen=()=>canMove()||canAttack()||canCard();
-export function autoEnd(){if(G.turn!='p'||G.modal||!G.es.length||G.pend||turnOpen())return;G.pend=1;
+// Com dois heróis, vale para cada um que ainda não encerrou.
+const stuck=()=>waiting().find(i=>asHero(i,()=>!turnOpen()));
+export function autoEnd(){if(G.turn!='p'||G.modal||!G.es.length||G.pend||(G.party?stuck()==null:turnOpen()))return;G.pend=1;if(G.party){const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.pend=0;const i=G.turn=='p'&&!G.modal&&G.es.length?stuck():null;if(i==null)return;actAs(i);fl(G.h,'FIM','#c8d0d8');G.skillPreview=false;endP()},450);return}
 setTimeout(()=>{if(!G)return;G.pend=0;if(G.turn=='p'&&!G.modal&&G.es.length&&!turnOpen()){L('Sem movimento nem ação disponível: fim do turno.');fl(G.h,'FIM','#c8d0d8');G.skillPreview=false;endP()}},450)}

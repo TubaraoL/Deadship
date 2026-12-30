@@ -7,6 +7,7 @@ import { fl, fx } from './render.js';
 import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { openFinale } from './screens/finale.js';
+import { eachHero } from './party.js';
 import { R } from './screens/hud.js';
 import { openSealPanel } from './screens/seal.js';
 import { G, L, free, petUp } from './state.js';
@@ -20,7 +21,8 @@ function moveOut(e,u,text){const seen=new Set([u.x+','+u.y]),q=[[u.x,u.y]];
   if(free(nx,ny)){u.x=nx;u.y=ny;if(text)fl(u,text,'#ffd27a',200);hazardHit(u);return true}
   if(covers(e,nx,ny))q.push([nx,ny])}}
  return false}
-export function clearFootprint(e,text){for(const u of[G.h,...G.es,...(petUp()?[G.pet]:[]),...G.allies.filter(a=>!a.air)])if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)}
+export function clearFootprint(e,text){const out=l=>{for(const u of l)if(u!==e&&!u.under&&covers(e,u.x,u.y))moveOut(e,u,u===G.h?text:null)};
+ eachHero(()=>out([G.h]));out([...G.es]);eachHero(()=>out([...(petUp()?[G.pet]:[]),...G.allies.filter(a=>!a.air)]))}
 const hasPena=()=>[...G.inv,...Object.values(G.h.eq)].some(it=>it&&it.n==PENA);
 
 // Chamado sempre que o controle volta ao jogador (fim de um ataque, de uma carta e da fase inimiga). Abre o Selo ou o final da
