@@ -22,8 +22,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:24px}
 label{display:block;margin:0 0 6px}
 .code{font:700 44px/1.2 ui-monospace,monospace;letter-spacing:.16em;text-align:center;color:#9fe8ff;margin:8px 0}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px}
-dt{color:#a8b0bc}dd{margin:0;text-align:right;font-weight:700}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px 12px;font-size:16px;margin:0 0 12px}
+dt{color:#a8b0bc}dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
 .ok{color:#7ee08a}.bad{color:#ff8a7a}
 ol{margin:0;padding-left:20px;font-size:15px}
 .gap{height:10px}
@@ -54,7 +54,7 @@ ol{margin:0;padding-left:20px;font-size:15px}
 <div id="room" hidden><h2>Código da sala</h2><div class="code" id="shown"></div></div>
 <p id="status" role="status"></p>
 <dl id="out"></dl>
-<div id="hint" hidden><h2>Agora teste o bloqueio</h2><p>Bloqueie a tela de um aparelho por 10 segundos e volte. Depois faça o mesmo com o outro. O que acontecer aparece abaixo.</p></div>
+<div id="hint" hidden><h2>Agora teste o bloqueio</h2><p>Quando os dois terminarem de medir, bloqueie a tela de um por 10 segundos e volte. Depois faça o mesmo com o outro. O que acontecer aparece abaixo.</p></div>
 <ol id="log"></ol>
 <div class="gap"></div>
 <button class="pri" id="copy" type="button" hidden>Copiar resultado</button>

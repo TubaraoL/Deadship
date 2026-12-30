@@ -3,7 +3,10 @@
 import { diagnose, hostRoom, joinRoom, route } from '/js/net.js';
 
 const $ = (s) => document.querySelector(s), out = {}, events = [], hour = () => new Date().toLocaleTimeString('pt-BR');
-const PINGS = 30, BIG = 20, SIZE = 10_000; // o estado do jogo em dupla tem até 10 KB
+// O que o jogo envia, medido no simulador: uma jogada, comprimida, tem uns 200 bytes (a maior, 924); o estado inteiro, até 2,5 KB. Os 10 KB são exagero, para comparar.
+// `fast`: por um canal que não espera pacote perdido; quem reenvia é a página, a cada RESEND_MS, até o outro confirmar.
+const SIZES = [['Jogada (200 bytes)', 200], ['Jogada, com reenvio rápido', 200, 'fast'], ['1 KB', 1000], ['Estado inteiro (3 KB)', 3000], ['10 KB', 10_000]];
+const TIMES = 15, WAIT_MS = 8000, BUDGET_MS = 12_000, RESEND_MS = 150; // cada tamanho para em BUDGET_MS, para o teste não se arrastar
 let link = null, stop = null, down = 0;
 const status = (t, tone = '') => { $('#status').textContent = t; $('#status').className = tone; };
 function put(k, v) { out[k] = v; $('#out').replaceChildren(...Object.entries(out).flatMap(([a, b]) => [Object.assign(document.createElement('dt'), { textContent: a }), Object.assign(document.createElement('dd'), { textContent: b })])); }
@@ -26,14 +29,25 @@ async function start(role, open) {
     if (s === 'failed') { status('A conexão caiu e não volta sozinha.', 'bad'); note('Caiu de vez.'); }
     if (s === 'closed') { status('O outro aparelho saiu.', 'bad'); note('O outro aparelho saiu ou a conexão foi encerrada.'); }
   };
-  const back = new Map(); let id = 0;
-  link.onmessage = (m) => { if (m.k === 'ping') link.send({ k: 'pong', id: m.id }); else if (m.k === 'pong') { back.get(m.id)?.(); back.delete(m.id); } };
-  const trip = (data) => new Promise((r) => { const n = ++id, t = performance.now(), end = setTimeout(() => { back.delete(n); r(null); }, 4000); back.set(n, () => { clearTimeout(end); r(performance.now() - t); }); link.send({ k: 'ping', id: n, data }); });
-  const measure = async (n, data) => { const l = []; for (let i = 0; i < n; i++) l.push(await trip(data)); return l; };
-  const small = await measure(PINGS), big = await measure(BIG, 'x'.repeat(SIZE)), lost = [...small, ...big].filter((v) => v == null).length, good = small.filter((v) => v != null), good2 = big.filter((v) => v != null);
-  const kind = await route(link.pc); put('Caminho', ROUTES[kind] || 'não informado');
-  if (good.length) put('Ida e volta', `${Math.round(median(good))} ms (pior: ${Math.round(Math.max(...good))} ms)`); if (good2.length) put('Com 10 KB', `${Math.round(median(good2))} ms (pior: ${Math.round(Math.max(...good2))} ms)`); put('Sem resposta', `${lost} de ${PINGS + BIG}`);
-  if (!down) status('Conectados.', 'ok'); note('Medição pronta.'); $('#hint').hidden = false; $('#copy').hidden = false;
+  const back = new Map(); let id = 0, turn = null; const myTurn = new Promise((r) => { turn = r; });
+  const quick = link.pc.createDataChannel('rapido', { negotiated: true, id: 100, ordered: false, maxRetransmits: 0 }), dash = (m) => { if (quick.readyState === 'open') quick.send(JSON.stringify(m)); };
+  const answer = (reply) => (m) => { if (m.k === 'ping') reply({ k: 'pong', id: m.id }); else if (m.k === 'pong') { back.get(m.id)?.(); back.delete(m.id); } else if (m.k === 'vez') turn(); else if (m.k === 'fim') { note('O outro aparelho terminou de medir.'); if (!down) status('Conectados. Já pode testar o bloqueio.', 'ok'); } };
+  link.onmessage = answer((m) => link.send(m)); quick.onmessage = (e) => answer(dash)(JSON.parse(e.data));
+  const trip = (data, fast) => new Promise((r) => {
+    const n = ++id, t = performance.now(), m = { k: 'ping', id: n, data }, again = fast && setInterval(() => dash(m), RESEND_MS), done = (v) => { clearInterval(again); clearTimeout(end); back.delete(n); r(v); }, end = setTimeout(() => done(null), WAIT_MS);
+    back.set(n, () => done(performance.now() - t)); if (fast) dash(m); else link.send(m);
+  });
+  put('Caminho', ROUTES[await route(link.pc)] || 'não informado');
+  // Um aparelho mede de cada vez, para um não atrapalhar o outro: primeiro quem criou a sala.
+  if (role === 'entrou') { status('Conectados. O outro aparelho está medindo…', 'ok'); await Promise.race([myTurn, new Promise((r) => setTimeout(r, SIZES.length * (BUDGET_MS + WAIT_MS)))]); }
+  for (const [i, [name, size, fast]] of SIZES.entries()) {
+    status(`Conectados. Medindo: ${name} (${i + 1} de ${SIZES.length})…`, 'ok'); const l = [], t = performance.now(), data = 'x'.repeat(size);
+    while (l.length < TIMES && performance.now() - t < BUDGET_MS && link.ch.readyState === 'open') l.push(await trip(data, fast));
+    const good = l.filter((v) => v != null), lost = l.length - good.length, slow = good.filter((v) => v > 1000).length;
+    put(name, good.length ? `${Math.round(median(good))} ms (pior: ${Math.round(Math.max(...good))} ms)${slow ? ` · ${slow} de ${l.length} acima de 1 s` : ''}${lost ? ` · ${lost} sem resposta` : ''}` : 'sem resposta');
+  }
+  link.send({ k: role === 'entrou' ? 'fim' : 'vez' });
+  if (!down) status(role === 'entrou' ? 'Conectados. Já pode testar o bloqueio.' : 'Conectados. Espere o outro aparelho terminar de medir.', 'ok'); note('Medição pronta.'); $('#hint').hidden = false; $('#copy').hidden = false;
   // Enquanto a página estiver aberta, uma pergunta a cada 2 s: percebe a pausa que o navegador não avisa.
   let silent = 0; const beat = setInterval(async () => { if (link.ch.readyState !== 'open') return clearInterval(beat); if (document.hidden || silent) return; const t = Date.now(); silent = 1; const v = await trip(); silent = 0; if (v == null && !document.hidden) note('O outro aparelho não respondeu em 4 s.'); else if (v > 1500) note(`Resposta demorou ${Math.round((Date.now() - t) / 100) / 10} s.`); }, 2000);
 }

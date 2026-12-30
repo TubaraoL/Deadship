@@ -100,15 +100,18 @@ O encontro troca poucas mensagens, então consultar a API a cada um ou dois segu
 
 ## Andamento
 
-**Etapa 1, teste de conexão: funciona no Wi-Fi (29/12/2026); falta o 4G.** A página é `/teste/`; o jogo não tem link para ela.
+**Etapa 1, teste de conexão: funciona no Wi-Fi e no 4G (29/12/2026); falta repetir com os tamanhos reais e o bloqueio de tela.** A página é `/teste/`; o jogo não tem link para ela.
 
 - **Encontro:** `src/rooms.ts`, com quatro rotas em `/api/rooms`. A sala tem um código de 5 letras, vale 10 minutos, aceita uma pessoa e some assim que os dois se acham, porque os dados de conexão têm o IP de cada um. No máximo 500 salas abertas.
 - **Conexão:** `public/js/net.js` (`hostRoom`, `joinRoom`), que o jogo também vai usar.
-- **Banco:** a tabela `shipdead_coop_rooms` (`db/schema.sql`) precisa existir em cada banco da Neon. Em `vercel-dev` (o do `.env.local`), criada em 29/12/2026. Em `preview/feat/beta0.1`, o da versão de teste da Vercel: falta. Em `production`: **criar antes de juntar na `main`**, senão a sala não abre. O SQL pode ser colado no SQL Editor da Neon, com a branch certa escolhida.
+- **Banco:** a tabela `shipdead_coop_rooms` (`db/schema.sql`) precisa existir em cada banco da Neon. Em `vercel-dev` (o do `.env.local`), criada em 29/12/2026. Em `preview/feat/beta0.1`, o da versão de teste da Vercel: criada. Em `production`: **criar antes de juntar na `main`**, senão a sala não abre. O SQL pode ser colado no SQL Editor da Neon, com a branch certa escolhida.
 - **Sem banco:** o servidor local guarda as salas na memória, então dá para testar dois aparelhos no mesmo Wi-Fi.
 - **O que anotar de cada teste:** se a conexão direta saiu, a ida e volta e o que acontece ao bloquear a tela. A página tem um botão que copia tudo.
 - **Testes do autor no mesmo Wi-Fi (29/12/2026):** com um navegador comum no Mac, o celular **conectou direto**. Antes, com o navegador de dentro do aplicativo do Claude, os dois se acharam mas não se ligaram: o mais provável é o aplicativo não alcançar a rede local, o que não afeta quem joga. Para testar, usar Safari ou Chrome.
-- **Ainda sem resposta:** o que acontece ao bloquear a tela, dois celulares no mesmo Wi-Fi e o 4G. O 4G depende da página publicada.
+- **Primeiro teste do autor pelo 4G (29/12/2026):** Mac no Wi-Fi e celular no 4G **conectaram direto**, sem retransmissor. Ida e volta de 40 ms (pior: 209) nas mensagens pequenas. Com 10 KB, metade passou de 630 ms e 9 de 50 perguntas ficaram mais de 4 s sem resposta; pelo tempo total da medição, foram as de 10 KB. Um só par de redes: outra operadora pode ser diferente.
+- **Quanto o jogo precisa enviar (medido no simulador, 2.710 estados de lutas em dupla com épicas):** só o que mudou numa jogada, comprimido, tem 192 bytes (95% até 375, maior 924); a fase inimiga inteira, 523 (maior 1.242); o estado completo, 2.056 (maior 2.535). **Decisão para a etapa 3:** enviar só o que mudou, e o estado completo apenas ao entrar na sala e ao reconectar.
+- **Pacote perdido:** o canal comum espera e reenvia cada vez mais devagar, o que explica pausas de segundos. A página compara com um canal em que o próprio jogo reenvia a cada 150 ms.
+- **Ainda sem resposta:** o que acontece ao bloquear a tela, dois celulares no mesmo Wi-Fi e o 4G com os tamanhos reais.
 - **Service worker:** `/teste` fica fora do cache; sem isso, a página de teste viraria a página inicial do jogo sem internet.
 
 **Etapa 2, dois heróis no motor: pronta em 29/12/2026.** Veio antes da etapa 1 porque não depende do banco. Não há botão nem tela: só os testes e o simulador montam uma dupla.
