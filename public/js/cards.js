@@ -14,6 +14,7 @@ import { G, L, addMax, free, secOf, skillSlots } from './state.js';
 import { snd } from './sound.js';
 import { cooldownText } from './skills.js';
 import { arcadeLoot, equipTier, storyLoot } from './story/loot.js';
+import { mine, owned } from './party.js';
 import { gearMax, now } from './util.js';
 
 // Primeiro espaço de habilidade vazio entre os abertos (o primeiro é o da carta principal); -1 se não houver.
@@ -92,10 +93,10 @@ export function spawnDrops(r){const kinds=[],cx0=Math.floor(W/2),cy0=Math.floor(
   if(kind=='skill'||kind=='equip'){const id=kind=='skill'?rollSkill():rollEquip();if(id)drop={id}}
   else if(kind=='strong'){const it=rollStrongItem();drop=it?{item:it.n}:{gold:CONFIG_LOOT.miniGold}}
   else{const it=rollRoomItem(r);if(it)drop={item:it.n}}
-  r.drops.push({...drop,x:c[0],y:c[1],t0:now()});fx({k:'cardpop',x:c[0],y:c[1],d:700})}
+  r.drops.push(owned({...drop,x:c[0],y:c[1],t0:now()}));fx({k:'cardpop',x:c[0],y:c[1],d:700})}
  if(kinds.length)snd('premio-aparece',{delay:.1,vol:.9});G.drops=r.drops}
 // Item pego do chão: vai para a mochila; equipar é pelo botão EQUIP.
 function gainItem(name){const it=ITEM_BY_NAME[name];if(!it)return;G.inv.push(it);snd(it.tier=='forte'||it.tier=='epico'?'pega-item-forte':'pega-item');
  toast(`${itemIconHTML(it)}${it.n}`,`${SLN[it.sl]} · ${mdesc(it)}. Está na mochila: equipe pelo botão EQUIP.${fxHTML(it)}`);L(`Item obtido: ${it.n} (na mochila).`)}
-export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y);if(i<0)return;const d=G.drops.splice(i,1)[0];
+export function checkPickup(){const h=G.h,i=G.drops.findIndex(d=>d.x==h.x&&d.y==h.y&&(!G.party||mine(d)));if(i<0)return;const d=G.drops.splice(i,1)[0];
  if(d.gold){snd('pega-dobrao');G.gold+=d.gold;fl(h,'+'+d.gold+' $','#f2d230');L(`Pilha de ${d.gold} dobrões coletada.`)}else{if(d.item)gainItem(d.item);else gainCard(d.id);fx({k:'poof',x:h.x,y:h.y,d:320})}saveRun()}

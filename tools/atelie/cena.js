@@ -124,30 +124,50 @@ async function mostraDados() {
   ], fixo = params.get('quadro'); let i = 0; const toca = () => { L[fixo == null ? i++ % L.length : +fixo](); Hud.R(); }; toca(); setInterval(toca, 1500);
 }
 // ---- Prova em dupla (coop): as telas de verdade, com um parceiro de mentira no lugar da conexão ----
-const PLACAS = { // os três formatos em escolha. A é o que está em css/duo.css; B e C só existem aqui
-  a: '', b: '#duo{grid-template-columns:auto 1fr auto!important}#duo .me{display:none!important}#duo .turn{grid-column:1;max-width:150px!important}#duo .mate{grid-column:3;min-width:132px}',
-  c: '#duo{display:flex!important;justify-content:center}#duo .pl{display:none!important}#duo .turn{max-width:none!important;padding:5px 12px!important}',
-};
-async function naDupla({ papel = 'host', foe = 'midna', fase = 'meio', placa = 'a', luta = false } = {}) {
+async function naDupla({ papel = 'host', foe = 'midna', fase = 'meio', luta = false } = {}) {
   const [Du, Sd, Bd] = await Promise.all(['duo', 'screens/duo', 'data/builds'].map((f) => import(`/js/${f}.js`))), elo = { send() {}, close() {}, pc: {}, room: { code: 'K7RMX', key: '' } }, amigo = { warrior: 'mage', archer: 'warrior' }[classe] || 'archer';
-  document.head.insertAdjacentHTML('beforeend', `<style>${PLACAS[params.get('placa') || placa]}</style>`); Sv.useChar(classe); Sd.openDuo(); document.querySelector(`#m [data-act="cls"][data-id="${classe}"]`).click();
+  Sv.useChar(classe); Sd.openDuo(); document.querySelector(`#m [data-act="cls"][data-id="${classe}"]`).click();
   Sd.start(elo, papel); elo.onmessage({ k: 'oi', v: Du.VERSION, nick: 'Luck', sid: '1', build: Bd.suggest(amigo, fase) }); if (papel === 'host') Du.choose({ foe, phase: fase }); else elo.onmessage({ k: 'sala', foe, phase: fase });
   Du.session().on.lobby(); if (!luta) return { Du, Sd, elo }; Du.begin(); const g = G(), [a, b] = [0, 1].map((i) => (i ? g.party[1].h : g.h)), e = g.es[0]; Object.assign(a, { x: 3, y: 3, vx: 3, vy: 3 }); Object.assign(b, { x: 5, y: 2, vx: 5, vy: 2 }); if (e) Object.assign(e, { x: 5, y: 4, vx: 5, vy: 4, hp: Math.ceil(e.max * 0.7) });
   a.hp = Math.ceil(a.max * 0.8); b.hp = Math.ceil(b.max * 0.45); document.querySelector('#toast').hidden = true; Hud.R(); return { Du, Sd, elo, g };
 }
+// Pesadelos unidos: o mesmo parceiro de mentira, na viagem.
+async function noSonho({ papel = 'host', salva = false, comeca = true } = {}) {
+  const [Du, Sd, Tr, Pt] = await Promise.all(['duo', 'screens/duo', 'trip', 'party'].map((f) => import(`/js/${f}.js`))), elo = { send() {}, close() {}, pc: {}, room: { code: 'K7RMX', key: '' } }, amigo = { warrior: 'mage', archer: 'warrior' }[classe] || 'archer', bag = (cls, n) => Tr.tidyBag({ cls, gear: [{ n }] });
+  Sv.useChar(classe); if (salva) { Tr.startTrip([bag(classe, 'Botas de Maré'), bag(amigo, 'Botas de Convés')], ['Vesbend', 'Luck']); Object.assign(G(), { cy: 2, cleared: 19 }); G().h.level = 8; G().party[1].h.level = 8; Sv.saveRun(true); } else Sv.change((s) => { s.me.dupla.run = null; });
+  const run = Tr.savedTrip(); Sd.openDream(); if (!comeca) return { Du, Sd, Tr, Pt }; Sd.start(elo, papel); elo.onmessage({ k: 'oi', v: Du.VERSION, nick: 'Luck', sid: '1', bag: bag(amigo, 'Botas de Convés'), run: run && { id: run.runId, seq: run.seq }, done: [] });
+  const dorme = () => { Du.sleepTogether(); const g = G(), b = g.party[1].h; Object.assign(g.h, { x: 2, y: 3, vx: 2, vy: 3 }); Object.assign(b, { x: 3, y: 2, vx: 3, vy: 2 }); document.querySelector('#toast').hidden = true; Hud.R(); return g; };
+  return { Du, Sd, Tr, Pt, elo, dorme, amigo };
+}
+const abreCama = async () => { Sv.change((s) => { s.vila.step = 'livre'; }); Vs.backToVila('casa', 'cama'); Vs.useThing('casa:B'); };
 function antessala() { const [c, r] = sala('boss').split(',').map(Number); return `${c - 2},${r}`; }
 
 const CENAS = {
   'nick': () => {},
   // Prova em dupla (coop, etapa 3). Ainda sem entrada no jogo.
-  'dupla-general': () => { explica('patio', 'general'); const b = document.querySelector('#m [data-act="builds"]'), n = b.cloneNode(); n.textContent = 'Prova em dupla'; b.after(n); },
+  'sono-cama': abreCama,
+  'sono-entrada': () => noSonho({ comeca: false }),
+  'sono-guardado': () => noSonho({ comeca: false, salva: true }),
+  'sono-dupla': () => noSonho(),
+  'sono-convidado': () => noSonho({ papel: 'guest', salva: true }),
+  'sono-pedido': async () => { const { dorme, Tr, Pt } = await noSonho(), g = dorme(); Pt.asHero(1, () => Tr.want('porta:' + g.doors[0].to)); },
+  'sono-pedi': async () => { const { dorme, Tr } = await noSonho(), g = dorme(); Tr.want('porta:' + g.doors[0].to); },
+  'sono-chao': async () => { const { dorme } = await noSonho(), g = dorme(); g.obs.clear(); g.drops = g.rooms[g.cur].drops = [{ id: 'passo_rapido', x: 1, y: 1, by: 0, t0: 0 }, { item: 'Botas de Maré', x: 4, y: 1, by: 1, t0: 0 }]; g.traps = [{ k: 'rede', x: 4, y: 2, by: 1 }, { k: 'caca', x: 1, y: 2, by: 0 }]; g.party[1].allies = [{ k: 'ghost', s: 'marujo', x: 4, y: 3, vx: 4, vy: 3, hp: 6, max: 9, t: 3 }]; Hud.R(); },
+  'sono-andar': async () => { const { dorme, Tr, Pt } = await noSonho(), g = dorme(), r = g.rooms[g.cur]; Object.assign(r, { t: 'boss', plan: ['midna'] }); Tr.endRoom(r); Hud.R(); Pt.asHero(1, () => Tr.want('sobe')); },
+  'sono-sair': async () => { const { dorme } = await noSonho(); dorme(); (await import('/js/screens/menu.js')).exitRun(); },
+  'sono-sair-pedido': async () => { const { dorme, Tr, Pt } = await noSonho(); dorme(); Pt.asHero(1, () => Tr.want('sai')); },
+  'sono-cama-segura': async () => { const { dorme } = await noSonho(); const g = dorme(), C = await import('/js/combat.js'); g.cy = 3; C.safeFloor(); (await import('/js/screens/shop.js')).interact({ k: 'cama' }); },
+  'sono-selo': async () => { const { dorme, Pt } = await noSonho(), g = dorme(), M = await import('/js/map.js'), k = g.doors[0].to; g.cy = 23; g.rooms[k] = { t: 'boss', plan: ['fenix'] }; M.enter(k, 'w'); (await import('/js/screens/cutscene.js')).skipCutscene(); g.watch = null; g.turn = 'p'; const e = g.es[0]; e.hp = Math.floor(e.max * 0.45); (await import('/js/fenix.js')).fenixGate(); setTimeout(async () => { const { SEAL_DO } = await import('/js/screens/seal.js'); Pt.asHero(1, () => SEAL_DO.brasa(1)); }, 2000); },
+  'sono-queda': async () => { const { dorme, Du, Sd } = await noSonho(); dorme(); Du.session().since = Date.now() - 23000; Sd.paused(true); },
+  'sono-encerrar': async () => { const { dorme, Sd } = await noSonho(); dorme(); Sd.paused(true, true); document.querySelector('#duoWait [data-w="acaba"]').click(); },
+  'sono-guardou': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 2; g.over = 1; g.end = { how: 'guardou' }; Sd.result(); },
+  'sono-acordou': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 3; g.cleared = 31; (await import('/js/combat.js')).safeFloor(); g.over = 1; g.end = { how: 'acordou' }; Sd.result(); },
+  'sono-caiu': async () => { const { dorme, Sd } = await noSonho(), g = dorme(); g.cy = 6; g.cleared = 52; g.over = 1; g.end = { how: 'caiu' }; Sd.result(); },
   'dupla-entrada': async () => { Sv.useChar(classe); (await import('/js/screens/duo.js')).openDuo(); },
   'dupla-codigo': async () => { Vs.win('<h2>Sala aberta</h2><p>Diga este código ao seu amigo:</p><div class="duoBig">K7RMX</div><p><small>Ele escolhe «Prova em dupla», digita o código e entra. Vale por 10 minutos.</small></p><p class="dots">Esperando</p>' + Vs.btn('copia', 'Copiar código') + Vs.btn('cancela', 'Cancelar')); },
   'dupla-sala': () => naDupla(),
   'dupla-sala-convidado': () => naDupla({ papel: 'guest', foe: 'capitao' }),
   'dupla-luta': () => naDupla({ luta: true }),
-  'dupla-luta-b': () => naDupla({ luta: true, placa: 'b' }),
-  'dupla-luta-c': () => naDupla({ luta: true, placa: 'c' }),
   'dupla-encerrei': async () => { const { g } = await naDupla({ luta: true, foe: 'sala' }); g.done[0] = true; Hud.R(); },
   'dupla-caido': async () => { const { g } = await naDupla({ luta: true, foe: 'nayru' }); g.party[1].h.hp = 0; g.party[1].down = true; Hud.R(); },
   'dupla-espera': async () => { const { Du, Sd } = await naDupla({ luta: true }); Du.session().since = Date.now() - 23000; Sd.paused(true); },

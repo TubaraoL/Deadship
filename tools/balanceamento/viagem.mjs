@@ -16,9 +16,16 @@ export async function criaViajante(M, J) {
   const aperta = (o) => new Proxy(function () {}, { get: (_, k) => (k === 'addEventListener' ? (t, f) => { if (t === 'click' || t === 'pointerdown') setTimeout(f, 50); } : o[k]), set: () => true });
   W.document = new Proxy(base, { get: (_, k) => (k === 'querySelector' ? (s) => (s.startsWith('#seal') ? el(s) : base.querySelector(s)) : k === 'createElement' ? (n) => aperta(base.createElement(n)) : base[k]) });
   function resolveSelo() {
+    if (S.G.party) return seloDaDupla();
     const dados = [...el('#sealDice').innerHTML.matchAll(/<b>(\d+)<\/b>/g)].map((m) => +m[1]), alvo = +el('#sealRing').textContent, toca = (i) => el('#sealDice').l.click({ target: { closest: () => ({ dataset: { i } }) } }), rompe = () => el('#sealGo').l.click();
     let certos = []; for (let m = 1; m < 64 && !certos.length; m++) { const p = dados.map((_, i) => i).filter((i) => m & (1 << i)); if (p.reduce((a, i) => a + dados[i], 0) === alvo) certos = p; }
     if (Math.random() < ACERTA_SELO) { certos.forEach(toca); rompe(); } else for (let n = 0; n < 3; n++) { toca(0); rompe(); } // um dado sozinho nunca é a resposta
+    rompe(); setTimeout(() => Cena.skipCutscene(), 20);
+  }
+  // Em dupla, cada um mexe nas brasas dele, e os dois confirmam.
+  async function seloDaDupla() {
+    const { SEAL_DO } = await js('screens/seal'), { sealSolution } = await js('seal'), P = await js('party'), s = S.G.seal, vivos = P.living(), rompe = () => vivos.forEach((i) => P.asHero(i, SEAL_DO.rompe)), certos = sealSolution(s), acerta = Math.random() < ACERTA_SELO;
+    for (let n = 0; n < 3 && !s.ended; n++) { for (const b of acerta ? certos : [0]) P.asHero(vivos.length > 1 ? b % 2 : vivos[0], () => SEAL_DO.brasa(b)); rompe(); }
     rompe(); setTimeout(() => Cena.skipCutscene(), 20);
   }
   const livre = () => { const g = S.G; return !g || g.over || g.modal || (g.turn === 'p' && !g.pend); };
@@ -47,7 +54,8 @@ export async function criaViajante(M, J) {
   }
   function loja(g) { // poções primeiro, depois o item que melhora algum espaço
     g.modal = null; // a prateleira é tela: aqui não há o que desenhar
-    for (let n = 0; n < 12; n++) { let i = g.stock.findIndex((it) => it && it.potion === 'hp' && it.p <= g.gold); if (i < 0) i = g.stock.findIndex((it) => it && it.sl && it.p <= g.gold && melhor(it)); if (i < 0) break; Loja.buy(i); arruma(); }
+    const g2 = () => (g.party ? g.rooms[g.cur].stocks[g.who] : g.stock);
+    for (let n = 0; n < 12; n++) { let i = g2().findIndex((it) => it && it.potion === 'hp' && it.p <= g.gold); if (i < 0) i = g2().findIndex((it) => it && it.sl && it.p <= g.gold && melhor(it)); if (i < 0) break; Loja.buy(i); arruma(); }
     g.modal = null;
   }
   function janelas(sub, ate) { // melhorias de nível, subclasse e fim de andar ou de arco; devolve o que parou a viagem
@@ -57,6 +65,7 @@ export async function criaViajante(M, J) {
       else if (/loop\(\)|safeFloor\(\)/.test(m)) { if (g.cy + 1 >= ate) return 'andar'; W.loop(); Cena.skipCutscene(); } else if (/Arco \d conclu/.test(m)) return 'arco'; else g.modal = null; }
     return null;
   }
+  criaViajante.partes = { livre, anda, rota, arruma, loja };
   // Devolve { arcos: [{arco, tentativa}], mortes: [{onde, sala, ponto}], salas: [[onde, tipo, dano em fração da vida, turnos]], andar, travou }.
   return async function viagem(semente, modo, sub, { ate = 40, tentativas = 12, melhorias = false, pecas = '' } = {}) {
     semear(semente); limpaFila(); localStorage.removeItem('shipdeadSave'); const cls = Subs.SUBS[sub].cls;

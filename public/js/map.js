@@ -11,10 +11,9 @@ import { CONFIG_ARCADE, CONFIG_ARCS, CONFIG_CLASSES, CONFIG_CREW, CONFIG_DIFF, C
 import { FOES, MINI_IDS, XABLAU_IDS } from './data/foes.js';
 import { DIRS, SIDE } from './data/map.js';
 import { stopHold } from './input.js';
-import { allHeroes, eachHero, spotFor } from './party.js';
+import { allHeroes, eachHero, spotFor, trip } from './party.js';
 import { fl, fx, setFX } from './render.js';
 import { saveRun } from './save.js';
-import { playCutscene } from './screens/cutscene.js';
 import { toast } from './screens/deck.js';
 import { snd } from './sound.js';
 import { R } from './screens/hud.js';
@@ -22,6 +21,7 @@ import { G, L, attacksPerTurn, doorLocked, free, heroMov, minisDown, minisTotal,
 import { arcConf, miniFoe, storyFoe, tierFraction } from './story/difficulty.js';
 import { openCells } from './status.js';
 import { storyPlan } from './story/run.js';
+import { bothWatch, want } from './trip.js';
 import { clamp, rnd } from './util.js';
 import { roomStart, undying } from './weapons.js';
 
@@ -89,7 +89,7 @@ const isCombatRoom=r=>r.t=='fight'||r.t=='double'||r.t=='boss'||r.t=='mini';
 function roomLook(r){if(G.mode!='historia')return floorLook(G.cy+1,CONFIG_ARCADE);
  return tierFraction(r.t=='boss'?G.maxTier:r.tier!=null?r.tier:G.tier,G.maxTier)}
 export function enter(k,side){stopHold();G.cur=k;G.side=side;const r=G.rooms[k];if(!r.plan)r.plan=enemyPlan(r);if(!r.dim)r.dim=roomDims(r);if(r.look==null)r.look=roomLook(r);
-W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.modal=null;G.seal=null;G.traps=[];G.zones=[];G.statues=[];G.kegs=[];if(G.party)G.done=[];setFX([]);
+W=r.dim[0];H=r.dim[1];T=40;r.visited=1;G.es=[];G.t=0;G.k=0;G.roomGold=0;G.roomDmg=0;G.turn='p';G.modal=null;G.seal=null;G.traps=[];G.zones=[];G.statues=[];G.kegs=[];if(G.party){G.done=[];G.want=null;allHeroes(()=>{G.modal=null})}setFX([]);
 allHeroes(()=>{G.mvLeft=heroMov();G.skillPreview=false;G.cardSel=null;G.uses={};G.cd={};G.dodged=false;G.blocked=false;G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.attacksLeft=attacksPerTurn();G.burn=0;G.allies=[];G.parryUp=0;G.eagle=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.wp={}});
 const midX=Math.floor(W/2),midY=Math.floor(H/2);
 const big=isFenixRoom(r); // sala da Fênix: árvores só junto das paredes, sem espinhos e com o retrato do Capitão
@@ -110,7 +110,7 @@ petEnter(); // o lobo do Caçador entra junto
 if(G.es.length&&G.h.classId=='archer')G.attacksLeft+=CONFIG_CLASSES.archer.firstTurnShots-1}); // passiva do Arqueiro: 2 tiros no 1º turno da sala
 if(G.es.length){eachHero(roomStart);meet(G.es.map(e=>e.kind||e.s))} // escudo e outros efeitos da arma no começo da sala
 L(`— ${placeText().sec[secOf()]}: ${roomName(r)} —`);saveRun(true);R();
-if(G.es.length&&(r.t=='mini'||r.t=='boss'))playCutscene(r.t=='mini'?'mini-'+r.mini:isFenixRoom(r)?'fenix':hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
+if(G.es.length&&(r.t=='mini'||r.t=='boss'))bothWatch(r.t=='mini'?'mini-'+r.mini:isFenixRoom(r)?'fenix':hasVesbend(r)?'chefe':'mini-'+r.plan[0])} // a cena de entrada toca toda vez que a luta começa // grava a entrada na sala: é para cá que o jogador volta se fechar o jogo durante a luta
 // Espinhos: ativos só com inimigos vivos (recolhem ao limpar a sala). Dano fixo, ignora armadura.
 export function spikeAt(x,y){return G.es.length>0&&!!G.spk&&G.spk.has(x+','+y)}
 // O que o chão faz a quem acabou de pisar: armadilha e chão em chamas (só inimigos) e espinhos. Devolve true se algo aconteceu.
@@ -122,4 +122,5 @@ export function hazardHit(u){if(u===G.pet)return false;if(u===G.h)emberStep(); /
 // nesse caso devolve 'locked' e o herói fica onde está.
 export function useDoor(d){
  if(doorLocked(d.to)){snd('porta-trancada');const m=`A porta só abre com os três guardiões derrotados (${minisDown()}/${minisTotal()}).`;toast('🔒 Porta trancada',m);if(G.log[G.log.length-1]!==m)L(m);return'locked'}
+ if(trip())return want('porta:'+d.to); // em dupla, os dois precisam querer
  snd(placeOf()==2?'porta-ilha':'porta-navio');enter(d.to,SIDE[d.dx+','+d.dy])}

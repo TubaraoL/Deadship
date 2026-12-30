@@ -19,7 +19,7 @@ import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
 import { $, now } from './util.js';
-import { outside, sheet, view } from './party.js';
+import { outside, restUsed, sheet, view } from './party.js';
 import { tapped, wire } from './wire.js';
 import { auraCells, foeReach, foggy, shieldNow } from './weapons.js';
 
@@ -197,6 +197,8 @@ function stateOverlay(e,X,Y,S,n){
   for(const[x,y,dx,dy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){cx.moveTo(X+x+dx*q,Y+y);cx.lineTo(X+x,Y+y);cx.lineTo(X+x,Y+y+dy*q)}cx.stroke();cx.fillStyle='#ff3b30';cx.fillRect(X+S/2-2,Y+S/2-2,4,4)}}
 // Armadilhas do Patrulheiro e chão marcado (em chamas ou consagrado), desenhados no chão, por baixo das unidades.
 const TRAP_SPRITE={caca:'armCaca',fumaca:'armFumaca',espinhos:'armEspinhos',rede:'armRede'};
+const theirs=o=>!!G.party&&o.by!=null&&o.by!==G.who; // em dupla: o que é do parceiro
+const corner=({x,y})=>{const X=x*T+1.5,Y=y*T+1.5,e=T-3,c=9;cx.strokeStyle=NAMES.mate;cx.lineWidth=2;cx.beginPath();for(const[a,b,i,j]of[[X,Y,1,1],[X+e,Y,-1,1],[X,Y+e,1,-1],[X+e,Y+e,-1,-1]]){cx.moveTo(a+c*i,b);cx.lineTo(a,b);cx.lineTo(a,b+c*j)}cx.stroke()};
 function drawGroundMarks(n){
  for(const z of [...auraCells(),...G.zones||[]]){const X=z.x*T,Y=z.y*T;
   if(z.k=='fire'){cx.fillStyle='rgba(255,90,20,.38)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle='rgba(255,170,50,.9)';cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4);
@@ -208,7 +210,7 @@ function drawGroundMarks(n){
    cx.fillStyle=`rgba(255,244,190,${.5+.4*p})`;cx.fillRect(X+18,Y+11,4,18);cx.fillRect(X+12,Y+16,16,4)}}
  for(const z of G.embers||[]){const X=z.x*T,Y=z.y*T,p=calm()?.6:.5+.5*Math.sin(n/190+z.x*2+z.y);cx.fillStyle='rgba(24,10,12,.72)';cx.fillRect(X+1,Y+1,T-2,T-2);cx.strokeStyle=`rgba(225,40,60,${.55+.35*p})`;cx.lineWidth=2;cx.strokeRect(X+2,Y+2,T-4,T-4); // chão em brasa: carvão com fendas vermelhas, para não se confundir com o fogo das cartas
   for(let i=0;i<5;i++){const q=hs(z.x,z.y,i+60),x=X+5+(q%7)*4,y=Y+6+((q>>3)%7)*4;cx.fillStyle=`rgba(220,40,50,${.6+.4*p})`;cx.fillRect(x,y,8,3);cx.fillRect(x+3,y+3,3,5);cx.fillStyle=`rgba(255,176,70,${p})`;cx.fillRect(x+3,y+1,3,3)}}
- for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4)}}
+ for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4);if(theirs(t))corner(t)}}
 // Uma peça que olha para a direita, desenhada na casa (X, Y) virada para `dir`: para a esquerda, espelhada; para cima e para baixo, girada.
 function drawTurned(img,X,Y,S,[dx,dy]){cx.save();cx.translate(X+S/2,Y+S/2);if(dy)cx.rotate(dy*Math.PI/2);else if(dx<0)cx.scale(-1,1);cx.drawImage(img,-S/2,-S/2,S,S);cx.restore()}
 // Um pedaço da cauda do Boitatá: a ponta, o corpo reto ou a curva (que liga a esquerda a baixo e gira de 90 em 90 graus).
@@ -229,10 +231,10 @@ function tagName(i,color){const p=G.party[i],u=sheet(i,'h'),done=G.es.length>0&&
 export const NAMES={me:'#f2d230',mate:'#9fe8ff'};
 // Aliados das armas: o desenho de quem são, banhado em cor de fantasma, com a barra azul de quem tem vida e os turnos que faltam.
 const WASH={ghost:'rgba(120,235,225,.55)',pack:'rgba(150,130,255,.5)',twin:'rgba(150,225,255,.6)'};
-function drawAlly(a){const X=a.vx*T,Y=a.vy*T;let dx=0,dy=0;for(const f of FX)if(f.u===a){const p=Math.min(1,(now()-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;dx+=f.dx*s;dy+=f.dy*s}else if(f.k=='shake')dx+=Math.sin(p*40)*3*(1-p)}
+function drawAlly(a,h=G.h){const X=a.vx*T,Y=a.vy*T;let dx=0,dy=0;for(const f of FX)if(f.u===a){const p=Math.min(1,(now()-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;dx+=f.dx*s;dy+=f.dy*s}else if(f.k=='shake')dx+=Math.sin(p*40)*3*(1-p)}
  if(a.k=='sun'){const p=calm()?.5:.5+.5*Math.sin(now()/260);cx.fillStyle=`rgba(255,190,60,${.12+.08*p})`;cx.fillRect(X-T,Y,T*3,T);cx.fillRect(X,Y-T,T,T*3);if(CV.sol)cx.drawImage(CV.sol,X,Y-3*p,T,T);return}
  cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.globalAlpha=a.k=='twin'?.92:.8;
- if(a.k=='twin'){const u=T/16;cx.drawImage(wash(heroFrame(G.h),WASH.twin),X+dx-FRAME.x*u,Y+dy-FRAME.y*u,FRAME.w*u,FRAME.h*u)}else cx.drawImage(wash(CV[a.s],WASH[a.k]),X+dx,Y+dy,T,T);cx.globalAlpha=1;
+ if(a.k=='twin'){const u=T/16;cx.drawImage(wash(heroFrame(h),WASH.twin),X+dx-FRAME.x*u,Y+dy-FRAME.y*u,FRAME.w*u,FRAME.h*u)}else cx.drawImage(wash(CV[a.s],WASH[a.k]),X+dx,Y+dy,T,T);cx.globalAlpha=1;
  if(!a.soft){cx.fillStyle='#000';cx.fillRect(X+4,Y+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(X+5,Y+36,Math.max(0,30*a.hp/a.max),3)}
  if(a.t){cx.fillStyle='#07121b';cx.fillRect(X+27,Y-1,12,11);cx.fillStyle='#9fe8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText(a.t,X+33,Y+8)}}
 function drawStatue(s,X,Y){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(wash(CV[s.s],'rgba(170,230,255,.72)'),X,Y,T,T);cx.strokeStyle='rgba(216,246,255,.8)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6);cx.fillStyle='#fff';cx.fillRect(X+7,Y+7,5,2);cx.fillRect(X+7,Y+7,2,5)}
@@ -278,10 +280,10 @@ const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(
 for(const e of G.es)if(e.area&&e.area.k=='song')for(const c of e.area.cells){const[x,y]=c.split(',').map(Number),Y=y*T+15+(calm()?0:Math.sin(n/220+x+y)*2);cx.fillStyle='rgba(255,120,190,.3)';cx.fillRect(x*T+3,y*T+3,T-6,T-6);cx.font='bold 17px monospace';cx.textAlign='center';cx.strokeStyle='#0b0b0f';cx.lineWidth=4;cx.strokeText('♪',x*T+9,Y);cx.fillStyle='#ff9ad0';cx.fillText('♪',x*T+9,Y)} // o Canto por cima das casas de movimento: é nelas que se decide para onde fugir
 drawDoors(!lk);
 if(rm.t=='safe'){for(const o of[rm.o,rm.o2]){const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}}
-else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(rm.used?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
+else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
 drawGroundMarks(n);
-for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
- if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);busy=busy||pop<1||true}
+for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.globalAlpha=theirs(d)?.4:1;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
+ if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);cx.globalAlpha=1;if(theirs(d))corner(d);busy=busy||pop<1||true}
 for(const f of FX)if(f.k=='portal')drawPortal(f,Math.min(1,(n-f.t)/f.d));
 for(const f of FX)if(f.k=='ghost'){const p=(n-f.t)/f.d;cx.globalAlpha=Math.max(0,.8*(1-p));cx.drawImage(WH[f.s],f.x*T,f.y*T-p*16,T*(f.z||1),T*(f.z||1));cx.globalAlpha=1}
 // Aura: no trecho final do arco do História os inimigos comuns ficam mais fortes (mais movimento e um degrau de dado); a aura roxa nos pés avisa.
@@ -290,7 +292,7 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
 // Os aliados e o herói vêm antes dos inimigos: a arma passa da casa de quem a segura e não pode cobrir o vizinho.
-for(const u of crew)if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);lifeBar(u,'#5ad2ea')}else drawAlly(u);
+for(const u of crew)if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);lifeBar(u,'#5ad2ea')}else drawAlly(u,his('h'));
 for(const a of G.allies)drawAlly(a);if(G.party&&G.party[G.who].down)drawFallen(h);else drawU(h);
 for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);drawBombs(e);
 if(hidden(e))continue;const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}

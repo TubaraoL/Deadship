@@ -3,6 +3,7 @@ import { emptyChar, normalizeStore } from './chars.js';
 import { makeRunId } from './ranking.js';
 import { PLAYER_NICK } from './screens/nick.js';
 import { G } from './state.js';
+import { keepTrip } from './trip.js';
 
 // ---- Progresso salvo (só neste aparelho). `arcade` e `historia` de readStore() são as gavetas do personagem em uso;
 // `me` é ele inteiro (melhorias, dobrões negros, provisões). 'arcade' guarda a viagem em andamento; 'historia', viagem, checkpoint e status.
@@ -29,7 +30,7 @@ export function useChar(id){const{me,arcade,historia,...s}=readStore();if(s.char
 // Muda uma parte do progresso: `fn` recebe o que readStore() devolve, e o resultado é gravado.
 export function change(fn){const s=readStore();fn(s);writeStore(s);return s}
 export const savedRun=mode=>{const d=readStore()[mode];return d&&d.run&&typeof d.run=='object'?d.run:null};
-export function saveRun(force){if(!G||G.over||!MODES.includes(G.mode)||(G.es.length&&!force))return;const run={};for(const k of RUN_KEYS)run[k]=G[k];const s=readStore();s[G.mode].run=run;s.last=G.mode;writeStore(s)}
+export function saveRun(force){if(G&&G.party){if(!G.guest&&!G.trial)keepTrip(force);return}if(!G||G.over||!MODES.includes(G.mode)||(G.es.length&&!force))return;const run={};for(const k of RUN_KEYS)run[k]=G[k];const s=readStore();s[G.mode].run=run;s.last=G.mode;writeStore(s)}
 export function clearRun(mode){const s=readStore();if(s[mode])s[mode].run=null;writeStore(s)}
 export const runPayload=run=>({runId:run.runId||makeRunId(),nickname:PLAYER_NICK,classId:run.h.classId,cycle:run.cy+1,rooms:run.cleared,level:run.h.level});
 export const setSaveNotice=v=>{saveNotice=v};

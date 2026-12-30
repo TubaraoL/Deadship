@@ -9,14 +9,16 @@ import { CONFIG_DUO } from './config.js';
 import { petRoomHeal, spotNear } from './pet.js';
 import { fl, fx } from './render.js';
 import { R } from './screens/hud.js';
+import { saveRun } from './save.js';
 import { G, L, cmv, free } from './state.js';
+import { endRoom } from './trip.js';
 import { targetFor } from './allies.js';
 import { covers, man } from './util.js';
 import { foeReach, roomCleared } from './weapons.js';
 
 // O que é do herói. O resto de G (inimigos, obstáculos, armadilhas, chão marcado, barris, mapa) é dos dois.
 export const HERO = ['h', 'gold', 'inv', 'pots', 'rel', 'hand', 'own', 'pet', 'allies', 'mvLeft', 'face', 'attacksLeft', 'used', 'cd', 'uses', 'dodged', 'blocked', 'def', 'shield', 'ward', 'wt', 'wp', 'armorTmp', 'cardArmor',
-  'prov', 'stealth', 'stealthArmed', 'tb', 'pb', 'burn', 'eagle', 'parryUp', 'hex', 'hexed', 'held', 'braced', 'curse', 'blood', 'aim', 'cardSel', 'skillPreview', 'penaSpent', 'breath', 'pendingUps', 'pendingLv', 'modal', 'back'];
+  'prov', 'stealth', 'stealthArmed', 'tb', 'pb', 'burn', 'eagle', 'parryUp', 'hex', 'hexed', 'held', 'braced', 'curse', 'blood', 'aim', 'cardSel', 'skillPreview', 'penaSpent', 'breath', 'pendingUps', 'pendingLv', 'bossDone', 'bossLoot', 'dieUp', 'modal', 'back'];
 const take = (g) => Object.fromEntries(HERO.map((k) => [k, g[k]]));
 
 // Junta os heróis de duas viagens (freshState) na primeira delas.
@@ -24,6 +26,8 @@ const take = (g) => Object.fromEntries(HERO.map((k) => [k, g[k]]));
 export function joinParty(g, mate) { g.party = [take(g), take(mate)]; g.who = g.me = 0; g.done = []; return g; }
 export function actAs(i) { if (!G.party || i == null || i === G.who) return; Object.assign(G.party[G.who], take(G)); G.who = i; for (const k of HERO) G[k] = G.party[i][k]; }
 export const sheet = (i, k) => (!G.party || i === G.who ? G[k] : G.party[i][k]);
+export const trip = () => !!G && !!G.party && !G.trial; // a viagem (trip.js); com `trial`, é a Prova em dupla: uma luta só
+export const restUsed = (r, i = G.who) => (G.party ? !!r.rested?.[i] : !!r.used); // cada um descansa uma vez
 const all = () => (G.party ? G.party.map((_, i) => i) : [0]);
 // Quem está de pé. No jogo de uma pessoa, sempre o herói: quem confere a vida dele são as regras de sempre.
 export const living = () => (G.party ? all().filter((i) => sheet(i, 'h').hp > 0) : [0]);
@@ -42,7 +46,7 @@ export const outside = () => !!G && !!G.party && !viewing;
 export function view(fn) { viewing = true; try { asHero(G.me, () => { const t = G.turn, out = G.es.length > 0 && (G.done[G.me] || G.party[G.me].down); if (t === 'p' && out) G.turn = 'd'; try { fn(); } finally { if (G.turn === 'd') G.turn = t; } }); } finally { viewing = false; } }
 
 // O diário fala com «você». O que aconteceu com o parceiro ganha o nick dele na frente.
-export const voice = (t, who = G.who) => (G.party && who !== G.me && /(^|\s)(você|seus?|suas?)(?=[\s.,:!]|$)/i.test(t) ? `${G.party[who].nick || 'Parceiro'} · ${t}` : t);
+export const voice = (t, who = G.who) => (G.party && who !== G.me && /(^|\s)(você|seus?|suas?)(?=[\s.,:!]|$)|^(Carta obtida|Item obtido|Pilha de|Nível|Marco|Mana máxima|Subclasse|Vendido)/i.test(t) ? `${G.party[who].nick || 'Parceiro'} · ${t}` : t);
 
 // ---- De quem é cada coisa ----
 export const owned = (o) => { if (G.party) o.by = G.who; return o; }; // armadilha, planta: age com os números de quem a pôs
@@ -91,10 +95,11 @@ export function fall() {
 // Sala limpa: quem caiu se levanta, e os dois recebem os dobrões e a vida de sempre.
 export function partyWin(gold) {
   if (G.trial) { G.over = 1; G.turn = 'e'; G.end = { how: 'venceu', turns: G.t + 1 }; return R(); } // Prova em dupla: acaba aqui, sem prêmio
+  const r = G.rooms[G.cur];
   allHeroes(() => {
     const h = G.h, p = G.party[G.who];
     if (p.down) { p.down = false; h.hp = Math.max(1, Math.ceil(h.max * CONFIG_DUO.risePct / 100)); const at = [h.x, h.y]; h.x = -99; [h.x, h.y] = free(...at) ? at : spotNear(...at) || at; fl(h, 'DE PÉ', '#9fe8a0', 200); L(`${h.n} se levanta com ${h.hp} de vida.`); }
-    const g = Math.round((gold + (h.ouro || 0)) * (1 + cmv('goldPct') / 100)); G.gold += g; h.hp = Math.min(h.max, h.hp + 8); roomCleared(); petRoomHeal(); L(`Sala livre! ${h.n}: +${g} dobrões, +8 vida.`);
+    if (r.t === 'boss') return; const g = Math.round((gold + (h.ouro || 0)) * (1 + cmv('goldPct') / 100)); G.gold += g; h.hp = Math.min(h.max, h.hp + 8); roomCleared(); petRoomHeal(); L(`Sala livre! ${h.n}: +${g} dobrões, +8 vida.`);
   });
-  actAs(living()[0]); R();
+  endRoom(r); saveRun(); actAs(living()[0]); R();
 }

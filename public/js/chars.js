@@ -5,12 +5,12 @@
 //   vila = o que já aconteceu na vila (a primeira visita), uma vez por jogador.
 import { ITEM_BY_NAME } from './data/items.js';
 
-export const emptyChar = () => ({ arcade: { run: null }, historia: { run: null, checkpoint: null, status: null }, ups: {}, pearls: 0, kit: { hp: 0, mp: 0 }, best: 0, chest: [], forge: 0, bench: null });
+export const emptyChar = () => ({ arcade: { run: null }, historia: { run: null, checkpoint: null, status: null }, ups: {}, pearls: 0, kit: { hp: 0, mp: 0 }, best: 0, chest: [], forge: 0, bench: null, dupla: { run: null, done: [] } });
 
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
 const known = (n) => typeof n === 'string' && !!ITEM_BY_NAME[n]; // item que saiu do jogo some do baú
 const pieces = (l) => (Array.isArray(l) ? l : []).filter((e) => obj(e) && known(e.n)).map((e) => ({ n: e.n, ...(e.f ? { f: 1 } : {}), ...(e.on ? { on: 1 } : {}) }));
-const fillChar = (c) => { const b = emptyChar(), o = obj(c) || {}; return { ...b, ...o, arcade: { ...b.arcade, ...o.arcade }, historia: { ...b.historia, ...o.historia }, ups: { ...o.ups }, kit: { ...b.kit, ...o.kit }, pearls: Number(o.pearls) || 0, best: Number(o.best) || 0, chest: pieces(o.chest), forge: Number(o.forge) || 0, bench: known(o.bench) ? o.bench : null }; };
+const fillChar = (c) => { const b = emptyChar(), o = obj(c) || {}; return { ...b, ...o, arcade: { ...b.arcade, ...o.arcade }, historia: { ...b.historia, ...o.historia }, ups: { ...o.ups }, kit: { ...b.kit, ...o.kit }, pearls: Number(o.pearls) || 0, best: Number(o.best) || 0, chest: pieces(o.chest), forge: Number(o.forge) || 0, bench: known(o.bench) ? o.bench : null, dupla: { run: obj(o.dupla?.run), done: Array.isArray(o.dupla?.done) ? o.dupla.done : [] } }; };
 
 // Progresso gravado antes da vila: uma viagem do Arcade e uma história por aparelho. Cada uma vai para o personagem da classe dela.
 function fromSingle(old) {

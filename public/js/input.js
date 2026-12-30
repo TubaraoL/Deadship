@@ -17,7 +17,7 @@ import { V, vilaPress, vilaStep } from './vila.js';
 
 const DK={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 // Andar, atacar, cartas e poções têm som próprio (ou ainda vão ter); os outros botões do console fazem o toque.
-function press(k){if(V&&V.drill)return drillPress(k,null);if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal)return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swap();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
+function press(k){if(V&&V.drill)return drillPress(k,null);if(V){if(k=='A')snd('ui-toque');return vilaPress(k)}if(!G||G.modal||cutActive())return;if(k=='start'||k=='sel')snd('ui-toque');dropPick(k);if(DK[k])step(DK[k][0],DK[k][1]);else if(k=='A')atkA();else if(k=='B')skill();else if(k=='X')swap();else if(k=='Y')potion();else if(k=='start')wait();else if(k=='sel')openEq();else if(k=='itemHP')usePotion('hp');else if(k=='itemMP')usePotion('mp')}
 const TAP_MS=220; // um toque é um passo: só depois disso segurar passa a repetir (fora de combate)
 let hold=null;
 let holdTimer=null;

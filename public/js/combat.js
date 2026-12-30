@@ -24,16 +24,16 @@ import { submitRunScore } from './ranking.js';
 import { fl, fx } from './render.js';
 import { result, resultDodge, resultHit, resultMiss, showRoll } from './rolls.js';
 import { change, clearRun, saveRun } from './save.js';
-import { playCutscene } from './screens/cutscene.js';
 import { R } from './screens/hud.js';
 import { toast } from './screens/deck.js';
 import { interact } from './screens/shop.js';
 import { payDream, pearlText } from './screens/vila.js';
 import { endTraining } from './training.js';
 import { testDone } from './screens/builds.js';
-import { actAs, allHeroes, asHero, fall, mateAt, mateUnitAt, partyWin, passTurn, waiting } from './party.js';
+import { actAs, allHeroes, anyHero, asHero, fall, mateAt, mateUnitAt, partyWin, passTurn, trip, waiting } from './party.js';
 import { cardUsable, moveAim } from './skills.js';
 import { storyArcDone, storyLose } from './story/run.js';
+import { bothWatch, strolled, want } from './trip.js';
 import { routed } from './wire.js';
 import { fly, hitAt, launch, shotOf, throwBack } from './shots.js';
 import { foeSnd, footstep, snd } from './sound.js';
@@ -216,12 +216,15 @@ if(G.es.length){
  if(G.blocked){note('Bloqueado: sem movimento até o fim do turno. Ataque, use uma carta de ação ou PULAR TURNO.');return R()}
  if(G.mvLeft<=0){note('Sem movimento neste turno: ataque, use uma carta de ação ou PULAR TURNO.');return R()}
  if(!dodgeOut(x,y))return settle(260)}
-const ox=h.x,oy=h.y;h.x=x;h.y=y;footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else if(ally){ally.x=ox;ally.y=oy}else petFollow(ox,oy);if(G.es.length){G.mvLeft=Math.max(0,G.mvLeft-cost);G.wt.steps=(G.wt.steps||0)+1}
+const ox=h.x,oy=h.y;h.x=x;h.y=y;strolled();footstep(placeOf()==2?'mata':'madeira',G.es.length>0);if(wolf)petSwap(ox,oy);else if(ally){ally.x=ox;ally.y=oy}else petFollow(ox,oy);if(G.es.length){G.mvLeft=Math.max(0,G.mvLeft-cost);G.wt.steps=(G.wt.steps||0)+1}
 if(G.es.length&&G.tb.trail)snd('carta-rastro-casa'),addZone('fire',[[ox,oy]],G.tb.trail); // Rastro de Chamas: a casa que ele deixa pega fogo
 if(hazardHit(h)&&h.hp<=0)return;checkPickup();R()}
 export function lose(){if(G.party){if(!revive())fall();return}if(G.test){if(!revive())testDone('caiu');return}if(G.mode=='treino'){G.h.hp=Math.ceil(G.h.max/2);return}if(revive())return;snd('derrota',{delay:.35});if(G.mode=='historia')return storyLose(); // no História a derrota não encerra a história nem vai para o ranking
 G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G),lost=[...Object.values(G.h.eq),...G.inv].filter(it=>it&&it.b);
 G.modal=`<h2>Fim do pesadelo</h2><p>${G.h.n} ${placeText().fall} no andar ${G.cy+1}.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p>${lost.length?`<p><small>Ficou no pesadelo: ${lost.map(it=>it.n).join(', ')}.</small></p>`:''}<p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls})">Acordar</button>`;R();submitRunScore()}
+// O prêmio do chefe, para o herói da vez: o degrau do dado (só contra o Vesbend) e o item ou os dobrões.
+export function bossPrize(r){G.dieUp=0;if(hasVesbend(r)){const up=nextDie(dieOf(G.h));G.dieUp=up!=dieOf(G.h)?up:0;G.h.die=up;if(G.dieUp)snd('dado-sobe',{delay:G.pendingUps>0?3.2:2.2})} // cada vitória sobre o Vesbend sobe um degrau no dado do herói
+ G.bossLoot=grantBossReward(r.plan);G.bossDone=1}
 export function win(){const wait=(G.portalEnd||0)-now();
  if(wait>0){const g=G;G.turn='e';setTimeout(()=>{if(G===g&&!G.over&&!G.es.length){G.portalEnd=0;win()}},wait);return R()} // espera o portal fechar
  const r=G.rooms[G.cur],big=r.t=='boss';snd(big?G.mode=='historia'?'arco-concluido':'andar-concluido':'sala-limpa',{delay:.45}); // depois do último inimigo cair
@@ -229,29 +232,29 @@ export function win(){const wait=(G.portalEnd||0)-now();
  allHeroes(()=>{G.def=0;G.armorTmp=0;G.cardArmor=0;G.prov=null;G.stealth=0;G.tb={};G.pb={};G.shield=0;G.ward=0;G.parryUp=0;G.eagle=0;G.skillPreview=false;G.attacksLeft=attacksPerTurn();turnMana();G.dodged=false;G.blocked=false;G.mvLeft=heroMov()});
  if(G.test)return testDone('venceu');
  if(G.mode=='treino')return endTraining(true);
- if(G.party){updateHeat();return partyWin(CONFIG_LOOT.roomGold+CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1)+(G.roomGold||0))} // níveis, saque e chefe em dupla: etapa 4 de docs/coop-p2p.md
+ if(G.party){updateHeat();if(anyHero(()=>G.pendingUps>0))snd('nivel',{delay:big?2.2:1.5});return partyWin(CONFIG_LOOT.roomGold+CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1)+(G.roomGold||0))}
  if(G.pendingUps>0)snd('nivel',{delay:big?2.2:1.5}); // com a janela de nível, depois da frase de vitória
  const story=G.mode=='historia';
  if(!story)updateHeat();
  if(r.t=='boss'){if(!story){M.best=Math.max(M.best,G.cy+1);save()}
-  G.dieUp=0;if(hasVesbend(r)){const up=nextDie(dieOf(G.h));G.dieUp=up!=dieOf(G.h)?up:0;G.h.die=up;if(G.dieUp)snd('dado-sobe',{delay:G.pendingUps>0?3.2:2.2})} // cada vitória sobre o Vesbend sobe um degrau no dado do herói
-  G.bossLoot=grantBossReward(r.plan);G.bossDone=1;saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
+  bossPrize(r);saveRun();levelThen(story?storyArcDone:cycleDone);return R()}
  const g=Math.round((CONFIG_LOOT.roomGold+(story?0:CONFIG_LOOT.roomGoldPerBlock*(blockOf(G.cy+1,CONFIG_ARCADE)-1))+(G.roomGold||0)+(G.h.ouro||0))*(1+cmv('goldPct')/100));G.gold+=g;G.h.hp=Math.min(G.h.max,G.h.hp+8);roomCleared();const wolf=petRoomHeal();L(`Sala livre! +${g} dobrões, +8 vida.${wolf?` O lobo recupera ${wolf} de vida.`:''}`);
  if(r.t=='mini'){const all=minisDown()>=minisTotal();
   if(story){if(all)snd('porta-destranca',{delay:1.7});L(`Guardiões derrotados: ${minisDown()}/${minisTotal()}.${all?' '+placeText().gate:''}`);if(all)toast('🔓 Porta destrancada',`Os três guardiões caíram: ${placeText().goal}.`)}}
  spawnDrops(r);saveRun();R();levelThen(null)}
 // Fim de um andar do Arcade: o chefe do andar caiu (um miniboss, um grupo deles ou o Vesbend com ou sem guardiões).
-export function cycleDone(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;
- const who=plan.includes('fenix')?(group?'Minsay, a Fênix se desfaz em chamas e as guardiãs somem com ela.':'Minsay, a Fênix se desfaz em chamas.'):hasVesbend(r)?(group?'O CAPITÃO!! Vesbend se desfaz em névoa e os guardiões somem com ele.':'O CAPITÃO!! Vesbend se desfaz em névoa.'):group?'Os três guardiões são arrastados pelos portais.':`${FOES[plan[0]].n} é arrastada pelo portal.`;
- G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${who} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}${isSafeFloor(G.cy+1,CONFIG_ARCADE)?'<button onclick="safeFloor()">Subir para o andar seguro</button>':`<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`}`;R()}
+export function floorText(){const r=G.rooms[G.cur],plan=r.plan||['capitao'],group=plan.length>1;
+ return plan.includes('fenix')?(group?'Minsay, a Fênix se desfaz em chamas e as guardiãs somem com ela.':'Minsay, a Fênix se desfaz em chamas.'):hasVesbend(r)?(group?'O CAPITÃO!! Vesbend se desfaz em névoa e os guardiões somem com ele.':'O CAPITÃO!! Vesbend se desfaz em névoa.'):group?'Os três guardiões são arrastados pelos portais.':`${FOES[plan[0]].n} é arrastada pelo portal.`}
+export function cycleDone(){
+ G.modal=`<h2>Andar ${G.cy+1} concluído!</h2><p>${floorText()} As cartas de equipamento do andar se desfazem; o próximo andar é mais perigoso.</p>${bossLootHTML()}${isSafeFloor(G.cy+1,CONFIG_ARCADE)?'<button onclick="safeFloor()">Subir para o andar seguro</button>':`<button onclick="loop()">Subir para o andar ${G.cy+2}</button>`}`;R()}
 // Andar seguro, depois do chefe grande: uma sala sem inimigos com uma cama (acordar) e uma escada (o próximo andar). Não cura: quem sobe a escada recebe a metade da vida de sempre.
-export function safeFloor(){snd('andar-sobe');G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();
+export function safeFloor(){snd('andar-sobe');allHeroes(()=>{G.penaSpent=false;G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips()});
  G.rooms={'0,0':{t:'safe',cleared:true,plan:[],obs:[],spikes:[],dim:[7,5],look:0,o:{k:'cama',x:1,y:1},o2:{k:'escada',x:5,y:1}}};enter('0,0','s')}
 // Acordar por escolha: o pesadelo acaba bem. O que está vestido vai para o baú, os dobrões negros são os que ele juntou e o resultado vai para o ranking.
-export function wake(){const room=G.rooms[G.cur];if(room.t!='safe'||G.over)return;G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);let kept=[];change(s=>{kept=bringHome(s.me,G.h.eq)});snd('vila-acorda');
+export function wake(){if(trip()){G.modal=null;return want('cama')}const room=G.rooms[G.cur];if(room.t!='safe'||G.over)return;G.turn='e';G.over=1;clearRun(G.mode);M.best=Math.max(M.best,G.cy+1);save();const pearls=payDream(G);let kept=[];change(s=>{kept=bringHome(s.me,G.h.eq)});snd('vila-acorda');
  G.modal=`<h2>Você acordou</h2><p>${G.h.n} saiu do pesadelo com ${G.cy+1} andares vencidos.</p><p><small>Salas limpas: ${G.cleared}</small></p><p><i class="pearl"></i> ${pearlText(pearls)}</p>${kept.length?`<p>${kept.map(it=>itemIconHTML(it)+it.n).join('<br>')}<br><small>no seu baú</small></p>`:''}<p><small id="scoreStatus">Enviando resultado ao ranking…</small></p><button onclick="wakeUp(${pearls},true)">Abrir os olhos</button>`;R();submitRunScore()}
-export function loop(){snd('andar-sobe');const was=placeOf();G.penaSpent=false;newFloor();G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.cy++;G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5));const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
- if(arrived&&placeOf()==2)playCutscene('ilha')} // chegada à ilha: a mesma cena de transição do História
+export function loop(){snd('andar-sobe');const was=placeOf();allHeroes(()=>{G.penaSpent=false;newFloor();G.bossDone=0;G.bossLoot=null;G.dieUp=0;expireEquips();G.h.hp=Math.min(G.h.max,G.h.hp+Math.ceil(G.h.max*.5))});G.cy++;const arrived=placeOf()!=was;L(`Andar ${G.cy+1}: ${placeText().renew}.`);genMap();enter(G.cur,'w');
+ if(arrived&&placeOf()==2)bothWatch('ilha')} // chegada à ilha: a mesma cena de transição do História
 // A poção de vida gasta o turno; a de mana, não: ela dá mana extra para usar já, e pode passar do máximo.
 export function gainMana(n,label){G.h.mp+=n;if(G.byCard&&G.h.mp>G.h.maxMp)snd('mana-sobra',{delay:.4,vol:.8}); // a poção já tem o som dela
  fl(G.h,'+'+n+' MP','#7fd8ff');L(`${label}: +${n} MP neste turno.`)}

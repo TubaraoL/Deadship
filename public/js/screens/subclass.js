@@ -12,6 +12,7 @@ import { toast } from './deck.js';
 import { R } from './hud.js';
 import { snd } from '../sound.js';
 import { G, L } from '../state.js';
+import { routed } from '../wire.js';
 
 let picked=null,after=null;
 export const subDue=()=>!!G&&!G.h.sub&&G.h.level>=CONFIG_LEVEL.subLevel&&subsOf(G.h.classId).length>0;
@@ -22,10 +23,13 @@ function show(){const h=G.h,ids=subsOf(h.classId);
 // Abre a escolha; `cb` roda depois de confirmada (o mesmo retorno da janela de nível).
 export function openSubChoice(cb){after=cb||null;picked=null;show()}
 export function pickSub(id){if(!G||!SUBS[id]||SUBS[id].cls!=G.h.classId||G.h.sub)return;picked=id;show()}
-export function confirmSub(){if(!G||!picked||G.h.sub)return;const h=G.h,s=SUBS[picked];
- h.sub=picked;G.hand.skills[0]=s.main;while(G.hand.skills.length<4)G.hand.skills.push(null);
+export function confirmSub(){if(!G||!picked||G.h.sub)return;const id=picked;picked=null;if(!G.party)return takeSub(id);G.modal=null;if(routed('sub',id))intro(id);else takeSub(id)}
+// Em dupla, quem escolheu vê a cena no aparelho dele, e o outro continua livre.
+export function takeSub(id){const h=G.h,s=SUBS[id];if(!s||s.cls!=h.classId||!subDue())return;
+ h.sub=id;G.hand.skills[0]=s.main;while(G.hand.skills.length<4)G.hand.skills.push(null);
  L(`Subclasse: ${s.n}. Passiva ${s.passive.n}; ${CARDS[s.main].n} entra no lugar da habilidade principal; o quarto espaço da mão abriu.`);
  if(h.sub=='cacador')petSummon();
- picked=null;G.modal=null;saveRun();const cb=after;after=null;
+ if(!G.party||G.who===G.me)G.modal=null;saveRun();if(G.party&&G.who!==G.me)return R();intro(id)}
+function intro(id){const s=SUBS[id],cb=after;after=null;
  // a cena da subclasse; o aviso e o que vinha depois (fim do arco ou do andar) esperam por ela. A escolha já está salva.
- playCutscene('sub-'+h.sub,()=>{fl(h,s.n.toUpperCase()+'!','#ffe45a');fx({k:'guard',d:500});if(h.sub=='cacador')snd('lobo-chega');toast(`${s.n}`,`${s.passive.n}: ${s.passive.desc}`);if(cb)cb();else R()})}
+ playCutscene('sub-'+id,()=>{const h=G.h;fl(h,s.n.toUpperCase()+'!','#ffe45a');fx({k:'guard',d:500});if(id=='cacador')snd('lobo-chega');toast(`${s.n}`,`${s.passive.n}: ${s.passive.desc}`);if(cb)cb();else R()})}

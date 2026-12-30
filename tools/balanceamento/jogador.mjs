@@ -138,8 +138,8 @@ export function criaJogador(M, opcoes = {}) {
     C.wait(); await espera(livre);
   }
   // Joga a sala em que o herói está. Devolve o que aconteceu.
-  async function sala(maxTurnos = 60) {
-    const g = G(), pv0 = g.h.hp; parado = 0; let turnos = 0, sofrido = 0, antes = 0;
+  async function sala(maxTurnos = 60, segue = false) { // `segue`: continua a luta de antes, sem esquecer há quantos turnos nada acontece
+    const g = G(), pv0 = g.h.hp; if (!segue) parado = 0; let turnos = 0, sofrido = 0, antes = 0;
     // no História a Fênix não cai: a luta acaba aos 25% da vida dela
     const fenix = g.es.find((e) => e.kind === 'fenix'), caiu = () => !!fenix && g.mode === 'historia' && g.h.hp > 0 && fenix.hp <= fenix.max * M.config.CONFIG_FENIX.endPct / 100;
     while (!g.over && g.es.length && !caiu() && turnos < maxTurnos) {

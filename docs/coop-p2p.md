@@ -4,29 +4,28 @@
 
 ## Ponto de parada (29/12/2026)
 
-**Quem retomar começa por aqui.** Próximo trabalho: **etapa 4, o Arcade em dupla**. O autor decidiu ir direto para ele: a Prova em dupla não ganha botão no jogo e fica só como página de teste (`/teste/dupla.html`).
-
-**Pronto:** o motor com dois heróis (etapa 2), a conexão testada pelo autor no Wi-Fi e no 4G (etapa 1) e uma luta inteira pela rede, com queda e volta (etapa 3). Os detalhes estão em "Andamento". As etapas 1 e 2 têm commit e push (`33347b9`); **a etapa 3 está sem commit**.
+**Quem retomar começa por aqui.** Os **Pesadelos unidos** (o Arcade em dupla) estão **no jogo**, pela cama, com as telas aprovadas pelo autor. Testados em dois navegadores; **falta a partida em dois aparelhos de verdade**, que ele vai jogar antes do PR.
 
 **Por onde começar:**
-1. `rtk git status`, para ver se a etapa 3 já foi commitada.
-2. Perguntar se ele jogou `/teste/dupla.html` em dois aparelhos: ainda não contou.
-3. Aplicar o **formato B das placas** (só o parceiro e o aviso da vez), aprovado. O jogo ainda desenha o A: em `css/duo.css`, usar o CSS de `PLACAS.b` (`tools/atelie/cena.js`) e, em `paintDuo` (`screens/duo.js`), não montar a placa do próprio jogador. Tirar A e C do ateliê.
-4. Abrir a **Rodada 4** antes do código da viagem.
+1. Ler o retorno do autor sobre a partida: defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
+2. Antes do PR para a `main`: a tabela `shipdead_coop_rooms` no banco `production`.
+3. Mudou qualquer arquivo do jogo depois de publicar: subir `VERSION` em `duo.js` e `sw.js`, juntas.
 
-**Já decidido para o Arcade (rodadas 1 e 2):** turno dos dois; amigos por código; quem cai volta com 30% da vida ao vencer a sala; dobrões iguais, e carta, item de chefe e loja de cada um; classes repetidas, com o nick; cada um leva o personagem da vila; experiência inteira para os dois; porta, escada e cama com um chamando e o outro confirmando; sem fogo amigo; na queda, 2 minutos de espera e depois seguir sozinho, com inimigos mais fracos, ou guardar a viagem; dobrões negros inteiros para cada um; fora do ranking; viagem salva num lugar próprio.
+**Onde ver as telas:** ateliê, aba "Telas e menus", grupo "Pesadelos unidos" (18). A Prova em dupla continua só em `/teste/dupla.html`.
 
-**A perguntar na Rodada 4:** onde se entra (a cama é o caminho natural, porque é por ela que se começa o Arcade); como os dois retomam uma viagem guardada; como aparece o pedido de porta, escada e cama; o que um faz enquanto o outro escolhe a melhoria de nível ou a subclasse; se o descanso cura os dois de uma vez; e quem resolve o Selo da Fênix. Tela nova passa antes por prévia no ateliê.
+**Encerrar sem o parceiro (Q26):** na janela de espera e na cama, com aviso antes. Quem encerra recebe os dobrões negros na hora; o outro recebe os dele quando os dois se acharem de novo (`giveUp` e `done`).
 
-**O que ainda é de um herói só, no código:**
-- **Fim de sala:** `partyWin` (`party.js`) só dá dobrões e vida. Faltam as cartas (`spawnDrops`), as janelas de nível e subclasse (`levelThen`) e o chefe do andar (`grantBossReward`, `cycleDone`).
-- **Viagem:** portas (`useDoor`), escada, andar seguro, cama e fim (`loop`, `safeFloor`, `wake`, `payDream`), loja (`r.stock`) e descanso (`r.used`).
-- **Comandos do convidado:** só os de luta passam pela rede (`DO`, em `duo.js`). Faltam vestir item, mexer nas cartas, comprar, vender, pegar do chão e confirmar.
-- **O que viaja:** só a sala atual. O convidado precisa do mapa, das portas e dos dobrões no chão (`snapshot` e `hydrate`, em `duo-sync.js`).
-- **Salvamento:** `saveRun` ignora o modo `dupla`.
-- **Fênix:** o Selo e as cenas de entrada abrem só no aparelho do anfitrião.
+**Já decidido para o Arcade (rodadas 1 e 2):** turno dos dois; amigos por código; quem cai volta com 30% da vida ao vencer a sala; dobrões iguais, e carta, item de chefe e loja de cada um; classes repetidas, com o nick; cada um leva o personagem da vila; experiência inteira para os dois; porta, escada e cama com um chamando e o outro confirmando; sem fogo amigo; na queda, 2 minutos de espera e depois a viagem fica guardada para os dois; dobrões negros inteiros para cada um; fora do ranking; viagem salva num lugar próprio.
 
-**Como conferir:** o jogo de uma pessoa tem de continuar idêntico (mesma semente, mesmo resultado, comparando com a versão anterior); `test/dupla-em-jogo.mjs`, com as lutas embaralhadas; e a partida pela rede em dois navegadores separados, com armazenamento próprio. O navegador de dentro do aplicativo do Claude não alcança outros aparelhos da rede.
+**Como a viagem funciona, no código:**
+- **`trip.js`**, as regras: `startTrip`/`resumeTrip` (começar e continuar), `keepTrip` (guardar), `endRoom` (prêmio de cada um), `want`/`unwant`/`settle` (o que pede os dois), `bothWatch` (a cena que os dois assistem) e `due` (nível, subclasse e fim do andar abrem sozinhos, para o herói do aparelho).
+- **`screens/dream.js`**, as telas; criar a sala, o código, a espera e as placas são de `screens/duo.js`, junto com a Prova.
+- **`duo.js`**: `sleepTogether` começa a partida; `NOW` são os pedidos que não esperam a vez (porta, recusa, Selo, fim de cena); `copia` leva a viagem guardada ao outro aparelho.
+- **Prêmio no chão, loja e descanso** têm dono: `drops[].by`, `stocks[i]`, `rested[i]`.
+- **Selo:** em dupla o enigma fica em `G.seal`, e as regras, em `SEAL_DO` (`screens/seal.js`).
+- **Guardado** em `chars[classe].dupla`: `run` (com `me`, qual dos dois é o deste aparelho) e `done` (os que já acabaram, para ninguém receber duas vezes).
+
+**Como conferir:** o jogo de uma pessoa tem de continuar idêntico (mesma semente, mesmo resultado, comparando com a versão anterior); `test/dupla-em-jogo.mjs`, com as lutas embaralhadas; `test/pesadelo-em-jogo.mjs`, com as regras da viagem; `tools/balanceamento/pesadelo.mjs`, que joga viagens inteiras; e a partida pela rede em dois navegadores separados, com armazenamento próprio. O navegador de dentro do aplicativo do Claude não alcança outros aparelhos da rede.
 
 **Com o autor:** jogar em dois aparelhos; fazer os commits e o push; e **criar a tabela `shipdead_coop_rooms` no banco `production` antes de juntar na `main`**.
 
@@ -123,6 +122,7 @@ O encontro troca poucas mensagens, então consultar a API a cada um ou dois segu
 1. **Teste de conexão:** uma página fora do jogo, para o autor ligar dois celulares em Wi-Fi e 4G. Responde cedo se o retransmissor é indispensável.
 2. **Dois heróis no motor, sem rede:** o jogo de uma pessoa tem de continuar idêntico. O simulador aprende a dupla.
 3. **Prova em dupla pela rede:** primeira versão jogável (proposta A). Pronta, só como página de teste: o autor decidiu ir direto para a etapa 4.
+   **Etapa 4, Pesadelos unidos:** no jogo, à espera da partida em dois aparelhos.
 4. **Arcade em dupla:** mapa, saque, loja, nível, salvamento e reconexão (proposta B).
 5. **Números e retransmissor,** antes de abrir para todo mundo.
 
@@ -230,6 +230,33 @@ O que o código mostrou: no Arcade, sala comum só deixa **carta**; item vem da 
 **Decido medindo, sem perguntar:** a vida dos inimigos (começa em ×1,75), com quanta vida volta quem caiu e o alvo do Arcade, que segue o mesmo (viagens acabando entre os andares 5 e 20).
 
 **Fica para quando houver o que mostrar:** a entrada do modo na vila, a tela do código e o painel do parceiro, com prévia no ateliê.
+
+## Rodada 4: a viagem (respondida em 29/12/2026)
+
+| Nº | Pergunta | Recomendação | Resposta do autor |
+|---|---|---|---|
+| Q19 | Por onde se entra? | Pela cama: "Dormir a dois", cada um na sua. Quem nunca jogou faz antes a primeira visita à vila | Sim. O modo se chama **Pesadelos unidos** |
+| Q20 | Como se retoma uma viagem guardada? | Cópia nos dois aparelhos, uma por personagem, separada da viagem de quem joga sozinho. Qualquer um dos dois abre a sala; vale a cópia mais adiantada; só com o mesmo parceiro | Sim |
+| Q21 | Toda porta pede confirmação? | Só a de sala nova. Sala já visitada passa direto; se o parceiro estiver com uma janela aberta, espera ele fechar | Sim |
+| Q22 | O descanso cura os dois? | Cada um tem o seu uso das redes | Sim |
+| Q23 | E se um quiser acordar e o outro subir? | Cada um decide por si: quem acorda leva o que veste, e quem sobe segue sozinho | **Não.** A viagem em dupla é só em dupla: se um quer sair, os dois têm de concordar. Ela só acaba com os dois caídos ou dormindo no andar seguro. Simplifica as regras e há menos para guardar |
+| Q24 | Quem seguiu sozinho pode voltar a ser dupla? | Não naquela viagem: ela vira de um só, com inimigos de um herói. Quem quer esperar o amigo guarda a viagem | **Não existe seguir sozinho**, de acordo com a Q23 |
+| Q25 | Quem resolve o Selo da Fênix? | Os dois: cada um mexe em três das seis brasas, e o selo só rompe com os dois confirmando. Com um caído, o outro mexe em todas | Sim |
+
+**A Q23 muda a Q12 da Rodada 2:** depois dos 2 minutos de espera, a viagem fica guardada para os dois; ninguém segue sozinho.
+
+**Vale sem perguntar, por seguir o que já foi decidido:** **os dois veem tudo o que está na sala** (pedido do autor: armadilhas, aliados criados e também o prêmio do parceiro, que aparece apagado e só o dono pega); nível, subclasse, loja e EQUIP abrem só para quem escolhe, e o outro continua livre; a cena de entrada passa nos dois, e a luta começa quando os dois a fecham; o dado sobe para os dois; a Pena da Fênix vai para os dois; acabou a viagem, cada um recebe os dobrões negros e acorda na própria casa.
+
+### Dificuldade da viagem (jogador automático nos dois heróis, sem melhorias da vila)
+50 viagens, os 21 pares de subclasses, em 29/12/2026: **78% acabam entre os andares 5 e 20** (o alvo do Arcade), nenhuma antes do 5, mediana no 12. As duplas com **Templário** passam do alvo, em média entre os andares 16 e 25; as com dois heróis de longe ficam entre o 8 e o 12. Quem joga de verdade combina jogadas, e o robô não: esperar o retorno do autor antes de mexer.
+
+Os números de `CONFIG_DUO` (vida ×1,75 e ataque ×1,2) ficaram como estavam.
+
+## Rodada 5: respondida (29/12/2026)
+
+| Nº | Pergunta | Recomendação | Resposta do autor |
+|---|---|---|---|
+| Q26 | E se o amigo sumir? Hoje, com um pesadelo guardado, aquele personagem não começa outro em dupla | Deixar abandonar, com aviso, recebendo os dobrões negros, como já é na viagem de um só | Sim: espera para ver se o amigo reconecta, e quem ficou pode encerrar a viagem |
 
 ## Fontes
 - Conexões com retransmissor: [callstats.io, 2016](https://dialogue-io.github.io/2017/01/04/announcing-webrtc-metrics-report-series), [callstats.io, 2017](https://dialogue-io.github.io/2017/04/25/2nd-webrtc-metrics-report-callstatsio), [ExpressTURN](https://www.expressturn.com/blog/webrtc-calls-fail-on-mobile-networks), [BlogGeek.me](https://bloggeek.me/webrtcglossary/turn/)

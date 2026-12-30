@@ -8,6 +8,7 @@ import { SCENE_HOLD, SEQUENCES, TYPE_SPEED } from '../data/cutscenes.js';
 import { SCENES, SCENE_DELAY, SCENE_H, SCENE_W } from '../data/scene-list.js';
 import { R } from './hud.js';
 import { PLAYER_NICK } from './nick.js';
+import { sheet } from '../party.js';
 import { G } from '../state.js';
 import { cue, letter, snd } from '../sound.js';
 import { $ } from '../util.js';
@@ -30,7 +31,7 @@ export const cutActive=()=>!!cur;
 // Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois dos amigos e a Setealém (`maga`).
 // Os heróis são copiados para uma imagem própria, porque heroFrame reaproveita a mesma a cada chamada; o quadro deles é maior, por causa da arma.
 function cast(){const copy=h=>{const c=document.createElement('canvas');c.width=FRAME.w;c.height=FRAME.h;c.getContext('2d').drawImage(heroFrame(h),0,0);return c};
- const bare=id=>copy({classId:id,eq:{}}),me=G?copy(G.h):bare(V.char); // na vila não há viagem: vale o personagem em uso
+ const bare=id=>copy({classId:id,eq:{}}),me=G?copy(sheet(G.me??0,'h')):bare(V.char); // na vila não há viagem: vale o personagem em uso
  return{heroi:me,amigo1:bare('bard'),amigo2:bare('assassin'),maga:CV.maga}}
 function paint(){const c=cur,sc=c.sc,im=image(c.scene),f=c.frame;cx.fillStyle='#05070d';cx.fillRect(0,0,SCENE_W,SCENE_H);
  if(im.complete&&im.naturalWidth)cx.drawImage(im,(f%sc.cols)*SCENE_W,Math.floor(f/sc.cols)*SCENE_H,SCENE_W,SCENE_H,0,0,SCENE_W,SCENE_H);
@@ -56,11 +57,11 @@ function advance(){const c=cur;if(!c)return;if(!c.text)return next();
  if(c.typer){clearInterval(c.typer);c.typer=null;c.shown=1e9;$('#cutText').textContent=c.text[c.line].replaceAll('{nick}',PLAYER_NICK||'marujo');$('#cutNext').hidden=false;return}
  snd('fala-passa');if(c.line<c.text.length-1){c.line++;return say()}next()}
 function finish(){const c=cur;if(!c)return;clearInterval(c.timer);clearTimeout(c.hold);clearInterval(c.typer);cur=null;box.hidden=true;cue(null);
- if(G&&G===c.g&&G.turn=='c'){G.turn='p';R()}if(c.done)c.done()}
+ if(G&&G===c.g&&(G.party||G.turn=='c')){if(!G.party)G.turn='p';R()}if(c.done)c.done()}
 // Toca uma sequência de data/cutscenes.js, numa viagem ou na vila. Sem nenhuma das duas ou sem a sequência, só chama `done`.
 export function playCutscene(id,done){const steps=SEQUENCES[id];if((!G&&!V)||!steps||!steps.every(s=>SCENES[s.scene])){if(done)done();return}
  if(cur)finish();for(const s of steps)image(s.scene);
- cur={steps,done:done||null,g:G,actors:cast()};if(G)G.turn='c';box.hidden=false;step(0);R()}
+ cur={steps,done:done||null,g:G,actors:cast()};if(G&&!G.party)G.turn='c';box.hidden=false;step(0);R()}
 export function skipCutscene(){finish()}
 box.addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.closest('#cutSkip'))finish();else advance()});
 addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();if(k=='escape'){e.preventDefault();finish()}else if(k=='enter'||k==' '||['atk','use'].includes(actionOf(k))){e.preventDefault();if(!e.repeat)advance()}});

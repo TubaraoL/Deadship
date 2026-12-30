@@ -9,7 +9,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 **Atualizado em 29/12/2026, depois do merge do PR #8 (`d6a1e20`), com as armas, os chefes e os 13 monstros novos.** Quem retomar o trabalho começa por aqui.
 
 ### Coop para duas pessoas (29/12/2026): é o trabalho em andamento
-O autor pediu o Arcade em dupla, por P2P. O motor com dois heróis, a conexão e uma luta inteira pela rede estão prontos, sem botão no jogo. **Próximo: etapa 4, o Arcade em dupla.** Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.
+O autor pediu o Arcade em dupla, por P2P. Ele se chama **Pesadelos unidos** e está no jogo, pela cama, com as telas aprovadas. **Próximo: o autor jogar em dois aparelhos, criar a tabela em `production` e fazer o PR.** Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.
 
 ### Telas de cartas e itens (29/12/2026): no jogo, à espera de o autor jogar
 O autor pediu para redesenhar o menu de cartas, o EQUIP e as lojas, porque a coleção se empilhava e as listas empurravam os botões para fora da tela. Aprovou as 12 perguntas da rodada como recomendadas e, entre três formatos de carta abaixo do controle, escolheu o C (cartas limpas com uma faixa de texto). As regras estão em `docs/requirements.md`, "Interface e controles".

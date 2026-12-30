@@ -61,6 +61,8 @@ import './wire.js';
 import './duo-sync.js';
 import './duo.js';
 import './screens/duo.js';
+import './screens/dream.js';
+import './trip.js';
 import './cards/kit.js';
 import './cards/warrior.js';
 import './cards/archer.js';
@@ -94,10 +96,11 @@ import { G } from './state.js';
 import { leaveShip, retryArc } from './story/run.js';
 import { amuletHome, wakeUp } from './screens/vila.js';
 import { duoGo } from './screens/duo.js';
+import { dreamGo, duoWant, exitDream } from './screens/dream.js';
 
 // As janelas do jogo são montadas como texto HTML e seus botões usam onclick="...".
 // Dentro de módulos nada é global, então estas funções (e o estado G) precisam ser expostas em window.
-Object.assign(window, { R, amuletHome, applyUpgrade, closeRanking, confirmSub, duoGo, exitRun, leaveShip, loop, menu, openControls, openRanking, openSound, pickSub, retryArc, safeFloor, shiftClass, testAgain, testEdit, testQuit, wake, wakeUp });
+Object.assign(window, { R, amuletHome, applyUpgrade, closeRanking, confirmSub, dreamGo, duoGo, duoWant, exitDream, exitRun, leaveShip, loop, menu, openControls, openRanking, openSound, pickSub, retryArc, safeFloor, shiftClass, testAgain, testEdit, testQuit, wake, wakeUp });
 Object.defineProperty(window, 'G', { get: () => G, configurable: true });
 
 mountConsole();

@@ -28,6 +28,7 @@ import { openSound } from './sound.js';
 import { pieceHTML, sheetHTML } from './shelf.js';
 import { snd } from '../sound.js';
 import { classHTML, showTitle } from './title.js';
+import { openDream } from './duo.js';
 
 const plural=(n,one,many)=>`${n} ${n==1?one:many}`;
 export const pearlText=n=>plural(n,'dobrão negro','dobrões negros'); // no código a moeda se chama `pearls`, o nome antigo, para não perder o que já foi guardado
@@ -57,8 +58,8 @@ export function wakeUp(n,woke){const first=!readStore().vila.perolas;backToVila(
 // Caiu na História: o amuleto traz o herói para a casa da Setealém.
 export function amuletHome(){backToVila('maga','amuleto');noteFall();if(!V.vila.step)return;playCutscene('amuleto',()=>say('magaVolta'))}
 // Dobrões negros de um pesadelo que acabou (por queda ou abandono). Devolve quantas foram.
-export function payDream(run){const floor=(Number(run.cy)||0)+1,safe=run.rooms?.[run.cur]?.t=='safe',end={floor:floor+(safe?1:0),rooms:Number(run.cleared)||0}, // no andar seguro, o andar já foi vencido
- n=pearlsFor(end,CONFIG_ARCADE.blockFloors);change(s=>{s.me.pearls+=n;s.me.best=Math.max(s.me.best,floor)});return n}
+export function payDream(run,duo){const floor=(Number(run.cy)||0)+1,safe=run.rooms?.[run.cur]?.t=='safe',end={floor:floor+(safe?1:0),rooms:Number(run.cleared)||0}, // no andar seguro, o andar já foi vencido
+ n=pearlsFor(end,CONFIG_ARCADE.blockFloors);change(s=>{s.me.pearls+=n;if(!duo)s.me.best=Math.max(s.me.best,floor)});return n}
 
 // ---- cada coisa da vila ----
 const NAME={fantasma:'o fantasma da praça',mercador:'o Seu Oscar, na Rua do Mercado',ferreiro:'o Tião Bigorna, na Rua do Mercado',general:'o General Lisado, no pátio'};
@@ -117,8 +118,8 @@ const upsLine=me=>{const l=UPGRADES.filter(u=>upLevel(me.ups,u.id)).map(u=>u.d(u
 const start=fn=>{closeWin();closeVila();fn()};
 function bed(i=null){const s=readStore(),run=savedRun('arcade'),rooms=run?Number(run.cleared)||0:0,e=run||i==null||crowded(s.me)?null:s.me.chest[+i];
  win(`<h2>Dormir</h2><p>O pesadelo é um navio sem fim. Cada andar é mais fundo que o anterior.</p>${run?btn('continua','Continuar o pesadelo')+`<small class="runSummary">andar ${(Number(run.cy)||0)+1} · ${plural(rooms,'sala limpa','salas limpas')}</small>`+btn('outro','Começar outro'):upsLine(s.me)+packHTML(s.me,i)+trainTip()}${s.me.best?`<p><small>Seu andar mais fundo: ${s.me.best}.</small></p>`:''}`,
- {peca:bed,leva:n=>{change(st=>togglePiece(st.me,+n));snd('equipa-arma');bed(n)},bau:chest,continua:()=>{snd('vila-cama');start(()=>continueRun('arcade'))},dorme:()=>{snd('vila-cama');mark({dormiu:true});start(()=>newGame(readStore().char))},outro:()=>win('<h2>Começar outro pesadelo?</h2><p><small>Este acaba aqui: o resultado vai para o ranking e os dobrões negros dele são seus. As peças que você levou ficam lá.</small></p>'+btn('sim','Acabar com este')+btn('nao','Voltar'),{sim:()=>{const n=abandonDream();closeWin();if(n)snd('vila-perolas');if(n)toast('Dobrões negros',`Você guarda ${pearlText(n)}.`);bed()},nao:bed})},
- (e?pieceSheet(e)+btn('leva',e.on?'Deixar':'Levar',{id:String(i)}):'')+(run?'':crowded(s.me)?btn('bau','Abrir o baú'):btn('dorme','Dormir'))+CLOSE)}
+ {peca:bed,leva:n=>{change(st=>togglePiece(st.me,+n));snd('equipa-arma');bed(n)},bau:chest,continua:()=>{snd('vila-cama');start(()=>continueRun('arcade'))},dorme:()=>{snd('vila-cama');mark({dormiu:true});start(()=>newGame(readStore().char))},outro:()=>win('<h2>Começar outro pesadelo?</h2><p><small>Este acaba aqui: o resultado vai para o ranking e os dobrões negros dele são seus. As peças que você levou ficam lá.</small></p>'+btn('sim','Acabar com este')+btn('nao','Voltar'),{sim:()=>{const n=abandonDream();closeWin();if(n)snd('vila-perolas');if(n)toast('Dobrões negros',`Você guarda ${pearlText(n)}.`);bed()},nao:bed}),dupla:()=>{closeWin();openDream(bed)}},
+ (e?pieceSheet(e)+btn('leva',e.on?'Deixar':'Levar',{id:String(i)}):'')+(run?'':crowded(s.me)?btn('bau','Abrir o baú'):btn('dorme','Dormir'))+(!crowded(s.me)||s.me.dupla.run?btn('dupla','Pesadelos unidos'):'')+CLOSE)}
 // Pesadelo abandonado: vai para o ranking como se tivesse terminado ali, e é apagado.
 export function abandonDream(){const run=savedRun('arcade');let n=0;if(run){try{M.best=Math.max(M.best,(Number(run.cy)||0)+1);save();n=payDream(run);queueRun(runPayload(run));flushPendingRuns()}catch(e){}}clearRun('arcade');return n}
 

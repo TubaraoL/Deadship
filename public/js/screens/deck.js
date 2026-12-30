@@ -11,7 +11,8 @@ import { $ } from '../util.js';
 import { ARROWS, carousel, dragging, justDragged, page } from './carousel.js';
 import { cardFace, con, lockHTML } from './hand.js';
 import { R } from './hud.js';
-import { tapped } from '../wire.js';
+import { cutActive } from './cutscene.js';
+import { routed, tapped } from '../wire.js';
 
 let toastT = null;
 export function toast(title, text, ms = 3200) { const el = $('#toast'); if (!el || tapped('toast', title, text, ms) === false) return; if (hushed()) snd('ui-aviso', { delay: 0.03 }); el.innerHTML = `<b>${title}</b><br><small>${text}</small>`; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
@@ -20,13 +21,13 @@ let tab = 'skill', pick = null, spot = 0; // aba; o que está escolhido ({ id } 
 const LIST = { skill: 'skills', equip: 'equips' };
 export function toggleDeck() {
   if (!G) return; if (G.modal === cardsPage) { G.modal = null; pick = null; snd('gaveta-fecha'); return R(); }
-  if (G.modal || G.turn !== 'p') return; G.skillPreview = false; pick = null; spot = 0; tab = 'skill'; G.modal = cardsPage; snd('gaveta-abre'); R();
+  if (G.modal || G.turn !== 'p' || cutActive()) return; G.skillPreview = false; pick = null; spot = 0; tab = 'skill'; G.modal = cardsPage; snd('gaveta-abre'); R();
 }
 const no = (t, title = 'Cartas') => { toast(title, t); return false; };
 const owed = (i) => { const name = movOwed(0, i); if (name) no(`É o movimento dela que paga a carta ${name}. Devolva ${name} antes.`, CARDS[G.hand.equips[i]].n); return !!name; };
 // Põe a carta no espaço `i`; a que estava lá volta para a coleção. Quem tira movimento precisa ter movimento para pagar.
 export function putCard(id, i) {
-  if (G.es.length) return no('Edite o baralho fora de combate.');
+  if (G.es.length) return no('Edite o baralho fora de combate.'); if (routed('poe', id, i)) return true;
   if (CARDS[id].t === 'skill') { if (i < 1) return no('A carta principal não sai da mão.'); G.hand.skills[i] = id; } else {
     const old = G.hand.equips[i]; if (old) { if (owed(i)) return false; unequipCard(i); }
     if (cantPayMov(id)) { if (old) equipCard(old, i); return no(`Esta carta tira movimento, e você não tem mais nenhum para pagar. ${CARDS[id].con}.`, CARDS[id].n); }
@@ -35,12 +36,12 @@ export function putCard(id, i) {
   snd('carta-encaixa'); saveRun(); return true;
 }
 export function takeCard(kind, i) {
-  if (G.es.length) return no('Edite o baralho fora de combate.');
+  if (G.es.length) return no('Edite o baralho fora de combate.'); if (routed('solta', kind, i)) return true;
   if (kind === 'skill') { if (i < 1) return no('A carta principal não pode ser removida.'); G.hand.skills[i] = null; } else { if (owed(i)) return false; unequipCard(i); }
   snd('carta-solta'); saveRun(); return true;
 }
 export function swapCards(kind, a, b) {
-  if (G.es.length) return no('Edite o baralho fora de combate.'); if (kind === 'skill' && (a < 1 || b < 1)) return no('A carta principal fica no primeiro espaço.');
+  if (G.es.length) return no('Edite o baralho fora de combate.'); if (kind === 'skill' && (a < 1 || b < 1)) return no('A carta principal fica no primeiro espaço.'); if (routed('troca', kind, a, b)) return true;
   for (const l of [G.hand[LIST[kind]], kind === 'equip' && G.hand.life]) if (l) [l[a], l[b]] = [l[b], l[a]]; snd('carta-encaixa'); saveRun(); return true;
 }
 

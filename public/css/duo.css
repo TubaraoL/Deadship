@@ -1,26 +1,30 @@
 /* Partida em dupla (screens/duo.js). */
 #duo[hidden],#duoWait[hidden]{display:none}
-/* As placas dos dois no pé do tabuleiro, com o aviso da vez no meio. */
-#duo{position:absolute;left:3px;right:3px;bottom:3px;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;pointer-events:none;line-height:1.3}
-#duo .pl{display:flex;gap:5px;align-items:center;background:#0a0616e6;border:2px solid #4b2a94;padding:3px 5px 3px 3px;min-width:0}
+/* No pé do tabuleiro: o aviso da vez à esquerda e a placa do parceiro à direita. */
+#duo{position:absolute;left:3px;right:3px;bottom:3px;z-index:1;display:flex;justify-content:space-between;align-items:end;gap:4px;pointer-events:none;line-height:1.3}
+#duo .pl{display:flex;gap:5px;align-items:center;background:#0a0616e6;border:2px solid #1fa3f5;padding:3px 3px 3px 5px;min-width:132px;margin-left:auto;flex-direction:row-reverse;text-align:right}
 #duo .pl canvas{width:34px;height:34px;image-rendering:pixelated;flex:none}
 #duo .pl>div{flex:1;min-width:0}
-#duo .pl b{display:block;font:7px/1.5 'Press Start 2P',monospace;color:#f2d230;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#duo .mate{border-color:#1fa3f5;flex-direction:row-reverse;padding:3px 3px 3px 5px;text-align:right}
-#duo .mate b{color:#9fe8ff}
+#duo .pl b{display:block;font:7px/1.5 'Press Start 2P',monospace;color:#9fe8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #duo .bar{display:block;height:6px;background:#000;border:1px solid #000;margin:2px 0}
-#duo .bar i{display:block;height:100%;background:#3fb04a}
-#duo .mate .bar i{background:#5ad2ea;margin-left:auto}
-#duo small{display:flex;justify-content:space-between;font:9px/1.3 ui-monospace,Menlo,monospace;color:#cfc6dc}
-#duo .mate small{flex-direction:row-reverse}
+#duo .bar i{display:block;height:100%;background:#5ad2ea;margin-left:auto}
+#duo small{display:flex;flex-direction:row-reverse;justify-content:space-between;font:9px/1.3 ui-monospace,Menlo,monospace;color:#cfc6dc}
 #duo em{font-style:normal;color:#a99bd0}#duo em.joga{color:#62efcb}#duo em.caiu{color:#ff7d9c}
 #duo .down{border-color:#ff7d9c;filter:saturate(.35)}
-#duo .turn{margin:0;align-self:center;max-width:104px;text-align:center;font:7px/1.6 'Press Start 2P',monospace;color:#0b0618;background:#7be4ff;padding:4px 6px;box-shadow:0 0 0 2px #000}
+#duo .turn{margin:0;align-self:center;max-width:150px;text-align:center;font:7px/1.6 'Press Start 2P',monospace;color:#0b0618;background:#7be4ff;padding:4px 6px;box-shadow:0 0 0 2px #000}
 #duo .turn:empty{display:none}
 #duo .turn.go{background:#f2d230}#duo .turn.wait{background:#a99bd0}#duo .turn.foes{background:#ff7d9c}#duo .turn.down{background:#ff7d9c}
 [data-pc] #duo{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--pc-y) + 200px*var(--pc-k));width:620px;zoom:var(--pc-k)}
-[data-pc] #duo .pl canvas{width:51px;height:51px}[data-pc] #duo .pl b{font-size:10px}[data-pc] #duo small{font-size:12px}[data-pc] #duo .bar{height:9px}[data-pc] #duo .turn{font-size:9px;max-width:170px;padding:7px 9px}
-body.vila #duo{display:none}
+[data-pc] #duo .pl canvas{width:51px;height:51px}[data-pc] #duo .pl b{font-size:10px}[data-pc] #duo small{font-size:12px}[data-pc] #duo .bar{height:9px}[data-pc] #duo .turn{font-size:9px;padding:7px 9px}
+body.vila #duo,body.vila #duoAsk{display:none}
+/* O que um pede ao outro: em cima das placas. */
+#duoAsk[hidden]{display:none}
+#duoAsk{position:absolute;left:3px;right:3px;bottom:56px;z-index:2;background:#0a0616f2;border:2px solid #f2d230;padding:8px;text-align:center;font:12px/1.4 ui-monospace,Menlo,monospace;color:#ece6ff}
+#duoAsk p{margin:0 0 7px}#duoAsk b{color:#9fe8ff}#duoAsk div{display:flex;gap:8px;justify-content:center}
+#duoAsk button{font-size:8px;line-height:1.5;padding:9px 12px}#duoAsk .prim{background:#f2d230;color:#0b0618}
+[data-pc] #duoAsk{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--pc-y) + 268px*var(--pc-k));width:420px;zoom:var(--pc-k);font-size:14px}[data-pc] #duoAsk button{font-size:10px}
+/* O Selo a dois: as brasas que só o parceiro mexe. */
+#sealDice button.his{opacity:.72}#sealDice button.his::after{content:'';position:absolute;inset:-3px;border:2px solid #1fa3f5}#sealDice button.his.on{opacity:1}[data-pc]:has(#gb.sealOn) #duo{visibility:hidden}
 
 /* A sala: os dois lado a lado, o código e a escolha da luta. */
 .duoPair{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:8px 0}
