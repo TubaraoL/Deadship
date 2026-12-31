@@ -52,7 +52,7 @@ const calm=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motio
 // Névoa e luzes andam em passos de 1/8 de segundo; com "reduzir movimento", ficam paradas.
 const ambientTime=n=>calm()?0:Math.floor(n/125)/8;
 // Pontos animados do cenário (art/sala.js): as chamas (lanternas, tochas, velas, labaredas da queimada) trocam de quadro quatro vezes por
-// segundo, e o mar sobe e desce devagar, um passo a cada 3/4 de segundo. `flick` devolve o passo das chamas, somado a `i` para cada coisa
+// segundo, e o mar sobe e desce devagar (com a água e a espuma da beira da Praia), um passo a cada 3/4 de segundo. `flick` devolve o passo das chamas, somado a `i` para cada coisa
 // começar num quadro; com "reduzir movimento", -1 (o desenho parado).
 const flick=(n,i=0)=>calm()?-1:Math.floor(n/250)+i,tide=n=>calm()?0:[0,1,2,1][Math.floor(n/750)%4];
 let tick=0;
@@ -116,7 +116,7 @@ const sobra={c:[],ok:[],key:'',x0:0,y0:0,x1:0,y1:0},SOBRA_PAD=48;
 function drawSobra(c,sx,sy,f){const A=ROOM.art,P=A.plano,k=DOT*c.z,ax=x=>(x-c.x-sx)/k+P.ox,ay=y=>(y-c.y-sy)/k+P.oy,key=[ROOM.id,ROOM.v,P.w,P.h,P.bordas.cima,P.bordas.baixo].join();
  const x0=Math.floor(ax(0))-1,y0=Math.floor(ay(0))-1,x1=Math.ceil(ax(cv.width))+1,y1=Math.ceil(ay(cv.height))+1;
  if(sobra.key!==key||x0<sobra.x0||y0<sobra.y0||x1>sobra.x1||y1>sobra.y1)Object.assign(sobra,{key,ok:[],x0:x0-SOBRA_PAD,y0:y0-SOBRA_PAD,x1:x1+SOBRA_PAD,y1:y1+SOBRA_PAD});
- if(!A.pecas[A.kit.sobra.fundo+'~1'])f=0; // fundo parado (o breu de dentro do navio, as copas da mata)
+ if(!A.kit.mare)f=0; // nada em volta segue o mar (o breu de dentro do navio, as copas da mata)
  if(!sobra.ok[f]){pintaSobra(A,sobra.c[f]||(sobra.c[f]=document.createElement('canvas')),sobra.x0,sobra.y0,sobra.x1,sobra.y1,f);sobra.ok[f]=true}
  cx.drawImage(sobra.c[f],(sobra.x0-P.ox)*DOT,(sobra.y0-P.oy)*DOT,sobra.c[f].width*DOT,sobra.c[f].height*DOT)}
 // ---- Câmera ---- A sala fica parada e enquadrada inteira, com as paredes; só os bonecos se movem. O botão único alterna entre a sala toda e o
@@ -281,7 +281,7 @@ const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;
 cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;const cam=camera(h),toRoom=()=>cx.setTransform(cam.z,0,0,cam.z,cam.x+sx,cam.y+sy);
 cx.fillStyle='#07050f';cx.fillRect(0,0,cv.width,cv.height);if(art){toRoom();drawSobra(cam,sx,sy,tide(n));cx.setTransform(1,0,0,1,0,0)}
 drawAsh(n);drawLights(n);toRoom();
-if(art){const P=art.plano;cx.drawImage(art.quadro(flick(n)),-P.ox*DOT,-P.oy*DOT,P.w*DOT,P.h*DOT)}
+if(art){const P=art.plano;cx.drawImage(art.quadro(flick(n),tide(n)),-P.ox*DOT,-P.oy*DOT,P.w*DOT,P.h*DOT)}
 else{cx.fillStyle='#1a1524';cx.fillRect(0,0,W*T,H*T);cx.fillStyle='rgba(255,255,255,.07)';for(let x=0;x<=W;x++)cx.fillRect(x*T,0,1,H*T);for(let y=0;y<=H;y++)cx.fillRect(0,y*T,W*T,1)} // a folha do conjunto ainda não chegou: só o chão liso e a grade
 drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;

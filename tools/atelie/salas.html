@@ -97,7 +97,7 @@ function sala(W, H, seed, f = fileira, portas = null) {
   const casas = [...usadas].sort((a, b) => a.split(',')[1] - b.split(',')[1]).map((casa) => casa.split(',').map(Number)), moveis = (!portas && MOVEIS[tipoDaSala()]) || [];
   const desenha = (k, mare) => {
     if (!sobras[mare]) pintaSobra(s, sobras[mare] = document.createElement('canvas'), -mg, -mg, P.w + mg, P.h + mg, mare);
-    g.drawImage(sobras[mare], 0, 0); g.drawImage(s.quadro(k), mg, mg);
+    g.drawImage(sobras[mare], 0, 0); g.drawImage(s.quadro(k, mare), mg, mg);
     for (const [x, y] of casas) { const o = s.kit.obst, [rx, ry, rw, rh] = quadro(s.pecas, o[hs(x, y, 5) % o.length], k < 0 ? k : k + hs(x, y, 7) % 3);
       g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(mg + P.ox + x * PT + 2, mg + P.oy + y * PT + 13, 12, 2);
       g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT, mg + P.oy + (y + 1) * PT - rh, rw, rh); }

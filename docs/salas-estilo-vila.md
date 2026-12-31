@@ -177,7 +177,8 @@ sons novos; Prova em dupla; Encerramento; armaduras.
 
 **Estado:** as cinco fases estão feitas. As Fases 1 a 4 foram commitadas pelo autor na `feat/beta0.1`: `a83a572` (Proa, câmera,
 botão, portas), `1b38f87` (Meio, Popa, Cabine), `88ed4e2` (salas especiais e pátio) e `dd3405f` (ilha). A Fase 5 (pontos animados
-e retirada do desenho antigo) está feita e espera o commit dele. PWA em `v54`; 21 folhas em `public/salas` (186 KB).
+e retirada do desenho antigo) também (`cb8ba87`). Depois dela ele pediu a água e a espuma da Praia animadas: feito, à espera do
+commit. PWA em `v55`; 21 folhas em `public/salas` (188 KB).
 
 **Como trabalhar:**
 
@@ -196,8 +197,8 @@ e retirada do desenho antigo) está feita e espera o commit dele. PWA em `v54`; 
 navio, porque porta na amurada não faz sentido; porta de lado é só o vão na barreira, com um pilar de madeira de cada lado e o
 sinal acima do pilar de cima (cancela de lado, não); os sinais que dizem o tipo de sala têm de continuar em todas as direções.
 
-**À espera dele:** commitar a Fase 5, olhar a ilha, as salas especiais e os pontos animados no ateliê, jogar no celular e enviar os
-commits. O que eu não conferi está em "O que não foi conferido", mais abaixo.
+**À espera dele:** commitar a beira da Praia, olhar a ilha, as salas especiais e os pontos animados no ateliê, jogar no celular e
+enviar os commits. O que eu não conferi está em "O que não foi conferido", mais abaixo.
 
 ### O que a Fase 5 pôs no jogo
 
@@ -223,9 +224,21 @@ commits. O que eu não conferi está em "O que não foi conferido", mais abaixo.
 - **Ateliê:** saiu a cópia do piso antigo (`desenhaSala`) e a amostra "Pisos por seção", que agora aponta para `/salas`; as
   amostras de sprites usam um piso liso fixo; os textos de "Maldição do navio" e "Queimada da ilha" falam das versões do
   conjunto; em `/salas`, as salas montadas se mexem.
-- **Decisões minhas, que o autor pode mudar:** na Praia, a água junto da areia e a espuma ficam paradas (só o mar aberto em volta
-  se mexe); as brasas do chão e das paredes não piscam; as portas não esperam o desenho antigo enquanto a folha carrega; os
+- **Decisões minhas, que o autor pode mudar:** as brasas do chão e das paredes não piscam; as portas não esperam o desenho antigo enquanto a folha carrega; os
   desenhos antigos de árvore e de barril continuam em `art/sprites.js`, como reserva e no catálogo do ateliê.
+
+### Depois da Fase 5, a pedido do autor (31/12/2026)
+
+- **Água e espuma da Praia animadas.** Na Fase 5 a beira tinha ficado parada (só o mar aberto se mexia) e ele pediu para animar. A
+  onda avança um ponto por quadro sobre a areia e volta, no passo do mar (3/4 de segundo por passo, cerca de 3 segundos a ida e a
+  volta); a faixa de areia molhada não sai do lugar e aparece quando a água recua; a espuma em volta da pedra na arrebentação anda
+  junto. Vale na beira de cima (`fundo`), na de baixo (`borda`) e na continuação delas no escuro, fora da sala.
+- **Como:** o conjunto ganhou a lista `mare` (as peças que seguem o passo do mar: `mar` na Proa; `mar`, `fundo`, `borda` e
+  `rochaMar` na Praia). `pintaSala(...).quadro(k, m)` pinta a sala no passo `k` das chamas e no quadro `m` do mar: as peças de
+  `mare` vão todas para o mesmo quadro, para a espuma não quebrar de uma peça para a outra. `pintaSobra` faz o mesmo. Na Praia
+  isso dá até nove pinturas por sala (três das chamas vezes três do mar), feitas só quando são pedidas. PWA em `v55`.
+- **Conferido:** fileira de cima no jogo e fileira de baixo na página `/salas`, quadro a quadro. De um passo para o outro mudam
+  cerca de 7% dos pontos da faixa de cima e 9% da de baixo.
 
 ### O que a Fase 4 pôs no jogo
 

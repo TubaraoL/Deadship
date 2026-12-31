@@ -8,7 +8,8 @@ import { stageOf } from '../theme.js';
 export const PT = 16; // pontos de arte por casa
 export const TIPOS_DE_PORTA = ['plain', 'double', 'shop', 'rest', 'mini', 'boss', 'locked']; // todo conjunto traz uma porta para cada tipo de sala, em cada direção
 // Pontos animados (chamas e mar): a peça que se mexe traz os outros quadros na folha, como `peça~1` e `peça~2`. `quadro` devolve o recorte do
-// quadro k de uma peça; k <= 0, ou peça parada, é o desenho de sempre.
+// quadro k de uma peça; k <= 0, ou peça parada, é o desenho de sempre. As peças da lista `mare` do conjunto (o mar e a beira da Praia) seguem o
+// passo do mar, todas no mesmo quadro, para a espuma não quebrar de uma peça para a outra; as demais seguem o passo das chamas.
 export const QUADROS = 3;
 export const quadro = (pecas, p, k) => (k > 0 && pecas[p + '~' + (k % QUADROS)]) || pecas[p];
 const PULSO = [1, 0.7, 1.2]; // a força do halo em cada quadro da chama: alta, baixa, alta e inclinada
@@ -114,37 +115,37 @@ export function folhaDaSala(id, v, pronto) {
   return f.ok ? f.img : null;
 }
 // Desenha a sala num canvas fora da tela e guarda (as últimas 6). Devolve { fundo, quadro, plano, … } ou null, se a folha ainda não chegou.
-// `fundo` é a sala parada; `quadro(k)` é a sala no passo k da animação (cada um pintado só quando é pedido): as peças animadas trocam de
-// quadro, cada uma a partir de um ponto diferente, para as chamas não baterem juntas, e o halo de cada lanterna pulsa com a chama dela. Com
-// k < 0, ou em sala sem peça animada, devolve `fundo`.
+// `fundo` é a sala parada; `quadro(k, m)` é a sala no passo k das chamas e no quadro m do mar (cada combinação pintada só quando é pedida):
+// as chamas trocam de quadro, cada uma a partir de um ponto diferente, para não baterem juntas, e o halo de cada lanterna pulsa com a chama
+// dela; as peças do mar vão todas para o quadro m. Com k < 0, ou em sala sem peça animada, devolve `fundo`.
 export function pintaSala(id, v, W, H, seed, pronto, bordas = BORDAS, tipo = null) {
   const key = [id, v, W, H, seed, +bordas.cima, +bordas.baixo, tipo].join(), tem = pintadas.get(key); if (tem) return tem;
   const img = folhaDaSala(id, v, pronto); if (!img) return null;
-  const K = SALA_KITS[id], pecas = K.v[v].pecas, plano = planoDaSala(K, v, W, H, seed, bordas, tipo), vivos = [];
-  const pinta = (k) => { const c = document.createElement('canvas'); c.width = plano.w; c.height = plano.h;
+  const K = SALA_KITS[id], pecas = K.v[v].pecas, plano = planoDaSala(K, v, W, H, seed, bordas, tipo), vivos = {}, mare = K.mare || [];
+  const pinta = (k, m = 0) => { const c = document.createElement('canvas'); c.width = plano.w; c.height = plano.h;
     const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
-    plano.pecas.forEach((o, j) => { const [rx, ry] = k < 0 ? pecas[o.p] : quadro(pecas, o.p, QUADROS + k + j);
+    plano.pecas.forEach((o, j) => { const [rx, ry] = k < 0 ? pecas[o.p] : mare.includes(o.p) ? quadro(pecas, o.p, m) : quadro(pecas, o.p, QUADROS + k + j);
       if (o.flip) { g.save(); g.translate(o.x + o.sw, o.y); g.scale(-1, 1); g.drawImage(img, rx + o.sx, ry + o.sy, o.sw, o.sh, 0, 0, o.sw, o.sh); g.restore(); }
       else g.drawImage(img, rx + o.sx, ry + o.sy, o.sw, o.sh, o.x, o.y, o.sw, o.sh); });
     const [claro, sombra] = plano.marca; for (const [x, y, m] of marcasDaGrade(plano)) { g.fillStyle = m ? claro : sombra; g.fillRect(x, y, 1, 1); }
     const luzes = k < 0 ? plano.luzes : plano.luzes.map((l) => (l.chama == null ? l : { ...l, forca: l.forca * PULSO[(k + l.chama) % QUADROS] })); // o halo acompanha o quadro da sua lanterna; a poça no chão não muda
     const d = g.getImageData(0, 0, c.width, c.height); iluminaSala(d.data, c.width, c.height, luzes); g.putImageData(d, 0, 0); return c; };
   const sala = { fundo: pinta(-1), plano, img, pecas, kit: K, v: K.v[v], vivo: plano.pecas.some((o) => pecas[o.p + '~1']),
-    quadro: (k) => (k < 0 || !sala.vivo ? sala.fundo : vivos[k % QUADROS] || (vivos[k % QUADROS] = pinta(k % QUADROS))) };
+    quadro: (k, m = 0) => { if (k < 0 || !sala.vivo) return sala.fundo; const q = k % QUADROS, n = plano.pecas.some((o) => mare.includes(o.p)) ? m % QUADROS : 0; return vivos[q + ',' + n] || (vivos[q + ',' + n] = pinta(q, n)); } };
   pintadas.set(key, sala); if (pintadas.size > 6) pintadas.delete(pintadas.keys().next().value);
   return sala;
 }
 // A sobra do quadro, em volta da sala: do ponto (x0, y0) ao (x1, y1) do desenho dela, pintada no canvas `c`. O fundo do conjunto cobre tudo;
 // se a sala é um trecho de algo comprido (`corre`), o piso e as paredes seguem de ponta a ponta, no escuro. Do lado em que a sala está na
-// beira aparece o fundo (o mar); dos outros, o piso continua até o fim do quadro. `k`: o quadro do fundo, quando ele é animado (o mar).
+// beira aparece o fundo (o mar); dos outros, o piso continua até o fim do quadro. `k`: o quadro do mar, para as peças que o seguem (`mare`).
 export function pintaSobra(sala, c, x0, y0, x1, y1, k = 0) {
   const { kit: K, plano: P, img, pecas } = sala, w = x1 - x0, h = y1 - y0; c.width = w; c.height = h;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  const repete = (ctx, p, ya, yb, q = 0) => { const [rx, ry, pw, ph] = quadro(pecas, p, q), a = Math.max(ya, y0), b = Math.min(yb, y1); if (b <= a) return;
+  const repete = (ctx, p, ya, yb) => { const [rx, ry, pw, ph] = quadro(pecas, p, (K.mare || []).includes(p) ? k : 0), a = Math.max(ya, y0), b = Math.min(yb, y1); if (b <= a) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0, a - y0, w, b - a); ctx.clip();
     for (let y = ya; y < b; y += ph) for (let x = Math.floor(x0 / pw) * pw; x < x1; x += pw) ctx.drawImage(img, rx, ry, pw, ph, x - x0, y - y0, pw, ph);
     ctx.restore(); };
-  const fh = pecas[K.sobra.fundo][3]; repete(g, K.sobra.fundo, Math.floor(y0 / fh) * fh, y1, k);
+  const fh = pecas[K.sobra.fundo][3]; repete(g, K.sobra.fundo, Math.floor(y0 / fh) * fh, y1);
   if (K.sobra.corre) { const s = document.createElement('canvas'); s.width = w; s.height = h; const sg = s.getContext('2d'); sg.imageSmoothingEnabled = false;
     const { cima, baixo } = P.bordas, ph = pecas.piso[3], chao = P.oy + P.H * PT;
     repete(sg, 'piso', cima ? P.oy : P.oy - Math.ceil((P.oy - y0) / ph) * ph, baixo ? chao : y1);

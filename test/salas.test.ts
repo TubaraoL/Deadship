@@ -66,6 +66,7 @@ test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e
         for (let q = 1; q < QUADROS; q++) assert.deepEqual((V.pecas[`${base}~${q}`] || []).slice(2), V.pecas[base].slice(2), `${id}-${v}: ${base} tem o quadro ${q}, do mesmo tamanho`); }
       for (const p of [...V.lanternas, ...(V.lanternasLado || [])]) assert.notDeepEqual(quadro(V.pecas, p, 1), V.pecas[p], `${id}-${v}: a chama de ${p} se mexe`);
       assert.deepEqual([-1, 0, 1, 2, QUADROS].map((k) => quadro(V.pecas, 'piso', k)), Array(5).fill(V.pecas.piso));
+      for (const p of K.mare || []) assert.ok(V.pecas[`${p}~1`], `${id}-${v}: ${p} segue o passo do mar e se mexe`);
       assert.deepEqual([quadro(V.pecas, V.lanternas[0], -1), quadro(V.pecas, V.lanternas[0], QUADROS), quadro(V.pecas, V.lanternas[0], QUADROS + 2)], [V.pecas[V.lanternas[0]], V.pecas[V.lanternas[0]], V.pecas[V.lanternas[0] + '~2']]);
       // salas especiais: tudo o que elas pedem existe e, se trocam as lanternas, as novas acendem
       for (const [t, E] of Object.entries<any>(K.especiais || {})) { for (const p of [...(E.lanternas || []), ...(E.lanternasLado || []), ...(E.enfeites || []).map((e: any) => e[0]), ...(E.chao ? [E.chao] : [])]) tem(p);

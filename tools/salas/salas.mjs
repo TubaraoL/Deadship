@@ -31,7 +31,8 @@ function lanterna(b, x, y, tipo) { // a mesma lanterna da vila, já acesa; 't' �
   b.rect(x - 2, y - 3, x + 3, y - 2, ESCURO); b.rect(x - 1, y - 4, x + 2, y - 3, rgb(FERRO[3])); b.rect(x - 3, y - 2, x + 4, y + 3, ESCURO); b.rect(x - 2, y - 2, x + 3, y + 3, c.vidro); b.rect(x - 2, y + 3, x + 3, y + 4, rgb(FERRO[3]));
   b.rect(x - 1, y - (f === 1 ? 0 : 1), x + 2, y + 3, c.miolo); b.pset(x + (f === 2 ? 1 : 0), y - (f === 1 ? 1 : 2), c.ponta); if (f === 2) b.pset(x - 1, y - 1, c.vidro);
 }
-// O mar sobe e desce devagar: de um quadro para o outro, as faixas e as cristas andam um pouco, sem trocar de lugar.
+// O mar sobe e desce devagar: de um quadro para o outro, as faixas e as cristas andam um pouco, sem trocar de lugar. As peças que seguem
+// o passo do mar, e não o das chamas, vão na lista `mare` do conjunto: o mar e, na Praia, a beira (água, espuma e a pedra na arrebentação).
 const MARE = 0.014;
 // Limo da maldição escorrendo por cima de um objeto: manchas no alto, com gotas.
 function limo(b, cols, corte, seed) {
@@ -136,7 +137,7 @@ function proa(v) {
     feito('caixote', (b) => caixote(b, 1, 22, 14, 11));
     feito('pilha', (b) => { caixote(b, 1, 22, 14, 9); caixote(b, 3, 10, 11, 7); });
     feito('corda', (b) => { const c = rampa(38, 0.4, 0.2, 0.7, 5); for (let k = 0; k < 4; k++) { const cy = 20 - k * 3, rx = 6.6 - k * 0.5; elipse(b, 8, cy, rx + 1, 3.4, ESCURO); elipse(b, 8, cy, rx, 2.4, c[k % 2 ? 3 : 2]); for (let x = 3; x < 14; x += 2) b.pset(x, cy + 1, c[1]); } elipse(b, 8, 11, 2.6, 1.2, ESCURO); b.rect(3, 9, 13, 10, c[4]); }); }
-  return { topo: 2, lado: 1, base: 1, sobra: { fundo: 'mar', corre: true, escuro: 0.5 }, pecas: pc, luzes, lanternas: T.lanternas, lanternasLado: T.lanternasLado,
+  return { topo: 2, lado: 1, base: 1, sobra: { fundo: 'mar', corre: true, escuro: 0.5 }, mare: ['mar'], pecas: pc, luzes, lanternas: T.lanternas, lanternasLado: T.lanternasLado,
     portas: PORTAS, enfeites: T.enfeites, fendas: T.carne ? FENDAS : [], fenda: T.fenda, obst: ['barril', 'caixote', 'pilha', 'corda'], marca: T.marca,
     especiais: { shop: {}, rest: {}, safe: {}, mini: ARENA } };
 }
@@ -377,9 +378,10 @@ function ilha(base, estilo, v) {
   if (estilo === 'praia') {
     const onda = (x) => Math.round(1.5 * Math.sin(x * Math.PI / 16) + P.hash(x >> 2, 1, 4));
     { const b = pc.fundo = nova(64, 32), n = P.tile((x, y) => P.fbm(x * 0.08, y * 0.25, 2, 9), 64, 16); // a beira do mar: água, espuma e areia molhada
-      for (let x = 0; x < 64; x++) { const e = 18 + onda(x); for (let y = 0; y < 32; y++) b.pset(x, y, y < e ? T.agua[P.clamp(Math.round(1 + n(x, y) * 3 + y / 9), 1, 4)] : y < e + 2 ? [236, 244, 240] : T.areia[y < e + 5 ? 2 : y < 28 ? 3 : 4]); if (P.hash(x, 2, 6) > 0.7) b.pset(x, e - 2, [200, 226, 226]); } noite(b, T.amb); }
+      for (let x = 0; x < 64; x++) { const seca = 18 + onda(x), e = seca + QUADRO; // a onda avança um ponto por quadro sobre a areia; a faixa molhada não sai do lugar
+        for (let y = 0; y < 32; y++) b.pset(x, y, y < e ? T.agua[P.clamp(Math.round(1 + (n(x, y) + QUADRO * MARE) * 3 + y / 9), 1, 4)] : y < e + 2 ? [236, 244, 240] : T.areia[y < seca + 5 ? 2 : y < 28 ? 3 : 4]); if (P.hash(x, 2, 6) > 0.7) b.pset(x, e - 2, [200, 226, 226]); } noite(b, T.amb); }
     { const b = pc.borda = nova(64, 16), n = P.tile((x, y) => P.fbm(x * 0.08, y * 0.25, 2, 13), 64, 16);
-      for (let x = 0; x < 64; x++) { const e = 5 + onda(x + 9); for (let y = 0; y < 16; y++) b.pset(x, y, y < e ? T.areia[y < 2 ? 4 : 2] : y < e + 2 ? [236, 244, 240] : T.agua[P.clamp(Math.round(3 - n(x, y) * 2 - (y - e) / 8), 1, 4)]); } noite(b, T.amb); }
+      for (let x = 0; x < 64; x++) { const e = 5 + onda(x + 9) - QUADRO; for (let y = 0; y < 16; y++) b.pset(x, y, y < e ? T.areia[y < 2 ? 4 : 2] : y < e + 2 ? [236, 244, 240] : T.agua[P.clamp(Math.round(3 - (n(x, y) + QUADRO * MARE) * 2 - (y - e) / 8), 1, 4)]); } noite(b, T.amb); }
     // nos outros lados, uma linha de pedras com capim
     for (const [nome, h, y] of [['divisa', 32, 25], ['divisaB', 16, 5]]) { const b = pc[nome] = nova(64, h); for (const [x, rx, ry] of [[5, 5, 4], [15, 4, 3], [25, 6, 4.4], [36, 4, 3.4], [46, 5.4, 4.2], [57, 4.6, 3.6]]) { pedra(b, x, y, rx, ry); if (!fogo && x % 2) { b.pset(x - 2, y - ry - 1, T.folha[4]); b.pset(x - 1, y - ry - 2, T.folha[5]); b.pset(x, y - ry - 1, T.folha[3]); } } noite(b, T.amb); }
     { const b = pc.lado = nova(16, 16); pedra(b, 8, 4, 4.4, 3.2); pedra(b, 7, 12, 5, 3.4); noite(b, T.amb); }
@@ -414,7 +416,7 @@ function ilha(base, estilo, v) {
   if (estilo === 'praia') {
     { const b = pc.destroco = nova(32, 32), c = rampa(24, 0.3, 0.06, 0.4); for (const [x, y, w, h] of [[4, 14, 4, 15], [10, 11, 4, 18], [16, 15, 4, 14]]) { b.rect(x - 1, y - 1, x + w + 1, y + h, ESCURO); b.rect(x, y, x + w, y + h, c[4]); b.rect(x, y, x + 1, y + h, c[6]); } // costelas de um casco na beira d'água
       b.rect(2, 22, 24, 25, ESCURO); b.rect(3, 23, 23, 24, c[5]); elipse(b, 26, 24, 4.4, 4.4, ESCURO); elipse(b, 26, 24, 3.4, 3.4, rgb(MAD[4])); b.rect(23, 23, 30, 24, rgb(FERRO[4])); noite(b, T.amb); }
-    { const b = pc.rochaMar = nova(16, 32); pedra(b, 8, 13, 6, 5); for (const x of [2, 5, 11, 14]) b.pset(x, 18 + (x % 2), [236, 244, 240]); noite(b, T.amb); } // pedra na arrebentação
+    { const b = pc.rochaMar = nova(16, 32); pedra(b, 8, 13, 6, 5); for (const x of [2, 5, 11, 14]) b.pset(x, 18 + (x % 2) + QUADRO, [236, 244, 240]); noite(b, T.amb); } // pedra na arrebentação: a espuma em volta dela anda com a onda
     { const b = pc.coqueiro = nova(32, 32); for (let i = 0; i < 20; i++) { const y = 30 - i, x = Math.round(13 + i * 0.22); b.rect(x - 1, y, x + 4, y + 1, ESCURO); b.rect(x, y, x + 3, y + 1, T.tronco[i % 3 ? 4 : 3]); b.pset(x, y, T.tronco[5]); } // coqueiro inclinado, com as folhas em leque
       for (const [dx, dy] of [[-12, 3], [-9, -5], [0, -9], [9, -5], [12, 3], [-6, 6], [7, 6]]) for (let k = 0; k <= 10; k++) { const x = 18 + dx * k / 10, y = 11 + dy * k / 10 + (k / 10) ** 2 * 5; b.rect(x - 1, y - 1, x + 2, y + 2, ESCURO); } for (const [dx, dy] of [[-12, 3], [-9, -5], [0, -9], [9, -5], [12, 3], [-6, 6], [7, 6]]) for (let k = 0; k <= 10; k++) { const x = 18 + dx * k / 10, y = 11 + dy * k / 10 + (k / 10) ** 2 * 5; b.pset(x, y, T.folha[dy < 0 ? 5 : 3]); b.pset(x, y + 1, T.folha[2]); }
       elipse(b, 17, 13, 1.6, 1.6, T.tronco[2]); elipse(b, 20, 13, 1.6, 1.6, T.tronco[3]); noite(b, T.amb); if (fogo) labareda(b, 13, 12, 9, 3 + fogo * 3, 4); }
@@ -459,7 +461,7 @@ function ilha(base, estilo, v) {
   if (ruina && fogo) frestas(T, pc);
   if (estilo !== 'altar') moveis(T, pc, false, true);
   portas(T, pc);
-  return { topo: 2, lado: 1, base: 1, sobra: estilo === 'praia' ? { fundo: 'mar', corre: true, escuro: 0.45 } : { fundo: 'breu', corre: false, escuro: 0 }, pecas: pc, luzes, lanternas: ['poste'], lanternasLado: ['posteLado'],
+  return { topo: 2, lado: 1, base: 1, sobra: estilo === 'praia' ? { fundo: 'mar', corre: true, escuro: 0.45 } : { fundo: 'breu', corre: false, escuro: 0 }, mare: estilo === 'praia' ? ['mar', 'fundo', 'borda', 'rochaMar'] : undefined, pecas: pc, luzes, lanternas: ['poste'], lanternasLado: ['posteLado'],
     portas: PORTAS, enfeites, enfeitesDivisa: estilo === 'praia' ? daDivisa : enfeites, fendas: ruina && fogo ? FENDAS : [], fenda: ruina && fogo ? (estilo === 'altar' ? 0.05 : fogo * 0.018) : 0, obst, marca: T.marca,
     especiais: estilo === 'altar' ? null : { shop: {}, rest: {}, safe: {}, mini: ARENA } };
 }
@@ -605,7 +607,7 @@ for (const [id, C] of Object.entries(CONJUNTOS)) {
     const quadros = vivas.length && P.sheet(vivas.filter((n) => !n.startsWith('porta-') || n.endsWith('-a')).map((n) => ({ buf: P.sheet(qs.map((q) => q.pecas[n]), { cols: QUADROS, scale: n === 'mar' ? 2 : 4 }), label: n })), { cols: 4 });
     const muda = (n) => Math.max(...qs.slice(1).map((q, i) => q.pecas[n].px.reduce((t, c, j) => t + (c !== qs[i].pecas[n].px[j]), 0) / q.pecas[n].px.filter((c) => c >>> 24).length)); // quanto da peça muda de um quadro para o seguinte
     const f = folha(k.pecas); return { ...k, buf: f.buf, pecas: f.onde, vivas: vivas.map((n) => `${n} ${Math.round(muda(n) * 100)}%`), quadros }; });
-  const K = { topo: versoes[0].topo, lado: versoes[0].lado, base: versoes[0].base, sobra: versoes[0].sobra, obst: versoes[0].obst, portas: versoes[0].portas, especiais: versoes[0].especiais, v: versoes };
+  const K = { topo: versoes[0].topo, lado: versoes[0].lado, base: versoes[0].base, sobra: versoes[0].sobra, mare: versoes[0].mare, obst: versoes[0].obst, portas: versoes[0].portas, especiais: versoes[0].especiais, v: versoes };
   versoes.forEach((V, v) => {
     P.save(V.buf.scaled(3), aqui + `previa/${id}-${v}-pecas.png`); if (V.quadros) P.save(V.quadros, aqui + `previa/${id}-${v}-quadros.png`);
     if (SALA) P.save(P.sheet([[6, 4, 11], [9, 7, 23], [14, 11, 37]].map(([W, H, s]) => ({ buf: previa(K, v, W, H, s), label: `${id} ${C.versoes[v]} ${W}x${H}`, scale: 2 })), { cols: 1 }), aqui + `previa/${id}-${v}.png`);
@@ -613,7 +615,7 @@ for (const [id, C] of Object.entries(CONJUNTOS)) {
     if (args.includes('--jogo')) { mkdirSync(aqui + '../../public/salas', { recursive: true }); writeFileSync(aqui + `../../public/salas/${id}-${v}.png`, pngPaleta(V.buf)); }
     console.log(id, v, C.versoes[v], `${V.buf.w}×${V.buf.h}`, new Set(V.buf.px).size, 'cores;', 'animadas:', V.vivas.join(' '));
   });
-  noJogo[id] = { nome: C.nome, versoes: C.versoes, topo: K.topo, lado: K.lado, base: K.base, sobra: K.sobra, obst: K.obst, portas: K.portas, especiais: K.especiais || undefined, v: versoes.map((V) => ({ pecas: V.pecas, luzes: V.luzes, lanternas: V.lanternas, lanternasLado: V.lanternasLado, enfeites: V.enfeites, enfeitesDivisa: V.enfeitesDivisa, fendas: V.fendas, fenda: V.fenda, marca: V.marca })) };
+  noJogo[id] = { nome: C.nome, versoes: C.versoes, topo: K.topo, lado: K.lado, base: K.base, sobra: K.sobra, mare: K.mare, obst: K.obst, portas: K.portas, especiais: K.especiais || undefined, v: versoes.map((V) => ({ pecas: V.pecas, luzes: V.luzes, lanternas: V.lanternas, lanternasLado: V.lanternasLado, enfeites: V.enfeites, enfeitesDivisa: V.enfeitesDivisa, fendas: V.fendas, fenda: V.fenda, marca: V.marca })) };
 }
 if (args.includes('--jogo') && !filtro) {
   const linhas = Object.entries(noJogo).map(([id, k]) => ` ${id}: ${JSON.stringify(k)},\n`).join('');
