@@ -136,6 +136,8 @@ Cada fase: ateliê → aprovação do autor → jogo → verificação → coman
    com os graus de queima.
 5. **Pontos animados** e retirada do desenho antigo (`drawHull`, piso por retângulos), com os documentos finais.
 
+As cinco fases estão feitas (31/12/2026); o que cada uma pôs no jogo está no "Ponto de parada".
+
 ## Verificação
 
 - Testes sem banco, em duas metades em paralelo: `node --import tsx --test $(ls test/*.test.ts | grep -v integration)`;
@@ -171,9 +173,59 @@ sons novos; Prova em dupla; Encerramento; armaduras.
 
 ## Ponto de parada
 
-**31/12/2026: Fases 1 a 4 feitas (o navio, as salas especiais, o pátio e a ilha).** As Fases 1 a 3 já foram commitadas pelo autor; a
-Fase 4 espera a aprovação dele. Nenhuma sala usa mais o desenho antigo. O próximo passo é ele olhar no ateliê
-(`http://127.0.0.1:3132/salas`); depois, a Fase 5 (pontos animados e retirada do desenho antigo), quando ele pedir.
+### Plano concluído (31/12/2026)
+
+**Estado:** as cinco fases estão feitas. As Fases 1 a 4 foram commitadas pelo autor na `feat/beta0.1`: `a83a572` (Proa, câmera,
+botão, portas), `1b38f87` (Meio, Popa, Cabine), `88ed4e2` (salas especiais e pátio) e `dd3405f` (ilha). A Fase 5 (pontos animados
+e retirada do desenho antigo) está feita e espera o commit dele. PWA em `v54`; 21 folhas em `public/salas` (186 KB).
+
+**Como trabalhar:**
+
+- Gerar as peças: `node tools/salas/salas.mjs` (só prévias, em `tools/salas/previa/`, incluindo `<conjunto>-<versão>-quadros.png`
+  com os três quadros de cada peça animada) ou `... --jogo` (grava `public/salas` e `public/js/data/sala-kits.js`). O gerador
+  mostra quanto de cada peça animada muda de um quadro para o outro. A vila usa as mesmas peças comuns (`tools/vila/pecas.mjs`):
+  depois de mexer nelas, regerar com `node tools/vila/vila.mjs --jogo` e conferir que `public/vila` não mudou.
+- Ver: ateliê em `PORT=3132 node tools/atelie/servidor.mjs`, página `/salas` (conjunto, versão, fileira do mapa, tipo de sala,
+  portas; as salas montadas se mexem como no jogo) e cenas `/cena?cena=<id>&classe=<classe>&tema=<0..1>`: `sala-proa`, `sala-meio`,
+  `sala-popa`, `tema-chefe` (Cabine), `sala-praia`, `sala-mata`, `sala-santuario`, `fenix-luta` (altar), `treino`, `andar-seguro`,
+  `miniboss`, `portas-navio`.
+- Testar: `node --import tsx --test $(ls test/*.test.ts | grep -v integration)` em duas metades (122 testes passando) e
+  `npm run -s typecheck`. `npm test` não roda (grava no banco remoto).
+
+**Gosto do autor, dito nestas rodadas:** a rachadura é a fresta entre as tábuas, ligando os cantos das casas; amurada só na borda do
+navio, porque porta na amurada não faz sentido; porta de lado é só o vão na barreira, com um pilar de madeira de cada lado e o
+sinal acima do pilar de cima (cancela de lado, não); os sinais que dizem o tipo de sala têm de continuar em todas as direções.
+
+**À espera dele:** commitar a Fase 5, olhar a ilha, as salas especiais e os pontos animados no ateliê, jogar no celular e enviar os
+commits. O que eu não conferi está em "O que não foi conferido", mais abaixo.
+
+### O que a Fase 5 pôs no jogo
+
+- **Pontos animados** (decisão Q9). O gerador desenha cada conjunto três vezes (`QUADRO` 0, 1 e 2) e grava na folha, como
+  `peça~1` e `peça~2`, o que mudou de um quadro para o outro; o quadro 0 é o desenho de sempre. Mexem-se: a chama das lanternas,
+  das tochas e do braseiro; as velas da mesinha e do candelabro; a lanterna azul da porta do descanso; as labaredas da queimada
+  (na linha de árvores da Mata, no mato em fogo das paredes, no coqueiro, nas árvores, palmeiras e arbustos que ardem, na pira do
+  altar e na fogueira do descanso); e o mar (Proa e Praia).
+- **No jogo:** `quadro(pecas, peça, k)` (`art/sala.js`) devolve o recorte do quadro; `pintaSala` passou a guardar a sala parada
+  (`fundo`) e a pintar, só quando pedido, a sala em cada passo da animação (`quadro(k)`), com cada peça começando num quadro
+  diferente e o halo de cada lanterna pulsando com a chama dela (a poça de luz no chão não muda). `render.js`: as chamas trocam de
+  quadro quatro vezes por segundo (`flick`) e o mar sobe e desce um passo a cada 3/4 de segundo, indo e voltando (`tide`); a sobra
+  tem um canvas por quadro do mar. O pulso de 125 ms passou a valer em toda sala (a cada 250 ms quando só chamas e mar se mexem).
+- **Reduzir movimento:** tudo fica no quadro 0, sem redesenho por tempo. Conferido: com a opção ligada, nenhum ponto muda.
+- **O mar** muda devagar: 9% dos pontos da peça a cada passo (as faixas e as cristas andam um pouco, sem trocar de lugar).
+- **Saiu o desenho antigo da sala:** `drawBackdrop`, `drawHull` e o piso por retângulos (`render.js`). Enquanto a folha do conjunto
+  não chega, aparecem o chão liso com a grade e os objetos antigos (obstáculo e descanso de `theme.js`); as portas esperam a folha.
+- **Saíram as portas antigas:** `public/js/art/doors.js` e `test/desenho-das-portas.test.ts`. Todo conjunto tem os sete tipos de
+  porta; a lista ficou em `TIPOS_DE_PORTA` (`art/sala.js`).
+- **`theme.js`** perdeu as cores do piso, da moldura, do fundo e das portas (`sea`, `waves`, `hull`, `floor`, `floorDetail`,
+  `door*`, `bg`, `ground`). Ficaram os espinhos, o brilho do tabuleiro, os efeitos (névoa, luzes, cinzas, chamas da borda, aura)
+  e os objetos de reserva.
+- **Ateliê:** saiu a cópia do piso antigo (`desenhaSala`) e a amostra "Pisos por seção", que agora aponta para `/salas`; as
+  amostras de sprites usam um piso liso fixo; os textos de "Maldição do navio" e "Queimada da ilha" falam das versões do
+  conjunto; em `/salas`, as salas montadas se mexem.
+- **Decisões minhas, que o autor pode mudar:** na Praia, a água junto da areia e a espuma ficam paradas (só o mar aberto em volta
+  se mexe); as brasas do chão e das paredes não piscam; as portas não esperam o desenho antigo enquanto a folha carrega; os
+  desenhos antigos de árvore e de barril continuam em `art/sprites.js`, como reserva e no catálogo do ateliê.
 
 ### O que a Fase 4 pôs no jogo
 
@@ -273,6 +325,9 @@ Fase 4 espera a aprovação dele. Nenhuma sala usa mais o desenho antigo. O pró
 
 ### O que não foi conferido
 
+- Da Fase 5: o movimento ao vivo, a olho (a aba do navegador estava em segundo plano; conferi quadro a quadro, por captura); a
+  árvore e o arbusto em chamas dentro do jogo (vi os quadros na prévia e a página `/salas` se mexendo); a fogueira do descanso da
+  ilha e a lanterna da porta do descanso se mexendo no jogo; o peso do redesenho a cada 250 ms num celular de verdade.
 - Da Fase 4: a Praia nas fileiras da borda (vi a do meio); as versões em chamas e queimada da Praia; a arena, o andar seguro e as
   portas trancada e de chefe na ilha; o Arcade na ilha (andares 21 a 40) e a Fênix do andar 24.
 - Da Fase 3: a loja e o descanso na Proa e na Popa (vi os dois no Meio); a rede depois de usada; a arena na Popa e no chefe de andar

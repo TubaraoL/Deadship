@@ -2,7 +2,8 @@
 // A sala muda de tamanho, então aqui não sai uma pintura por lugar: sai um conjunto de peças por trecho e versão, que o jogo monta
 // (public/js/art/sala.js). As peças já vêm com a luz ambiente da versão; a luz das lanternas entra na montagem.
 //
-//   node tools/salas/salas.mjs          gera as prévias em tools/salas/previa/ (não vai para o git): a folha de peças e salas montadas
+//   node tools/salas/salas.mjs          gera as prévias em tools/salas/previa/ (não vai para o git): a folha de peças, salas montadas e os
+//                                       quadros das peças animadas (<conjunto>-<versão>-quadros.png)
 //   node tools/salas/salas.mjs proa     só os conjuntos que começam com o texto
 //   ... --jogo                          grava os arquivos do jogo: public/salas/*.png e public/js/data/sala-kits.js
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -19,12 +20,19 @@ const elipse = (b, cx, cy, rx, ry, cor) => { for (let y = Math.floor(cy - ry); y
 const QUENTE = [1.15, 0.74, 0.32], FATUA = [0.3, 1.15, 0.7], TOCHA = [1.4, 0.56, 0.2];
 const corDaLuz = (tipo, amb) => (tipo === 'f' ? FATUA : tipo === 't' ? TOCHA : QUENTE).map((c, i) => +(c / amb[i]).toFixed(2));
 const CHAMA = { q: { vidro: [255, 190, 80], miolo: [255, 236, 150], ponta: [255, 255, 230] }, f: { vidro: [120, 255, 190], miolo: [190, 255, 220], ponta: [240, 255, 240] } };
+// Pontos animados (decisão Q9): cada conjunto é desenhado QUADROS vezes, e o que muda de um quadro para o outro (a chama das lanternas, das
+// tochas e das velas, as labaredas da queimada e o mar) sai na folha como `peça~1` e `peça~2`. O quadro 0 é o desenho parado, o de sempre.
+const QUADROS = 3; let QUADRO = 0;
 function lanterna(b, x, y, tipo) { // a mesma lanterna da vila, já acesa; 't' é a tocha das arenas, de chama aberta
-  if (tipo === 't') { b.rect(x - 3, y, x + 4, y + 4, ESCURO); b.rect(x - 2, y + 1, x + 3, y + 3, rgb(FERRO[4])); b.rect(x - 2, y + 1, x + 3, y + 2, rgb(FERRO[6])); b.rect(x - 2, y - 3, x + 3, y, [226, 80, 36]); b.rect(x - 1, y - 5, x + 2, y, [255, 150, 50]); b.rect(x, y - 3, x + 1, y, [255, 226, 130]); b.pset(x, y - 6, [255, 190, 90]); return; }
+  const f = QUADRO; // 0: chama alta; 1: baixa; 2: alta e inclinada
+  if (tipo === 't') { b.rect(x - 3, y, x + 4, y + 4, ESCURO); b.rect(x - 2, y + 1, x + 3, y + 3, rgb(FERRO[4])); b.rect(x - 2, y + 1, x + 3, y + 2, rgb(FERRO[6]));
+    b.rect(x - 2, y - (f === 2 ? 2 : 3), x + 3, y, [226, 80, 36]); b.rect(x - 1, y - (f === 1 ? 4 : 5), x + 2, y, [255, 150, 50]); b.rect(x, y - (f === 1 ? 2 : f === 2 ? 4 : 3), x + 1, y, [255, 226, 130]); b.pset(x + (f === 1 ? 1 : f === 2 ? -1 : 0), y - (f === 1 ? 5 : 6), [255, 190, 90]); return; }
   const c = CHAMA[tipo];
   b.rect(x - 2, y - 3, x + 3, y - 2, ESCURO); b.rect(x - 1, y - 4, x + 2, y - 3, rgb(FERRO[3])); b.rect(x - 3, y - 2, x + 4, y + 3, ESCURO); b.rect(x - 2, y - 2, x + 3, y + 3, c.vidro); b.rect(x - 2, y + 3, x + 3, y + 4, rgb(FERRO[3]));
-  b.rect(x - 1, y - 1, x + 2, y + 3, c.miolo); b.pset(x, y - 2, c.ponta);
+  b.rect(x - 1, y - (f === 1 ? 0 : 1), x + 2, y + 3, c.miolo); b.pset(x + (f === 2 ? 1 : 0), y - (f === 1 ? 1 : 2), c.ponta); if (f === 2) b.pset(x - 1, y - 1, c.vidro);
 }
+// O mar sobe e desce devagar: de um quadro para o outro, as faixas e as cristas andam um pouco, sem trocar de lugar.
+const MARE = 0.014;
 // Limo da maldição escorrendo por cima de um objeto: manchas no alto, com gotas.
 function limo(b, cols, corte, seed) {
   const m = b.px.slice(), cheio = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && m[y * b.w + x] >>> 24 && m[y * b.w + x] !== P.col(ESCURO);
@@ -69,7 +77,7 @@ function proa(v) {
   pc.piso = nova(PISO_W, PISO_H); P.surface(pc.piso, { height: conves(41), cols: m, relief: 1.6, dither: 0.15 }); noite(pc.piso, T.amb);
   // mar: a sobra do quadro e o que se vê por entre os balaústres
   { const b = pc.mar = nova(128, 64), n = semEmenda((x, y) => P.fbm(x * 0.05, y * 0.17, 3, 5), 128, 64), k = T.mar.length - 1;
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = n(x, y), crista = a > 0.57 && n(x, y - 1) <= 0.57 && P.hash(x >> 2, y, 3) > 0.35; b.pset(x, y, T.mar[crista ? k : P.band(P.clamp((a - 0.32) * 1.5) * 0.8, k + 1, x, y, 0.3)]); } }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = n(x, y) + QUADRO * MARE, crista = a > 0.57 && n(x, y - 1) + QUADRO * MARE <= 0.57 && P.hash(x >> 2, y, 3) > 0.35; b.pset(x, y, T.mar[crista ? k : P.band(P.clamp((a - 0.32) * 1.5) * 0.8, k + 1, x, y, 0.3)]); } }
   // amurada de lá (a parede do fundo), vista de frente: corrimão, balaústres, rodapé e um esteio a cada quatro casas
   { const b = pc.fundo = nova(64, 32);
     for (let x = 3; x < 64; x += 8) { b.rect(x, 16, x + 2, 27, m[3]); b.rect(x, 16, x + 1, 27, m[5]); b.rect(x + 2, 16, x + 3, 27, ESCURO); }
@@ -156,7 +164,7 @@ function moveis(T, pc, dentroDoNavio, naIlha = false) {
       for (const [x0, y0, x1, y1] of [[5, 18, 18, 12], [18, 18, 5, 12], [8, 19, 15, 19]]) { b.line(x0, y0, x1, y1, ESCURO, 3); b.line(x0, y0, x1, y1, lenha[usada ? 2 : 4]); }
       noite(b, luzBaixa);
       if (usada) { for (const [x, y] of [[10, 16], [13, 17], [11, 18]]) b.pset(x, y, [120, 110, 110]); b.pset(12, 16, [226, 110, 50]); }
-      else for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 * 2 - 1, alt = Math.round(11 * (1 - u * u) * (0.6 + 0.4 * P.hash(i, 3, 7))); for (let j = 0; j < alt; j++) b.pset(7 + i, 17 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } }
+      else for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 * 2 - 1, alt = Math.round(11 * (1 - u * u) * (0.6 + 0.4 * P.hash(i, 3, 7 + QUADRO * 17))); for (let j = 0; j < alt; j++) b.pset(7 + i, 17 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } }
     { const b = pc.cama = nova(16, 24); b.rect(0, 12, 16, 23, ESCURO); b.rect(1, 13, 15, 22, [150, 132, 84]); for (let x = 2; x < 15; x += 3) b.rect(x, 13, x + 1, 22, [118, 100, 60]); // esteira de palha
       b.rect(2, 10, 9, 15, ESCURO); b.rect(3, 11, 8, 14, [226, 214, 180]); b.rect(2, 15, 15, 22, ESCURO); b.rect(3, 16, 14, 21, [150, 70, 60]); b.rect(3, 16, 14, 17, [206, 110, 90]); for (let x = 5; x < 14; x += 4) b.rect(x, 18, x + 1, 21, [110, 48, 44]); noite(b, luzBaixa); }
     { const b = pc.escada = nova(16, 24), c = T.pedra || rampa(240, 0.08, 0.16, 0.62); b.rect(1, 2, 15, 23, ESCURO); b.rect(2, 3, 14, 22, [16, 22, 16]);
@@ -305,7 +313,7 @@ function dentro(T, estilo, v) {
   portas(T, pc);
   // obstáculos: uma casa de largura, presos pelos pés
   const acesos = [], feito = (nome, pinta) => { const b = pc[nome] = nova(16, 24); pinta(b); if (T.limo) limo(b, T.carne, T.limo, nome.length * 7); noite(b, T.amb.map((a) => a + (1 - a) * 0.7)); for (const [n2, x, y, c] of acesos.splice(0)) if (n2 === nome) b.pset(x, y, c); };
-  const chama = (nome, x, y) => { acesos.push([nome, x, y, [255, 236, 150]], [nome, x, y - 1, [255, 255, 230]], [nome, x, y + 1, [255, 176, 84]]); };
+  const chama = (nome, x, y) => { acesos.push([nome, x, y, [255, 236, 150]], [nome, x, y + 1, [255, 176, 84]]); if (QUADRO !== 1) acesos.push([nome, x + (QUADRO === 2 ? 1 : 0), y - 1, [255, 255, 230]]); }; // a ponta da vela some e volta, inclinada
   const poltrona = (b) => { const c = T.veludo; b.rect(2, 7, 14, 20, ESCURO); b.rect(3, 8, 13, 16, c[4]); b.rect(3, 8, 13, 9, c[6]); b.rect(5, 10, 6, 11, c[2]); b.rect(10, 10, 11, 11, c[2]); b.rect(7, 13, 8, 14, c[2]); // encosto de veludo com botões
     b.rect(1, 13, 4, 21, ESCURO); b.rect(12, 13, 15, 21, ESCURO); b.rect(2, 14, 3, 20, m[5]); b.rect(13, 14, 14, 20, m[3]); b.rect(4, 16, 12, 20, c[3]); b.rect(4, 16, 12, 17, c[5]); b.rect(2, 20, 4, 22, m[3]); b.rect(12, 20, 14, 22, m[3]); };
   const mesinha = (nome) => (b) => { elipse(b, 8, 14, 7, 3.6, ESCURO); elipse(b, 8, 14, 6, 2.6, m[5]); elipse(b, 7, 13, 3.4, 1, m[6]); b.rect(6, 16, 10, 22, ESCURO); b.rect(7, 16, 9, 21, m[3]); b.rect(4, 21, 12, 23, ESCURO); b.rect(5, 21, 11, 22, m[4]); // tampo redondo, pé e uma vela
@@ -351,7 +359,7 @@ function ilha(base, estilo, v) {
   const pedra = (b, cx, cy, rx, ry, cols = T.pedra) => { elipse(b, cx, cy, rx + 1, ry + 1, ESCURO); elipse(b, cx, cy, rx, ry, cols[3]); elipse(b, cx - rx * 0.25, cy - ry * 0.3, rx * 0.6, ry * 0.5, cols[5]); for (let x = cx - rx + 1; x < cx + rx; x++) b.pset(x, cy + ry - 1, cols[2]); };
   const tronco = (b, x, y0, y1, w = 5) => { b.rect(x - 1, y0, x + w + 1, y1, ESCURO); b.rect(x, y0, x + w, y1, T.tronco[3]); b.rect(x, y0, x + 1, y1, T.tronco[5]); b.rect(x + w - 1, y0, x + w, y1, T.tronco[2]); for (let y = y0 + 2; y < y1 - 1; y += 4) b.pset(x + 1 + ((y >> 2) % (w - 2)), y, T.tronco[1]); };
   // labaredas e brasas são pintadas depois da noite, para ficarem acesas
-  const labareda = (b, x, pe, w, h, seed = 1) => { for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, alt = Math.round(h * (1 - u * u) * (0.55 + 0.45 * P.hash(i, seed, 3))); for (let j = 0; j < alt; j++) b.pset(x + i, pe - 1 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } };
+  const labareda = (b, x, pe, w, h, seed = 1) => { for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, alt = Math.round(h * (1 - u * u) * (0.55 + 0.45 * P.hash(i, seed + QUADRO * 17, 3))); for (let j = 0; j < alt; j++) b.pset(x + i, pe - 1 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } };
   const brasas = (b, n, seed, y0 = 0) => { for (let i = 0; i < n; i++) { const x = Math.floor(P.hash(i, 1, seed) * b.w), y = y0 + Math.floor(P.hash(i, 2, seed) * (b.h - y0)); if (b.get(x, y) >>> 24) b.pset(x, y, i % 3 ? [255, 130, 50] : [255, 210, 110]); } };
   // ----- piso -----
   { const b = pc.piso = nova(PISO_W, PISO_H);
@@ -363,7 +371,7 @@ function ilha(base, estilo, v) {
     noite(b, T.amb); if (fogo && estilo !== 'praia') brasas(b, fogo * 26, 31); }
   // ----- o que fica em volta -----
   if (estilo === 'praia') { const b = pc.mar = nova(128, 64), n = semEmenda((x, y) => P.fbm(x * 0.05, y * 0.17, 3, 5), 128, 64), k = T.agua.length - 1;
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = n(x, y), crista = a > 0.57 && n(x, y - 1) <= 0.57 && P.hash(x >> 2, y, 3) > 0.35; b.pset(x, y, T.agua[crista ? k : P.band(P.clamp((a - 0.32) * 1.5) * 0.8, k + 1, x, y, 0.3)]); } noite(b, T.amb); }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = n(x, y) + QUADRO * MARE, crista = a > 0.57 && n(x, y - 1) + QUADRO * MARE <= 0.57 && P.hash(x >> 2, y, 3) > 0.35; b.pset(x, y, T.agua[crista ? k : P.band(P.clamp((a - 0.32) * 1.5) * 0.8, k + 1, x, y, 0.3)]); } noite(b, T.amb); }
   else { const b = pc.breu = nova(64, 64); b.rect(0, 0, 64, 64, fora); for (let i = 0; i < 46; i++) { const x = P.hash(i, 1, 3) * 64, y = P.hash(i, 2, 3) * 64, c = P.mix(fora, fogo ? [60, 26, 12] : [22, 44, 24], 0.5 + 0.5 * P.hash(i, 4, 3)); b.rect(x, y, x + 3, y + 2, c); b.pset(x + 1, y - 1, c); } } // copas no escuro
   // ----- paredes -----
   if (estilo === 'praia') {
@@ -458,7 +466,7 @@ function ilha(base, estilo, v) {
 
 // ---------- portas, por direção ----------
 // A porta fica numa divisória (no convés) ou num anteparo (por dentro), nunca na amurada nem no costado. De cima e de baixo ela é vista de frente (a de baixo, baixinha); de lado é só o vão na
-// trave, por onde o piso passa, com um pilar de madeira de cada lado. O que diz de quem é a sala continua (os mesmos sinais de art/doors.js):
+// trave, por onde o piso passa, com um pilar de madeira de cada lado. O que diz de quem é a sala continua (os mesmos sinais das portas de antes):
 // duas folhas na sala dupla, toldo e moeda na loja, lanterna e lua no descanso, portão de ferro e caveira de olhos acesos no guardião (coroada
 // no chefe), correntes e cadeado na trancada, e a cor da luz no vão aberto. Nas de lado e de baixo o sinal vai numa tabuleta.
 // Peças: porta-<c|l|b>-<tipo>-<a|f>, mais -ac e -fc (caveira apagada) para o guardião; a trancada só tem a fechada. A de lado serve para a
@@ -591,14 +599,19 @@ const args = process.argv.slice(2), filtro = args.find((a) => !a.startsWith('--'
 mkdirSync(aqui + 'previa', { recursive: true });
 for (const [id, C] of Object.entries(CONJUNTOS)) {
   if (!id.startsWith(filtro)) continue;
-  const versoes = C.versoes.map((_, v) => { const k = C.cria(v), f = folha(k.pecas); return { ...k, buf: f.buf, pecas: f.onde }; });
+  const versoes = C.versoes.map((_, v) => { const qs = Array.from({ length: QUADROS }, (_, q) => { QUADRO = q; return C.cria(v); }), k = qs[0], vivas = []; QUADRO = 0;
+    const igual = (a, b) => a.w === b.w && a.h === b.h && a.px.every((c, i) => c === b.px[i]);
+    for (const nome of Object.keys(k.pecas)) if (qs.some((q) => !igual(q.pecas[nome], k.pecas[nome]))) { vivas.push(nome); qs.slice(1).forEach((q, i) => { k.pecas[`${nome}~${i + 1}`] = q.pecas[nome]; }); }
+    const quadros = vivas.length && P.sheet(vivas.filter((n) => !n.startsWith('porta-') || n.endsWith('-a')).map((n) => ({ buf: P.sheet(qs.map((q) => q.pecas[n]), { cols: QUADROS, scale: n === 'mar' ? 2 : 4 }), label: n })), { cols: 4 });
+    const muda = (n) => Math.max(...qs.slice(1).map((q, i) => q.pecas[n].px.reduce((t, c, j) => t + (c !== qs[i].pecas[n].px[j]), 0) / q.pecas[n].px.filter((c) => c >>> 24).length)); // quanto da peça muda de um quadro para o seguinte
+    const f = folha(k.pecas); return { ...k, buf: f.buf, pecas: f.onde, vivas: vivas.map((n) => `${n} ${Math.round(muda(n) * 100)}%`), quadros }; });
   const K = { topo: versoes[0].topo, lado: versoes[0].lado, base: versoes[0].base, sobra: versoes[0].sobra, obst: versoes[0].obst, portas: versoes[0].portas, especiais: versoes[0].especiais, v: versoes };
   versoes.forEach((V, v) => {
-    P.save(V.buf.scaled(3), aqui + `previa/${id}-${v}-pecas.png`);
+    P.save(V.buf.scaled(3), aqui + `previa/${id}-${v}-pecas.png`); if (V.quadros) P.save(V.quadros, aqui + `previa/${id}-${v}-quadros.png`);
     if (SALA) P.save(P.sheet([[6, 4, 11], [9, 7, 23], [14, 11, 37]].map(([W, H, s]) => ({ buf: previa(K, v, W, H, s), label: `${id} ${C.versoes[v]} ${W}x${H}`, scale: 2 })), { cols: 1 }), aqui + `previa/${id}-${v}.png`);
     if (SALA && K.portas && v === 0) [[{ c: 'shop', l: 'plain', r: 'mini', b: 'plain' }, 'a', '1a'], [{ c: 'rest', l: 'double', r: 'rest', b: 'double' }, 'a', '2a'], [{ c: 'double', l: 'shop', r: 'boss', b: 'mini' }, 'f', '3f'], [{ c: 'boss', l: 'locked', r: 'locked', b: 'locked' }, 'f', '4f']].forEach(([lados, est, nome]) => P.save(previaPortas(K, v, est, lados).scaled(4), aqui + `previa/${id}-portas-${nome}.png`));
     if (args.includes('--jogo')) { mkdirSync(aqui + '../../public/salas', { recursive: true }); writeFileSync(aqui + `../../public/salas/${id}-${v}.png`, pngPaleta(V.buf)); }
-    console.log(id, v, C.versoes[v], `${V.buf.w}×${V.buf.h}`, new Set(V.buf.px).size, 'cores');
+    console.log(id, v, C.versoes[v], `${V.buf.w}×${V.buf.h}`, new Set(V.buf.px).size, 'cores;', 'animadas:', V.vivas.join(' '));
   });
   noJogo[id] = { nome: C.nome, versoes: C.versoes, topo: K.topo, lado: K.lado, base: K.base, sobra: K.sobra, obst: K.obst, portas: K.portas, especiais: K.especiais || undefined, v: versoes.map((V) => ({ pecas: V.pecas, luzes: V.luzes, lanternas: V.lanternas, lanternasLado: V.lanternasLado, enfeites: V.enfeites, enfeitesDivisa: V.enfeitesDivisa, fendas: V.fendas, fenda: V.fenda, marca: V.marca })) };
 }

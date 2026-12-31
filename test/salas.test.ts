@@ -24,7 +24,7 @@ test('salas: cada sala recebe o conjunto do seu trecho, e a versão acompanha o 
   for (const t of ['start', 'fight', 'double', 'shop', 'rest', 'mini']) assert.equal(de({ room: { t } }).id, 'proa', t);
   assert.equal(de({ room: { t: 'safe' } }).id, 'popa', 'o andar seguro do navio é um camarote');
   assert.equal(de({ place: 2, room: { t: 'safe' } }).id, 'praia');
-  // com os conjuntos de verdade: o que ainda não existe devolve null, e a sala fica com o desenho antigo
+  // com os conjuntos de verdade: toda sala do jogo tem o seu
   for (const place of [1, 2]) for (const sec of [0, 1, 2]) { const k = kitOf({ mode: 'arcade', place, sec, room: { t: 'fight', look: 1 } }); assert.ok(k === null || (SALA_KITS[k.id] && k.v < SALA_KITS[k.id].v.length)); }
   assert.equal(kitOf({ mode: 'arcade', place: 1, sec: 0, room: { t: 'fight', look: 1 } }).id, 'proa');
   assert.deepEqual([1, 2].map((sec) => kitOf({ mode: 'historia', place: 1, sec, room: { t: 'fight', look: 0.5 } })), [{ id: 'meio', v: 1, tipo: null }, { id: 'popa', v: 1, tipo: null }]);
@@ -45,7 +45,7 @@ test('salas: cada sala recebe o conjunto do seu trecho, e a versão acompanha o 
 
 test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e as folhas estão na lista do service worker', async () => {
   const { SALA_KITS } = await load('data/sala-kits.js');
-  const { DOOR_KINDS } = await load('art/doors.js');
+  const { QUADROS, TIPOS_DE_PORTA: DOOR_KINDS, quadro } = await load('art/sala.js');
   const arquivos = readdirSync(join(pub, 'salas')).filter((f) => f.endsWith('.png')).map((f) => `/salas/${f}`).sort();
   assert.deepEqual(arquivos, Object.entries<any>(SALA_KITS).flatMap(([id, K]) => K.v.map((_: any, v: number) => `/salas/${id}-${v}.png`)).sort());
   const bloco = readFileSync(join(pub, 'sw.js'), 'utf8').match(/const SALA_FILES = \[([\s\S]*?)\];/);
@@ -61,6 +61,12 @@ test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e
       for (const p of K.obst) assert.equal(V.pecas[p][2], 16, `${id}-${v}: ${p} ocupa uma casa de largura`);
       assert.equal(V.pecas.fundo[3], K.topo * 16, `${id}-${v}: a parede do fundo tem a altura da margem`);
       assert.equal(V.marca.length, 2);
+      // pontos animados: quem se mexe traz todos os quadros, do mesmo tamanho, e toda lanterna se mexe; peça parada devolve sempre o mesmo recorte
+      for (const p of Object.keys(V.pecas).filter((n) => n.includes('~'))) { const [base, k] = p.split('~'); assert.ok(V.pecas[base] && +k >= 1 && +k < QUADROS, `${id}-${v}: ${p} é quadro de uma peça`);
+        for (let q = 1; q < QUADROS; q++) assert.deepEqual((V.pecas[`${base}~${q}`] || []).slice(2), V.pecas[base].slice(2), `${id}-${v}: ${base} tem o quadro ${q}, do mesmo tamanho`); }
+      for (const p of [...V.lanternas, ...(V.lanternasLado || [])]) assert.notDeepEqual(quadro(V.pecas, p, 1), V.pecas[p], `${id}-${v}: a chama de ${p} se mexe`);
+      assert.deepEqual([-1, 0, 1, 2, QUADROS].map((k) => quadro(V.pecas, 'piso', k)), Array(5).fill(V.pecas.piso));
+      assert.deepEqual([quadro(V.pecas, V.lanternas[0], -1), quadro(V.pecas, V.lanternas[0], QUADROS), quadro(V.pecas, V.lanternas[0], QUADROS + 2)], [V.pecas[V.lanternas[0]], V.pecas[V.lanternas[0]], V.pecas[V.lanternas[0] + '~2']]);
       // salas especiais: tudo o que elas pedem existe e, se trocam as lanternas, as novas acendem
       for (const [t, E] of Object.entries<any>(K.especiais || {})) { for (const p of [...(E.lanternas || []), ...(E.lanternasLado || []), ...(E.enfeites || []).map((e: any) => e[0]), ...(E.chao ? [E.chao] : [])]) tem(p);
         for (const p of [...(E.lanternas || []), ...(E.lanternasLado || [])]) assert.ok(V.luzes[p], `${id}-${v}: ${p} da sala ${t} acende`); }

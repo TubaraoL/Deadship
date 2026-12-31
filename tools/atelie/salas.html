@@ -49,7 +49,7 @@ figcaption{font:600 12px var(--mono)}
 </div>
 <section>
   <h2>Salas montadas</h2>
-  <p class="mu">Os quatro tamanhos mais comuns, com obstáculos de exemplo. O tipo de sala muda o que é só dela: prateleira e barraca na loja, flâmula e rede no descanso, tochas e símbolo no chão na arena, cama e escada no andar seguro. No convés, o claro em volta da sala é a parte iluminada e o resto fica no escuro; por dentro do navio, fora das paredes fica o breu. A fileira do mapa muda a parede do fundo: na beira do navio aparece a amurada ou o costado; nas outras, a divisória.</p>
+  <p class="mu">Os quatro tamanhos mais comuns, com obstáculos de exemplo. O tipo de sala muda o que é só dela: prateleira e barraca na loja, flâmula e rede no descanso, tochas e símbolo no chão na arena, cama e escada no andar seguro. As chamas (lanternas, tochas, velas, labaredas da queimada) e o mar se mexem como no jogo; com "reduzir movimento" ligado no sistema, ficam parados. No convés, o claro em volta da sala é a parte iluminada e o resto fica no escuro; por dentro do navio, fora das paredes fica o breu. A fileira do mapa muda a parede do fundo: na beira do navio aparece a amurada ou o costado; nas outras, a divisória.</p>
   <div class="grade" id="salas"></div>
 </section>
 <section>
@@ -68,13 +68,13 @@ figcaption{font:600 12px var(--mono)}
 </section>
 <section>
   <h2>Folha de peças</h2>
-  <p class="mu">O que o gerador (<code>node tools/salas/salas.mjs --jogo</code>) grava em <code>public/salas</code>: piso, paredes, lanternas, enfeites, estrago, portas e obstáculos, já com a luz ambiente da versão.</p>
+  <p class="mu">O que o gerador (<code>node tools/salas/salas.mjs --jogo</code>) grava em <code>public/salas</code>: piso, paredes, lanternas, enfeites, estrago, portas e obstáculos, já com a luz ambiente da versão. As peças animadas aparecem três vezes: a de sempre e os outros dois quadros (<code>peça~1</code> e <code>peça~2</code>).</p>
   <div class="palco"><img class="folha" id="folha" alt="Folha de peças do conjunto"></div>
 </section>
 </main>
 <script type="module">
 import { SALA_KITS } from '/js/data/sala-kits.js';
-import { PT, pintaSala, pintaSobra } from '/js/art/sala.js';
+import { PT, pintaSala, pintaSobra, quadro } from '/js/art/sala.js';
 
 const maiuscula = (t) => t[0].toUpperCase() + t.slice(1), CENA = { proa: 'sala-proa', meio: 'sala-meio', popa: 'sala-popa', cabine: 'tema-chefe', patio: 'treino', praia: 'sala-praia', mata: 'sala-mata', santuario: 'sala-santuario', altar: 'fenix-luta' }, NA_ILHA = ['praia', 'mata', 'santuario', 'altar'], TAMANHOS = [[6, 4], [9, 7], [14, 11], [20, 15]], $ = (s) => document.querySelector(s);
 let conjunto = Object.keys(SALA_KITS)[0], versao = 0, semente = 7, fileira = 0, tipo = 'plain', estado = 'a', especial = null;
@@ -85,28 +85,37 @@ const hs = (x, y, i) => ((x * 73856093) ^ (y * 19349663) ^ (i * 83492791)) >>> 0
 function botoes(caixa, itens, atual, escolhe) {
   caixa.replaceChildren(...itens.map(([valor, texto]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.setAttribute('aria-pressed', valor === atual()); b.onclick = () => { escolhe(valor); monta(); }; return b; }));
 }
-// Uma sala montada pelo módulo do jogo, com a sobra em volta e obstáculos de exemplo nas casas que o jogo usaria.
+// Uma sala montada pelo módulo do jogo, com a sobra em volta e obstáculos de exemplo nas casas que o jogo usaria. `desenha(k, mare)` pinta a
+// sala no passo k das chamas e no quadro `mare` do mar (k < 0: tudo parado), como o render.js faz; as salas da página ficam em `vivas`.
+const vivas = [];
 function sala(W, H, seed, f = fileira, portas = null) {
   const s = pintaSala(conjunto, versao, W, H, seed, monta, bordasDe(f), portas ? null : tipoDaSala()); if (!s) return null;
-  const P = s.plano, mg = 24, c = document.createElement('canvas'), fundo = document.createElement('canvas'); c.width = P.w + 2 * mg; c.height = P.h + 2 * mg;
+  const P = s.plano, mg = 24, c = document.createElement('canvas'), sobras = []; c.width = P.w + 2 * mg; c.height = P.h + 2 * mg;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  pintaSobra(s, fundo, -mg, -mg, P.w + mg, P.h + mg); g.drawImage(fundo, 0, 0); g.drawImage(s.fundo, mg, mg);
-  const midX = Math.floor(W / 2), midY = Math.floor(H / 2), n = Math.max(2, Math.round(W * H * 0.06)), usadas = new Set(); let k = 0, q = seed;
-  while (!portas && usadas.size < n && k++ < 400) { q = hs(q, k, 3); const x = 1 + q % (W - 2), y = 1 + (q >>> 8) % (H - 2); if (x !== midX && y !== midY) usadas.add(x + ',' + y); }
-  for (const casa of [...usadas].sort((a, b) => a.split(',')[1] - b.split(',')[1])) { const [x, y] = casa.split(',').map(Number), o = s.kit.obst, [rx, ry, rw, rh] = s.pecas[o[hs(x, y, 5) % o.length]];
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(mg + P.ox + x * PT + 2, mg + P.oy + y * PT + 13, 12, 2);
-    g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT, mg + P.oy + (y + 1) * PT - rh, rw, rh); }
-  const moveis = (!portas && MOVEIS[tipoDaSala()]) || []; moveis.forEach((nome, i) => { const [rx, ry, rw, rh] = s.pecas[nome], x = Math.min(W - 2, 1 + i * 3), y = Math.max(1, midY - 1); // os móveis da sala especial, onde o jogo põe o objeto
-    g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT + 8 - (rw >> 1), mg + P.oy + (y + 1) * PT - rh, rw, rh); });
-  if (portas) { // as portas, nos lados em que a sala tem vizinha
-    const e = [estado, estado[0], 'f'].find((q) => s.pecas[`porta-c-${tipo}-${q}`]), de = (d) => s.pecas[`porta-${d}-${tipo}-${e}`], x0 = mg + P.ox, y0 = mg + P.oy, poe = (d, x, y, vira) => { const [rx, ry, pw, ph] = de(d); if (vira) { g.save(); g.translate(x + pw, y); g.scale(-1, 1); g.drawImage(s.img, rx, ry, pw, ph, 0, 0, pw, ph); g.restore(); } else g.drawImage(s.img, rx, ry, pw, ph, x, y, pw, ph); };
-    if (f > 0) poe('c', x0 + midX * PT + 8 - de('c')[2] / 2, y0 - de('c')[3]);
-    poe('l', x0 - PT, y0 + midY * PT - 22); poe('l', x0 + W * PT, y0 + midY * PT - 22, true);
-    if (f < 2) poe('b', x0 + midX * PT + 8 - de('b')[2] / 2, y0 + H * PT - 4); }
+  const midX = Math.floor(W / 2), midY = Math.floor(H / 2), n = Math.max(2, Math.round(W * H * 0.06)), usadas = new Set(); let t = 0, q = seed;
+  while (!portas && usadas.size < n && t++ < 400) { q = hs(q, t, 3); const x = 1 + q % (W - 2), y = 1 + (q >>> 8) % (H - 2); if (x !== midX && y !== midY) usadas.add(x + ',' + y); }
+  const casas = [...usadas].sort((a, b) => a.split(',')[1] - b.split(',')[1]).map((casa) => casa.split(',').map(Number)), moveis = (!portas && MOVEIS[tipoDaSala()]) || [];
+  const desenha = (k, mare) => {
+    if (!sobras[mare]) pintaSobra(s, sobras[mare] = document.createElement('canvas'), -mg, -mg, P.w + mg, P.h + mg, mare);
+    g.drawImage(sobras[mare], 0, 0); g.drawImage(s.quadro(k), mg, mg);
+    for (const [x, y] of casas) { const o = s.kit.obst, [rx, ry, rw, rh] = quadro(s.pecas, o[hs(x, y, 5) % o.length], k < 0 ? k : k + hs(x, y, 7) % 3);
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(mg + P.ox + x * PT + 2, mg + P.oy + y * PT + 13, 12, 2);
+      g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT, mg + P.oy + (y + 1) * PT - rh, rw, rh); }
+    moveis.forEach((nome, i) => { const [rx, ry, rw, rh] = quadro(s.pecas, nome, k), x = Math.min(W - 2, 1 + i * 3), y = Math.max(1, midY - 1); // os móveis da sala especial, onde o jogo põe o objeto
+      g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT + 8 - (rw >> 1), mg + P.oy + (y + 1) * PT - rh, rw, rh); });
+    if (portas) { // as portas, nos lados em que a sala tem vizinha
+      const e = [estado, estado[0], 'f'].find((q) => s.pecas[`porta-c-${tipo}-${q}`]), de = (d) => quadro(s.pecas, `porta-${d}-${tipo}-${e}`, k), x0 = mg + P.ox, y0 = mg + P.oy, poe = (d, x, y, vira) => { const [rx, ry, pw, ph] = de(d); if (vira) { g.save(); g.translate(x + pw, y); g.scale(-1, 1); g.drawImage(s.img, rx, ry, pw, ph, 0, 0, pw, ph); g.restore(); } else g.drawImage(s.img, rx, ry, pw, ph, x, y, pw, ph); };
+      if (f > 0) poe('c', x0 + midX * PT + 8 - de('c')[2] / 2, y0 - de('c')[3]);
+      poe('l', x0 - PT, y0 + midY * PT - 22); poe('l', x0 + W * PT, y0 + midY * PT - 22, true);
+      if (f < 2) poe('b', x0 + midX * PT + 8 - de('b')[2] / 2, y0 + H * PT - 4); } };
+  desenha(-1, 0); vivas.push(desenha);
   c.style.width = c.width * (portas ? 3 : 2) + 'px'; return c;
 }
+// Os pontos animados, no passo do jogo: as chamas quatro vezes por segundo, o mar um passo a cada 3/4 de segundo. Com "reduzir movimento", parados.
+setInterval(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return; const n = performance.now(); for (const d of vivas) d(Math.floor(n / 250), [0, 1, 2, 1][Math.floor(n / 750) % 4]); }, 125);
 const tipoDaSala = () => (especial && (SALA_KITS[conjunto].especiais || {})[especial] ? especial : null);
 function monta() {
+  vivas.length = 0;
   botoes($('#fConjunto'), Object.entries(SALA_KITS).map(([id, k]) => [id, k.nome]), () => conjunto, (v) => { conjunto = v; versao = Math.min(versao, SALA_KITS[v].v.length - 1); });
   botoes($('#fVersao'), SALA_KITS[conjunto].versoes.map((t, i) => [i, maiuscula(t)]), () => versao, (v) => { versao = v; });
   $('#salas').replaceChildren(...TAMANHOS.map(([W, H], i) => { const f = document.createElement('div'), t = document.createElement('h3'), p = document.createElement('div'), c = sala(W, H, semente * 31 + i);

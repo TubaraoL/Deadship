@@ -14,8 +14,8 @@ test('o tema do tabuleiro vai do navio são ao amaldiçoado, com os efeitos entr
   // nível 0 é o navio de sempre e nível 1 é o máximo; fora da faixa, o nível é aparado
   const clean = themeAt(0), full = themeAt(1);
   for (const key of Object.keys(SANE)) { assert.deepEqual(clean[key], SANE[key], key); assert.deepEqual(full[key], CURSED[key], key); }
-  assert.deepEqual(themeAt(-3).floor, SANE.floor);
-  assert.deepEqual(themeAt(7).floor, CURSED.floor);
+  assert.deepEqual(themeAt(-3).spike, SANE.spike);
+  assert.deepEqual(themeAt(7).spike, CURSED.spike);
   assert.equal(themeAt(undefined).level, 0);
 
   // efeitos: nada no primeiro terço, leves no segundo, fortes no último
@@ -25,12 +25,11 @@ test('o tema do tabuleiro vai do navio são ao amaldiçoado, com os efeitos entr
   assert.ok(mid.fog.count > 0 && mid.lights.count > 0);
   assert.ok(full.fog.count > mid.fog.count && full.fog.alpha > mid.fog.alpha && full.lights.count > mid.lights.count);
 
-  // a ilha tem as suas duas pontas, o seu fundo, o seu chão, os seus efeitos e os seus objetos
+  // a ilha tem as suas duas pontas, os seus efeitos e os seus objetos
   const { BURNING, ISLAND, PLACES } = await load('theme.js');
   const green = themeAt(0, 2), burnt = themeAt(1, 2);
   for (const key of Object.keys(ISLAND)) { assert.deepEqual(green[key], ISLAND[key], key); assert.deepEqual(burnt[key], BURNING[key], key); }
-  assert.deepEqual([green.place, green.bg, green.ground], [2, 'forest', 'ground']);
-  assert.deepEqual([clean.place, clean.bg, clean.ground], [1, 'sea', 'planks']);
+  assert.deepEqual([green.place, clean.place], [2, 1]);
   assert.deepEqual(green.sprites, { obstacle: ['arvore'], shop: 'mascate', rest: 'fogueira', restUsed: 'fogueiraU' });
   assert.deepEqual(clean.sprites, { obstacle: ['barril'], shop: 'mercador', rest: 'rede', restUsed: 'redeU' });
   assert.deepEqual([green.ash.count, themeAt(0.5, 2).ash.count > 0, burnt.ash.count > 0, full.ash.count], [0, false, true, 0]);
@@ -42,7 +41,7 @@ test('o tema do tabuleiro vai do navio são ao amaldiçoado, com os efeitos entr
   assert.deepEqual([full.flames.count, full.sprites.obstacle], [0, ['barril']]);
   // as duas pontas de cada lugar têm as mesmas chaves, e lugar desconhecido vale como o navio
   for (const place of Object.values<any>(PLACES)) assert.deepEqual(Object.keys(place.from).sort(), Object.keys(place.to).sort());
-  assert.deepEqual(themeAt(0.4, 9).floor, themeAt(0.4, 1).floor);
+  assert.deepEqual(themeAt(0.4, 9), themeAt(0.4, 1));
   // todo desenho pedido pelo tema existe
   const { SP } = await load('art/sprites.js');
   for (const place of Object.values<any>(PLACES)) for (const sprite of Object.values<any>(place.sprites).flat(2)) assert.ok(SP[sprite], sprite);

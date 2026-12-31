@@ -8,7 +8,7 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 **Atualizado em 30/12/2026, depois do merge do PR #9 (`339dd94`), com os Pesadelos unidos, a troca de alvo, o painel dos dados, as portas e as telas novas.** A `main` e a `feat/beta0.1` estão iguais. Quem retomar o trabalho começa por aqui.
 
-**Em andamento desde 31/12/2026, na `feat/beta0.1`:** o plano visual. Os bonecos de 16×24 estão feitos (`docs/bonecos-16x24.md`) e as salas no estilo da vila estão na fase 1 de 5 (`docs/salas-estilo-vila.md`); cada documento tem o seu ponto de parada.
+**Em andamento desde 31/12/2026, na `feat/beta0.1`:** o plano visual. Os bonecos de 16×24 estão feitos (`docs/bonecos-16x24.md`) e as salas no estilo da vila estão com as cinco fases feitas, a última à espera do commit do autor (`docs/salas-estilo-vila.md`); cada documento tem o seu ponto de parada.
 
 **Fora isso, nenhum trabalho em andamento.** O autor disse que até agora está tudo funcional e que relata aqui qualquer problema. O próximo passo é dele: ouvir o relato e separar em defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
 
@@ -25,7 +25,7 @@ O autor pediu para redesenhar o menu de cartas, o EQUIP e as lojas, porque a col
 ### Três ajustes pedidos depois dos testes (29/12/2026): na `main`
 1. **Botão X (R no teclado) troca de alvo,** sem andar (`targetSides` e `nextTarget`, em `skills.js`). Outra carta se escolhe tocando nela.
 2. **Painel dos dados** no canto de cima à esquerda, no lugar dos quadradinhos e das palavras sobre a cabeça (`rolls.js`, `art/dice-panel.js`).
-3. **Portas das salas,** com um desenho por tipo, de madeira no navio e em arco de plantas na ilha (`art/doors.js`). O mapa passou a mostrar o tipo das salas vizinhas.
+3. **Portas das salas,** com um desenho por tipo, de madeira no navio e em arco de plantas na ilha (em 31/12/2026 viraram peças do conjunto de cada sala, `docs/salas-estilo-vila.md`). O mapa passou a mostrar o tipo das salas vizinhas.
 
 O autor aprovou as oito perguntas da rodada como recomendadas. No ateliê: "Telas e menus", grupos "Portas" e "Tabuleiro".
 
