@@ -34,9 +34,9 @@ export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS) {
   const V = K.v[v], cima = bordas.cima || !V.pecas.divisa, baixo = bordas.baixo || !V.pecas.divisaB, rnd = sorteio(seed), lado = K.lado * PT, topo = K.topo * PT, w = W * PT + 2 * lado, h = (H + K.topo + K.base) * PT;
   const pecas = [], luzes = [], midX = Math.floor(W / 2), midY = Math.floor(H / 2);
   const tam = (p) => V.pecas[p], poe = (p, x, y, flip) => { const [, , pw, ph] = tam(p); pecas.push({ p, sx: 0, sy: 0, sw: pw, sh: ph, x, y, flip: !!flip }); };
-  const ladrilha = (p, x0, y0, bw, bh, ox = 0, oy = 0) => { // preenche um retângulo repetindo a peça, a partir de um ponto dela
+  const ladrilha = (p, x0, y0, bw, bh, ox = 0, oy = 0, flip = false) => { // preenche um retângulo repetindo a peça, a partir de um ponto dela
     const [, , pw, ph] = tam(p), m = (a, n) => ((a % n) + n) % n;
-    for (let y = y0, sy = m(oy, ph); y < y0 + bh; y += ph - sy, sy = 0) for (let x = x0, sx = m(ox, pw); x < x0 + bw; x += pw - sx, sx = 0) pecas.push({ p, sx, sy, sw: Math.min(pw - sx, x0 + bw - x), sh: Math.min(ph - sy, y0 + bh - y), x, y, flip: false });
+    for (let y = y0, sy = m(oy, ph); y < y0 + bh; y += ph - sy, sy = 0) for (let x = x0, sx = m(ox, pw); x < x0 + bw; x += pw - sx, sx = 0) pecas.push({ p, sx, sy, sw: Math.min(pw - sx, x0 + bw - x), sh: Math.min(ph - sy, y0 + bh - y), x, y, flip });
   };
   const acende = (p, x, y, flip, poca) => { const L = V.luzes[p]; if (!L) return; const lx = x + (flip ? tam(p)[2] - 1 - L.x : L.x), ly = y + L.y; luzes.push({ x: lx, y: ly + poca, r: L.r, sy: 0.75, forca: 1, cor: L.cor }, { x: lx, y: ly, r: 14, sy: 1, forca: 0.5, cor: L.cor }); };
   // piso: começa num ponto sorteado do bloco, para as salas não repetirem as mesmas tábuas
@@ -53,14 +53,14 @@ export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS) {
       l.forEach(([tipo, a, b2, d], i) => { usados.add(tipo + a + ',' + b2); const solta = i === 0 ? -d : i === l.length - 1 ? d : 0; // de que lado a fresta acaba: -1 no começo da casa, 1 no fim
         if (tipo === 'h') poe(solta ? 'fendaHp' : 'fendaH', lado + a * PT, topo + b2 * PT - 2, solta > 0); else poe(solta < 0 ? 'fendaVc' : solta > 0 ? 'fendaVb' : 'fendaV', lado + a * PT - 2, topo + b2 * PT); }); } }
   // laterais
-  if (lado) { ladrilha('lado', 0, topo, lado, H * PT); ladrilha('lado', w - lado, topo, lado, H * PT); }
+  if (lado) { ladrilha('lado', 0, topo, lado, H * PT); ladrilha('lado', w - lado, topo, lado, H * PT, 0, 0, true); } // a da direita é o espelho
   // parede do fundo e beirada da frente, de ponta a ponta
   ladrilha(cima ? 'fundo' : 'divisa', 0, 0, w, topo); if (K.base) ladrilha(baixo ? 'borda' : 'divisaB', 0, topo + H * PT, w, K.base * PT);
   // lanternas na parede do fundo: bem espaçadas e longe da porta do meio
   const livre = Array.from({ length: W }, (_, x) => Math.abs(x - midX) > 1), n = Math.max(2, Math.round(W / 4)), lant = (i) => V.lanternas[i % V.lanternas.length];
   for (let k = 0; k < n; k++) { let x = Math.min(W - 1, Math.floor((k + 0.5) * W / n)); while (x < W && !livre[x]) x += x < midX ? -1 : 1; if (x < 0 || x >= W || !livre[x]) continue; livre[x] = false; const p = lant(k), px = lado + x * PT; poe(p, px, topo - tam(p)[3]); acende(p, px, topo - tam(p)[3], false, 20); }
-  // outros enfeites da parede (só na beira do lugar: a divisória fica limpa), onde sobrar lugar: [peça, largura em casas, chance, mínimo]. O mínimo garante que o estrago da versão apareça.
-  for (const [p, cw, chance, min = 0] of cima ? V.enfeites || [] : []) { let n = 0; const cabe = (x) => livre.slice(x, x + cw).every(Boolean), poeEm = (x) => { for (let i = 0; i < cw; i++) livre[x + i] = false; poe(p, lado + x * PT, topo - tam(p)[3]); n++; };
+  // outros enfeites da parede (os da beira do lugar ou, se o conjunto tiver, os da divisória), onde sobrar lugar: [peça, largura em casas, chance, mínimo]. O mínimo garante que o estrago da versão apareça.
+  for (const [p, cw, chance, min = 0] of (cima ? V.enfeites : V.enfeitesDivisa) || []) { let n = 0; const cabe = (x) => livre.slice(x, x + cw).every(Boolean), poeEm = (x) => { for (let i = 0; i < cw; i++) livre[x + i] = false; poe(p, lado + x * PT, topo - tam(p)[3]); n++; };
     for (let x = 0; x + cw <= W; x++) if (cabe(x) && rnd() < chance) poeEm(x);
     if (n < min) { const vagas = Array.from({ length: W - cw + 1 }, (_, x) => x).filter(cabe); if (vagas.length) poeEm(vagas[Math.floor(rnd() * vagas.length)]); } }
   // lanternas nas laterais, fora da altura das portas de lado

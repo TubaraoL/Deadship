@@ -25,6 +25,8 @@ test('salas: cada sala recebe o conjunto do seu trecho, e a versão acompanha o 
   // com os conjuntos de verdade: o que ainda não existe devolve null, e a sala fica com o desenho antigo
   for (const place of [1, 2]) for (const sec of [0, 1, 2]) { const k = kitOf({ mode: 'arcade', place, sec, room: { t: 'fight', look: 1 } }); assert.ok(k === null || (SALA_KITS[k.id] && k.v < SALA_KITS[k.id].v.length)); }
   assert.equal(kitOf({ mode: 'arcade', place: 1, sec: 0, room: { t: 'fight', look: 1 } }).id, 'proa');
+  assert.deepEqual([1, 2].map((sec) => kitOf({ mode: 'historia', place: 1, sec, room: { t: 'fight', look: 0.5 } })), [{ id: 'meio', v: 1 }, { id: 'popa', v: 1 }]);
+  assert.deepEqual(kitOf({ mode: 'historia', place: 1, sec: 2, room: { t: 'boss', plan: ['capitao', 'marujo'], look: 0.2 } }), { id: 'cabine', v: 0 }, 'a Cabine do Capitão tem uma versão só');
 });
 
 test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e as folhas estão na lista do service worker', async () => {
@@ -39,7 +41,7 @@ test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e
     assert.ok(K.topo >= 1 && K.lado >= 0 && K.base >= 0 && K.obst.length >= 1, id);
     K.v.forEach((V: any, v: number) => {
       const png = readFileSync(join(pub, 'salas', `${id}-${v}.png`)), w = png.readUInt32BE(16), h = png.readUInt32BE(20), tem = (p: string) => assert.ok(V.pecas[p], `${id}-${v}: falta a peça ${p}`);
-      for (const p of ['piso', 'fundo', K.sobra.fundo, ...(K.lado ? ['lado'] : []), ...(K.base ? ['borda'] : []), ...K.obst, ...V.lanternas, ...(V.lanternasLado || []), ...(V.enfeites || []).map((e: any) => e[0]), ...(V.fendas || [])]) tem(p);
+      for (const p of ['piso', 'fundo', K.sobra.fundo, ...(K.lado ? ['lado'] : []), ...(K.base ? ['borda'] : []), ...K.obst, ...V.lanternas, ...(V.lanternasLado || []), ...[...(V.enfeites || []), ...(V.enfeitesDivisa || [])].map((e: any) => e[0]), ...(V.fendas || [])]) tem(p);
       for (const [p, [x, y, pw, ph]] of Object.entries<number[]>(V.pecas)) assert.ok(x >= 0 && y >= 0 && pw > 0 && ph > 0 && x + pw <= w && y + ph <= h, `${id}-${v}: ${p} cabe na folha`);
       for (const p of [...V.lanternas, ...(V.lanternasLado || [])]) assert.ok(V.luzes[p] && V.luzes[p].r > 0 && V.luzes[p].cor.length === 3, `${id}-${v}: ${p} acende`);
       for (const p of K.obst) assert.equal(V.pecas[p][2], 16, `${id}-${v}: ${p} ocupa uma casa de largura`);
@@ -86,10 +88,10 @@ test('salas: a montagem cobre o piso e as paredes em qualquer tamanho, e nenhum 
       assert.ok(P.luzes.length >= 2 && P.luzes.every((l: any) => l.r > 0 && l.x >= 0 && l.x < P.w), `${aqui}: tem luz`);
       assert.deepEqual(planoDaSala(K, v, W, H, W * 31 + H), P, `${aqui}: a mesma semente dá a mesma sala`);
       if (JSON.stringify(planoDaSala(K, v, W, H, 999)) !== JSON.stringify(P)) variou = true;
-      // sala que não está na borda do navio: divisória no lugar da amurada e do costado, sem enfeite de parede
-      if (V.pecas.divisa) { const D = planoDaSala(K, v, W, H, W * 31 + H, { cima: false, baixo: false }), areaD = (p: string) => D.pecas.filter((o: any) => o.p === p).reduce((a: number, o: any) => a + o.sw * o.sh, 0), parede = new Set((V.enfeites || []).map((e: any) => e[0]));
+      // sala que não está na borda do navio: divisória no lugar da amurada e do costado, só com os enfeites dela
+      if (V.pecas.divisa) { const D = planoDaSala(K, v, W, H, W * 31 + H, { cima: false, baixo: false }), areaD = (p: string) => D.pecas.filter((o: any) => o.p === p).reduce((a: number, o: any) => a + o.sw * o.sh, 0), daDivisa = new Set((V.enfeitesDivisa || []).map((e: any) => e[0])), parede = new Set((V.enfeites || []).map((e: any) => e[0]).filter((q: string) => !daDivisa.has(q))); // o que é só da beira do lugar (janela, rede na amurada)
         assert.deepEqual([areaD('divisa'), areaD('divisaB'), areaD('fundo'), areaD('borda')], [D.w * K.topo * PT, D.w * K.base * PT, 0, 0], `${aqui}: divisórias de ponta a ponta`);
-        assert.ok(!D.pecas.some((o: any) => parede.has(o.p)), `${aqui}: divisória sem enfeite`);
+        assert.ok(!D.pecas.some((o: any) => parede.has(o.p)), `${aqui}: divisória sem enfeite da beira do lugar`);
         assert.deepEqual([D.bordas, P.bordas], [{ cima: false, baixo: false }, { cima: true, baixo: true }]); }
       assert.ok(marcasDaGrade(P).every(([x, y]: number[]) => x >= gx0 - 2 && x <= gx1 + 2 && y >= gy0 - 2 && y <= gy1 + 2), `${aqui}: marcas da grade junto dos cantos`);
     }

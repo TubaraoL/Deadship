@@ -171,8 +171,21 @@ sons novos; Prova em dupla; Encerramento; armaduras.
 
 ## Ponto de parada
 
-**31/12/2026: Fase 1 feita (motor com a Proa), à espera da aprovação do autor.** Nada foi commitado. O próximo passo é ele olhar no
-ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 2 (Meio, Popa e Cabine do Capitão), quando ele pedir.
+**31/12/2026: Fases 1 e 2 feitas (o navio inteiro), à espera da aprovação do autor.** Nada foi commitado. O próximo passo é ele olhar
+no ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 3 (salas especiais do navio e pátio), quando ele pedir.
+
+### O que a Fase 2 pôs no jogo
+
+- **Conjuntos novos:** `meio` e `popa` (três versões cada) e `cabine` (uma versão, já amaldiçoada). No gerador, `dentro(T, estilo, v)`
+  faz os três; as frestas e as portas viraram funções comuns (`frestas`, `portas`), usadas também pela Proa.
+- **Salas internas:** a parede do fundo é vista de frente (`fundo` na beira do navio, `divisa` nos outros lados), as laterais e a de
+  baixo só por cima, e fora delas fica o breu (`sobra.corre` desligado). A lateral da direita é o espelho da esquerda (`ladrilha`
+  com `flip`). As janelas são enfeite de parede, para não caírem atrás de uma lanterna; `enfeitesDivisa` lista o que pode ir no
+  anteparo (quadros sim, janelas não).
+- **Cabine:** não tem `divisa`, então usa sempre a parede dos janelões, em qualquer fileira do mapa.
+- **Ateliê:** `/salas` lista os quatro conjuntos; as cenas `sala-proa`, `sala-meio` e `sala-popa` (em `cena.js`) abrem uma sala de
+  combate de cada terço, e `tema-chefe` abre a Cabine.
+- **Arquivos:** sete folhas novas em `public/salas` (80 KB no total, com as da Proa). PWA em `v51`.
 
 ### O que a Fase 1 pôs no jogo
 
@@ -227,6 +240,8 @@ ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 2 (Me
 
 ### O que não foi conferido
 
+- Da Fase 2: loja, descanso e miniboss dentro do Meio e da Popa; a Cabine no Arcade (andares 4, 8, 16 e 20); a versão do Arcade com o
+  trio de minibosses na sala do chefe (usa a Popa).
 - iPhone (nem simulado) e dupla pela rede. Na dupla, só a cena do ateliê.
 - Loja e sala de descanso dentro da Proa (usam o conjunto do trecho com os objetos de hoje; ganham enfeite próprio na fase 3).
 - O Arcade além do primeiro andar.
