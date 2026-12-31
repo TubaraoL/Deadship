@@ -31,7 +31,7 @@ import { readStore } from './save.js';
 import { sleep } from './util.js';
 import { wire } from './wire.js';
 
-export const VERSION = 'v46'; // a do service worker (test/dupla.test.ts confere): os dois aparelhos precisam da mesma
+export const VERSION = 'v49'; // a do service worker (test/dupla.test.ts confere): os dois aparelhos precisam da mesma
 export const FOES = { sala: 'Sala comum', midna: 'Midna', nayru: 'Nayru', luna: 'Luna', capitao: 'CAPITÃO!! Vesbend', trio: 'As três irmãs' };
 const PLAN = { sala: [...CREW, 'marujo'], trio: ['midna', 'nayru', 'luna'] };
 const EASE = { trio: [0.63, 0.8] }; // vida e ataque das três juntas, para a dupla ter chance (BALANCE)

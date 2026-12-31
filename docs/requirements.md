@@ -169,6 +169,21 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - **EQUIP:** o herói com os quatro espaços em volta e a mochila num carrossel, um tipo de item por vez, com os mesmos gestos. Cada item mostra o que muda em relação ao que está em uso. Tocar num espaço mostra o item em uso, com o botão de tirar.
 - **Lojas, baú e peças da cama:** uma prateleira em grade; tocar numa peça mostra a ficha dela. A ficha e os botões ficam sempre à vista, e só a prateleira (ou o miolo da janela) rola. Provisões e caldeirão são listas, também com os botões fixos.
 
+### Bonecos de 16×24 (31/12/2026)
+
+Plano e decisões em `docs/bonecos-16x24.md`. Em jogo desde a fase 1:
+
+- O herói tem 16 de largura por 24 de altura e a cabeça dele entra na casa de cima. Cada classe tem a cabeça própria (elmo, capuz, chapéu, lenço); a roupa equipada pinta o corpo, o enfeite e a cabeça.
+- O herói aparece de frente, de lado e de costas: vira para o último passo e, ao trocar de alvo ou atacar, para o alvo (na diagonal vale o eixo de maior distância; no empate, de lado). Na vila, vira para onde anda.
+- Os bonecos são desenhados por fileira: quem está mais abaixo fica na frente.
+- A barra de vida fica acima da cabeça. Dos inimigos, só aparece a do alvo e a de quem perdeu vida há menos de 1,5 s. O lobo, os aliados e o parceiro da dupla mostram a barra azul sempre.
+- Parado, o herói respira (o tronco desce 1 pixel a cada 0,8 s); andando, as pernas se alternam em quatro quadros. Vale no board e na vila. Com "menos movimento" ligado no aparelho, ele fica imóvel.
+- O Arqueiro tem movimento de ataque para arco longo, arco curto e besta: o tiro só sai no quadro em que ele solta a corda, e até lá os botões esperam. As cartas esperam do mesmo jeito: a que ataca usa o movimento da arma, as outras um gesto de conjurar. No menu da viagem, "Animações" escolhe entre completas (até 1 s) e rápidas.
+- O Guerreiro tem um golpe para cada tipo de arma: corte em arco com a espada, golpe de cima para baixo com o machado, pancada com as duas mãos com o martelo, estocada com a lança e investida com o escudo.
+- O Mago também tem um ataque por tipo de arma: o cajado é erguido e aponta com a ponta acesa, a varinha faz um floreio curto, o orbe flutua, pulsa e avança, e o grimório vira as páginas enquanto a mão livre sobe.
+- As classes com cadeado também já têm ataque: o Bardo dedilha o alaúde e a nota sai na direção do alvo; o Assassino e o Ladino estocam com a faca.
+- Quem anda em pé acompanha o herói: os moradores da vila, os monstros de corpo humano e os minichefes têm 16×24, e o CAPITÃO!! Vesbend, 24×32 numa casa só. Bichos e objetos continuam em 16×16. No tabuleiro o monstro alto vira para o lado do herói. O desenho de 16×16 de cada um continua sendo o retrato nas janelas e nas falas.
+
 ### Tela cheia do PC
 - **Celular deitado:** o console não cabe; um aviso do Fantasma pede para desvirar (`#gira`).
 - **Quando aparece:** janela com pelo menos 1100×540 px e mouse como apontador principal (`PC_QUERY`, em `device.js`). A troca é na hora, nos dois sentidos, sem recarregar nem perder a luta. Celular, tablet e janela menor seguem com a tela do celular.

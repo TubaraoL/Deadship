@@ -1,7 +1,7 @@
 // Cenas de introdução e de transição: a animação em pixel art no lugar do tabuleiro, o título e a caixa de texto.
 // As imagens são folhas de quadros geradas por tools/cenas (em /cenas); os atores (o herói e os amigos) são desenhados
 // aqui, por cima, com a classe e o equipamento do jogador. Enquanto a cena toca, G.turn fica em 'c' e o jogo não aceita comandos.
-import { CV, heroFrame } from '../art/canvas.js';
+import { CV, TALL, heroFrame } from '../art/canvas.js';
 import { FRAME } from '../art/hand.js';
 import { actionOf } from '../keys.js';
 import { SCENE_HOLD, SEQUENCES, TYPE_SPEED } from '../data/cutscenes.js';
@@ -31,12 +31,12 @@ export const cutActive=()=>!!cur;
 // Quem aparece nas cenas: o herói do jogador e, quando a cena pede, dois dos amigos e a Setealém (`maga`).
 // Os heróis são copiados para uma imagem própria, porque heroFrame reaproveita a mesma a cada chamada; o quadro deles é maior, por causa da arma.
 function cast(){const copy=h=>{const c=document.createElement('canvas');c.width=FRAME.w;c.height=FRAME.h;c.getContext('2d').drawImage(heroFrame(h),0,0);return c};
- const bare=id=>copy({classId:id,eq:{}}),me=G?copy(sheet(G.me??0,'h')):bare(V.char); // na vila não há viagem: vale o personagem em uso
- return{heroi:me,amigo1:bare('bard'),amigo2:bare('assassin'),maga:CV.maga}}
+ const bare=id=>copy({classId:id,eq:{}}),me=G?copy({...sheet(G.me??0,'h'),look:null}):bare(V.char); // na vila não há viagem: vale o personagem em uso
+ return{heroi:me,amigo1:bare('bard'),amigo2:bare('assassin'),maga:TALL.maga||CV.maga}}
 function paint(){const c=cur,sc=c.sc,im=image(c.scene),f=c.frame;cx.fillStyle='#05070d';cx.fillRect(0,0,SCENE_W,SCENE_H);
  if(im.complete&&im.naturalWidth)cx.drawImage(im,(f%sc.cols)*SCENE_W,Math.floor(f/sc.cols)*SCENE_H,SCENE_W,SCENE_H,0,0,SCENE_W,SCENE_H);
  for(const a of sc.atores){const spr=c.actors[a.quem];if(!spr)continue;
-  tx.globalCompositeOperation='source-over';tx.clearRect(0,0,FRAME.w,FRAME.h);const big=spr.width==FRAME.w,ox=big?0:FRAME.x,oy=big?0:FRAME.y;tx.drawImage(spr,ox,oy);tx.globalCompositeOperation='source-atop';tx.fillStyle=`rgba(5,7,13,${1-a.luz[f]})`;tx.fillRect(0,0,FRAME.w,FRAME.h); // a luz da cena sobre o ator
+  tx.globalCompositeOperation='source-over';tx.clearRect(0,0,FRAME.w,FRAME.h);const big=spr.width==FRAME.w,ox=big?0:FRAME.x-(spr.width-16)/2,oy=big?0:FRAME.y-(spr.height-16);tx.drawImage(spr,ox,oy);tx.globalCompositeOperation='source-atop';tx.fillStyle=`rgba(5,7,13,${1-a.luz[f]})`;tx.fillRect(0,0,FRAME.w,FRAME.h); // a luz da cena sobre o ator
   cx.drawImage(tmp,a.x-FRAME.x*a.s,a.y-FRAME.y*a.s,FRAME.w*a.s,FRAME.h*a.s)}
  const t=sc.titulo,on=!!t&&f>=t.de;$('#cutTitle').hidden=!on;if(on){$('#cutTitle b').textContent=t.nome;$('#cutTitle small').textContent=t.sub;$('#cutTitle').style.setProperty('--cor',t.cor)}}
 function tick(){const c=cur;if(!c)return;const sc=c.sc;if(c.frame<sc.n-1)c.frame++;else{c.ended=true;c.frame=sc.loop}paint();

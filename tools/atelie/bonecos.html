@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bonecos de 16×24 · Ateliê do Vesbend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Mesmas cores e letras do ateliê (index.html). */
+:root{--bg:#dbe9e8;--sf:#f3fafa;--tx:#14262b;--mu:#46636a;--ac:#8a5a00;--bd:#5f8890;--palco:#0b1218;--palco-borda:#805b35;
+  --display:'Press Start 2P',ui-monospace,monospace;--corpo:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a22;--sf:#0a1117;--tx:#e8f4f2;--mu:#8fb0b0;--ac:#f2d230;--bd:#3d6670;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--corpo)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.6;text-wrap:balance}
+h1{font-size:18px;color:var(--ac)} h2{font-size:12px;color:var(--ac)} h3{font-size:10px}
+p{margin:0;max-width:72ch} a{color:var(--ac)} .mu{color:var(--mu)}
+.filtros{position:sticky;top:0;z-index:2;background:var(--bg);border-block:2px solid var(--bd);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.filtros div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:400 9px/1 var(--display);padding:9px;background:var(--sf);color:var(--tx);border:2px solid var(--bd);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:12px}
+.grade{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.ficha{background:var(--sf);border:2px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.palco{background:var(--palco);border:3px solid var(--palco-borda);padding:6px;display:flex;gap:6px;align-items:flex-end;justify-content:space-around;flex-wrap:wrap}
+.palco figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.palco figcaption{font:600 11px var(--mono);color:#b9c8c8}
+canvas{image-rendering:pixelated;display:block;max-width:100%}
+label{font:600 13px var(--mono);display:flex;gap:6px;align-items:center}
+select{font:15px var(--corpo);padding:6px;background:var(--sf);color:var(--tx);border:2px solid var(--bd);max-width:100%}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.prova{display:flex;flex-wrap:wrap;gap:10px 16px}
+#vila{width:100%;max-width:768px;border:3px solid var(--palco-borda)}
+@media (max-width:700px){.filtros{position:static}}
+</style>
+</head>
+<body>
+<main>
+  <header><p><a href="/">← Ateliê</a></p><h1>Bonecos de 16×24</h1>
+    <p>Fase 1 do plano visual: o herói parado, nas três vistas, com a arma na mão. O herói, a respiração e o passo já estão no jogo; os ataques entram nas próximas fases. A vista de lado olha para a direita; a da esquerda é o espelho.</p></header>
+  <div class="filtros">
+    <div id="fundos" role="group" aria-label="Piso"></div>
+    <div id="zooms" role="group" aria-label="Tamanho"></div>
+    <div><button type="button" id="lento" aria-pressed="false">Câmera lenta</button></div>
+  </div>
+  <section><h2>As seis classes</h2><p class="mu">Cada classe com uma roupa e uma arma dela. "Jogo" é como o jogo desenha agora, pelo mesmo código.</p><div class="grade" id="classes"></div></section>
+  <section><h2>Movimentos</h2><p class="mu">Respirar (parado), andar, os ataques das seis classes e o gesto de conjurar, nas três vistas, na velocidade do jogo. São movimentos de 1 pixel: o tronco desce e sobe, e as pernas se alternam.</p><div class="grade" id="mov"></div></section>
+  <section><h2>Provador</h2><p class="mu">Troque a roupa e a arma: as cores do item pintam a roupa, o enfeite e a cabeça, como hoje.</p>
+    <div class="ficha"><div class="prova">
+      <label>Classe <select id="pCls"></select></label><label>Roupa <select id="pRoupa"></select></label><label>Arma <select id="pArma"></select></label>
+      <label><input type="checkbox" id="pBotas" checked> Botas</label><label><input type="checkbox" id="pAmuleto" checked> Amuleto</label>
+    </div><div class="palco" id="provador"></div></div></section>
+  <section><h2>Uma arma de cada tipo</h2><p class="mu">Como cada tipo fica na mão, parado. Os ataques vêm nas fases 3 a 6.</p><div class="grade" id="tipos"></div></section>
+  <section><h2>Moradores, monstros e o Capitão</h2><p class="mu">Fases 7 a 9: quem anda em pé cresceu para 16×24, e o CAPITÃO!! Vesbend para 24×32. Cada um aparece com o retrato de 16×16 (o das janelas e das falas), o corpo inteiro e ao lado do herói. O retrato é o desenho antigo, menos no Capitão, no Atirador Caolho e na Setealém, que foram redesenhados e usam o busto do desenho novo.</p><div class="grade" id="altos"></div></section>
+  <section><h2>Na praça da vila</h2><p class="mu">Os seis heróis ao lado dos moradores, já altos.</p><canvas id="vila" width="256" height="192"></canvas></section>
+</main>
+<script type="module">
+import { montaHeroi } from '/js/art/hero-pose.js';
+import { ARMA_DA_CLASSE, ARMA_DE_SEMPRE } from '/js/art/hero-art.js';
+import { BREATH_MS, CV, STEP_MS, TALL, heroFrame } from '/js/art/canvas.js';
+import { FRAME, giraNaMao, inHand } from '/js/art/hand.js';
+import { ATAQUES } from '/js/art/hero-anim.js';
+import { P } from '/js/art/sprites.js';
+import { ITEM_LOOK } from '/js/data/item-list.js';
+import { ITEM_ART, ITEM_BY_NAME } from '/js/data/items.js';
+
+const dep = { paleta: P, naMao: inHand, gira: giraNaMao };
+const NOME = { warrior: 'Guerreiro', archer: 'Arqueiro', mage: 'Mago', bard: 'Bardo', assassin: 'Assassino', ladino: 'Ladino' };
+const VISTA = { f: 'Frente', l: 'Lado', c: 'Costas' };
+const TIPO = { espada: 'Espada', machado: 'Machado', martelo: 'Martelo', lanca: 'Lança', escudo: 'Escudo', arcoLongo: 'Arco longo', arcoCurto: 'Arco curto', besta: 'Besta', cajado: 'Cajado', varinha: 'Varinha', orbe: 'Orbe', grimorio: 'Grimório' };
+const PADRAO = { warrior: ['Couraça de Abordagem', 'Espada do Último Voto'], archer: ['Traje de Corsário', 'Arco das Sete Marés'], mage: ['Robe do Abismo', 'Cajado do Kraken Congelado'], bard: ['', ''], assassin: ['', ''], ladino: ['', ''] };
+const FUNDOS = { navio: ['Navio', '#6a4a30', '#5c3f28'], ilha: ['Ilha', '#4d6b3a', '#44603a'], vila: ['Vila', '#8a6a66', '#7a5c5c'], escuro: ['Escuro', '#151a22', '#151a22'] };
+let fundo = 'navio', zoom = 4;
+const praca = new Image(); praca.src = '/vila/praca.png';
+
+// Um herói alto -> tela pequena, com o piso atrás.
+function quadro(q, escala = zoom) {
+  const c = document.createElement('canvas'); c.width = q.w; c.height = q.h; c.style.width = q.w * escala + 'px';
+  const x = c.getContext('2d'), [, a, b] = FUNDOS[fundo];
+  if (fundo === 'vila' && praca.complete && praca.naturalWidth) x.drawImage(praca, 40, 132, q.w, q.h, 0, 0, q.w, q.h);
+  else for (let j = 0; j < q.h; j += 8) for (let i = 0; i < q.w; i += 16) { x.fillStyle = ((i / 16 + j / 8) | 0) % 2 ? a : b; x.fillRect(i, j, 16, 8); }
+  if (q.px) { const im = x.getImageData(0, 0, q.w, q.h); q.px.forEach((cor, i) => { if (!cor) return; im.data[i * 4] = parseInt(cor.slice(1, 3), 16); im.data[i * 4 + 1] = parseInt(cor.slice(3, 5), 16); im.data[i * 4 + 2] = parseInt(cor.slice(5, 7), 16); im.data[i * 4 + 3] = 255; }); x.putImageData(im, 0, 0); }
+  else x.drawImage(q.img, q.dx, q.dy);
+  return c;
+}
+const ficha = (c, t) => { const f = document.createElement('figure'), l = document.createElement('figcaption'); l.textContent = t; f.append(c, l); return f; };
+function heroi(cls, vista, roupa, arma, botas = true, amuleto = true, pose = null) {
+  const la = ITEM_LOOK[roupa], it = ITEM_BY_NAME[arma];
+  return montaHeroi({ pose, cls, vista, cores: la ? la.c : null, robe: !!la && la.f === 'robe', botas, amuleto,
+    arma: it ? { icone: ITEM_ART[arma], tipo: it.k, id: it.id } : ARMA_DA_CLASSE[cls] ? { icone: ARMA_DE_SEMPRE[ARMA_DA_CLASSE[cls]], tipo: ARMA_DA_CLASSE[cls], id: '' } : null }, dep);
+}
+// O herói de hoje, no mesmo quadro (pés na mesma linha).
+function hoje(cls, roupa, arma, botas = true, amuleto = true) {
+  const img = heroFrame({ classId: cls, eq: { a: roupa ? { n: roupa } : null, w: arma ? { n: arma } : null, t: amuleto ? { n: 'x' } : null, b: botas ? { n: 'x' } : null } });
+  return { w: FRAME.w, h: FRAME.h, img, dx: 0, dy: 0 };
+}
+function tres(cls, roupa, arma, botas, amuleto, comHoje = true, escala = zoom) {
+  const p = document.createElement('div'); p.className = 'palco';
+  if (comHoje) p.append(ficha(quadro(hoje(cls, roupa, arma, botas, amuleto), escala), 'Jogo'));
+  for (const v of 'flc') p.append(ficha(quadro(heroi(cls, v, roupa, arma, botas, amuleto), escala), VISTA[v]));
+  return p;
+}
+function pinta() {
+  const cl = document.getElementById('classes'); cl.replaceChildren();
+  for (const cls in NOME) { const f = document.createElement('div'); f.className = 'ficha'; const h = document.createElement('h3'); h.textContent = NOME[cls]; f.append(h, tres(cls, ...PADRAO[cls])); cl.append(f); }
+  const tp = document.getElementById('tipos'); tp.replaceChildren();
+  const visto = {}; for (const n in ITEM_BY_NAME) { const it = ITEM_BY_NAME[n]; if (it.sl === 'w' && !visto[it.k]) visto[it.k] = [n, it.cls]; }
+  for (const k in TIPO) if (visto[k]) { const [n, cls] = visto[k], f = document.createElement('div'); f.className = 'ficha'; const h = document.createElement('h3'); h.textContent = TIPO[k] + ' · ' + n; f.append(h, tres(cls, PADRAO[cls][0], n, true, true, false)); tp.append(f); }
+  movimentos(); altos(); prova(); vila();
+}
+// Fases 7 a 9: antes (16×16), agora (alto) e o herói, todos com os pés na mesma linha.
+const GRUPOS = { 'Moradores da vila': { oscar: 'Seu Oscar', ferreiro: 'Tião Bigorna', general: 'General Lisado', maga: 'Setealém', mascate: 'Mascate', mercador: 'Mercador do navio' },
+  'Monstros do navio': { marujo: 'Marujo Esqueleto', atirador: 'Atirador Caolho', canh: 'Canhoneiro', naufragado: 'Naufragado', sereia: 'Sereia' },
+  'Monstros da ilha': { curupira: 'Curupira', saci: 'Saci', maeOuro: 'Mãe do Ouro', diabrete: 'Diabrete' },
+  'Minichefes e chefe': { midna: 'Midna', nayru: 'Nayru', luna: 'Luna', midnaX: 'Midna XABLAU!!', nayruX: 'Nayru XABLAU!!', lunaX: 'Luna XABLAU!!', capitao: 'CAPITÃO!! Vesbend' } };
+function altos() {
+  const alvo = document.getElementById('altos'); alvo.replaceChildren();
+  const um = (img) => quadro({ w: 32, h: 36, img, dx: Math.floor((32 - img.width) / 2), dy: 34 - img.height });
+  for (const grupo in GRUPOS) for (const k in GRUPOS[grupo]) { if (!TALL[k]) continue;
+    const f = document.createElement('div'); f.className = 'ficha'; const h = document.createElement('h3'); h.textContent = GRUPOS[grupo][k] + ' · ' + grupo; const p = document.createElement('div'); p.className = 'palco';
+    const her = heroi('warrior', 'f', ...PADRAO.warrior), hc = document.createElement('canvas'); hc.width = her.w; hc.height = her.h; const hx = hc.getContext('2d'), im = hx.createImageData(her.w, her.h);
+    her.px.forEach((cor, i) => { if (!cor) return; im.data[i * 4] = parseInt(cor.slice(1, 3), 16); im.data[i * 4 + 1] = parseInt(cor.slice(3, 5), 16); im.data[i * 4 + 2] = parseInt(cor.slice(5, 7), 16); im.data[i * 4 + 3] = 255; }); hx.putImageData(im, 0, 0);
+    p.append(ficha(um(CV[k]), 'Retrato'), ficha(um(TALL[k]), 'Corpo'), ficha(quadro({ w: 32, h: 36, img: hc, dx: 8 - her.x, dy: 34 - 24 - her.y }), 'Herói')); f.append(h, p); alvo.append(f); }
+}
+// Os movimentos, tocando: cada tela troca de quadro no tempo do jogo (ou quatro vezes mais devagar).
+const animados = []; let lento = false;
+function movimentos() {
+  const alvo = document.getElementById('mov'); alvo.replaceChildren(); animados.length = 0;
+  for (const cls in NOME) {
+    const f = document.createElement('div'); f.className = 'ficha'; const h = document.createElement('h3'); h.textContent = NOME[cls]; const p = document.createElement('div'); p.className = 'palco';
+    for (const [nome, poses, ms] of [['respira', [{ resp: 0 }, { resp: 1 }], BREATH_MS], ['anda', [{ passo: 0 }, { passo: 1 }, { passo: 2 }, { passo: 3 }], STEP_MS]]) for (const v of 'flc') {
+      const frames = poses.map((pose) => quadro(heroi(cls, v, ...PADRAO[cls], true, true, pose))), tela = document.createElement('canvas');
+      tela.width = frames[0].width; tela.height = frames[0].height; tela.style.width = frames[0].style.width; animados.push({ tela, frames, ms }); p.append(ficha(tela, VISTA[v] + ', ' + nome));
+    }
+    f.append(h, p); alvo.append(f);
+  }
+  // Fase 3: os ataques do Arqueiro e o gesto de conjurar, com a duração de cada quadro e uma pausa no fim.
+  const umDe = (k) => Object.keys(ITEM_BY_NAME).find((n) => ITEM_BY_NAME[n].k === k);
+  const toca = (titulo, casos) => { const f = document.createElement('div'); f.className = 'ficha'; const h = document.createElement('h3'); h.textContent = titulo; const p = document.createElement('div'); p.className = 'palco';
+    for (const [nome, tipo, cls, roupa, arma] of casos) for (const v of 'flc') { const qs = ATAQUES[tipo].quadros, frames = qs.map((_, q) => quadro(heroi(cls, v, roupa, arma, true, true, { ataque: tipo, q }))), tela = document.createElement('canvas');
+      tela.width = frames[0].width; tela.height = frames[0].height; tela.style.width = frames[0].style.width; animados.push({ tela, frames, tempos: [...qs.map((q) => q.ms), 500] }); p.append(ficha(tela, VISTA[v] + ', ' + nome)); }
+    f.append(h, p); alvo.append(f); };
+  toca('Arqueiro: ataques', [['arco longo', 'arcoLongo', 'archer', PADRAO.archer[0], PADRAO.archer[1]], ['arco curto', 'arcoCurto', 'archer', PADRAO.archer[0], umDe('arcoCurto')], ['besta', 'besta', 'archer', PADRAO.archer[0], umDe('besta')]]);
+  toca('Guerreiro: ataques', ['espada', 'machado', 'martelo', 'lanca', 'escudo'].map((k) => [TIPO[k].toLowerCase(), k, 'warrior', PADRAO.warrior[0], k === 'espada' ? PADRAO.warrior[1] : umDe(k)]));
+  toca('Mago: ataques', ['cajado', 'varinha', 'orbe', 'grimorio'].map((k) => [TIPO[k].toLowerCase(), k, 'mage', PADRAO.mage[0], k === 'cajado' ? PADRAO.mage[1] : umDe(k)]));
+  toca('Bardo, Assassino e Ladino: ataques', [['alaúde do Bardo', 'alaude', 'bard', '', ''], ['faca do Assassino', 'faca', 'assassin', '', ''], ['faca do Ladino', 'faca', 'ladino', '', '']]);
+  toca('Conjurar (cartas sem ataque)', [['Mago', 'conjurar', 'mage', ...PADRAO.mage], ['Guerreiro', 'conjurar', 'warrior', ...PADRAO.warrior], ['Arqueiro', 'conjurar', 'archer', ...PADRAO.archer]]);
+}
+setInterval(() => { const n = performance.now() / (lento ? 4 : 1); for (const a of animados) { let i = 0; if (a.tempos) { let resto = n % a.tempos.reduce((x, y) => x + y, 0); while (resto >= a.tempos[i]) resto -= a.tempos[i++]; i = Math.min(i, a.frames.length - 1); } else i = Math.floor(n / a.ms) % a.frames.length; const q = a.frames[i]; if (a.q !== q) { a.q = q; a.tela.getContext('2d').drawImage(q, 0, 0); } } }, 30);
+document.getElementById('lento').onclick = (e) => { lento = !lento; e.currentTarget.setAttribute('aria-pressed', String(lento)); };
+function prova() {
+  const cls = pCls.value, alvo = document.getElementById('provador');
+  alvo.replaceChildren(...tres(cls, pRoupa.value, pArma.value, pBotas.checked, pAmuleto.checked, true, Math.max(zoom, 5)).children);
+}
+function vila() {
+  const c = document.getElementById('vila'), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  if (praca.complete && praca.naturalWidth) x.drawImage(praca, 0, 0); else { x.fillStyle = '#3a2a3a'; x.fillRect(0, 0, 256, 192); }
+  const moradores = [['oscar', 4, 6], ['ferreiro', 11, 6], ['general', 13, 9], ['mercador', 2, 9], ['maga', 7, 10]];
+  const atores = [];
+  for (const [k, cx, cy] of moradores) { const img = TALL[k] || CV[k]; if (img) atores.push({ y: cy * 16 + 16, pinta: () => x.drawImage(img, cx * 16 - (img.width - 16) / 2, cy * 16 + 16 - img.height) }); }
+  const lugar = { warrior: [4, 8, 'f'], archer: [6, 9, 'l'], mage: [9, 9, 'f'], bard: [11, 8, 'c'], assassin: [3, 10, 'l'], ladino: [12, 10, 'f'] };
+  for (const cls in lugar) { const [cx, cy, v] = lugar[cls], q = heroi(cls, v, ...PADRAO[cls]), t = quadro({ ...q, w: q.w, h: q.h }, 1), tx = t.getContext('2d');
+    // só o boneco, sem o piso do quadro
+    const limpo = document.createElement('canvas'); limpo.width = q.w; limpo.height = q.h; const lx = limpo.getContext('2d'), im = lx.createImageData(q.w, q.h);
+    q.px.forEach((cor, i) => { if (!cor) return; im.data[i * 4] = parseInt(cor.slice(1, 3), 16); im.data[i * 4 + 1] = parseInt(cor.slice(3, 5), 16); im.data[i * 4 + 2] = parseInt(cor.slice(5, 7), 16); im.data[i * 4 + 3] = 255; }); lx.putImageData(im, 0, 0);
+    atores.push({ y: cy * 16 + 16, pinta: () => x.drawImage(limpo, cx * 16 - q.x, cy * 16 + 16 - 24 - q.y) }); }
+  atores.sort((a, b) => a.y - b.y).forEach((a) => a.pinta());
+}
+// ---- controles ----
+const botoes = (id, lista, atual, ao) => { const g = document.getElementById(id); g.replaceChildren(); for (const [k, t] of lista) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(k === atual())); b.onclick = () => { ao(k); botoes(id, lista, atual, ao); pinta(); }; g.append(b); } };
+botoes('fundos', Object.entries(FUNDOS).map(([k, v]) => [k, v[0]]), () => fundo, (k) => { fundo = k; });
+botoes('zooms', [[3, '3x'], [4, '4x'], [6, '6x']], () => zoom, (k) => { zoom = k; });
+const pCls = document.getElementById('pCls'), pRoupa = document.getElementById('pRoupa'), pArma = document.getElementById('pArma'), pBotas = document.getElementById('pBotas'), pAmuleto = document.getElementById('pAmuleto');
+const opcao = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+for (const cls in NOME) pCls.append(opcao(cls, NOME[cls]));
+function listas() {
+  const cls = pCls.value;
+  pRoupa.replaceChildren(opcao('', 'Sem roupa equipada'));
+  for (const n in ITEM_LOOK) if (['armadura', 'robe'].includes(ITEM_LOOK[n].f)) pRoupa.append(opcao(n, n));
+  pArma.replaceChildren(opcao('', ARMA_DA_CLASSE[cls] ? 'Arma de sempre' : 'Sem arma'));
+  const grupos = {}; for (const n in ITEM_BY_NAME) { const it = ITEM_BY_NAME[n]; if (it.sl === 'w' && it.cls === cls) (grupos[it.k] ??= []).push(n); }
+  for (const k in grupos) { const g = document.createElement('optgroup'); g.label = TIPO[k] || k; for (const n of grupos[k]) g.append(opcao(n, n)); pArma.append(g); }
+  pRoupa.value = PADRAO[cls][0]; pArma.value = PADRAO[cls][1];
+}
+pCls.onchange = () => { listas(); prova(); };
+for (const e of [pRoupa, pArma, pBotas, pAmuleto]) e.onchange = prova;
+listas(); pinta(); praca.onload = pinta;
+</script>
+</body>
+</html>

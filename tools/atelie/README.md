@@ -27,6 +27,8 @@ Abrir o `index.html` direto, sem o servidor, mostra o catálogo e a bancada, mas
 
 **Em validação:** desenhos novos que ainda não estão no jogo, com os clarões de dano e sobre o piso do navio, ao lado de um herói e de um inimigo comum. Ficam em `validacao.js` até serem aprovados. Aprovado, o desenho vai para `public/js/art/sprites.js` e sai de `validacao.js`; foi o caminho dos minibosses Midna, Nayru e Luna, que hoje estão em "Inimigos". Sem nada à espera, a seção mostra só um aviso.
 
+**Bonecos de 16×24** (`/bonecos`): o herói alto do plano visual (`docs/bonecos-16x24.md`). As seis classes nas três vistas, ao lado do desenho de hoje, um provador de roupa e arma, uma arma de cada tipo e os heróis na praça da vila. As camadas ficam em `public/js/art/hero-art.js` e a montagem por pose em `hero-pose.js`, já usados pelo jogo (fase 1).
+
 **Sons:** os que esperam aprovação, com botão de tocar, uma luta de exemplo e as escolhas do autor (guardadas só no navegador), e os que já estão no jogo. Quem toca é o sintetizador do jogo (`public/js/synth.js`); os candidatos ficam em `sons.js` até serem aprovados e irem para `public/js/data/sounds.js`. `node tools/atelie/mede-sons.mjs` mede duração, volume e equilíbrio de cada um. Guia: `docs/guias/6-efeitos-sonoros.md`.
 
 **Cenas:** as cenas de introdução e de transição, tocadas a partir das mesmas folhas de quadros que o jogo usa (`public/cenas`), sem os atores. A lista fica em `tools/cenas/cenas.json` e é gerada, junto com as folhas, por `npm run cenas:jogo` (roteiro em `tools/cenas/cenas.mjs`, que usa a skill codixel). Para ver a cena completa, com o herói e o texto, use "Telas e menus", grupo "Cenas".

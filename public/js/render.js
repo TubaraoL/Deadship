@@ -1,5 +1,7 @@
 // Desenho do tabuleiro, câmera, zoom, efeitos visuais e minimapa.
-import { CV, RD, WH, drawHero, heroFrame, heroSprite, itemIcon, wash } from './art/canvas.js';
+import { BREATH_MS, CV, RD, TALL, TALL_R, TALL_W, WH, drawHero, heroFrame, heroMove, heroSprite, itemIcon, wash } from './art/canvas.js';
+import { ALTO_OLHA } from './art/altos.js';
+import { attackFrame } from './art/hero-anim.js';
 import { drawRolls } from './art/dice-panel.js';
 import { doorSize, drawDoor } from './art/doors.js';
 import { FRAME } from './art/hand.js';
@@ -41,6 +43,7 @@ cx.imageSmoothingEnabled=false;
 const hs=(x,y,i)=>((x*73856093)^(y*19349663)^(i*83492791))>>>0;
 let lastT=performance.now();
 const GLIDE=8;
+let breath=0;
 function kick(){if(!anim){anim=1;requestAnimationFrame(()=>{anim=0;draw()})}}
 // ---- Tema do tabuleiro: as cores e os efeitos do cenário vêm de theme.js, conforme o lugar (navio ou ilha) e o nível
 // da sala atual (room.look, guardado na primeira visita). O Ateliê pode fixar um nível e um lugar para ver, com
@@ -212,6 +215,8 @@ function drawGroundMarks(n){
   for(let i=0;i<5;i++){const q=hs(z.x,z.y,i+60),x=X+5+(q%7)*4,y=Y+6+((q>>3)%7)*4;cx.fillStyle=`rgba(220,40,50,${.6+.4*p})`;cx.fillRect(x,y,8,3);cx.fillRect(x+3,y+3,3,5);cx.fillStyle=`rgba(255,176,70,${p})`;cx.fillRect(x+3,y+1,3,3)}}
  for(const t of G.traps||[]){const X=t.x*T,Y=t.y*T;cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X+5,Y+32,30,4);cx.drawImage(CV[TRAP_SPRITE[t.k]||'armCaca'],X+2,Y+2,T-4,T-4);if(theirs(t))corner(t)}}
 // Uma peça que olha para a direita, desenhada na casa (X, Y) virada para `dir`: para a esquerda, espelhada; para cima e para baixo, girada.
+// Quem anda em pé (altos.js): o desenho é mais alto que a casa, fica preso pelos pés e centrado; `flip` vira para a esquerda, onde está o herói.
+function drawTall(img,X,Y,S,flip=false){const k=S/16,w=img.width*k,h=img.height*k,x=X+(S-w)/2,y=Y+S-h;if(!flip)return cx.drawImage(img,x,y,w,h);cx.save();cx.translate(x+w,y);cx.scale(-1,1);cx.drawImage(img,0,0,w,h);cx.restore()}
 function drawTurned(img,X,Y,S,[dx,dy]){cx.save();cx.translate(X+S/2,Y+S/2);if(dy)cx.rotate(dy*Math.PI/2);else if(dx<0)cx.scale(-1,1);cx.drawImage(img,-S/2,-S/2,S,S);cx.restore()}
 // Um pedaço da cauda do Boitatá: a ponta, o corpo reto ou a curva (que liga a esquerda a baixo e gira de 90 em 90 graus).
 const BEND={'-1,0|0,1':0,'-1,0|0,-1':1,'0,-1|1,0':2,'0,1|1,0':3};
@@ -221,12 +226,16 @@ function drawTail({e,i},X,Y){const c=e.tail,at=c[i],to=i?c[i-1]:[e.x,e.y],from=c
 function drawU(u,t){let ox=0,oy=0,fc=null;const n=now();
 for(const f of FX){if(f.u!==u)continue;const p=Math.min(1,(n-f.t)/f.d);if(f.k=='lunge'){const s=Math.sin(Math.PI*p)*13;ox+=f.dx*s;oy+=f.dy*s}else if(f.k=='shake')ox+=Math.sin(p*40)*3*(1-p);else if(f.k=='flash'&&p<.65)fc=f.c}
 const S=T*(u.size||1),X=u.vx*T+ox,Y=u.vy*T+oy;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(u.vx*T+8,u.vy*T+S-6,S-16,4);
-const hero=!!u.classId,s=u.frog&&CV.sapo?'sapo':hidden(u)?'oncaFumaca':u.s,img=tint=>(tint=='r'?RD:tint=='w'?WH:CV)[s],body=tint=>hero?drawHero(cx,u,X,Y,S,tint):u.tail&&u.tail[0]&&!u.frog?drawTurned(img(tint),X,Y,S,[Math.sign(u.x-u.tail[0][0]),Math.sign(u.y-u.tail[0][1])]):u.kind=='mula'&&G.h.x<u.x?drawTurned(img(tint),X,Y,S,[-1,0]):cx.drawImage(img(tint),X,Y,S,S);if(u===G.h&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
+const hero=!!u.classId,s=u.frog&&CV.sapo?'sapo':hidden(u)?'oncaFumaca':u.s,img=tint=>(tint=='r'?RD:tint=='w'?WH:CV)[s],blow=hero&&FX.find(f=>f.k=='golpe'&&f.u===u),move=blow?{ataque:blow.tipo,q:attackFrame(blow.tipo,n-blow.t)}:hero&&!calm()?heroMove(Math.abs(u.x-u.vx)+Math.abs(u.y-u.vy)>.02,n,u===G.h?0:BREATH_MS/2):null,body=tint=>hero?drawHero(cx,u,X,Y,S,tint,move):u.tail&&u.tail[0]&&!u.frog?drawTurned(img(tint),X,Y,S,[Math.sign(u.x-u.tail[0][0]),Math.sign(u.y-u.tail[0][1])]):u.kind=='mula'&&G.h.x<u.x?drawTurned(img(tint),X,Y,S,[-1,0]):TALL[s]?drawTall((tint=='r'?TALL_R:tint=='w'?TALL_W:TALL)[s],X,Y,S,(G.h.x<u.x?-1:1)!==(ALTO_OLHA[s]||1)):cx.drawImage(img(tint),X,Y,S,S);if(u===G.h&&(G.stealth>0||foggy()))cx.globalAlpha=G.stealth>0?.42:.65;body('');cx.globalAlpha=1;if(fc){cx.globalAlpha=.85;body(fc=='r'?'r':'w');cx.globalAlpha=1}
 return[X,Y]}
 // ---- Dois heróis (coop): o parceiro, o nick de cada um e quem caiu ----
-const lifeBar=(u,color)=>{const x=u.vx*T,y=u.vy*T;cx.fillStyle='#000';cx.fillRect(x+4,y+35,32,5);cx.fillStyle=color;cx.fillRect(x+5,y+36,Math.max(0,30*u.hp/u.max),3)};
+// Onde começa o desenho de uma unidade, em pixels do tabuleiro: o herói tem 24 de altura e entra na casa de cima; os outros, a altura do desenho deles.
+const headY=u=>u.vy*T-Math.max(0,(u.classId?24:(!u.frog&&TALL[u.s]||CV[u.s])?.height||16)-16*(u.size||1))*T/16;
+// Barra de vida, acima da cabeça. Só o inimigo mirado e quem acabou de apanhar mostram a sua (draw); o lobo, os aliados e o parceiro, sempre.
+const lifeBar=(u,color)=>{const S=T*(u.size||1),x=u.vx*T,y=headY(u)-10;cx.fillStyle='#000';cx.fillRect(x+4,y,S-8,5);cx.fillStyle=color;cx.fillRect(x+5,y+1,Math.max(0,(S-10)*u.hp/u.max),3)};
+const HIT_MS=1500,lastHp=new WeakMap(); // quando cada inimigo perdeu vida pela última vez, visto por este aparelho
 function drawFallen(u){const X=u.vx*T,Y=u.vy*T;cx.save();cx.globalAlpha=.75;cx.translate(X+T/2,Y+T/2+6);cx.rotate(-Math.PI/2);drawHero(cx,u,-T/2,-T/2,T);cx.restore()}
-function tagName(i,color){const p=G.party[i],u=sheet(i,'h'),done=G.es.length>0&&G.done[i]&&G.turn!='e',above=[0,1].some(k=>k!==i&&sheet(k,'h').x===u.x&&sheet(k,'h').y===u.y-1),x=u.vx*T+T/2,y=u.vy*T+(above?T+11:-7),text=p.down?'CAIU':p.nick||u.n;
+function tagName(i,color){const p=G.party[i],u=sheet(i,'h'),done=G.es.length>0&&G.done[i]&&G.turn!='e',above=[0,1].some(k=>k!==i&&sheet(k,'h').x===u.x&&sheet(k,'h').y===u.y-1),x=u.vx*T+T/2,y=above?u.vy*T+T+11:headY(u)-14,text=p.down?'CAIU':p.nick||u.n;
  cx.font="8px 'Press Start 2P',monospace";cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#0b0b0f';cx.strokeText(text,x,y);cx.fillStyle=p.down?'#ff6a5a':done?'#a4a8b4':color;cx.fillText(text,x,y)}
 export const NAMES={me:'#f2d230',mate:'#9fe8ff'};
 // Aliados das armas: o desenho de quem são, banhado em cor de fantasma, com a barra azul de quem tem vida e os turnos que faltam.
@@ -235,7 +244,7 @@ function drawAlly(a,h=G.h){const X=a.vx*T,Y=a.vy*T;let dx=0,dy=0;for(const f of 
  if(a.k=='sun'){const p=calm()?.5:.5+.5*Math.sin(now()/260);cx.fillStyle=`rgba(255,190,60,${.12+.08*p})`;cx.fillRect(X-T,Y,T*3,T);cx.fillRect(X,Y-T,T,T*3);if(CV.sol)cx.drawImage(CV.sol,X,Y-3*p,T,T);return}
  cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.globalAlpha=a.k=='twin'?.92:.8;
  if(a.k=='twin'){const u=T/16;cx.drawImage(wash(heroFrame(h),WASH.twin),X+dx-FRAME.x*u,Y+dy-FRAME.y*u,FRAME.w*u,FRAME.h*u)}else cx.drawImage(wash(CV[a.s],WASH[a.k]),X+dx,Y+dy,T,T);cx.globalAlpha=1;
- if(!a.soft){cx.fillStyle='#000';cx.fillRect(X+4,Y+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(X+5,Y+36,Math.max(0,30*a.hp/a.max),3)}
+ if(!a.soft)lifeBar(a,'#5ad2ea');
  if(a.t){cx.fillStyle='#07121b';cx.fillRect(X+27,Y-1,12,11);cx.fillStyle='#9fe8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText(a.t,X+33,Y+8)}}
 function drawStatue(s,X,Y){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(wash(CV[s.s],'rgba(170,230,255,.72)'),X,Y,T,T);cx.strokeStyle='rgba(216,246,255,.8)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6);cx.fillStyle='#fff';cx.fillRect(X+7,Y+7,5,2);cx.fillRect(X+7,Y+7,2,5)}
 // Barril Amaldiçoado aceso: treme no último turno e mostra quantas fases inimigas faltam.
@@ -280,7 +289,7 @@ const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(
 for(const e of G.es)if(e.area&&e.area.k=='song')for(const c of e.area.cells){const[x,y]=c.split(',').map(Number),Y=y*T+15+(calm()?0:Math.sin(n/220+x+y)*2);cx.fillStyle='rgba(255,120,190,.3)';cx.fillRect(x*T+3,y*T+3,T-6,T-6);cx.font='bold 17px monospace';cx.textAlign='center';cx.strokeStyle='#0b0b0f';cx.lineWidth=4;cx.strokeText('♪',x*T+9,Y);cx.fillStyle='#ff9ad0';cx.fillText('♪',x*T+9,Y)} // o Canto por cima das casas de movimento: é nelas que se decide para onde fugir
 drawDoors(!lk);
 if(rm.t=='safe'){for(const o of[rm.o,rm.o2]){const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}}
-else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);cx.drawImage(CV[rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest)],X,Y,T,T)}
+else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);const k=rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest);if(TALL[k])drawTall(TALL[k],X,Y,T);else cx.drawImage(CV[k],X,Y,T,T)}
 drawGroundMarks(n);
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.globalAlpha=theirs(d)?.4:1;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);cx.globalAlpha=1;if(theirs(d))corner(d);busy=busy||pop<1||true}
@@ -292,11 +301,17 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
  cx.fillStyle=`rgba(${TH.auraRGB},${.55+.3*p})`;cx.fillRect(X+2,Y+T-8,T-4,3);                                       // base acesa
  cx.fillRect(X+3,Y+T-13-k*3,2,2);cx.fillRect(X+T-6,Y+T-13-((k+3)%6)*3,2,2)}}                                        // faíscas subindo dos lados
 // Os aliados e o herói vêm antes dos inimigos: a arma passa da casa de quem a segura e não pode cobrir o vizinho.
-for(const u of crew)if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);lifeBar(u,'#5ad2ea')}else drawAlly(u,his('h'));
-for(const a of G.allies)drawAlly(a);if(G.party&&G.party[G.who].down)drawFallen(h);else drawU(h);
-for(const e of G.es){if(e.under){if(!e.air)drawBurrow(e.ux,e.uy);continue}if(G.seal&&e.kind=='fenix')drawSealRing(e,n);const[X,Y]=drawU(e),S=T*(e.size||1);statusIcons(e);stateOverlay(e,e.vx*T,e.vy*T,S,n);stateRow(e,e.vx*T,e.vy*T);drawBombs(e);
-if(hidden(e))continue;const bx=e.vx*T,by=e.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+S-5,S-8,5);cx.fillStyle='#d93a32';cx.fillRect(bx+5,by+S-4,Math.max(0,(S-10)*e.hp/e.max),3)}
-if(G.pet&&!G.pet.down){const w=G.pet;drawU(w);const bx=w.vx*T,by=w.vy*T;cx.fillStyle='#000';cx.fillRect(bx+4,by+35,32,5);cx.fillStyle='#5ad2ea';cx.fillRect(bx+5,by+36,Math.max(0,30*w.hp/w.max),3)} // o lobo do Caçador: barra de vida azul
+// Por fileira, de cima para baixo: quem está mais abaixo fica na frente, porque o herói alto entra na casa de cima. Na mesma fileira vale a ordem de
+// antes: aliados e herói, depois inimigos (a arma passa da casa de quem a segura e não pode cobrir o vizinho), depois o lobo. As barras vêm por último.
+{const row=[],bars=[],put=(y,k,f)=>row.push([y,k,f]),foot=u=>(u.vy??u.y)+(u.size||1)-1;
+for(const u of crew)put(foot(u),0,()=>{if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);bars.push(()=>lifeBar(u,'#5ad2ea'))}else drawAlly(u,his('h'))});
+for(const a of G.allies)put(foot(a),0,()=>drawAlly(a));put(foot(h),0,()=>{if(G.party&&G.party[G.who].down)drawFallen(h);else drawU(h)});
+for(const e of G.es){if(e.under){if(!e.air)put(e.uy,1,()=>drawBurrow(e.ux,e.uy));continue}
+ const was=lastHp.get(e);if(!was)lastHp.set(e,{hp:e.hp,t:-HIT_MS});else if(e.hp!==was.hp){if(e.hp<was.hp)was.t=n;was.hp=e.hp}const hit=n-lastHp.get(e).t<HIT_MS;if(hit)busy=true;
+ put(foot(e),1,()=>{if(G.seal&&e.kind=='fenix')drawSealRing(e,n);drawU(e);const S=T*(e.size||1),lift=e.vy*T-headY(e);cx.save();cx.translate(0,-lift);statusIcons(e);stateRow(e,e.vx*T,e.vy*T);cx.restore();stateOverlay(e,e.vx*T,e.vy*T,S,n);drawBombs(e); // os avisos e os estados sobem com a cabeça de quem é alto
+  if(!hidden(e)&&(hit||aimed.includes(e)))bars.push(()=>lifeBar(e,'#d93a32'))})}
+if(G.pet&&!G.pet.down){const w=G.pet;put(foot(w),2,()=>{drawU(w);bars.push(()=>lifeBar(w,'#5ad2ea'))})} // o lobo do Caçador: barra de vida azul
+row.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(r=>r[2]());bars.forEach(f=>f())}
 {for(const e of aimed)if(e){const S=T*(e.size||1);cx.strokeStyle='#ff4a4a';cx.lineWidth=3;cx.strokeRect(e.vx*T+2,e.vy*T+2,S-4,S-4)}
 cx.fillStyle='#f2d230';cx.fillRect(h.vx*T+17+G.face[0]*16,h.vy*T+17+G.face[1]*16,6,6);
 if(G.def||G.armorTmp>0){cx.fillStyle='rgba(90,210,234,.28)';cx.fillRect(h.vx*T,h.vy*T,T,T);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+1,h.vy*T+1,T-2,T-2)}if(shieldNow()>0){cx.fillStyle='rgba(90,210,234,.1)';cx.fillRect(h.vx*T+1,h.vy*T+1,T-2,T-2);cx.strokeStyle='#5ad2ea';cx.lineWidth=3;cx.strokeRect(h.vx*T+2,h.vy*T+2,T-4,T-4);cx.fillStyle='#07121b';cx.fillRect(h.vx*T+20,h.vy*T-2,20,12);cx.fillStyle='#8ff';cx.font='bold 10px monospace';cx.textAlign='center';cx.fillText('+'+shieldNow(),h.vx*T+30,h.vy*T+7)}
@@ -340,7 +355,9 @@ cx.textAlign='center';
 for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
  const big=f.txt.length<=4,Y=f.y*T+18+f.row*19-a*11;cx.font=big?'bold 22px monospace':'bold 13px monospace';cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
 cx.setTransform(1,0,0,1,0,0);
-if(drawPanel(n)||busy||FX.length||FL.length)kick()}
+if(drawPanel(n)||busy||FX.length||FL.length)kick();
+// A respiração do herói: sem nada se mexendo, o tabuleiro é redesenhado só na virada de cada fôlego.
+else if(!calm()&&!breath)breath=setTimeout(()=>{breath=0;kick()},BREATH_MS-n%BREATH_MS+4)}
 // Cor de uma sala no mapa e se o jogador já sabe que ela existe (visitada, vizinha de visitada, a do chefe ou a da porta trancada).
 // Sala de miniboss (só no História; no Arcade o miniboss é o chefe do andar): aparece depois de descoberta. Derrotado, o símbolo fica apagado.
 const roomColor=k=>{const r=G.rooms[k];return roomSeen(k)?(r.t=='mini'?(r.cleared?'#7a8b5a':'#8a2f6a'):r.t=='boss'?'#4a2a6a':r.t=='shop'?'#c9972b':r.t=='double'&&!r.cleared?'#e0752a':r.t=='rest'?'#3a7fa0':r.t=='start'?'#3f7a46':r.cleared?'#7a8b5a':'#a8322e'):'#bfa874'};

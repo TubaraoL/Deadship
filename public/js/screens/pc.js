@@ -89,7 +89,7 @@ function cardsHTML() {
 const put = (q, html) => { const el = $(q); if (el._html !== html) { el._html = html; el.innerHTML = html; } };
 function paint() {
   if (!on) return; body.classList.toggle('noRun', !G || !!V); if (!G || V) return; const h = G.h, sub = SUBS[h.sub], c = CLASSES[h.classId], fight = G.es.length > 0, mine = G.turn === 'p' && !G.modal;
-  const face = $('#pcFace').getContext('2d'); face.clearRect(0, 0, 24, 24); drawHero(face, h, 1, 7, 16); // sobra espaço em cima e à direita, para a arma
+  const face = $('#pcFace').getContext('2d'); face.clearRect(0, 0, 24, 24); drawHero(face, h, 4, 10, 16); // retrato: a cabeça e o peito, com a ponta da arma
   put('#pcName', sub ? sub.n : c.n); put('#pcSub', sub ? sub.passive.n : c.skill);
   put('#pcStats', [['ATQ', atkNow()], ['DEF', h.red + cmv('red')], ['MOV', heroMov()], ['DADO', 'D' + h.die]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));
   put('#pcCards', cardsHTML()); put('#pcFoe', foeHTML((over && G.es.includes(over) && !over.under && over) || (fight && mine && (G.skillPreview ? previewTarget() : tgt())) || null));

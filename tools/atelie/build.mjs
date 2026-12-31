@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../../', import.meta.url);
 // Módulos de onde as declarações saem. Os "import" e "export" são retirados: aqui tudo vira um arquivo só.
-const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/projectiles.js', 'art/shot-draw.js', 'art/hand.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/weapon-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/subclasses.js', 'data/cards.js', 'arcade-map.js', 'theme.js'];
+const MODULOS = ['config.js', 'util.js', 'art/sprites.js', 'art/projectiles.js', 'art/shot-draw.js', 'art/hand.js', 'art/hero-anim.js', 'art/hero-art.js', 'art/hero-pose.js', 'art/canvas.js', 'data/foes.js', 'data/item-list.js', 'data/weapon-list.js', 'data/items.js', 'data/map.js', 'data/classes.js', 'data/subclasses.js', 'data/cards.js', 'arcade-map.js', 'theme.js'];
 const codigo = MODULOS.map((m) => readFileSync(new URL('public/js/' + m, raiz), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 
@@ -19,8 +19,11 @@ const TRECHOS = [
   ['const SHOTS =', ';'], ['const flightMs =', ';'], ['const SHOT_CELL =', ';'], ['function shotFrames(', '}'], ['function shotDot(', '}'], ['function drawShot(', '}'], ['function drawHit(', '}'],
   ['const HERO_BODY=', ';'], ['const HERO_BOOTS=', ';'], ['const HERO_ARMOR=', ';'], ['const HERO_SHIELD=', ';'], ['const HERO_HELMET=', ';'], ['const HERO_AMULET=', ';'], ['const HERO_WEAPONS=', ';'], ['const HERO_GEAR=', ';'], ['const ITEM_LOOK=', ';'],
   ['const shade=', ';'], ['const heroCache=', ';'],
-  ['const VIZ =', ';'], ['const em =', ';'], ['const contorna =', ';'], ['const texto =', ';'], ['function corpo(', '}'], ['function amplia(', '}'], ['const maisVista =', ';'], ['function gira(', '}'], ['const caixa =', ';'], ['function reduz(', '}'], ['const FRAME =', ';'], ['const MAO =', ';'], ['const DE_FRENTE =', ';'], ['const VIRA =', ';'], ['const espelha =', ';'], ['const CORDA =', ';'], ['function arco(', '}'], ['function inHand(', '}'],
-  ['function heroSprite(', '}'], ['function heroFrame(', '}'],
+  ['const VIZ =', ';'], ['const em =', ';'], ['const contorna =', ';'], ['const texto =', ';'], ['function corpo(', '}'], ['function amplia(', '}'], ['const maisVista =', ';'], ['function gira(', '}'], ['const caixa =', ';'], ['function reduz(', '}'], ['const FRAME =', ';'], ['const MAO =', ';'], ['const DE_FRENTE =', ';'], ['const VIRA =', ';'], ['const SOLTA =', ';'], ['const espelha =', ';'], ['const CORDA =', ';'], ['function arco(', '}'], ['function giraNaMao(', '}'], ['function inHand(', '}'],
+  ['const ATAQUES =', ';'],
+  ['const LARGURA =', ';'], ['const CINTURA =', ';'], ['const PERNAS_JUNTAS =', ';'], ['const BOTAS_JUNTAS =', ';'], ['const CORPO =', ';'], ['const BOTAS =', ';'], ['const ARMADURA =', ';'], ['const ROBE =', ';'], ['const AMULETO =', ';'], ['const ESCUDO =', ';'], ['const CABECA =', ';'], ['const ALJAVA =', ';'], ['const CORES =', ';'], ['const ARMA_DE_SEMPRE =', ';'], ['const ARMA_DA_CLASSE =', ';'],
+  ['const QUADRO =', ';'], ['const CONTORNO =', ';'], ['const deHex =', ';'], ['const paraHex =', ';'], ['const sombra =', ';'], ['const luz =', ';'], ['const COM_LUZ =', ';'], ['const PEGADA =', ';'], ['const CORDA_ARCO =', ';'], ['function pegada(', '}'], ['const PARADO =', ';'], ['function tela(', '}'], ['function montaHeroi(', '}'],
+  ['const heroView=', ';'], ['const flipped=', ';'], ['function drawFrame(', '}'], ['function drawHero(', '}'], ['const STEP_MS=', ';'], ['const heroMove=', ';'], ['function heroSprite(', '}'], ['const DEFAULT_WEAPON=', ';'], ['function heroFrame(', '}'],
   ['const FOES=', ';'], ['for(const k in CONFIG_FOES)', ';'], ['const MINI_IDS=', ';'],
   ['const RELICS=', ';'], ['const SLN=', ';'], ['const MK=', ';'], ['const BASE_ITEMS=', ';'], ['const BASE_ART=', ';'], ['const WEAPONS=', ';'], ['const WEAPON_PATCH=', ';'], ['const WEAPON_ART=', ';'], ['const ITEMS=', ';'], ['const ITEM_ART=', ';'], ['const ITEM_BY_NAME=', ';'], ['const RUM=', ';'], ['const HP_POTION=', ';'], ['const MP_POTION=', ';'],
   ['const TPL=', ';'], ['const DIRS=', ';'], ['const SECN=', ';'], ['const RN=', ';'], ['function mix(', '}'], ['const SANE =', ';'], ['const CURSED =', ';'],

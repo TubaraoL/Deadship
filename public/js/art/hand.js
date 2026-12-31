@@ -52,7 +52,9 @@ function reduz(g, alvo) {
   return contorna(o);
 }
 
-export const FRAME = { w: 32, h: 26, x: 4, y: 6 }; // o herói (16×16) fica em (x, y) dentro deste quadro; o que sobra é o espaço da arma
+// O quadro em que o herói é montado (hero-pose.js): a casa dele, de 16×16, fica em (x, y). O corpo tem 16×24 e sobe 8 pixels acima da casa;
+// o que sobra em volta é o espaço da arma e do chapéu.
+export const FRAME = { w: 56, h: 46, x: 20, y: 22 };
 const MAO = { x: 13, y: 9 }; // a mão direita, nas casas do herói
 const DE_FRENTE = new Set(['escudo', 'orbe', 'grimorio']), GRANDES = new Set(['ancoranavio']); // GRANDES: pelo id, armas de outro tipo que também ficam de frente
 // No ícone, a lâmina do machado, o fio curvo do alfanje e os ganchos ficam em cima, à esquerda: na mão, isso é virado para o rosto. Estas armas são espelhadas no eixo do cabo.
@@ -69,6 +71,8 @@ function arco(linhas, curto) {
   const cor = Object.keys(fio).length ? maisVista(fio) : 'w'; for (let y = a; y <= b; y++) if ('.k'.includes(g[y][CORDA])) g[y][CORDA] = cor;
   return { linhas: texto(g), x: MAO.x + 1 - CORDA, y: -4 };
 }
+// A arma girada em volta do meio do ícone, num quadro de 24×24 (ang em radianos, no sentido do relógio): para apontar a besta no disparo.
+export function giraNaMao(icone, ang) { return texto(contorna(gira(corpo(icone), ang, 24))); }
 // Devolve { linhas, x, y, punho }: o desenho, onde ele entra em pixels do herói (0,0 = canto de cima do herói) e os pixels da mão por cima do cabo.
 export function inHand(icone, tipo, id = '') {
   if (SOLTA[id]) icone = icone.map((r, y) => r.slice(0, SOLTA[id][y] ?? 16).padEnd(16, '.'));

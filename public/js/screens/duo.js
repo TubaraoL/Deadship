@@ -36,7 +36,7 @@ function heroHTML(b, name, phase, tag = '') {
   const f = fitPhase(b, phase), main = CARDS[f.sub ? SUBS[f.sub].main : 'skill_' + f.cls];
   return `<div class="duoHero"><canvas width="96" height="96" data-hero='${JSON.stringify({ classId: f.cls, eq: Object.fromEntries(SLOTS.filter((s) => f.gear[s]).map((s) => [s, { n: f.gear[s] }])) })}'></canvas><b class="nk">${esc(name)}</b><small>${CLASSES[f.cls].n}${f.sub ? '<br>' + SUBS[f.sub].n : ''}</small><div class="kit">${[main, ...f.cards.map((c) => CARDS[c])].map((c) => `<i title="${c.n}">${c.ic}</i>`).join('')}</div><div class="kit">${SLOTS.filter((s) => f.gear[s]).map((s) => itemIconHTML(ITEM_BY_NAME[f.gear[s]])).join('')}</div>${tag}</div>`;
 }
-export function faces() { for (const c of document.querySelectorAll('#m [data-hero]')) { const x = c.getContext('2d'), h = JSON.parse(c.dataset.hero); x.imageSmoothingEnabled = false; for (const s in h.eq) h.eq[s] = ITEM_BY_NAME[h.eq[s].n]; drawHero(x, h, 14, 24, 64); } }
+export function faces() { for (const c of document.querySelectorAll('#m [data-hero]')) { const x = c.getContext('2d'), h = JSON.parse(c.dataset.hero); x.imageSmoothingEnabled = false; for (const s in h.eq) h.eq[s] = ITEM_BY_NAME[h.eq[s].n]; drawHero(x, h, 12, 36, 48); } }
 export const show = (html, acts, foot) => { win(html, acts, foot); faces(); };
 const swap = (cls) => { build = pick(cls); change((s) => s); };
 export const leaveRoom = () => { closeWin(); if (exit) exit(); };
@@ -102,7 +102,7 @@ export function paintDuo() {
   const el = $('#duo'); if (!el) return; if (!G?.party) { if (!el.hidden) { el.hidden = $('#duoAsk').hidden = true; last = ''; } return; } due(); syncSeal(); paintAsk(); const me = G.me, he = 1 - me, P = G.party, name = esc(P[he].nick || sheet(he, 'h').n);
   const [turn, tone] = G.over || (trip() && !G.es.length) ? ['', ''] : G.turn === 'c' ? [`Esperando ${name}`, 'wait'] : G.turn === 's' ? ['Selo da Fênix', 'go'] : G.turn === 'e' ? ['Vez dos inimigos', 'foes'] : P[me].down ? [`Você caiu · ${name} luta`, 'down'] : G.done[me] ? [`Esperando ${name}`, 'wait'] : [P[he].down ? 'Sua vez · só você de pé' : G.done[he] ? `Sua vez · ${name} já encerrou` : 'Sua vez', 'go'];
   const html = `<p class="turn ${tone}">${turn}</p><div class="pl mate${P[he].down ? ' down' : ''}">${plate(he)}</div>`; el.hidden = false; if (html === last) return; last = html; el.innerHTML = html;
-  const x = el.querySelector('canvas').getContext('2d'); x.imageSmoothingEnabled = false; drawHero(x, sheet(he, 'h'), 1, 1, 32);
+  const x = el.querySelector('canvas').getContext('2d'); x.imageSmoothingEnabled = false; drawHero(x, { ...sheet(he, 'h'), look: null }, 1, 18, 32); // retrato de frente: a cabeça e o peito
 }
 
 // O que o parceiro pediu (uma porta, a cama, a escada, sair) e o que você pediu a ele.

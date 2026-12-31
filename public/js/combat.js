@@ -6,7 +6,8 @@ import { aim, cannonReady, shapeCells } from './attack-shape.js';
 import { addZone, bonusVs, fullCounter, furyHeal, inflict, parryChance } from './effects.js';
 import { petFollow, petRoomHeal, petSwap, petTurn } from './pet.js';
 import { checkPickup, expireEquips, spawnDrops } from './cards.js';
-import { itemIconHTML } from './art/canvas.js';
+import { heroAttackKind, itemIconHTML } from './art/canvas.js';
+import { animOff, attackTiming } from './art/hero-anim.js';
 import { blockOf, isSafeFloor } from './arcade-floors.js';
 import { bringHome } from './forge.js';
 import { crewDied, crewReset, settleCrew } from './crew.js';
@@ -66,6 +67,8 @@ if(portal){fx({k:'portal',...at,d:PORTAL_MS});G.portalEnd=now()+PORTAL_MS;L(`Um 
 const lunge=(a,b)=>{const[dx,dy]=toward(a,b);fx({k:'lunge',u:a,dx,dy,d:220})};
 const cry=e=>{if(e.hp>0)foeSnd(e,'ferido',{delay:.2})}; // quem continua de pé reclama do golpe
 // Dano num inimigo. No História a Fênix não cai: fica com 1 de vida e o final da história assume (ver fenix.js).
+// Só o desenho: para onde o herói `a` olha ao mirar ou atacar `b`. Na diagonal vale o eixo de maior distância; no empate, de lado. Não mexe em G.face, que é regra.
+export function lookAt(a,b){const[dx,dy]=toward(a,b),far=Math.abs(mid(b,'y')-mid(a,'y'))>Math.abs(mid(b,'x')-mid(a,'x'));if(dx||dy)a.look=dy&&(far||!dx)?[0,dy]:[dx,0]}
 function hurtFoe(e,v){if(e.vuln>0&&v>0)v=Math.ceil(v*(1+CONFIG_STATES.vulnPct/100));if(undying())v*=2;if(G.party){const p=G.party[G.who];e.by=G.who;p.dmg=(p.dmg||0)+Math.min(v,Math.max(0,e.hp))}e.hp-=v;if(e.kind=='fenix'&&G.mode=='historia')e.hp=Math.max(1,e.hp);shareHurt(e,v);return v} // vulnerável (Cristalizar) leva mais dano de tudo
 // ---- Dados (Fase 3C). As contas são funções puras, em dice.js; aqui elas encontram o estado e a tela. ----
 const COUNTER_MS=380,RESOLVE_MS=160;
@@ -90,7 +93,7 @@ function hurtHero(v,hit=true){const h=G.h;if(undying()){fl(h,'NADA','#ffe45a');r
 async function strikeFrom(a,d){if(!fromAfar(a,d))return true;R();return fly(a,d)}
 let swing=null; // a rolagem do último ataque básico do herói: quem acerta vários rola uma vez só, e cada inimigo rola a sua defesa
 // `o.extra` = outro alvo do mesmo ataque básico; `o.roll` = a rolagem que ele divide com o primeiro; `o.mult` = parte do dano; `o.near` = golpe sem projétil, mesmo na diagonal.
-function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT,close=!o.sky&&isRanged(a)&&man(a,d)==1;
+function duel(a,d,o={}){const h=G.h,hero=a===h,C=CONFIG_COMBAT;if(a.classId)lookAt(a,d);const close=!o.sky&&isRanged(a)&&man(a,d)==1;
  const mode=!hero&&(G.prov||a.blind>0||a.cow>0)?'dis':o.counter||close||(hero&&cmv('oneDie'))?'one':hero&&threeDice()?'three':'adv',mod=(close?C.rangedMeleeMod:0)+(hero?cmv('heroDie'):cmv('enemyDie'));
  const first=hero&&!o.counter&&!o.extra,pierce=first&&(!!G.tb.pierce||ignoresDefense(d)); // Rompante: o próximo ataque básico ignora o dado de defesa
  const base=(hero?atkNow()+bonusVs(d,false)+basicBonus(d,!!o.counter):a.atk-(a.slow&&a.frost?1:0)-chilledHit(a))+(o.bonus||0),armor=hero?d.red||0:heroArmor(),atk=o.roll?{...o.roll,used:Math.max(0,o.roll.raw+mod)}:rollAttack(dieOf(a),mode,rnd,mod);if(first&&pairCrit(atk))atk.crit=true;if(first&&sentenced(d)){atk.miss=false;atk.crit=true;atk.pick=atk.rolls.indexOf(atk.raw)}if(first)swing=atk;const def=pierce?{die:dieOf(d),v:0,none:false}:rollDefense(dieOf(d),rnd);
@@ -119,12 +122,15 @@ const FUSE_MS=150; // o pavio do Canhão de Abordagem: o estrondo de `abordagem-
 export function dropArrow(e){launch('flecha',G.h,[{to:e,fall:true}]);duel(G.h,e,{extra:true,sky:true,mult:2})}
 const foeCanCounter=e=>G.es.includes(e)&&!(e.stun>0)&&!e.frog&&!cantCounter(e)&&!(G.stealth>0)&&man(e,G.h)<=foeReach(e);
 const heroCanCounter=e=>G.h.hp>0&&G.es.includes(e)&&rangedTargets(heroRange()).some(t=>t.e===e);
+// O movimento de ataque do herói `a` contra `b` (docs/bonecos-16x24.md): toca e espera o quadro em que o golpe sai. Sem movimento para a arma,
+// com menos movimento ligado ou fora do navegador, não espera nada. Devolve false se a viagem mudou no meio.
+export async function windUp(a,b,kind=heroAttackKind(a)){lookAt(a,b);if(!kind||animOff())return true;const g=G,m=attackTiming(kind);fx({k:'golpe',u:a,tipo:kind,d:m.total});R();await sleep(m.impacto);return G===g&&!G.over}
 // Ataque básico do herói e o contra-ataque do alvo. Gasta um ataque do turno; não gasta movimento nem a carta de ação.
 async function heroBasic(e){const g=G,h=G.h;G.turn='r';G.skillPreview=false;breakStealth();G.hit=1;G.attacksLeft--;const plan=aim(e),list=plan?plan.list:[e],near=armed('ancoranavio');G.face=plan?plan.dir:toward(h,e); // as épicas que mudam a forma do ataque acertam `list`; as outras, só o alvo
  if(hangArrow(e)){R();await sleep(RESOLVE_MS);if(G===g&&!G.over&&G.turn=='r'){G.turn='p';R()}return}
  const quiet=!!G.tb.pierce,last=list.reduce((a,b)=>man(h,b)>man(h,a)?b:a),alive=()=>G===g&&!G.over;
  if(cannonReady()){snd('abordagem-solta');R();await sleep(FUSE_MS);if(!alive())return} // o pavio queima antes do tiro
- if(!near&&!await strikeFrom(h,last))return;
+ if(!await windUp(h,last)||(!near&&!await strikeFrom(h,last)))return;
  if(plan&&!near&&armed('dragaomarinho'))fx({k:'gust',cells:plan.cells.map(c=>c.join()),d:500});
  if(cannonReady())fireCannon(list);else for(const o of list){if(G.es.includes(o))duel(h,o,{extra:o!==e,roll:o!==e&&swing,mult:basicMult(o),near});if(swing.miss)break}
  if(armed('volta')&&!swing.miss){R();if(!await throwBack(last))return;for(const o of [...list].reverse())if(G.es.includes(o))duel(h,o,{extra:true,roll:swing,mult:.5})} // o machado volta para a mão
@@ -172,7 +178,7 @@ export function atkA(){if(routed('atk')||!G||G.turn!='p'||G.modal)return;G.skill
  if(G.attacksLeft<=0){snd('ui-negado');note(NO_ATTACK);return R()}
  const t=tgt();if(!t){snd('ui-negado');L('Nada ao alcance.');return R()}heroBasic(t)}
 // Skill do herói com dano: acerta sempre; o alvo rola o dado e reduz metade do que tirar. Não provoca contra-ataque.
-function skillDmg(e,v,label,color,card=G.byCard){const def=sureCard(card)?{die:dieOf(e),v:0,none:false}:rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=finish(e,skillDamage(v,def,armor,CONFIG_COMBAT));if(G.echo)dmg=Math.ceil(dmg/2);
+function skillDmg(e,v,label,color,card=G.byCard){lookAt(G.h,e);const def=sureCard(card)?{die:dieOf(e),v:0,none:false}:rollDefense(dieOf(e),rnd),armor=e.red||0;let dmg=finish(e,skillDamage(v,def,armor,CONFIG_COMBAT));if(G.echo)dmg=Math.ceil(dmg/2);
  const seen=showRoll({a:G.h,ic:CARDS[card]?.ic,b:e,def});
  dmg=hurtFoe(e,dmg);resultHit(seen,dmg,{none:def.none});isleHurt(e,dmg);fl(e,dmg?'-'+dmg:'0',color);if(!dmg)snd('golpe-zero',{delay:.09});if(dmg>0){cry(e);if(!G.byShot)fx({k:'slash',x:mid(e,'x'),y:mid(e,'y'),d:260,card});fx({k:'flash',u:e,c:'w',d:240});fx({k:'shake',u:e,d:280})}
  L(`${label} → ${e.n}: ${v} − metade da defesa ${def.v}${armor?` − ${armor}`:''} = ${dmg} de dano.`);cardHit(e,card,dmg);if(e.hp<=0&&G.es.includes(e))die(e);return dmg}
@@ -205,7 +211,7 @@ function dodgeOut(x,y){const h=G.h;if(G.dodged||G.stealth>0)return true;
  const dice=`dado${r.rolls.length>1?'s':''} ${r.rolls.join(' e ')}${mode=='adv'?' (vantagem)':mode=='dis'?' (desvantagem)':''}`;
  if(r.ok){snd('esquivou');L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. Você se solta.`);return true}
  G.blocked=true;G.mvLeft=0;snd('bloqueado');fx({k:'shake',u:h,d:280});L(`Esquiva: ${dice}, precisava de ${CONFIG_COMBAT.dodgeNeed} ou mais. BLOQUEADO: sem movimento até o fim do turno.`);return false}
-export function step(dx,dy){if(routed('anda',dx,dy)||!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];let x=h.x+dx,y=h.y+dy,cost=1;const o=objAt(x,y);if(o)return interact(o);
+export function step(dx,dy){if(routed('anda',dx,dy)||!G||G.turn!='p'||G.modal)return;if(moveAim(dx,dy))return;G.skillPreview=false;const h=G.h;G.face=[dx,dy];h.look=[dx,dy];let x=h.x+dx,y=h.y+dy,cost=1;const o=objAt(x,y);if(o)return interact(o);
 const en=foeAt(x,y);if(en){if(G.attacksLeft<=0){note(NO_ATTACK);return R()}return heroBasic(en)}
 const door=!G.es.length&&G.doors.find(d=>d.x==x&&d.y==y); // as portas ficam na moldura, fora do tabuleiro: só abrem sem inimigos
 if(door){if(useDoor(door)=='locked'){fx({k:'lunge',u:h,dx,dy,d:220});R()}return}
