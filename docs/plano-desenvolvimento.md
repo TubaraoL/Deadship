@@ -8,7 +8,9 @@ Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desd
 
 **Atualizado em 30/12/2026, depois do merge do PR #9 (`339dd94`), com os Pesadelos unidos, a troca de alvo, o painel dos dados, as portas e as telas novas.** A `main` e a `feat/beta0.1` estão iguais. Quem retomar o trabalho começa por aqui.
 
-**Nenhum trabalho em andamento.** O autor disse que até agora está tudo funcional e que relata aqui qualquer problema. O próximo passo é dele: ouvir o relato e separar em defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
+**Em andamento desde 31/12/2026, na `feat/beta0.1`:** o plano visual. Os bonecos de 16×24 estão feitos (`docs/bonecos-16x24.md`) e as salas no estilo da vila estão na fase 1 de 5 (`docs/salas-estilo-vila.md`); cada documento tem o seu ponto de parada.
+
+**Fora isso, nenhum trabalho em andamento.** O autor disse que até agora está tudo funcional e que relata aqui qualquer problema. O próximo passo é dele: ouvir o relato e separar em defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
 
 ### Pesadelos unidos, o arcade em dupla (29/12/2026): na `main`
 O autor pediu o Arcade em dupla, por P2P. Ele se chama **Pesadelos unidos** e está no jogo, pela cama, com as telas aprovadas. **A vigiar nos relatos dele:** o ritmo de esperar o outro, quedas em outras operadoras e as duplas com Templário, que nas viagens automáticas passam do alvo (andares 16 a 25). Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.

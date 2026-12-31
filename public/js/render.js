@@ -20,15 +20,13 @@ import { previewCells, previewTarget } from './skills.js';
 import { fxSound } from './sound.js';
 import { G, doorLocked, mapCols, placeOf, placeText, reach, secOf } from './state.js';
 import { themeAt } from './theme.js';
+import { kitOf, pintaSala, pintaSobra, sementeDaSala } from './art/sala.js';
+import { SALA_KITS } from './data/sala-kits.js';
 import { $, now } from './util.js';
 import { outside, restUsed, sheet, view } from './party.js';
 import { tapped, wire } from './wire.js';
 import { auraCells, foeReach, foggy, shieldNow } from './weapons.js';
 
-let ZOOM=1.2; // com a casa de 40 px, cada ponto dos sprites de 16×16 ocupa exatamente 3 pixels
-let CAM_X=0;
-let CAM_Y=0;
-let panState=null;
 let FL=[];
 let FX=[];
 let anim=0;
@@ -85,6 +83,9 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
+// Um obstáculo na sua casa: estátua, barril aceso, cauda do Boitatá, árvore viva do Curupira ou o obstáculo comum do lugar.
+function drawObstacle(x,y,X,Y,n,art){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st)return drawStatue(st,X,Y);const keg=(G.kegs||[]).find(k=>k.x==x&&k.y==y);if(keg)return drawKeg(keg,X,Y,n);const tail=tailAt(x,y);if(tail)return drawTail(tail,X,Y);if(G.es.some(e=>e.area&&e.area.tree==x+','+y))return cx.drawImage(CV.arvoreViva,X+(calm()?0:Math.sin(n/60)*1.2),Y,T,T);if(art){const o=art.kit.obst,[rx,ry,rw,rh]=art.pecas[o[hs(x,y,5)%o.length]];return cx.drawImage(art.img,rx,ry,rw,rh,X,Y+T-rh*DOT,rw*DOT,rh*DOT)} // o obstáculo do conjunto: alto, preso pelos pés
+ cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}
 // Moldura da sala.
 function drawHull(){[18,14,8,4].forEach((b,i)=>{cx.fillStyle=TH.hull[i];cx.fillRect(-b,-b,W*T+2*b,H*T+2*b)})}
 // ---- Portas (art/doors.js) ---- Ficam para fora do tabuleiro, de pé, cada uma com a cara da sala a que leva. A trancada do História tem um cadeado
@@ -92,17 +93,41 @@ function drawHull(){[18,14,8,4].forEach((b,i)=>{cx.fillStyle=TH.hull[i];cx.fillR
 const DOT=2.5; // pixels do tabuleiro por ponto de arte
 const DOOR_OF={shop:'shop',rest:'rest',double:'double',mini:'mini'};
 const doorKind=d=>{const r=G.rooms[d.to];return doorLocked(d.to)?'locked':r.t=='boss'?(hasVesbend(r)||isFenixRoom(r)?'boss':'mini'):DOOR_OF[r.t]||'plain'};
+// Em sala com conjunto de peças (art/sala.js) a porta é uma peça dele, desenhada para o lado em que está: de frente em cima e embaixo, e só o vão na
+// trave dos lados (a da direita é o espelho da esquerda). Devolve o recorte na folha, ou null se a sala usa as portas antigas.
+const kitDoor=(d,open)=>{const kind=doorKind(d);if(!ROOM||!(ROOM.K.portas||[]).includes(kind))return null;
+ const state=kind=='locked'?'f':(open?'a':'f')+((kind=='mini'||kind=='boss')&&G.rooms[d.to].cleared?'c':''); // a trancada nunca abre; guardião caído, a caveira se apaga
+ return ROOM.K.v[ROOM.v].pecas[`porta-${d.dy<0?'c':d.dy>0?'b':'l'}-${kind}-${state}`]||null};
 // O retângulo que a porta ocupa, em pixels do tabuleiro.
-export function doorBox(d){const[a,b]=doorSize(doorKind(d),TH.place),w=a*DOT,h=b*DOT;return{x:d.dx<0?-w:d.dx>0?W*T:d.x*T+T/2-w/2,y:d.dy<0?-h:d.dy>0?H*T:d.y*T+T-h,w,h}}
+export function doorBox(d){const k=kitDoor(d,false);if(k){const w=k[2]*DOT,h=k[3]*DOT;return{x:d.dx<0?-w:d.dx>0?W*T:d.x*T+T/2-w/2,y:d.dy<0?-h:d.dy>0?H*T-4*DOT:d.y*T-22*DOT,w,h}} // a de baixo sobe 4 pontos; na de lado, a casa começa no ponto 22 da peça
+ const[a,b]=doorSize(doorKind(d),TH.place),w=a*DOT,h=b*DOT;return{x:d.dx<0?-w:d.dx>0?W*T:d.x*T+T/2-w/2,y:d.dy<0?-h:d.dy>0?H*T:d.y*T+T-h,w,h}}
 const doorArt={};
 function doorImage(kind,open,calm){const key=[kind,open,calm,TH.place,TH.level.toFixed(2)].join();if(doorArt[key])return doorArt[key];const c=document.createElement('canvas'),[w,h]=doorSize(kind,TH.place);c.width=w;c.height=h;const g=c.getContext('2d');
  drawDoor((x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(x,y,a,b)},kind,open,TH,calm);return doorArt[key]=c}
-function drawDoors(open){for(const d of G.doors){const b=doorBox(d);cx.drawImage(doorImage(doorKind(d),open,!!G.rooms[d.to].cleared),b.x,b.y,b.w,b.h)}}
-// Sala inteira: a câmera deixa de seguir o herói e enquadra o tabuleiro todo, em qualquer tamanho de sala, até o jogador centralizar no
-// personagem, arrastar ou mexer no zoom. O zoom de antes volta ao centralizar.
-let FIT=false;
-const FIT_MAX=1.6,FIT_EDGE=22; // salas pequenas não crescem além de 4 pixels por ponto do sprite; a borda do casco também aparece
-const fitBox=()=>{const e=(dx,dy)=>G.doors.filter(d=>d.dx==dx&&d.dy==dy).reduce((m,d)=>Math.max(m,(dx?doorBox(d).w:doorBox(d).h)+4),FIT_EDGE),l=e(-1,0),t=e(0,-1);return{l,t,w:W*T+l+e(1,0),h:H*T+t+e(0,1)}}; // o tabuleiro com a borda e as portas
+function drawDoors(open){for(const d of G.doors){const b=doorBox(d),k=kitDoor(d,open);
+ if(!k){cx.drawImage(doorImage(doorKind(d),open,!!G.rooms[d.to].cleared),b.x,b.y,b.w,b.h);continue}
+ if(!ROOM.art)continue; // a folha do conjunto ainda não chegou
+ if(d.dx>0){cx.save();cx.translate(b.x+b.w,b.y);cx.scale(-1,1);cx.drawImage(ROOM.art.img,k[0],k[1],k[2],k[3],0,0,b.w,b.h);cx.restore()}else cx.drawImage(ROOM.art.img,k[0],k[1],k[2],k[3],b.x,b.y,b.w,b.h)}}
+// ---- Cenário da sala (art/sala.js, docs/salas-estilo-vila.md) ---- O conjunto de peças da sala atual: { K, id, v, art }. `art` é a sala já pintada
+// (fundo, plano, folha) e fica nulo enquanto a folha não chega; ROOM nulo = sala ainda sem conjunto, com o desenho antigo.
+let ROOM=null;
+function useRoom(rm){const k=kitOf({mode:G.mode,place:previewPlace!=null?previewPlace:placeOf(),sec:secOf(),room:previewLevel!=null?{...rm,look:previewLevel}:rm});
+ const row=+G.cur.split(',')[1]; // o mapa tem três fileiras: a de cima e a de baixo são as bordas do lugar (no navio, as amuradas)
+ ROOM=k?{K:SALA_KITS[k.id],id:k.id,v:k.v,art:pintaSala(k.id,k.v,W,H,sementeDaSala(G.runId,G.cy,G.cur),kick,{cima:row==0,baixo:row==2})}:null}
+// A sobra do quadro: o que aparece em volta da sala (o mar e o resto do convés, no escuro). É pintada num canvas à parte, em pontos de arte, e só
+// de novo quando a câmera mostra algo fora dele.
+const sobra={c:document.createElement('canvas'),key:'',x0:0,y0:0,x1:0,y1:0},SOBRA_PAD=48;
+function drawSobra(c,sx,sy){const A=ROOM.art,P=A.plano,k=DOT*c.z,ax=x=>(x-c.x-sx)/k+P.ox,ay=y=>(y-c.y-sy)/k+P.oy,key=[ROOM.id,ROOM.v,P.w,P.h,P.bordas.cima,P.bordas.baixo].join();
+ const x0=Math.floor(ax(0))-1,y0=Math.floor(ay(0))-1,x1=Math.ceil(ax(cv.width))+1,y1=Math.ceil(ay(cv.height))+1;
+ if(sobra.key!==key||x0<sobra.x0||y0<sobra.y0||x1>sobra.x1||y1>sobra.y1){Object.assign(sobra,{key,x0:x0-SOBRA_PAD,y0:y0-SOBRA_PAD,x1:x1+SOBRA_PAD,y1:y1+SOBRA_PAD});pintaSobra(A,sobra.c,sobra.x0,sobra.y0,sobra.x1,sobra.y1)}
+ cx.drawImage(sobra.c,(sobra.x0-P.ox)*DOT,(sobra.y0-P.oy)*DOT,sobra.c.width*DOT,sobra.c.height*DOT)}
+// ---- Câmera ---- A sala fica parada e enquadrada inteira, com as paredes; só os bonecos se movem. O botão único alterna entre a sala toda e o
+// foco no jogador, que aproxima e segue o herói sem passar da borda da sala. Toda sala começa inteira; só as que deixariam os bonecos pequenos
+// demais (as maiores da dupla) começam focadas.
+let FIT=true,roomKey='';
+const FIT_MAX=1.6,FIT_MIN=.8,FIT_EDGE=22,FOCUS=1.6; // a sala inteira não cresce além de 4 pixels por ponto do sprite, que é também o zoom do foco
+const walls=()=>ROOM?{l:ROOM.K.lado*T,t:ROOM.K.topo*T,b:ROOM.K.base*T}:{l:FIT_EDGE,t:FIT_EDGE,b:FIT_EDGE};
+const fitBox=()=>{const m=walls(),e=(dx,dy,min)=>G.doors.filter(d=>d.dx==dx&&d.dy==dy).reduce((a,d)=>Math.max(a,(dx?doorBox(d).w:doorBox(d).h)+4),min),l=e(-1,0,m.l),t=e(0,-1,m.t);return{l,t,w:W*T+l+e(1,0,m.l),h:H*T+t+e(0,1,m.b)}}; // o tabuleiro com as paredes (ou a borda) e as portas
 const fitZoom=()=>{const b=fitBox();return Math.min(FIT_MAX,cv.width/b.w,(cv.height-foot())/b.h)};
 // Tela cheia do PC (screens/pc.js): o canvas ocupa a janela inteira e a sala fica no espaço livre entre os painéis (l, t, r e b, em
 // pixels), com 1 a `max`×2,5 pixels por ponto do sprite. Se ela não couber com casas de 48 px, a câmera segue o herói sem passar da borda.
@@ -114,23 +139,18 @@ function pcCamera(h){const p=pcView,b=fitBox(),w=cv.width-p.l-p.r,g=cv.height-p.
 export const boardCam=()=>pcView.on&&G&&G.h.vx!=null?pcCamera(G.h):null;
 export function resizeBoard(w,h){if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;cx.imageSmoothingEnabled=false}draw()} // mudar o tamanho do canvas apaga o desenho e a configuração
 const foot=()=>G&&G.party&&!pcView.on?84:0; // em dupla, as placas dos dois ocupam o pé do tabuleiro (screens/duo.js)
-const camera=h=>{if(pcView.on)return pcCamera(h);if(FIT){const z=fitZoom(),b=fitBox();return{z,x:(cv.width-b.w*z)/2+b.l*z,y:(cv.height-foot()-b.h*z)/2+b.t*z}}return{z:ZOOM,x:cv.width/2-(h.vx*T+T/2)*ZOOM+CAM_X,y:(cv.height-foot())/2-(h.vy*T+T/2)*ZOOM+CAM_Y}};
-function setFit(on){FIT=on;$('#zoomFit').setAttribute('aria-pressed',on);kick()}
-// Arrastar ou mexer no zoom parte do que está na tela: a câmera livre começa no mesmo enquadramento.
-function freeCamera(){if(!FIT||!G)return;const h=G.h,c=camera(h);ZOOM=c.z;CAM_X=c.x-cv.width/2+(h.vx*T+T/2)*c.z;CAM_Y=c.y-(cv.height-foot())/2+(h.vy*T+T/2)*c.z;setFit(false)}
-let zoomBefore=ZOOM;
-$('#zoomFit').addEventListener('click',()=>{if(FIT)return centerCamera();zoomBefore=ZOOM;setFit(true)});
-function adjustZoom(d){freeCamera();ZOOM=Math.max(Math.min(.85,fitZoom()),Math.min(2.2,Math.round((ZOOM+d)*100)/100));kick()}
-$('#zoomOut').addEventListener('click',()=>adjustZoom(-.15));
-$('#zoomIn').addEventListener('click',()=>adjustZoom(.15));
-function centerCamera(){CAM_X=0;CAM_Y=0;if(FIT){ZOOM=zoomBefore;setFit(false)}kick()}
-$('#zoomCenter').addEventListener('click',centerCamera);
-cv.addEventListener('pointerdown',e=>{if(pcView.on)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();panState={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!panState||panState.id!==e.pointerId)return;freeCamera();const r=cv.getBoundingClientRect();CAM_X+=(e.clientX-panState.x)*cv.width/r.width;CAM_Y+=(e.clientY-panState.y)*cv.height/r.height;panState.x=e.clientX;panState.y=e.clientY;kick()});
-const endPan=e=>{if(panState&&panState.id===e.pointerId)panState=null};
-cv.addEventListener('pointerup',endPan);
-cv.addEventListener('pointercancel',endPan);
-cv.addEventListener('lostpointercapture',endPan);
+// Num eixo: se a sala cabe, fica centrada; se não, a câmera segue o herói sem mostrar além da borda dela.
+const axis=(room,size,edge,pos,z)=>Math.round(size*z<=room?(room-size*z)/2+edge*z:Math.max(room-(size-edge)*z,Math.min(edge*z,room/2-(pos*T+T/2)*z)));
+const camera=h=>{if(pcView.on)return pcCamera(h);const b=fitBox(),z=FIT?fitZoom():FOCUS;return{z,x:axis(cv.width,b.w,b.l,h.vx,z),y:axis(cv.height-foot(),b.h,b.t,h.vy,z)}};
+const fitBtn=$('#zoomFit');
+function setFit(on){FIT=on;fitBtn.setAttribute('aria-pressed',on);fitBtn.title=on?'Focar no jogador':'Mostrar a sala inteira';kick()}
+fitBtn.addEventListener('click',()=>setFit(!FIT));
+// Passagem entre salas, como na vila: a sala de antes escurece e a nova clareia. É só desenho: a troca em si já aconteceu.
+const FADE_MS=330,snap=document.createElement('canvas');let fadeT=-1e9;
+function newRoom(n){const key=[G.mode,G.arc,G.cy,G.cur,W,H].join();if(key===roomKey)return;
+ if(roomKey&&!calm()&&cv.width){snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);fadeT=n}
+ roomKey=key;setFit(fitZoom()>=FIT_MIN);fitBtn.disabled=fitZoom()>=FOCUS-.01} // sala que já aparece inteira no zoom do foco: o botão não tem o que mudar
+function drawFade(n){const p=(n-fadeT)/FADE_MS;if(p>=1)return false;if(p<.4)cx.drawImage(snap,0,0);cx.fillStyle=`rgba(7,5,15,${p<.4?p/.4:1-(p-.4)/.6})`;cx.fillRect(0,0,cv.width,cv.height);return true}
 function drawSpike(X,Y,active){cx.fillStyle=active?'rgba(0,0,0,.5)':'rgba(0,0,0,.25)';cx.fillRect(X+4,Y+4,T-8,T-8);
  if(active){cx.fillStyle=TH.spike;for(const[px,py]of[[12,27],[28,27],[20,15]]){cx.beginPath();cx.moveTo(X+px-6,Y+py+7);cx.lineTo(X+px,Y+py-8);cx.lineTo(X+px+6,Y+py+7);cx.closePath();cx.fill()}cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2;cx.strokeRect(X+3,Y+3,T-6,T-6)}
  else{cx.fillStyle=TH.spikeIdle;for(const[px,py]of[[12,27],[28,27],[20,15]])cx.fillRect(X+px-2,Y+py-2,4,4)}}
@@ -253,16 +273,19 @@ function drawKeg(k,X,Y,n){const last=k.t<=1,dx=last&&!calm()?Math.sin(n/28)*1.6:
 function drawBombs(e){if(CV.bomba)for(let i=0;i<(e.bombs||0);i++)cx.drawImage(CV.bomba,e.vx*T+i*12,e.vy*T+16,16,16)}
 const MOVE_RGB='72,240,200'; // casas de movimento: verde-água, a cor do MOV no console
 export function draw(){if(!G)return;if(outside())return view(draw);const h=G.h,n=now(),rm=G.rooms[G.cur],lk=G.es.length>0,aimed=G.turn!='p'?[]:G.skillPreview?[previewTarget()]:basicTargets();let busy=false;
-useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;
+useTheme(previewLevel!=null?previewLevel:rm.look||0,previewPlace!=null?previewPlace:placeOf());const fl0=TH.floor;useRoom(rm);newRoom(n);const art=ROOM&&ROOM.art,props=[];
 FX=FX.filter(f=>n-f.t<f.d);FL=FL.filter(f=>n-f.t<900);
 const dt=Math.min(.05,Math.max(.001,(n-lastT)/1000));lastT=n;
 const mate=G.party?1-G.who:null,his=k=>sheet(mate,k),crew=mate==null?[]:[his('h'),...(his('pet')&&!his('pet').down?[his('pet')]:[]),...his('allies')];
 for(const u of[h,...G.es,...(G.pet&&!G.pet.down?[G.pet]:[]),...G.allies,...crew]){if(u.vx==null){u.vx=u.x;u.vy=u.y}const dx=u.x-u.vx,dy=u.y-u.vy,dd=Math.abs(dx)+Math.abs(dy);
 if(dd>.02){if(u===h&&!G.es.length){const f=Math.min(dd,GLIDE*dt)/dd;u.vx+=dx*f;u.vy+=dy*f}else{u.vx+=dx*.4;u.vy+=dy*.4}busy=true}else{u.vx=u.x;u.vy=u.y}}
 const sc=FX.find(f=>f.k=='screen');let sx=0,sy=0;if(sc){const p=1-(n-sc.t)/sc.d;sx=(Math.random()-.5)*9*p;sy=(Math.random()-.5)*9*p}
-cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;drawBackdrop();drawAsh(n);drawLights(n);{const c=camera(h);cx.setTransform(c.z,0,0,c.z,c.x+sx,c.y+sy)}drawHull();drawFlames(n);
+cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;const cam=camera(h),toRoom=()=>cx.setTransform(cam.z,0,0,cam.z,cam.x+sx,cam.y+sy);
+if(art){cx.fillStyle='#07050f';cx.fillRect(0,0,cv.width,cv.height);toRoom();drawSobra(cam,sx,sy);cx.setTransform(1,0,0,1,0,0)}else drawBackdrop();
+drawAsh(n);drawLights(n);toRoom();
+if(art){const P=art.plano;cx.drawImage(art.fundo,-P.ox*DOT,-P.oy*DOT,P.w*DOT,P.h*DOT)}else drawHull();drawFlames(n);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T;
-if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
+if(art);else if(TH.ground=='ground'){ // chão de terra e grama da ilha: manchas escuras e tufos (que viram brasas com a queimada)
  cx.fillStyle=hs(x,y,0)%2?fl0[0]:fl0[1];cx.fillRect(X,Y,T,T);
  for(let i=0;i<3;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.16)';cx.fillRect(X+(q%8)*4+2,Y+((q>>4)%9)*4+1,7,3)}
  cx.fillStyle=TH.floorDetail;for(let i=0;i<3;i++){const q=hs(x,y,i+9);cx.fillRect(X+(q%9)*4+2,Y+((q>>5)%9)*4+2,2,3);cx.fillRect(X+(q%9)*4+5,Y+((q>>5)%9)*4+3,2,2)}}
@@ -270,9 +293,9 @@ else{ // tábuas do navio
 for(let r=0;r<2;r++){cx.fillStyle=hs(x,y,r)%2?fl0[0]:fl0[1];cx.fillRect(X,Y+r*20,T,20);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X,Y+r*20+18,T,2)}
 for(let i=0;i<4;i++){const q=hs(x,y,i+3);cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(X+(q%9)*4,Y+((q>>4)%9)*4,8,2)}
 cx.fillStyle='#0008';cx.fillRect(X+2,Y+8,3,3);cx.fillRect(X+35,Y+28,3,3)}
-cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T);
+if(!art){cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X,Y,T,1);cx.fillRect(X,Y,1,T)}
 if(G.spk&&G.spk.has(x+','+y))drawSpike(X,Y,lk);
-if(G.obs.has(x+','+y)){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st){drawStatue(st,X,Y);continue}const keg=(G.kegs||[]).find(k=>k.x==x&&k.y==y);if(keg){drawKeg(keg,X,Y,n);continue}const tail=tailAt(x,y);if(tail){drawTail(tail,X,Y);continue}if(G.es.some(e=>e.area&&e.area.tree==x+','+y)){cx.drawImage(CV.arvoreViva,X+(calm()?0:Math.sin(n/60)*1.2),Y,T,T);continue}cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}}
+if(G.obs.has(x+','+y))props.push([y,()=>drawObstacle(x,y,X,Y,n,art)])}
 drawFog(n);
 if(lk){
 // Threat areas: match the same Manhattan-distance rule used by ranged enemies.
@@ -288,8 +311,8 @@ const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(
 }
 for(const e of G.es)if(e.area&&e.area.k=='song')for(const c of e.area.cells){const[x,y]=c.split(',').map(Number),Y=y*T+15+(calm()?0:Math.sin(n/220+x+y)*2);cx.fillStyle='rgba(255,120,190,.3)';cx.fillRect(x*T+3,y*T+3,T-6,T-6);cx.font='bold 17px monospace';cx.textAlign='center';cx.strokeStyle='#0b0b0f';cx.lineWidth=4;cx.strokeText('♪',x*T+9,Y);cx.fillStyle='#ff9ad0';cx.fillText('♪',x*T+9,Y)} // o Canto por cima das casas de movimento: é nelas que se decide para onde fugir
 drawDoors(!lk);
-if(rm.t=='safe'){for(const o of[rm.o,rm.o2]){const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}}
-else if(rm.o){const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);const k=rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest);if(TALL[k])drawTall(TALL[k],X,Y,T);else cx.drawImage(CV[k],X,Y,T,T)}
+if(rm.t=='safe'){for(const o of[rm.o,rm.o2])props.push([o.y,()=>{const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}])}
+else if(rm.o)props.push([rm.o.y,()=>{const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);const k=rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest);if(TALL[k])drawTall(TALL[k],X,Y,T);else cx.drawImage(CV[k],X,Y,T,T)}]);
 drawGroundMarks(n);
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.globalAlpha=theirs(d)?.4:1;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);cx.globalAlpha=1;if(theirs(d))corner(d);busy=busy||pop<1||true}
@@ -304,6 +327,7 @@ if(G.mode=='historia'&&TH.level>=CONFIG_STORY.dieUpFrom){const t=ambientTime(n);
 // Por fileira, de cima para baixo: quem está mais abaixo fica na frente, porque o herói alto entra na casa de cima. Na mesma fileira vale a ordem de
 // antes: aliados e herói, depois inimigos (a arma passa da casa de quem a segura e não pode cobrir o vizinho), depois o lobo. As barras vêm por último.
 {const row=[],bars=[],put=(y,k,f)=>row.push([y,k,f]),foot=u=>(u.vy??u.y)+(u.size||1)-1;
+for(const[y,f]of props)put(y,-1,f); // obstáculos e objetos da sala: o herói passa atrás e na frente deles
 for(const u of crew)put(foot(u),0,()=>{if(u.classId){if(G.party[mate].down)drawFallen(u);else drawU(u)}else if(u.s=='lobo'&&!u.k){drawU(u);bars.push(()=>lifeBar(u,'#5ad2ea'))}else drawAlly(u,his('h'))});
 for(const a of G.allies)put(foot(a),0,()=>drawAlly(a));put(foot(h),0,()=>{if(G.party&&G.party[G.who].down)drawFallen(h);else drawU(h)});
 for(const e of G.es){if(e.under){if(!e.air)put(e.uy,1,()=>drawBurrow(e.ux,e.uy));continue}
@@ -354,7 +378,7 @@ if(f.k=='guard'){const b=f.b||h,X=b.vx*T,Y=b.vy*T,r=8+p*22;cx.strokeStyle=`rgba(
 cx.textAlign='center';
 for(const f of FL){if(n<f.t)continue;const a=(n-f.t)/900,X=f.x*T+T/2;
  const big=f.txt.length<=4,Y=f.y*T+18+f.row*19-a*11;cx.font=big?'bold 22px monospace':'bold 13px monospace';cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(f.txt,X,Y);cx.fillStyle=f.c;cx.fillText(f.txt,X,Y)}
-cx.setTransform(1,0,0,1,0,0);
+cx.setTransform(1,0,0,1,0,0);if(drawFade(n))busy=true;
 if(drawPanel(n)||busy||FX.length||FL.length)kick();
 // A respiração do herói: sem nada se mexendo, o tabuleiro é redesenhado só na virada de cada fôlego.
 else if(!calm()&&!breath)breath=setTimeout(()=>{breath=0;kick()},BREATH_MS-n%BREATH_MS+4)}

@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v49';
+const VERSION = 'v50';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -55,6 +55,7 @@ const GAME_FILES = [
   '/js/art/hero-anim.js',
   '/js/art/hero-art.js',
   '/js/art/hero-pose.js',
+  '/js/art/sala.js',
   '/js/art/hud-atlas.js',
   '/js/art/projectiles.js',
   '/js/art/shot-draw.js',
@@ -82,6 +83,7 @@ const GAME_FILES = [
   '/js/data/sound-bank.js',
   '/js/data/sounds.js',
   '/js/data/subclasses.js',
+  '/js/data/sala-kits.js',
   '/js/data/vila-places.js',
   '/js/data/vila.js',
   '/js/data/weapon-list.js',
@@ -219,7 +221,13 @@ const VILA_FILES = [
   '/vila/praca-mov.png',
   '/vila/praca.png',
 ];
-const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES, ...VILA_FILES];
+// Peças dos cenários das salas (geradas por tools/salas). O mesmo teste acusa o que faltar.
+const SALA_FILES = [
+  '/salas/proa-0.png',
+  '/salas/proa-1.png',
+  '/salas/proa-2.png',
+];
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES, ...VILA_FILES, ...SALA_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
 

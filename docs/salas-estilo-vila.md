@@ -1,0 +1,239 @@
+# Plano: salas das partidas no estilo da vila
+
+## Contexto
+
+Nas partidas (História e Arcade), a sala é um retângulo de tábuas ou de terra com grade riscada e moldura reta,
+visto de cima, solto num fundo escuro: parece um quadro com figurinhas. A câmera prende o herói no centro, então
+a sala inteira desliza a cada passo. Na vila, cada lugar é um cenário pintado (parede ou horizonte em cima, chão
+embaixo, luz e sombra), parado, que preenche o quadro; só o herói anda. Com os bonecos de 16×24 no jogo
+(`docs/bonecos-16x24.md`, decisão Q12), a diferença ficou maior.
+
+Resultado esperado: a sala da partida passa a ser um lugar, parado e enquadrado, pintado como a vila, e o
+cenário muda conforme o jogador avança pelo navio e pela ilha. Regras, tamanhos de sala e balanceamento não mudam.
+
+O que o levantamento mostrou (31/12/2026):
+
+- A vila não tem câmera nem ocupa mais tela que o board: usa o mesmo quadro 4:3. A sensação vem da pintura, gerada
+  antes por `tools/vila/vila.mjs` (com a codixel) e carregada como imagem.
+- As salas variam de 6×4 a 14×11 (até 20×15 na dupla). Uma pintura fixa de 16×12 não serve.
+- O cenário de hoje é feito de retângulos em `render.js`, repintados a cada quadro; obstáculos ficam chapados no
+  chão, fora da ordem por fileira.
+- Proa/Meio/Popa e Praia/Mata/Santuário já existem (`secOf()`, `state.js`), mas só em texto.
+- As regras vivem em casas (`G.obs`, `G.spk`, `free()`), separadas do desenho.
+
+## Decisões fechadas (rodadas de 31/12/2026)
+
+| # | Decisão |
+|---|---|
+| Q1 | **Sala parada e enquadrada**, como na vila. A câmera só segue o herói quando a sala não cabe. |
+| Q2 | **Cenário por peças.** As salas mantêm os tamanhos de hoje; o cenário é montado com peças pintadas no estilo da vila. |
+| Q3 | No celular, **o quadro continua do mesmo tamanho**; o cenário passa a preenchê-lo inteiro. Controle e cartas não mudam. |
+| Q4 | **Vista da vila:** parede alta no fundo, laterais finas, beirada na frente; obstáculos altos, com o herói passando atrás; luz e sombra. |
+| Q5 | **A sala cresce até um limite** para preencher o quadro (o teto do "sala inteira" de hoje, 1,6); a sobra mostra o resto do navio ou da ilha. |
+| Q6 | **3 trechos por lugar + salas especiais** (chefe, miniboss, loja, descanso, andar seguro). Dentro do trecho, cada sala sorteia enfeites diferentes. |
+| Q7 | **Roteiro.** Navio: Proa = convés aberto à noite; Meio = porão de carga; Popa = corredor dos camarotes; chefe = Cabine do Capitão. Ilha: Praia; Mata; Santuário (ruínas); chefe = altar da Fênix. |
+| Q8 | **Grade em marcas discretas** (cantos das casas). Alcance de movimento, de ataque e áreas de carta continuam destacados. |
+| Q9 | **Poucos pontos animados** (lanterna, braseiro, mar, névoa), **numa fase final**; desligam com "reduzir movimento". |
+| Q10 | **Três versões pintadas** de cada trecho (sã, amaldiçoando, amaldiçoada; na ilha: verde, pegando fogo, queimada), com o estrago desenhado, como na vila. |
+| Q11 | **Um botão de câmera só:** um toque mostra a sala toda, outro foca no jogador. Saem centralizar, afastar, aproximar e o arrasto. |
+| Q12 | **Ordem:** motor com a Proa como piloto; depois Meio, Popa e Cabine; salas especiais; ilha; pontos animados. Cada fase passa pelo ateliê. |
+| Q13 | **Toda sala começa inteira.** Só as salas gigantes da dupla, em que os bonecos ficariam pequenos demais, começam focadas no jogador. |
+| Q14 | **Troca de sala escurece e clareia**, como na vila (cerca de 0,2 s). |
+| Q15 | **Miniboss usa o cenário do trecho**, com cara de arena (porta pesada, tochas, símbolo no chão). |
+| Q16 | **Treino e laboratório de builds: pátio de pedra da vila**, uma versão só. A Prova em dupla não existe no jogo e fica de fora. |
+
+Regra que já valia e continua: enfeite não ocupa o meio do caminho. Dentro da sala só existe o que a regra já põe
+(obstáculo, espinho, loja, rede, cama); enfeite vai nas paredes e na sobra do quadro.
+
+## Como fica o código
+
+### Arte: conjuntos de peças gerados (como a vila)
+
+- **`tools/salas/salas.mjs`** (novo), no molde de `tools/vila/vila.mjs`: mesma biblioteca (codixel), mesmas opções
+  (`--atelie` para a seção "Em validação", `--jogo` para gravar os arquivos do jogo).
+- **Peças comuns:** materiais e peças do gerador da vila (`MAD`, `PEDRA`, `tabuas`, `assoalho`, `calcada`, `janela`,
+  `porta`, `poste`, `barrilP`, `caixote`, `tentaculo`, `rachadura`, `navioPerto`, `maldicao`) saem para
+  `tools/vila/pecas.mjs`, importado pelos dois. Conferência: regerar a vila e ver `public/vila` sem diferença no git.
+- **Um conjunto por trecho e versão**, em 16 pontos por casa (a mesma escala dos bonecos):
+  - piso em bloco sem emenda (não casa a casa, para não repetir);
+  - parede do fundo com 2 casas de altura: pontas, trechos repetíveis (liso, janela, lanterna, prateleira) e o vão da porta;
+  - laterais, cantos e beirada da frente;
+  - obstáculos altos (3 ou 4 variações por trecho), presos pelos pés;
+  - enchimento da sobra (mar e amurada na Proa, cavername escuro no Meio e na Popa, copas na Mata);
+  - peças de frente (o que passa por cima dos bonecos) e posição das fontes de luz;
+  - enfeites de sala especial: balcão e prateleiras da loja, canto de descanso, marcas de arena, cama e escada.
+- **Saída:** `public/salas/<trecho>-<versão>.png` (uma folha por conjunto, PNG com paleta, como `pngPaleta`) e
+  `public/js/data/sala-kits.js` (gerado: onde está cada peça na folha, margens, luzes).
+- **Conjuntos:** `proa`, `meio`, `popa`, `praia`, `mata`, `santuario` (3 versões cada); `cabine`, `altar` e `patio`
+  (1 versão cada: a Cabine sempre amaldiçoada, o altar sempre em chamas; conferir no ateliê).
+
+### Montagem da sala em jogo
+
+- **`public/js/art/sala.js`** (novo), em duas partes:
+  - `kitOf(G, sala)` (pura): escolhe conjunto e versão. Treino e teste de build → `patio`; sala da Fênix → `altar`;
+    chefe com Vesbend → `cabine`; o resto por `placeOf()` e `secOf()` (`state.js`). Versão = `stageOf(sala.look)`
+    (`theme.js`), o mesmo limiar dos efeitos de hoje. Loja, descanso, miniboss e andar seguro = conjunto do trecho
+    mais os enfeites próprios.
+  - `planoDaSala(kit, W, H, portas, semente)` (pura): devolve a lista de peças e posições. A semente sai de
+    `runId + cy + cur`: igual nos dois aparelhos da dupla, sem campo novo no save nem no protocolo (`duo-sync.js`).
+  - `pintaSala(plano)`: desenha uma vez num canvas fora da tela, em 16 pontos por casa, aplica a luz (ambiente da
+    versão + lanternas, a mesma receita do `ilumina` do gerador) e guarda por sala. Devolve fundo, frente e luzes.
+- Enquanto a folha não carrega, ou em sala sem conjunto (fases intermediárias), vale o desenho antigo.
+
+### `public/js/render.js`
+
+- **Fundo e paredes:** `drawBackdrop`, `drawHull` e o laço do piso dão lugar ao canvas da sala; a sobra é o
+  enchimento do conjunto, desenhado em coordenadas da sala (anda junto quando a câmera segue).
+- **Grade:** marcas nos cantos, já pintadas no canvas da sala. Destaques de alcance e de área não mudam.
+- **Profundidade:** obstáculos, barris acesos, estátuas, cauda do Boitatá e objetos da sala (mercador, rede,
+  retrato, cama, escada) entram na ordem por fileira que hoje só vale para os bonecos (`row`). A camada de frente
+  vem depois dos bonecos.
+- **Câmera:** o enquadramento de sala inteira (`FIT`, `fitBox`, `fitZoom`) vira o padrão no celular, com as
+  paredes dentro da caixa. Abaixo de um zoom mínimo (cerca de 0,8; só as salas gigantes da dupla), a sala começa
+  focada. O foco segue o herói sem passar da borda da sala, com a mesma conta do `pcCamera`. No PC nada muda além
+  da caixa com paredes.
+- **Botão:** `#zoomFit` alterna sala toda e foco. Saem `#zoomCenter`, `#zoomOut`, `#zoomIn` (`index.html`, CSS da
+  barra `#tools`) e o arrasto do board.
+- **Portas:** o desenho de `art/doors.js` (um por tipo de sala) continua; `doorBox` passa a encaixar a porta de
+  cima na parede do fundo, as laterais nas paredes de lado e a de baixo na beirada. Continuam fora da grade
+  (`test/portas.test.ts` não muda). Repintar só se destoar, com aprovação.
+- **Efeitos de tema** (névoa, luzes, cinzas, chamas da borda) continuam; as chamas passam a seguir as paredes.
+- **Troca de sala:** escurecer antes de entrar (espera curta com `sleep`, pulada por `animOff()`, como o
+  `windUp` de `combat.js`) e clarear depois (efeito no próprio `draw`, ao notar que a sala mudou).
+- **Cuidados:** não mexer no texto `export function draw(){` nem em `draw();mmap();const h=G.h` (`hud.js`), que
+  `tools/balanceamento/jogo.mjs` corta por texto exato; `boardCam()` continua devolvendo `{z,x,y}` certo para o
+  clique do PC (`screens/pc.js`, `cellAt`).
+
+### Ateliê (`tools/atelie`)
+
+- Página nova `/salas`: cada conjunto e versão em salas de 6×4, 9×7, 14×11 e 20×15, com portas nos quatro lados,
+  obstáculos, bonecos altos e monstros, no quadro do celular e no do PC.
+- Cenas de `cena.js` ganham `&trecho=` e `&versao=`; a cópia do piso antigo em `app.js` (`desenhaSala`) passa a
+  usar o módulo novo. `build.mjs` (`MODULOS`, `TRECHOS`) recebe os módulos novos.
+
+### Testes, PWA e documentos
+
+- `test/salas.test.ts` (novo, sem tela): `kitOf` responde para todo modo, lugar, trecho e tipo de sala; todo
+  conjunto tem as peças obrigatórias; `planoDaSala` cobre todas as casas e paredes em todos os tamanhos de 6×4 a
+  20×15, nunca põe enfeite dentro da grade e dá o mesmo plano para a mesma semente.
+- `test/game-files.test.ts`: as folhas de `public/salas` entram na lista do `sw.js`, como `VILA_FILES`.
+- `public/sw.js` e `public/js/duo.js`: arquivos novos na lista e `VERSION` sobe a cada fase.
+- `docs/salas-estilo-vila.md` (novo, com este plano e o ponto de parada), `docs/architecture.md`,
+  `docs/requirements.md`, `docs/plano-desenvolvimento.md` e o `README.md` do ateliê.
+
+## Fases
+
+Cada fase: ateliê → aprovação do autor → jogo → verificação → comandos de commit para o autor. Entre as fases, a
+`feat/beta0.1` fica com salas novas e antigas misturadas.
+
+1. **Motor com a Proa.** Peças comuns e gerador; conjunto `proa` nas três versões; página `/salas`; montagem em
+   jogo; sala parada, botão único e foco; profundidade dos obstáculos; grade discreta; portas nas paredes; sobra
+   preenchida; passagem entre salas.
+2. **Meio, Popa e Cabine do Capitão.**
+3. **Salas especiais do navio e pátio:** loja, descanso, arena de miniboss, andar seguro; `patio` para treino e
+   laboratório de builds.
+4. **Ilha:** Praia, Mata e Santuário nas três versões, altar da Fênix, loja, descanso e arena da ilha, obstáculos
+   com os graus de queima.
+5. **Pontos animados** e retirada do desenho antigo (`drawHull`, piso por retângulos), com os documentos finais.
+
+## Verificação
+
+- Testes sem banco, em duas metades em paralelo: `node --import tsx --test $(ls test/*.test.ts | grep -v integration)`;
+  tipos com `npm run -s typecheck`. `npm test` não roda (grava no banco remoto).
+- Vila intacta depois de extrair as peças: regerar com `node tools/vila/vila.mjs --jogo` e conferir `rtk git status`
+  sem mudança em `public/vila`.
+- Simulador de balanceamento, uma luta por classe (`node tools/balanceamento/simular.mjs ver <classe>`), para
+  confirmar que a passagem entre salas não atrasa nem muda resultado.
+- Ateliê em `PORT=3132 node tools/atelie/servidor.mjs`; telas em `http://127.0.0.1:3132/cena?...`. Nunca em
+  `localhost:4173`.
+- Navegador, em 390×760 e 1280×800: sala 6×4, 9×7 e 14×11 enquadradas e paradas; herói passando atrás de
+  obstáculo; porta em cada lado; alvo na fileira de cima (barra e parede); botão alternando sala toda e foco;
+  sala gigante da dupla começando focada; clique na casa no PC; loja, descanso, miniboss, chefe e andar seguro;
+  as três versões de cada trecho; Arcade nos andares 1, 4 (seguro), 20 e 21 (ilha); efeitos de névoa, cinzas e
+  chamas por cima da arte nova.
+- Simulador de iPhone: ligar só para o teste e desligar em seguida. Ver tamanho dos bonecos na sala 14×11
+  inteira e a leitura das marcas da grade.
+
+## Riscos
+
+- **Bonecos pequenos na sala grande inteira:** 14×11 com paredes cabe a cerca de 0,83 de zoom no celular. Se ficar
+  ilegível, sobe o zoom mínimo e mais salas começam focadas.
+- **Volume de arte:** 6 trechos × 3 versões, mais 3 conjuntos únicos. As versões saem de parâmetros do gerador
+  (tom, rachadura, tentáculo, queima), como na vila, não de redesenho à mão.
+- **Obstáculo alto cobrindo a casa de trás:** conferir a leitura de inimigo atrás de barril ou árvore.
+- **Gerador depende da codixel**, que fica fora do repositório (como já acontece com a vila). O jogo só usa os
+  arquivos gerados.
+
+## Fora deste plano
+
+Tamanho e formato das salas, regras e balanceamento; HUD, controle e cartas; minimapa; ataque animado de monstro;
+sons novos; Prova em dupla; Encerramento; armaduras.
+
+## Ponto de parada
+
+**31/12/2026: Fase 1 feita (motor com a Proa), à espera da aprovação do autor.** Nada foi commitado. O próximo passo é ele olhar no
+ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 2 (Meio, Popa e Cabine do Capitão), quando ele pedir.
+
+### O que a Fase 1 pôs no jogo
+
+- **Gerador:** `tools/salas/salas.mjs` (conjunto `proa`, três versões). As peças e a luz que ele divide com a vila saíram de
+  `tools/vila/vila.mjs` para `tools/vila/pecas.mjs`; a vila regerada ficou idêntica (nenhuma mudança em `public/vila`).
+- **Arquivos gerados:** `public/salas/proa-0.png`, `-1` e `-2` (uma folha de peças por versão) e `public/js/data/sala-kits.js`.
+- **Montagem:** `public/js/art/sala.js` (`kitOf`, `planoDaSala`, `iluminaSala`, `marcasDaGrade`, `pintaSala`, `pintaSobra`).
+- **`render.js`:** `useRoom` (conjunto da sala), `drawSobra` (o que aparece em volta), `drawObstacle` (obstáculo na ordem por
+  fileira, alto quando há conjunto), câmera nova (`fitBox` com as paredes, `axis`, `camera`), botão único (`setFit`) e passagem
+  entre salas (`newRoom`, `drawFade`). Saíram a câmera livre, o arrasto e os botões de centralizar, aproximar e afastar.
+- **Ateliê:** página `/salas` (`tools/atelie/salas.html`); o servidor passou a entregar `/salas/*.png`.
+- **Testes:** `test/salas.test.ts` (4 testes). PWA em `v50`.
+
+### Onde a Fase 1 ficou diferente do plano
+
+- **Sem a opção `--atelie` no gerador.** A página `/salas` usa os arquivos do jogo, montados pelo módulo do jogo. Como nada vai
+  para a `main` sem o autor, a aprovação acontece com a Proa já na `feat/beta0.1`.
+- **A passagem entre salas é só desenho.** A regra não espera: o quadro da sala antiga é guardado e escurece por cima da nova, que
+  depois clareia. Assim a dupla, os testes e o simulador não mudam.
+- **As peças já vêm com a luz ambiente da versão;** na montagem entra só a luz das lanternas. Os obstáculos recebem menos da noite,
+  para se destacarem do piso como os bonecos.
+- **A sobra é pintada num canvas à parte,** em pontos de arte, e só de novo quando a câmera mostra algo fora dele.
+- **A cópia do piso antigo no ateliê** (`desenhaSala`, em `tools/atelie/app.js`) continua lá: sai na fase 5, com o desenho antigo.
+- **Salas fora da Proa** já usam a câmera nova e a passagem, mas seguem com o desenho antigo (tábuas, moldura e grade riscada).
+
+### Depois da Fase 1, a pedido do autor (31/12/2026)
+
+- **Rachaduras refeitas:** a fresta entre duas tábuas se abre de um canto de casa ao outro (peças `fendaH`, `fendaHp`, `fendaV`,
+  `fendaVc`, `fendaVb`; o traçado está em `planoDaSala`).
+- **Amurada só na borda do navio.** O autor apontou que porta na amurada não faz sentido. Agora a amurada com o mar (em cima) e o
+  costado (embaixo) só aparecem na fileira de cima e na de baixo do mapa; nos outros lados entra uma divisória (`divisa`,
+  `divisaB`), com o convés seguindo no escuro. `planoDaSala` e `pintaSala` recebem `bordas`; `render.js` passa a fileira (`useRoom`).
+  Assim a porta fica sempre numa divisória.
+- **Portas por direção, no jogo.** Decisões dele: em cima e embaixo, de frente, na divisória (a de baixo, baixinha); de lado, só o
+  vão na trave, com um pilar de madeira de cada lado e o sinal do tipo de sala acima do pilar de cima (a cancela de lado ele
+  recusou); os sinais de cada tipo continuam (duas folhas, toldo e moeda, lanterna e lua, caveira, caveira coroada, correntes e
+  cadeado, e a cor da luz do vão), em tabuleta nas de lado e de baixo; as portas são peças do conjunto de cada trecho. O estudo
+  com três tipos foi aprovado e viraram os sete, nas três versões: peças `porta-<c|l|b>-<tipo>-<a|f>`, mais `-ac` e `-fc` para o
+  guardião caído (`portasDaProa`, no gerador). No jogo, `kitDoor`, `doorBox` e `drawDoors` (`render.js`) usam a peça quando a sala
+  tem conjunto; as outras salas seguem com `art/doors.js`. Fechada, a porta de lado tem uma corrente no vão (escolha minha, que ele
+  viu no estudo e não contestou).
+
+### A conferir com o autor
+
+- A arte da Proa nas três versões: piso, amurada, trave lateral, costado, lanternas, rede, rolo de corda, tentáculos, rachaduras e
+  os quatro obstáculos (barril, caixote, pilha de caixotes e rolo de corda).
+- As rachaduras das versões amaldiçoadas, refeitas a pedido do autor (31/12/2026): a fresta entre duas tábuas se abre de um canto
+  de casa ao outro, escura, com pouca luz por dentro, e no máximo um degrau de uma casa. Falta ele dizer se ficou como queria.
+- As portas dos quatro tipos que ele não viu no estudo (sala dupla, descanso, chefe e trancada), em `/salas`.
+- O tamanho dos bonecos na sala 14×11 inteira no celular (cerca de 70% do de antes).
+- Cabine do Capitão e altar da Fênix com uma versão só (fases 2 e 4).
+
+### O que não foi conferido
+
+- iPhone (nem simulado) e dupla pela rede. Na dupla, só a cena do ateliê.
+- Loja e sala de descanso dentro da Proa (usam o conjunto do trecho com os objetos de hoje; ganham enfeite próprio na fase 3).
+- O Arcade além do primeiro andar.
+
+### Números do levantamento
+
+- Canvas do celular: 640×480, casa de 40 px, 16 pontos de arte por casa. Em 390×760 o quadro tem cerca de 370×278.
+- Sala com paredes (2 casas em cima, 1 de cada lado, 1 embaixo): 6×4 cabe com zoom 1,6 (teto); 9×7 com cerca de 1,2; 14×11 com
+  cerca de 0,83; 20×15 da dupla com cerca de 0,54 (começa focada, porque fica abaixo de 0,8).
+- Tamanhos de sala: `roomDims` (`public/js/map.js`) e `CONFIG_MAP` (`public/js/config.js`).
