@@ -44,11 +44,12 @@ figcaption{font:600 12px var(--mono)}
   <div id="fConjunto" role="group" aria-label="Conjunto"></div>
   <div id="fVersao" role="group" aria-label="Versão"></div>
   <div id="fFileira" role="group" aria-label="Fileira do mapa"></div>
+  <div id="fSala" role="group" aria-label="Tipo de sala"></div>
   <div><button id="sortear" type="button">Sortear outras salas</button></div>
 </div>
 <section>
   <h2>Salas montadas</h2>
-  <p class="mu">Os quatro tamanhos mais comuns, com obstáculos de exemplo. No convés, o claro em volta da sala é a parte iluminada e o resto fica no escuro; por dentro do navio, fora das paredes fica o breu. A fileira do mapa muda a parede do fundo: na beira do navio aparece a amurada ou o costado; nas outras, a divisória.</p>
+  <p class="mu">Os quatro tamanhos mais comuns, com obstáculos de exemplo. O tipo de sala muda o que é só dela: prateleira e barraca na loja, flâmula e rede no descanso, tochas e símbolo no chão na arena, cama e escada no andar seguro. No convés, o claro em volta da sala é a parte iluminada e o resto fica no escuro; por dentro do navio, fora das paredes fica o breu. A fileira do mapa muda a parede do fundo: na beira do navio aparece a amurada ou o costado; nas outras, a divisória.</p>
   <div class="grade" id="salas"></div>
 </section>
 <section>
@@ -75,8 +76,9 @@ figcaption{font:600 12px var(--mono)}
 import { SALA_KITS } from '/js/data/sala-kits.js';
 import { PT, pintaSala, pintaSobra } from '/js/art/sala.js';
 
-const maiuscula = (t) => t[0].toUpperCase() + t.slice(1), CENA = { proa: 'sala-proa', meio: 'sala-meio', popa: 'sala-popa', cabine: 'tema-chefe' }, TAMANHOS = [[6, 4], [9, 7], [14, 11], [20, 15]], $ = (s) => document.querySelector(s);
-let conjunto = Object.keys(SALA_KITS)[0], versao = 0, semente = 7, fileira = 0, tipo = 'plain', estado = 'a';
+const maiuscula = (t) => t[0].toUpperCase() + t.slice(1), CENA = { proa: 'sala-proa', meio: 'sala-meio', popa: 'sala-popa', cabine: 'tema-chefe', patio: 'treino' }, TAMANHOS = [[6, 4], [9, 7], [14, 11], [20, 15]], $ = (s) => document.querySelector(s);
+let conjunto = Object.keys(SALA_KITS)[0], versao = 0, semente = 7, fileira = 0, tipo = 'plain', estado = 'a', especial = null;
+const SALAS = [[null, 'Sala comum'], ['shop', 'Loja'], ['rest', 'Descanso'], ['mini', 'Arena de miniboss'], ['safe', 'Andar seguro']], MOVEIS = { shop: ['barraca'], rest: ['rede', 'redeU'], safe: ['cama', 'escada'] };
 const FILEIRAS = ['Fileira de cima', 'Fileira do meio', 'Fileira de baixo'], TIPOS = { plain: 'Comum', double: 'Sala dupla', shop: 'Loja', rest: 'Descanso', mini: 'Miniboss', boss: 'Chefe', locked: 'Trancada' }, bordasDe = (f) => ({ cima: f === 0, baixo: f === 2 });
 const hs = (x, y, i) => ((x * 73856093) ^ (y * 19349663) ^ (i * 83492791)) >>> 0;
 
@@ -85,7 +87,7 @@ function botoes(caixa, itens, atual, escolhe) {
 }
 // Uma sala montada pelo módulo do jogo, com a sobra em volta e obstáculos de exemplo nas casas que o jogo usaria.
 function sala(W, H, seed, f = fileira, portas = null) {
-  const s = pintaSala(conjunto, versao, W, H, seed, monta, bordasDe(f)); if (!s) return null;
+  const s = pintaSala(conjunto, versao, W, H, seed, monta, bordasDe(f), portas ? null : tipoDaSala()); if (!s) return null;
   const P = s.plano, mg = 24, c = document.createElement('canvas'), fundo = document.createElement('canvas'); c.width = P.w + 2 * mg; c.height = P.h + 2 * mg;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   pintaSobra(s, fundo, -mg, -mg, P.w + mg, P.h + mg); g.drawImage(fundo, 0, 0); g.drawImage(s.fundo, mg, mg);
@@ -94,6 +96,8 @@ function sala(W, H, seed, f = fileira, portas = null) {
   for (const casa of [...usadas].sort((a, b) => a.split(',')[1] - b.split(',')[1])) { const [x, y] = casa.split(',').map(Number), o = s.kit.obst, [rx, ry, rw, rh] = s.pecas[o[hs(x, y, 5) % o.length]];
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(mg + P.ox + x * PT + 2, mg + P.oy + y * PT + 13, 12, 2);
     g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT, mg + P.oy + (y + 1) * PT - rh, rw, rh); }
+  const moveis = (!portas && MOVEIS[tipoDaSala()]) || []; moveis.forEach((nome, i) => { const [rx, ry, rw, rh] = s.pecas[nome], x = Math.min(W - 2, 1 + i * 3), y = Math.max(1, midY - 1); // os móveis da sala especial, onde o jogo põe o objeto
+    g.drawImage(s.img, rx, ry, rw, rh, mg + P.ox + x * PT + 8 - (rw >> 1), mg + P.oy + (y + 1) * PT - rh, rw, rh); });
   if (portas) { // as portas, nos lados em que a sala tem vizinha
     const e = [estado, estado[0], 'f'].find((q) => s.pecas[`porta-c-${tipo}-${q}`]), de = (d) => s.pecas[`porta-${d}-${tipo}-${e}`], x0 = mg + P.ox, y0 = mg + P.oy, poe = (d, x, y, vira) => { const [rx, ry, pw, ph] = de(d); if (vira) { g.save(); g.translate(x + pw, y); g.scale(-1, 1); g.drawImage(s.img, rx, ry, pw, ph, 0, 0, pw, ph); g.restore(); } else g.drawImage(s.img, rx, ry, pw, ph, x, y, pw, ph); };
     if (f > 0) poe('c', x0 + midX * PT + 8 - de('c')[2] / 2, y0 - de('c')[3]);
@@ -101,11 +105,13 @@ function sala(W, H, seed, f = fileira, portas = null) {
     if (f < 2) poe('b', x0 + midX * PT + 8 - de('b')[2] / 2, y0 + H * PT - 4); }
   c.style.width = c.width * (portas ? 3 : 2) + 'px'; return c;
 }
+const tipoDaSala = () => (especial && (SALA_KITS[conjunto].especiais || {})[especial] ? especial : null);
 function monta() {
   botoes($('#fConjunto'), Object.entries(SALA_KITS).map(([id, k]) => [id, k.nome]), () => conjunto, (v) => { conjunto = v; versao = Math.min(versao, SALA_KITS[v].v.length - 1); });
   botoes($('#fVersao'), SALA_KITS[conjunto].versoes.map((t, i) => [i, maiuscula(t)]), () => versao, (v) => { versao = v; });
   $('#salas').replaceChildren(...TAMANHOS.map(([W, H], i) => { const f = document.createElement('div'), t = document.createElement('h3'), p = document.createElement('div'), c = sala(W, H, semente * 31 + i);
     f.className = 'ficha'; p.className = 'palco'; t.textContent = `${W}×${H} casas`; if (c) p.append(c); f.append(t, p); return f; }));
+  botoes($('#fSala'), SALAS.filter(([t]) => !t || (SALA_KITS[conjunto].especiais || {})[t]), () => tipoDaSala(), (v) => { especial = v; });
   botoes($('#fFileira'), FILEIRAS.map((t, i) => [i, t]), () => fileira, (v) => { fileira = v; });
   botoes($('#fTipo'), (SALA_KITS[conjunto].portas || []).map((t) => [t, TIPOS[t] || t]), () => tipo, (v) => { tipo = v; });
   botoes($('#fEstado'), [['a', 'Aberta'], ['f', 'Fechada'], ['ac', 'Guardião caído']], () => estado, (v) => { estado = v; });

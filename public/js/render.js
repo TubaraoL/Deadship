@@ -83,6 +83,8 @@ function drawFog(n){const F=TH.fog;if(!F.count)return;const t=ambientTime(n),w=W
  for(let i=0;i<F.count;i++){const q=hs(i,7,31),len=90+q%80,span=w+len,y=hs(i,3,9)%Math.max(1,hh-20)+4,sp=(6+q%9)*(i%2?1:-1),x=(((hs(i,5,13)%span)+t*sp)%span+span)%span-len;
   cx.fillRect(x,y,len,10);cx.fillRect(x+14,y-5,len-34,5);cx.fillRect(x+8,y+10,len-22,5)}
  cx.restore()}
+// Uma peça do conjunto da sala (móvel, objeto), centrada na casa e com o pé no pé dela. Devolve false se a sala não tem essa peça.
+function piece(art,name,X,Y){const r=art&&art.pecas[name];if(!r)return false;cx.drawImage(art.img,r[0],r[1],r[2],r[3],X+T/2-r[2]*DOT/2,Y+T-r[3]*DOT,r[2]*DOT,r[3]*DOT);return true}
 // Um obstáculo na sua casa: estátua, barril aceso, cauda do Boitatá, árvore viva do Curupira ou o obstáculo comum do lugar.
 function drawObstacle(x,y,X,Y,n,art){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(X+6,Y+34,28,4);const st=(G.statues||[]).find(s=>s.x==x&&s.y==y),ob=TH.sprites.obstacle;if(st)return drawStatue(st,X,Y);const keg=(G.kegs||[]).find(k=>k.x==x&&k.y==y);if(keg)return drawKeg(keg,X,Y,n);const tail=tailAt(x,y);if(tail)return drawTail(tail,X,Y);if(G.es.some(e=>e.area&&e.area.tree==x+','+y))return cx.drawImage(CV.arvoreViva,X+(calm()?0:Math.sin(n/60)*1.2),Y,T,T);if(art){const o=art.kit.obst,[rx,ry,rw,rh]=art.pecas[o[hs(x,y,5)%o.length]];return cx.drawImage(art.img,rx,ry,rw,rh,X,Y+T-rh*DOT,rw*DOT,rh*DOT)} // o obstáculo do conjunto: alto, preso pelos pés
  cx.drawImage(CV[ob[(Math.floor(ambientTime(n)*4)+hs(x,y,5))%ob.length]],X,Y,T,T)}
@@ -113,7 +115,7 @@ function drawDoors(open){for(const d of G.doors){const b=doorBox(d),k=kitDoor(d,
 let ROOM=null;
 function useRoom(rm){const k=kitOf({mode:G.mode,place:previewPlace!=null?previewPlace:placeOf(),sec:secOf(),room:previewLevel!=null?{...rm,look:previewLevel}:rm});
  const row=+G.cur.split(',')[1]; // o mapa tem três fileiras: a de cima e a de baixo são as bordas do lugar (no navio, as amuradas)
- ROOM=k?{K:SALA_KITS[k.id],id:k.id,v:k.v,art:pintaSala(k.id,k.v,W,H,sementeDaSala(G.runId,G.cy,G.cur),kick,{cima:row==0,baixo:row==2})}:null}
+ ROOM=k?{K:SALA_KITS[k.id],id:k.id,v:k.v,art:pintaSala(k.id,k.v,W,H,sementeDaSala(G.runId,G.cy,G.cur),kick,{cima:row==0,baixo:row==2},k.tipo)}:null}
 // A sobra do quadro: o que aparece em volta da sala (o mar e o resto do convés, no escuro). É pintada num canvas à parte, em pontos de arte, e só
 // de novo quando a câmera mostra algo fora dele.
 const sobra={c:document.createElement('canvas'),key:'',x0:0,y0:0,x1:0,y1:0},SOBRA_PAD=48;
@@ -311,8 +313,9 @@ const rr=reach(G.h,G.mvLeft);cx.save();cx.setLineDash([Math.max(2,T/8),Math.max(
 }
 for(const e of G.es)if(e.area&&e.area.k=='song')for(const c of e.area.cells){const[x,y]=c.split(',').map(Number),Y=y*T+15+(calm()?0:Math.sin(n/220+x+y)*2);cx.fillStyle='rgba(255,120,190,.3)';cx.fillRect(x*T+3,y*T+3,T-6,T-6);cx.font='bold 17px monospace';cx.textAlign='center';cx.strokeStyle='#0b0b0f';cx.lineWidth=4;cx.strokeText('♪',x*T+9,Y);cx.fillStyle='#ff9ad0';cx.fillText('♪',x*T+9,Y)} // o Canto por cima das casas de movimento: é nelas que se decide para onde fugir
 drawDoors(!lk);
-if(rm.t=='safe'){for(const o of[rm.o,rm.o2])props.push([o.y,()=>{const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);cx.drawImage(CV[o.k],X,Y,T,T)}])}
-else if(rm.o)props.push([rm.o.y,()=>{const X=rm.o.x*T,Y=rm.o.y*T;if(rm.t=='shop'){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);const k=rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest);if(TALL[k])drawTall(TALL[k],X,Y,T);else cx.drawImage(CV[k],X,Y,T,T)}]);
+if(rm.t=='safe'){for(const o of[rm.o,rm.o2])props.push([o.y,()=>{const X=o.x*T,Y=o.y*T;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+6,Y+34,28,4);if(!piece(art,o.k,X,Y))cx.drawImage(CV[o.k],X,Y,T,T)}])}
+else if(rm.o)props.push([rm.o.y,()=>{const X=rm.o.x*T,Y=rm.o.y*T;const stall=rm.t=='shop'&&art&&art.pecas.barraca;if(rm.t=='shop'&&!stall){cx.fillStyle='#29180f';cx.fillRect(X-3,Y-5,T+6,10);cx.fillStyle='#f2d230';cx.font='bold 7px monospace';cx.textAlign='center';cx.fillText('LOJA',X+20,Y+3);cx.fillStyle='#7d4e26';cx.fillRect(X+2,Y+31,T-4,5);cx.fillStyle='#d93a32';cx.fillRect(X+4,Y+31,8,3);cx.fillRect(X+28,Y+31,8,3)}cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+8,Y+34,24,4);const k=rm.o.k=='retrato'?'retrato':rm.o.k=='mer'?TH.sprites.shop:(restUsed(rm)?TH.sprites.restUsed:TH.sprites.rest);if(rm.o.k=='rede'&&piece(art,restUsed(rm)?'redeU':'rede',X,Y))return; // a rede do conjunto, no lugar do desenho antigo
+ if(TALL[k])drawTall(TALL[k],X,Y,T);else cx.drawImage(CV[k],X,Y,T,T);if(stall)piece(art,'barraca',X,Y)}]); // a barraca fica por cima do mercador: toldo sobre a cabeça, balcão na frente das pernas
 drawGroundMarks(n);
 for(const d of G.drops||[]){const X=d.x*T,Y=d.y*T+Math.sin(n/260+d.x*2)*3,pop=Math.min(1,(n-(d.t0||0))/420);cx.globalAlpha=theirs(d)?.4:1;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X+9,d.y*T+34,22,4);
  if(d.gold){cx.fillStyle='#d6a732';cx.beginPath();cx.arc(X+20,Y+22,9*pop,0,7);cx.fill();cx.strokeStyle='#7a5518';cx.lineWidth=2;cx.stroke()}else if(d.item)drawItemAt(X,Y,d.item,.3+.7*pop);else drawCardAt(X,Y,CARDS[d.id],.3+.7*pop);cx.globalAlpha=1;if(theirs(d))corner(d);busy=busy||pop<1||true}

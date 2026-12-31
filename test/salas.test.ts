@@ -21,12 +21,20 @@ test('salas: cada sala recebe o conjunto do seu trecho, e a versão acompanha o 
   assert.equal(de({ sec: 2, room: { t: 'boss', plan: ['capitao', 'marujo'] } }).id, 'cabine');
   assert.equal(de({ sec: 2, place: 2, room: { t: 'boss', plan: ['fenix'] } }).id, 'altar');
   assert.equal(de({ sec: 2, room: { t: 'boss', plan: ['midna'] } }).id, 'popa', 'miniboss que é chefe de andar fica com o cenário do trecho');
-  for (const t of ['start', 'fight', 'double', 'shop', 'rest', 'mini', 'safe']) assert.equal(de({ room: { t } }).id, 'proa', t);
+  for (const t of ['start', 'fight', 'double', 'shop', 'rest', 'mini']) assert.equal(de({ room: { t } }).id, 'proa', t);
+  assert.equal(de({ room: { t: 'safe' } }).id, 'popa', 'o andar seguro do navio é um camarote');
+  assert.equal(de({ place: 2, room: { t: 'safe' } }).id, 'praia');
   // com os conjuntos de verdade: o que ainda não existe devolve null, e a sala fica com o desenho antigo
   for (const place of [1, 2]) for (const sec of [0, 1, 2]) { const k = kitOf({ mode: 'arcade', place, sec, room: { t: 'fight', look: 1 } }); assert.ok(k === null || (SALA_KITS[k.id] && k.v < SALA_KITS[k.id].v.length)); }
   assert.equal(kitOf({ mode: 'arcade', place: 1, sec: 0, room: { t: 'fight', look: 1 } }).id, 'proa');
-  assert.deepEqual([1, 2].map((sec) => kitOf({ mode: 'historia', place: 1, sec, room: { t: 'fight', look: 0.5 } })), [{ id: 'meio', v: 1 }, { id: 'popa', v: 1 }]);
-  assert.deepEqual(kitOf({ mode: 'historia', place: 1, sec: 2, room: { t: 'boss', plan: ['capitao', 'marujo'], look: 0.2 } }), { id: 'cabine', v: 0 }, 'a Cabine do Capitão tem uma versão só');
+  assert.deepEqual([1, 2].map((sec) => kitOf({ mode: 'historia', place: 1, sec, room: { t: 'fight', look: 0.5 } })), [{ id: 'meio', v: 1, tipo: null }, { id: 'popa', v: 1, tipo: null }]);
+  assert.deepEqual(kitOf({ mode: 'historia', place: 1, sec: 2, room: { t: 'boss', plan: ['capitao', 'marujo'], look: 0.2 } }), { id: 'cabine', v: 0, tipo: null }, 'a Cabine do Capitão tem uma versão só e não é arena');
+  // salas especiais: loja, descanso, andar seguro e arena (sala de miniboss, ou chefe de andar que é miniboss)
+  const real = (sec: number, room: any, mode = 'historia') => kitOf({ mode, place: 1, sec, room });
+  assert.deepEqual(['shop', 'rest', 'mini', 'fight', 'start'].map((t) => real(1, { t, look: 0 }).tipo), ['shop', 'rest', 'mini', null, null]);
+  assert.deepEqual(real(2, { t: 'boss', plan: ['midna'], look: 1 }, 'arcade'), { id: 'popa', v: 2, tipo: 'mini' });
+  assert.deepEqual(real(0, { t: 'safe', look: 0 }, 'arcade'), { id: 'popa', v: 0, tipo: 'safe' });
+  assert.deepEqual(kitOf({ mode: 'treino', place: 1, sec: 0, room: { t: 'fight', plan: ['marujo'], look: 0 } }), { id: 'patio', v: 0, tipo: null }, 'treino e laboratório no pátio de pedra');
 });
 
 test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e as folhas estão na lista do service worker', async () => {
@@ -47,6 +55,10 @@ test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e
       for (const p of K.obst) assert.equal(V.pecas[p][2], 16, `${id}-${v}: ${p} ocupa uma casa de largura`);
       assert.equal(V.pecas.fundo[3], K.topo * 16, `${id}-${v}: a parede do fundo tem a altura da margem`);
       assert.equal(V.marca.length, 2);
+      // salas especiais: tudo o que elas pedem existe e, se trocam as lanternas, as novas acendem
+      for (const [t, E] of Object.entries<any>(K.especiais || {})) { for (const p of [...(E.lanternas || []), ...(E.lanternasLado || []), ...(E.enfeites || []).map((e: any) => e[0]), ...(E.chao ? [E.chao] : [])]) tem(p);
+        for (const p of [...(E.lanternas || []), ...(E.lanternasLado || [])]) assert.ok(V.luzes[p], `${id}-${v}: ${p} da sala ${t} acende`); }
+      if (K.especiais) for (const p of ['barraca', 'rede', 'redeU', 'cama', 'escada']) tem(p); // os móveis que o render põe no lugar dos objetos da sala
       assert.equal(!!V.pecas.divisa, !!V.pecas.divisaB, `${id}-${v}: divisória de cima e de baixo andam juntas`);
       if (V.pecas.divisa) assert.deepEqual([V.pecas.divisa[3], V.pecas.divisaB[3]], [K.topo * 16, K.base * 16], `${id}-${v}: as divisórias têm a altura das margens`);
       // portas por direção: os sete tipos, em cima, de lado e embaixo; a trancada só fechada, o guardião também com a caveira apagada
@@ -93,6 +105,11 @@ test('salas: a montagem cobre o piso e as paredes em qualquer tamanho, e nenhum 
         assert.deepEqual([areaD('divisa'), areaD('divisaB'), areaD('fundo'), areaD('borda')], [D.w * K.topo * PT, D.w * K.base * PT, 0, 0], `${aqui}: divisórias de ponta a ponta`);
         assert.ok(!D.pecas.some((o: any) => parede.has(o.p)), `${aqui}: divisória sem enfeite da beira do lugar`);
         assert.deepEqual([D.bordas, P.bordas], [{ cima: false, baixo: false }, { cima: true, baixo: true }]); }
+      // sala especial: o símbolo fica no meio do chão, e as tochas no lugar das lanternas
+      for (const [t, E] of Object.entries<any>(K.especiais || {})) { const S = planoDaSala(K, v, W, H, W * 31 + H, undefined, t), chao = S.pecas.filter((o: any) => o.p === E.chao);
+        if (E.chao) { assert.equal(chao.length, 1, `${aqui}: um símbolo no chão`); const o = chao[0]; assert.ok(Math.abs(o.x + o.sw / 2 - (gx0 + gx1) / 2) <= 1 && Math.abs(o.y + o.sh / 2 - (gy0 + gy1) / 2) <= 1, `${aqui}: no meio da sala`); }
+        if (E.lanternas) assert.ok(S.pecas.some((o: any) => E.lanternas.includes(o.p)) && !S.pecas.some((o: any) => V.lanternas.includes(o.p) && !E.lanternas.includes(o.p)), `${aqui}: sala ${t} só com as lanternas dela`);
+        for (const [p, , , min] of E.enfeites || []) if (min && W >= 8) assert.ok(S.pecas.some((o: any) => o.p === p), `${aqui}: sala ${t} com ${p}`); }
       assert.ok(marcasDaGrade(P).every(([x, y]: number[]) => x >= gx0 - 2 && x <= gx1 + 2 && y >= gy0 - 2 && y <= gy1 + 2), `${aqui}: marcas da grade junto dos cantos`);
     }
     assert.ok(variou, `${id}-${v}: sementes diferentes dão salas diferentes`);

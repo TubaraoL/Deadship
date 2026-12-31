@@ -8,13 +8,16 @@ import { stageOf } from '../theme.js';
 export const PT = 16; // pontos de arte por casa
 const TRECHOS = { 1: ['proa', 'meio', 'popa'], 2: ['praia', 'mata', 'santuario'] };
 
-// Conjunto e versão de uma sala. `place`: 1 = navio, 2 = ilha; `sec`: o terço do mapa (0, 1 ou 2). A versão acompanha o nível da sala
-// (room.look), nos mesmos limiares dos efeitos do tema. Sem conjunto pronto, devolve null e a sala fica com o desenho antigo.
+// Conjunto, versão e tipo de uma sala. `place`: 1 = navio, 2 = ilha; `sec`: o terço do mapa (0, 1 ou 2). A versão acompanha o nível da sala
+// (room.look), nos mesmos limiares dos efeitos do tema. `tipo` é a sala especial (loja, descanso, andar seguro ou arena de miniboss), quando o
+// conjunto tem algo só dela. O andar seguro do navio é um camarote: usa o conjunto da Popa. Sem conjunto pronto, devolve null e a sala fica
+// com o desenho antigo.
 export function kitOf({ mode, place, sec, room }, kits = SALA_KITS) {
-  const plan = room.plan || [];
-  const id = mode === 'treino' ? 'patio' : plan.includes('fenix') ? 'altar' : room.t === 'boss' && plan.includes('capitao') ? 'cabine' : (TRECHOS[place] || TRECHOS[1])[sec] || null;
-  const K = id && kits[id];
-  return K ? { id, v: Math.min(K.v.length - 1, stageOf(room.look || 0)) } : null;
+  const plan = room.plan || [], navio = (place || 1) === 1;
+  const id = mode === 'treino' ? 'patio' : plan.includes('fenix') ? 'altar' : room.t === 'boss' && plan.includes('capitao') ? 'cabine' : room.t === 'safe' && navio ? 'popa' : (TRECHOS[place] || TRECHOS[1])[sec] || null;
+  const K = id && kits[id]; if (!K) return null;
+  const tipo = room.t === 'shop' || room.t === 'rest' || room.t === 'safe' ? room.t : room.t === 'mini' || room.t === 'boss' ? 'mini' : null; // miniboss que é chefe de andar também luta numa arena
+  return { id, v: Math.min(K.v.length - 1, stageOf(room.look || 0)), tipo: tipo && K.especiais && K.especiais[tipo] ? tipo : null };
 }
 
 // Semente da sala: a mesma nos dois aparelhos da dupla, sem nada novo no save (viagem, andar e posição no mapa).
@@ -28,10 +31,11 @@ const sorteio = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79
 // { p, sx, sy, sw, sh, x, y, flip }: o recorte da peça `p` e onde ele cai. `luzes`: { x, y, r, sy, forca, cor }, para `iluminaSala`.
 // Enfeite só nas paredes e na margem: dentro da grade entram o piso e as marcas rasas do estrago (rachaduras), que não ocupam casa.
 // `bordas`: de que lados a sala está na beira do lugar (no navio, a amurada de cima e o costado de baixo). Nos outros lados ela encosta numa
-// sala vizinha, e o que aparece é uma divisória, se o conjunto tiver.
+// sala vizinha, e o que aparece é uma divisória, se o conjunto tiver. `tipo`: a sala especial (`K.especiais`), que pode trocar as lanternas,
+// pôr enfeites dela na parede (com prioridade sobre os comuns) e um símbolo no meio do chão.
 export const BORDAS = { cima: true, baixo: true };
-export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS) {
-  const V = K.v[v], cima = bordas.cima || !V.pecas.divisa, baixo = bordas.baixo || !V.pecas.divisaB, rnd = sorteio(seed), lado = K.lado * PT, topo = K.topo * PT, w = W * PT + 2 * lado, h = (H + K.topo + K.base) * PT;
+export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS, tipo = null) {
+  const V = K.v[v], E = (tipo && K.especiais && K.especiais[tipo]) || {}, lanternas = E.lanternas || V.lanternas, lanternasLado = E.lanternasLado || V.lanternasLado, cima = bordas.cima || !V.pecas.divisa, baixo = bordas.baixo || !V.pecas.divisaB, rnd = sorteio(seed), lado = K.lado * PT, topo = K.topo * PT, w = W * PT + 2 * lado, h = (H + K.topo + K.base) * PT;
   const pecas = [], luzes = [], midX = Math.floor(W / 2), midY = Math.floor(H / 2);
   const tam = (p) => V.pecas[p], poe = (p, x, y, flip) => { const [, , pw, ph] = tam(p); pecas.push({ p, sx: 0, sy: 0, sw: pw, sh: ph, x, y, flip: !!flip }); };
   const ladrilha = (p, x0, y0, bw, bh, ox = 0, oy = 0, flip = false) => { // preenche um retângulo repetindo a peça, a partir de um ponto dela
@@ -41,6 +45,8 @@ export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS) {
   const acende = (p, x, y, flip, poca) => { const L = V.luzes[p]; if (!L) return; const lx = x + (flip ? tam(p)[2] - 1 - L.x : L.x), ly = y + L.y; luzes.push({ x: lx, y: ly + poca, r: L.r, sy: 0.75, forca: 1, cor: L.cor }, { x: lx, y: ly, r: 14, sy: 1, forca: 0.5, cor: L.cor }); };
   // piso: começa num ponto sorteado do bloco, para as salas não repetirem as mesmas tábuas
   ladrilha('piso', 0, topo, w, H * PT, Math.floor(rnd() * 16) * PT, Math.floor(rnd() * 6) * PT);
+  // símbolo da sala especial, no meio do chão
+  if (E.chao) { const [, , cw, ch] = tam(E.chao); poe(E.chao, lado + ((W * PT - cw) >> 1), topo + ((H * PT - ch) >> 1)); }
   // rachaduras: a fresta entre as tábuas se abre de um canto de casa ao outro, quase sempre deitada (ao longo das tábuas) e, no máximo uma vez,
   // descendo ou subindo uma casa. Só pelos lados de dentro da sala, e nunca encostada na coluna nem na fileira do meio, que ligam as portas.
   if (V.fenda) { const usados = new Set(), deitada = (c, k) => k >= 1 && k < H && c >= 0 && c < W && c !== midX && k !== midY && k - 1 !== midY && !usados.has('h' + c + ',' + k),
@@ -57,15 +63,15 @@ export function planoDaSala(K, v, W, H, seed = 0, bordas = BORDAS) {
   // parede do fundo e beirada da frente, de ponta a ponta
   ladrilha(cima ? 'fundo' : 'divisa', 0, 0, w, topo); if (K.base) ladrilha(baixo ? 'borda' : 'divisaB', 0, topo + H * PT, w, K.base * PT);
   // lanternas na parede do fundo: bem espaçadas e longe da porta do meio
-  const livre = Array.from({ length: W }, (_, x) => Math.abs(x - midX) > 1), n = Math.max(2, Math.round(W / 4)), lant = (i) => V.lanternas[i % V.lanternas.length];
+  const livre = Array.from({ length: W }, (_, x) => Math.abs(x - midX) > 1), n = Math.max(2, Math.round(W / 4)), lant = (i) => lanternas[i % lanternas.length];
   for (let k = 0; k < n; k++) { let x = Math.min(W - 1, Math.floor((k + 0.5) * W / n)); while (x < W && !livre[x]) x += x < midX ? -1 : 1; if (x < 0 || x >= W || !livre[x]) continue; livre[x] = false; const p = lant(k), px = lado + x * PT; poe(p, px, topo - tam(p)[3]); acende(p, px, topo - tam(p)[3], false, 20); }
   // outros enfeites da parede (os da beira do lugar ou, se o conjunto tiver, os da divisória), onde sobrar lugar: [peça, largura em casas, chance, mínimo]. O mínimo garante que o estrago da versão apareça.
-  for (const [p, cw, chance, min = 0] of (cima ? V.enfeites : V.enfeitesDivisa) || []) { let n = 0; const cabe = (x) => livre.slice(x, x + cw).every(Boolean), poeEm = (x) => { for (let i = 0; i < cw; i++) livre[x + i] = false; poe(p, lado + x * PT, topo - tam(p)[3]); n++; };
+  for (const [p, cw, chance, min = 0] of [...(E.enfeites || []), ...((cima ? V.enfeites : V.enfeitesDivisa) || [])]) { let n = 0; const cabe = (x) => livre.slice(x, x + cw).every(Boolean), poeEm = (x) => { for (let i = 0; i < cw; i++) livre[x + i] = false; poe(p, lado + x * PT, topo - tam(p)[3]); n++; };
     for (let x = 0; x + cw <= W; x++) if (cabe(x) && rnd() < chance) poeEm(x);
     if (n < min) { const vagas = Array.from({ length: W - cw + 1 }, (_, x) => x).filter(cabe); if (vagas.length) poeEm(vagas[Math.floor(rnd() * vagas.length)]); } }
   // lanternas nas laterais, fora da altura das portas de lado
-  if (lado && V.lanternasLado) { const linhas = [midY - 2, Math.min(H - 1, midY + 3)].filter((r, i) => r >= 1 && r < H && (i ? r - 1 > midY : true)); let k = 0;
-    for (const r of linhas) for (const dir of [0, 1]) { const p = V.lanternasLado[k++ % V.lanternasLado.length], x = dir ? w - lado : 0, y = topo + (r + 1) * PT - tam(p)[3]; poe(p, x, y, dir); acende(p, x, y, dir, 10); } }
+  if (lado && lanternasLado) { const linhas = [midY - 2, Math.min(H - 1, midY + 3)].filter((r, i) => r >= 1 && r < H && (i ? r - 1 > midY : true)); let k = 0;
+    for (const r of linhas) for (const dir of [0, 1]) { const p = lanternasLado[k++ % lanternasLado.length], x = dir ? w - lado : 0, y = topo + (r + 1) * PT - tam(p)[3]; poe(p, x, y, dir); acende(p, x, y, dir, 10); } }
   return { w, h, ox: lado, oy: topo, W, H, pecas, luzes, marca: V.marca, bordas: { cima, baixo } };
 }
 
@@ -103,10 +109,10 @@ export function folhaDaSala(id, v, pronto) {
   return f.ok ? f.img : null;
 }
 // Desenha a sala num canvas fora da tela e guarda (as últimas 6). Devolve { fundo, plano } ou null, se a folha ainda não chegou.
-export function pintaSala(id, v, W, H, seed, pronto, bordas = BORDAS) {
-  const key = [id, v, W, H, seed, +bordas.cima, +bordas.baixo].join(), tem = pintadas.get(key); if (tem) return tem;
+export function pintaSala(id, v, W, H, seed, pronto, bordas = BORDAS, tipo = null) {
+  const key = [id, v, W, H, seed, +bordas.cima, +bordas.baixo, tipo].join(), tem = pintadas.get(key); if (tem) return tem;
   const img = folhaDaSala(id, v, pronto); if (!img) return null;
-  const K = SALA_KITS[id], plano = planoDaSala(K, v, W, H, seed, bordas), c = document.createElement('canvas'); c.width = plano.w; c.height = plano.h;
+  const K = SALA_KITS[id], plano = planoDaSala(K, v, W, H, seed, bordas, tipo), c = document.createElement('canvas'); c.width = plano.w; c.height = plano.h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
   for (const o of plano.pecas) { const [rx, ry] = K.v[v].pecas[o.p];
     if (o.flip) { g.save(); g.translate(o.x + o.sw, o.y); g.scale(-1, 1); g.drawImage(img, rx + o.sx, ry + o.sy, o.sw, o.sh, 0, 0, o.sw, o.sh); g.restore(); }

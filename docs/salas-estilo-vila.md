@@ -171,8 +171,24 @@ sons novos; Prova em dupla; Encerramento; armaduras.
 
 ## Ponto de parada
 
-**31/12/2026: Fases 1 e 2 feitas (o navio inteiro), à espera da aprovação do autor.** Nada foi commitado. O próximo passo é ele olhar
-no ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 3 (salas especiais do navio e pátio), quando ele pedir.
+**31/12/2026: Fases 1, 2 e 3 feitas (o navio inteiro, as salas especiais e o pátio).** As Fases 1 e 2 já foram commitadas pelo autor
+(`a83a572` e a seguinte); a Fase 3 espera a aprovação dele. O próximo passo é ele olhar no ateliê (`http://127.0.0.1:3132/salas`);
+depois, a Fase 4 (a ilha), quando ele pedir.
+
+### O que a Fase 3 pôs no jogo
+
+- **Tipo de sala:** `kitOf` devolve também `tipo` (`shop`, `rest`, `safe` ou `mini`), e `planoDaSala` lê `K.especiais[tipo]`: troca
+  de lanternas, enfeites próprios na parede (com prioridade) e um símbolo no meio do chão. `mini` vale para a sala de miniboss e
+  para o chefe de andar do Arcade que é um miniboss; a Cabine e o altar não são arena.
+- **Arena:** tochas (`posteT`, `posteLadoT`, luz mais vermelha) e o símbolo `arena`, em todos os conjuntos do navio.
+- **Móveis** (`moveis`, no gerador), desenhados pelo `render.js` no lugar dos objetos da sala (`piece`): `barraca` em volta do
+  mercador (sai a placa "LOJA" e o balcão de retângulos), `rede` e `redeU`, `cama` e `escada`. Por dentro do navio, a loja ganha
+  `prateleiraLoja` e o descanso e o andar seguro, `flamula`.
+- **Andar seguro do navio:** passa a usar o conjunto da Popa (um camarote), sempre na versão sã. Decisão minha: cama no convés
+  aberto não fazia sentido. A do Arcade na ilha segue com o desenho antigo até a Fase 4.
+- **Pátio de treino:** conjunto `patio` (uma versão), feito pelo mesmo `dentro()` do gerador, com calçamento, muro de pedra, grama
+  escura do lado de fora, bandeira do General, alvo e boneco de palha. Vale para o treino e para o laboratório de builds.
+- **Ateliê:** `/salas` ganhou o filtro de tipo de sala e mostra os móveis nas salas montadas. PWA em `v52`.
 
 ### O que a Fase 2 pôs no jogo
 
@@ -240,10 +256,10 @@ no ateliê (`http://127.0.0.1:3132/salas`) e dizer o que muda; depois, a Fase 3 
 
 ### O que não foi conferido
 
-- Da Fase 2: loja, descanso e miniboss dentro do Meio e da Popa; a Cabine no Arcade (andares 4, 8, 16 e 20); a versão do Arcade com o
-  trio de minibosses na sala do chefe (usa a Popa).
+- Da Fase 3: a loja e o descanso na Proa e na Popa (vi os dois no Meio); a rede depois de usada; a arena na Popa e no chefe de andar
+  do Arcade; o laboratório de builds (vi o treino).
+- Da Fase 2: a Cabine no Arcade (andares 4, 8, 16 e 20) e a sala do chefe com o trio de minibosses (usa a Popa, como arena).
 - iPhone (nem simulado) e dupla pela rede. Na dupla, só a cena do ateliê.
-- Loja e sala de descanso dentro da Proa (usam o conjunto do trecho com os objetos de hoje; ganham enfeite próprio na fase 3).
 - O Arcade além do primeiro andar.
 
 ### Números do levantamento
