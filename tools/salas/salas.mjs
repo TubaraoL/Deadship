@@ -140,7 +140,7 @@ function proa(v) {
 const ARENA = { lanternas: ['posteT'], lanternasLado: ['posteLadoT'], chao: 'arena' };
 const listras = (b, x0, x1, y, h = 4) => { b.rect(x0, y, x1, y + h + 1, ESCURO); for (let x = x0 + 1; x < x1 - 1; x++) { const v = ((x - x0 - 1) >> 1) % 2 === 0; b.rect(x, y + 1, x + 1, y + h, v ? [217, 58, 50] : [244, 230, 200]); b.pset(x, y + 1, v ? [255, 106, 90] : [255, 255, 255]); b.pset(x, y + h - 1, v ? [154, 36, 32] : [203, 184, 144]); } };
 const frasco = (b, x, y, cor) => { b.rect(x, y - 2, x + 3, y, ESCURO); b.pset(x + 1, y - 1, [200, 190, 170]); b.rect(x - 1, y, x + 4, y + 4, ESCURO); b.rect(x, y, x + 3, y + 3, cor); b.pset(x, y, P.mix(cor, [255, 255, 255], 0.55)); };
-function moveis(T, pc, dentroDoNavio) {
+function moveis(T, pc, dentroDoNavio, naIlha = false) {
   const m = T.mad, piso = T.piso || m, nova = (w, h) => new P.Buf(w, h), luzBaixa = T.amb.map((a) => a + (1 - a) * 0.7), pano = [226, 206, 160], panoE = [186, 150, 104];
   // barraca da loja (24×34, com o pé no pé da casa do mercador): dois paus, o toldo por cima da cabeça dele e o balcão na frente das pernas
   { const b = pc.barraca = nova(24, 34);
@@ -149,21 +149,36 @@ function moveis(T, pc, dentroDoNavio) {
     b.rect(0, 25, 24, 34, ESCURO); b.rect(1, 26, 23, 28, m[6]); b.rect(1, 28, 23, 33, m[4]); b.rect(1, 28, 23, 29, m[2]); for (let x = 5; x < 23; x += 6) b.rect(x, 29, x + 1, 33, m[2]);
     frasco(b, 4, 22, [217, 58, 50]); frasco(b, 10, 22, [70, 130, 226]); b.rect(15, 23, 21, 26, ESCURO); b.rect(16, 24, 20, 26, [214, 160, 32]); b.rect(16, 24, 20, 25, [255, 224, 112]);
     noite(b, luzBaixa); }
-  // rede de descanso (24×22), entre dois paus, com o travesseiro; usada, fica vazia e desarrumada
-  for (const [nome, usada] of [['rede', false], ['redeU', true]]) { const b = pc[nome] = nova(24, 22);
-    for (let x = 3; x < 21; x++) { const y = Math.round(8 + 6 * Math.sin(Math.PI * (x - 3) / 17)); b.rect(x, y - 1, x + 1, y + 5, ESCURO); b.rect(x, y, x + 1, y + 4, usada ? (x % 4 < 2 ? [150, 140, 150] : [120, 112, 128]) : x % 4 < 2 ? pano : panoE); b.pset(x, y, usada ? [170, 160, 170] : [246, 232, 196]); }
-    if (!usada) { b.rect(4, 8, 10, 12, ESCURO); b.rect(5, 9, 9, 11, [240, 236, 228]); } else for (let x = 12; x < 18; x++) b.rect(x, 16 + (x % 2), x + 1, 19 + (x % 3), [96, 104, 150]); // a manta caída
-    for (const x of [1, 20]) { b.rect(x, 3, x + 3, 22, ESCURO); b.rect(x + 1, 4, x + 2, 21, m[5]); b.rect(x - (x > 10 ? 0 : 0), 2, x + 3, 4, ESCURO); }
-    noite(b, luzBaixa); }
-  // cama do andar seguro (16×24)
-  { const b = pc.cama = nova(16, 24); b.rect(1, 4, 15, 12, ESCURO); b.rect(2, 5, 14, 11, m[4]); b.rect(2, 5, 14, 6, m[6]); b.rect(4, 7, 12, 9, m[3]);
-    b.rect(0, 10, 16, 23, ESCURO); b.rect(1, 11, 15, 22, [236, 232, 224]); b.rect(3, 11, 13, 14, [255, 252, 244]); b.rect(3, 14, 13, 15, [196, 190, 184]);
-    b.rect(1, 15, 15, 22, [70, 96, 170]); b.rect(1, 15, 15, 16, [120, 150, 220]); for (let x = 4; x < 15; x += 4) b.rect(x, 17, x + 1, 22, [52, 72, 136]); b.rect(1, 21, 15, 22, [44, 60, 116]);
-    noite(b, luzBaixa); }
-  // escada para o andar de cima (16×24): os degraus sobem para a luz
-  { const b = pc.escada = nova(16, 24); b.rect(1, 2, 15, 23, ESCURO); b.rect(2, 3, 14, 22, [22, 16, 30]);
-    for (let i = 0; i < 5; i++) { const y = 19 - i * 4, c = P.mix(rgb(m[5]), [255, 236, 170], i * 0.16); b.rect(2 + i, y, 14 - i, y + 3, c); b.rect(2 + i, y + 2, 14 - i, y + 3, rgb(m[2])); }
-    b.rect(2, 3, 3, 22, m[4]); b.rect(13, 3, 14, 22, m[3]); noite(b, luzBaixa); b.rect(6, 3, 10, 5, [255, 240, 180]); b.rect(5, 5, 11, 6, [255, 214, 130]); }
+  if (naIlha) {
+    // na ilha o descanso é uma fogueira (24×22), acesa ou já em cinzas; o andar seguro tem uma esteira com manta e degraus de pedra
+    for (const [nome, usada] of [['rede', false], ['redeU', true]]) { const b = pc[nome] = nova(24, 22), lenha = rampa(24, 0.4, 0.08, 0.46);
+      for (const [x, y] of [[4, 18], [8, 20], [14, 20], [19, 18], [6, 15], [17, 15]]) { elipse(b, x, y, 2.6, 2, ESCURO); elipse(b, x, y, 1.6, 1, [150, 150, 158]); }
+      for (const [x0, y0, x1, y1] of [[5, 18, 18, 12], [18, 18, 5, 12], [8, 19, 15, 19]]) { b.line(x0, y0, x1, y1, ESCURO, 3); b.line(x0, y0, x1, y1, lenha[usada ? 2 : 4]); }
+      noite(b, luzBaixa);
+      if (usada) { for (const [x, y] of [[10, 16], [13, 17], [11, 18]]) b.pset(x, y, [120, 110, 110]); b.pset(12, 16, [226, 110, 50]); }
+      else for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 * 2 - 1, alt = Math.round(11 * (1 - u * u) * (0.6 + 0.4 * P.hash(i, 3, 7))); for (let j = 0; j < alt; j++) b.pset(7 + i, 17 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } }
+    { const b = pc.cama = nova(16, 24); b.rect(0, 12, 16, 23, ESCURO); b.rect(1, 13, 15, 22, [150, 132, 84]); for (let x = 2; x < 15; x += 3) b.rect(x, 13, x + 1, 22, [118, 100, 60]); // esteira de palha
+      b.rect(2, 10, 9, 15, ESCURO); b.rect(3, 11, 8, 14, [226, 214, 180]); b.rect(2, 15, 15, 22, ESCURO); b.rect(3, 16, 14, 21, [150, 70, 60]); b.rect(3, 16, 14, 17, [206, 110, 90]); for (let x = 5; x < 14; x += 4) b.rect(x, 18, x + 1, 21, [110, 48, 44]); noite(b, luzBaixa); }
+    { const b = pc.escada = nova(16, 24), c = T.pedra || rampa(240, 0.08, 0.16, 0.62); b.rect(1, 2, 15, 23, ESCURO); b.rect(2, 3, 14, 22, [16, 22, 16]);
+      for (let i = 0; i < 5; i++) { const y = 19 - i * 4, cor = P.mix(rgb(c[4]), [255, 244, 200], i * 0.14); b.rect(2 + i, y, 14 - i, y + 3, cor); b.rect(2 + i, y + 2, 14 - i, y + 3, rgb(c[2])); }
+      noite(b, luzBaixa); b.rect(6, 3, 10, 5, [255, 246, 210]); }
+  } else {
+    // rede de descanso (24×22), entre dois paus, com o travesseiro; usada, fica vazia e desarrumada
+    for (const [nome, usada] of [['rede', false], ['redeU', true]]) { const b = pc[nome] = nova(24, 22);
+      for (let x = 3; x < 21; x++) { const y = Math.round(8 + 6 * Math.sin(Math.PI * (x - 3) / 17)); b.rect(x, y - 1, x + 1, y + 5, ESCURO); b.rect(x, y, x + 1, y + 4, usada ? (x % 4 < 2 ? [150, 140, 150] : [120, 112, 128]) : x % 4 < 2 ? pano : panoE); b.pset(x, y, usada ? [170, 160, 170] : [246, 232, 196]); }
+      if (!usada) { b.rect(4, 8, 10, 12, ESCURO); b.rect(5, 9, 9, 11, [240, 236, 228]); } else for (let x = 12; x < 18; x++) b.rect(x, 16 + (x % 2), x + 1, 19 + (x % 3), [96, 104, 150]); // a manta caída
+      for (const x of [1, 20]) { b.rect(x, 3, x + 3, 22, ESCURO); b.rect(x + 1, 4, x + 2, 21, m[5]); b.rect(x - (x > 10 ? 0 : 0), 2, x + 3, 4, ESCURO); }
+      noite(b, luzBaixa); }
+    // cama do andar seguro (16×24)
+    { const b = pc.cama = nova(16, 24); b.rect(1, 4, 15, 12, ESCURO); b.rect(2, 5, 14, 11, m[4]); b.rect(2, 5, 14, 6, m[6]); b.rect(4, 7, 12, 9, m[3]);
+      b.rect(0, 10, 16, 23, ESCURO); b.rect(1, 11, 15, 22, [236, 232, 224]); b.rect(3, 11, 13, 14, [255, 252, 244]); b.rect(3, 14, 13, 15, [196, 190, 184]);
+      b.rect(1, 15, 15, 22, [70, 96, 170]); b.rect(1, 15, 15, 16, [120, 150, 220]); for (let x = 4; x < 15; x += 4) b.rect(x, 17, x + 1, 22, [52, 72, 136]); b.rect(1, 21, 15, 22, [44, 60, 116]);
+      noite(b, luzBaixa); }
+    // escada para o andar de cima (16×24): os degraus sobem para a luz
+    { const b = pc.escada = nova(16, 24); b.rect(1, 2, 15, 23, ESCURO); b.rect(2, 3, 14, 22, [22, 16, 30]);
+      for (let i = 0; i < 5; i++) { const y = 19 - i * 4, c = P.mix(rgb(m[5]), [255, 236, 170], i * 0.16); b.rect(2 + i, y, 14 - i, y + 3, c); b.rect(2 + i, y + 2, 14 - i, y + 3, rgb(m[2])); }
+      b.rect(2, 3, 3, 22, m[4]); b.rect(13, 3, 14, 22, m[3]); noite(b, luzBaixa); b.rect(6, 3, 10, 5, [255, 240, 180]); b.rect(5, 5, 11, 6, [255, 214, 130]); }
+  }
   // símbolo da arena, no chão (48×32): um anel e a caveira, em traço fino, no tom do piso puxado para o vinho
   { const b = pc.arena = nova(48, 32), cor = P.mix(rgb(piso[2]), [130, 26, 40], 0.6);
     for (let a = 0; a < 720; a++) { const t = a * Math.PI / 360; b.pset(24 + 22 * Math.cos(t), 15.5 + 14 * Math.sin(t), cor); if (a % 24 < 12) b.pset(24 + 18 * Math.cos(t), 15.5 + 11 * Math.sin(t), cor); }
@@ -313,6 +328,134 @@ function dentro(T, estilo, v) {
     especiais: estilo === 'meio' || estilo === 'popa' ? { shop: { enfeites: [['prateleiraLoja', 2, 0.5, 1]] }, rest: { enfeites: [['flamula', 1, 0.4, 1]] }, safe: { enfeites: [['flamula', 1, 0.3, 1]] }, mini: ARENA } : null };
 }
 
+// ---------- a ilha: Praia, Mata, Santuário e altar da Fênix ----------
+// As versões seguem a queimada (theme.js): verde, pegando fogo e queimada. A Praia é como a Proa: um trecho de areia entre duas beiras, com o
+// mar só nas fileiras da borda do mapa (em cima e embaixo) e uma linha de pedras nos outros lados. A Mata e o Santuário são fechados, como as
+// salas de dentro do navio: a linha de árvores (ou o muro em ruínas) no fundo, de frente, e as copas escuras do lado de fora.
+const QUEIMADA = ['verde', 'pegando fogo', 'queimada'];
+const ILHA = [
+  { folha: rampa(112, 0.46, 0.1, 0.54), grama: rampa(100, 0.42, 0.16, 0.52), tronco: rampa(26, 0.42, 0.08, 0.5), areia: rampa(38, 0.44, 0.3, 0.8), agua: P.hueRamp(6, { hue: 190, shift: 30, sat: 0.5, light: [0.16, 0.52] }), pedra: rampa(140, 0.1, 0.16, 0.64),
+    amb: [0.9, 0.86, 0.78], fogo: 0, fora: [8, 16, 10], marca: ['rgba(255,250,220,.34)', 'rgba(8,18,8,.42)'] },
+  { folha: rampa(58, 0.5, 0.1, 0.52), grama: rampa(62, 0.4, 0.14, 0.48), tronco: rampa(20, 0.36, 0.07, 0.42), areia: rampa(32, 0.34, 0.24, 0.68), agua: P.hueRamp(6, { hue: 14, shift: 30, sat: 0.4, light: [0.12, 0.46] }), pedra: rampa(30, 0.12, 0.14, 0.58),
+    amb: [0.9, 0.7, 0.6], fogo: 1, fora: [16, 10, 6], brasa: [255, 150, 60], marca: ['rgba(255,236,200,.34)', 'rgba(20,10,6,.44)'] },
+  { folha: rampa(18, 0.26, 0.05, 0.28), grama: rampa(18, 0.28, 0.07, 0.32), tronco: rampa(10, 0.2, 0.04, 0.26), areia: rampa(24, 0.18, 0.16, 0.5), agua: P.hueRamp(6, { hue: 2, shift: 24, sat: 0.45, light: [0.08, 0.36] }), pedra: rampa(10, 0.12, 0.08, 0.42),
+    amb: [0.76, 0.56, 0.52], fogo: 2, fora: [10, 5, 4], brasa: [255, 170, 70], marca: ['rgba(255,220,190,.36)', 'rgba(14,6,4,.46)'] },
+];
+const ALTAR = { ...ILHA[2], pedra: rampa(6, 0.2, 0.08, 0.46), amb: [0.86, 0.6, 0.5], brasa: [255, 190, 90] };
+function ilha(base, estilo, v) {
+  const fechada = estilo !== 'praia', ruina = estilo === 'santuario' || estilo === 'altar';
+  const T = { ...base, mad: base.tronco, porta: base.tronco, cipo: base.folha, mata: true, piso: estilo === 'praia' ? base.areia : estilo === 'mata' ? base.grama : base.pedra };
+  const pc = {}, luzes = {}, nova = (w, h) => new P.Buf(w, h), fora = T.fora, m = ruina ? T.pedra : T.tronco, fogo = T.fogo, luzBaixa = T.amb.map((a) => a + (1 - a) * 0.7);
+  // moita: uma massa de folhas, clara do lado da luz, com contorno
+  const moita = (b, cx, cy, rx, ry, seed = 1, cols = T.folha) => { for (let y = Math.floor(cy - ry) - 1; y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx) - 1; x <= cx + rx + 1; x++) { const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (d > 1.3) continue; if (d > 1) { if (!(b.get(x, y) >>> 24)) b.pset(x, y, ESCURO); continue; } const l = (-(x - cx) / rx - 1.3 * (y - cy) / ry) * 0.42 + 0.5 + (P.hash(x, y, seed) - 0.5) * 0.5; b.pset(x, y, cols[P.clamp(Math.round(1 + l * 4), 1, 5)]); } };
+  const pedra = (b, cx, cy, rx, ry, cols = T.pedra) => { elipse(b, cx, cy, rx + 1, ry + 1, ESCURO); elipse(b, cx, cy, rx, ry, cols[3]); elipse(b, cx - rx * 0.25, cy - ry * 0.3, rx * 0.6, ry * 0.5, cols[5]); for (let x = cx - rx + 1; x < cx + rx; x++) b.pset(x, cy + ry - 1, cols[2]); };
+  const tronco = (b, x, y0, y1, w = 5) => { b.rect(x - 1, y0, x + w + 1, y1, ESCURO); b.rect(x, y0, x + w, y1, T.tronco[3]); b.rect(x, y0, x + 1, y1, T.tronco[5]); b.rect(x + w - 1, y0, x + w, y1, T.tronco[2]); for (let y = y0 + 2; y < y1 - 1; y += 4) b.pset(x + 1 + ((y >> 2) % (w - 2)), y, T.tronco[1]); };
+  // labaredas e brasas são pintadas depois da noite, para ficarem acesas
+  const labareda = (b, x, pe, w, h, seed = 1) => { for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, alt = Math.round(h * (1 - u * u) * (0.55 + 0.45 * P.hash(i, seed, 3))); for (let j = 0; j < alt; j++) b.pset(x + i, pe - 1 - j, j > alt * 0.62 ? [226, 80, 36] : j > alt * 0.3 ? [255, 150, 50] : [255, 226, 130]); } };
+  const brasas = (b, n, seed, y0 = 0) => { for (let i = 0; i < n; i++) { const x = Math.floor(P.hash(i, 1, seed) * b.w), y = y0 + Math.floor(P.hash(i, 2, seed) * (b.h - y0)); if (b.get(x, y) >>> 24) b.pset(x, y, i % 3 ? [255, 130, 50] : [255, 210, 110]); } };
+  // ----- piso -----
+  { const b = pc.piso = nova(PISO_W, PISO_H);
+    if (estilo === 'praia') { P.surface(b, { height: semEmenda((x, y) => 0.5 + (P.fbm(x * 0.04, y * 0.16, 2, 7) - 0.5) * 0.28, PISO_W, PISO_H, 24), cols: T.areia, relief: 0.5, ambient: 0.5, dither: 0.15 }); for (let i = 0; i < 26; i++) b.pset(P.hash(i, 1, 5) * PISO_W, P.hash(i, 2, 5) * PISO_H, T.areia[6]); }
+    else if (estilo === 'mata') { P.surface(b, { height: semEmenda((x, y) => 0.5 + (P.fbm(x * 0.07, y * 0.11, 2, 11) - 0.5) * 0.45, PISO_W, PISO_H, 24), cols: T.grama, relief: 0.6, ambient: 0.45, dither: 0.15 });
+      for (let i = 0; i < 150; i++) { const x = Math.floor(P.hash(i, 1, 9) * (PISO_W - 2)), y = 1 + Math.floor(P.hash(i, 2, 9) * (PISO_H - 2)); b.pset(x, y, T.grama[5]); b.pset(x + 1, y - 1, T.grama[6]); b.pset(x + 1, y, T.grama[2]); } } // tufos
+    else P.surface(b, { height: (x, y) => { const yy = mod(y, PISO_H), j = Math.floor(yy / 8), u = mod(x + (j % 2) * 8, PISO_W), i = Math.floor(u / 16), a = u - i * 16, by = yy - j * 8, borda = Math.min(a, 16 - a, by, 8 - by); // lajes desencontradas
+      return P.hash(i, j, 14) * 0.3 + Math.min(1, borda / 1.3) * 0.45 + (P.tileX((q) => P.fbm(q * 0.2, yy * 0.25, 2, 16), mod(x, PISO_W), PISO_W, 24) - 0.5) * 0.25; }, cols: T.pedra, relief: 1.5, dither: 0.15 });
+    noite(b, T.amb); if (fogo && estilo !== 'praia') brasas(b, fogo * 26, 31); }
+  // ----- o que fica em volta -----
+  if (estilo === 'praia') { const b = pc.mar = nova(128, 64), n = semEmenda((x, y) => P.fbm(x * 0.05, y * 0.17, 3, 5), 128, 64), k = T.agua.length - 1;
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = n(x, y), crista = a > 0.57 && n(x, y - 1) <= 0.57 && P.hash(x >> 2, y, 3) > 0.35; b.pset(x, y, T.agua[crista ? k : P.band(P.clamp((a - 0.32) * 1.5) * 0.8, k + 1, x, y, 0.3)]); } noite(b, T.amb); }
+  else { const b = pc.breu = nova(64, 64); b.rect(0, 0, 64, 64, fora); for (let i = 0; i < 46; i++) { const x = P.hash(i, 1, 3) * 64, y = P.hash(i, 2, 3) * 64, c = P.mix(fora, fogo ? [60, 26, 12] : [22, 44, 24], 0.5 + 0.5 * P.hash(i, 4, 3)); b.rect(x, y, x + 3, y + 2, c); b.pset(x + 1, y - 1, c); } } // copas no escuro
+  // ----- paredes -----
+  if (estilo === 'praia') {
+    const onda = (x) => Math.round(1.5 * Math.sin(x * Math.PI / 16) + P.hash(x >> 2, 1, 4));
+    { const b = pc.fundo = nova(64, 32), n = P.tile((x, y) => P.fbm(x * 0.08, y * 0.25, 2, 9), 64, 16); // a beira do mar: água, espuma e areia molhada
+      for (let x = 0; x < 64; x++) { const e = 18 + onda(x); for (let y = 0; y < 32; y++) b.pset(x, y, y < e ? T.agua[P.clamp(Math.round(1 + n(x, y) * 3 + y / 9), 1, 4)] : y < e + 2 ? [236, 244, 240] : T.areia[y < e + 5 ? 2 : y < 28 ? 3 : 4]); if (P.hash(x, 2, 6) > 0.7) b.pset(x, e - 2, [200, 226, 226]); } noite(b, T.amb); }
+    { const b = pc.borda = nova(64, 16), n = P.tile((x, y) => P.fbm(x * 0.08, y * 0.25, 2, 13), 64, 16);
+      for (let x = 0; x < 64; x++) { const e = 5 + onda(x + 9); for (let y = 0; y < 16; y++) b.pset(x, y, y < e ? T.areia[y < 2 ? 4 : 2] : y < e + 2 ? [236, 244, 240] : T.agua[P.clamp(Math.round(3 - n(x, y) * 2 - (y - e) / 8), 1, 4)]); } noite(b, T.amb); }
+    // nos outros lados, uma linha de pedras com capim
+    for (const [nome, h, y] of [['divisa', 32, 25], ['divisaB', 16, 5]]) { const b = pc[nome] = nova(64, h); for (const [x, rx, ry] of [[5, 5, 4], [15, 4, 3], [25, 6, 4.4], [36, 4, 3.4], [46, 5.4, 4.2], [57, 4.6, 3.6]]) { pedra(b, x, y, rx, ry); if (!fogo && x % 2) { b.pset(x - 2, y - ry - 1, T.folha[4]); b.pset(x - 1, y - ry - 2, T.folha[5]); b.pset(x, y - ry - 1, T.folha[3]); } } noite(b, T.amb); }
+    { const b = pc.lado = nova(16, 16); pedra(b, 8, 4, 4.4, 3.2); pedra(b, 7, 12, 5, 3.4); noite(b, T.amb); }
+  } else {
+    const alto = (b, cols) => { b.rect(0, 0, 64, 1, ESCURO); b.rect(0, 1, 64, 3, cols[2]); b.rect(0, 1, 64, 2, cols[4]); b.rect(0, 3, 64, 4, ESCURO); b.rect(0, 28, 64, 29, ESCURO); b.rect(0, 29, 64, 31, cols[3]); b.rect(0, 29, 64, 30, cols[5]); b.rect(0, 31, 64, 32, ESCURO); };
+    if (estilo === 'mata') { const b = pc.fundo = nova(64, 32); // linha de árvores: o mato escuro, os troncos com raízes e a copa por cima
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) b.pset(x, y, P.mix(fora, T.folha[1], 0.35 + 0.4 * P.tileX((q) => P.fbm(q * 0.2, y * 0.2, 2, 5), x, 64, 12)));
+      for (const x of [9, 41]) { tronco(b, x, 8, 32, 7); b.rect(x - 3, 28, x, 32, ESCURO); b.rect(x - 2, 29, x, 32, T.tronco[3]); b.rect(x + 7, 28, x + 10, 32, ESCURO); b.rect(x + 7, 29, x + 9, 32, T.tronco[2]); }
+      for (const x of [26, 58]) tronco(b, x, 14, 30, 4);
+      for (let k = -1; k < 8; k++) for (const d of [0, 64, -64]) moita(b, k * 10 + 3 + d, 6 + (k % 2), 8, 6.4, k + 3);
+      b.rect(0, 31, 64, 32, ESCURO); noite(b, T.amb); if (fogo) { labareda(b, 20, 31, 9, 6 + fogo * 4, 2); labareda(b, 50, 31, 7, 4 + fogo * 3, 5); brasas(b, fogo * 14, 7); } }
+    else { const b = pc.fundo = nova(64, 32); // muro em ruínas: blocos desencontrados, uma faixa entalhada e musgo (ou fuligem)
+      P.surface(b, { height: (x, y) => { const j = Math.floor(y / 8), u = mod(x + (j % 2) * 8, 16), by = y - j * 8, borda = Math.min(u, 16 - u, by, 8 - by); return P.hash(Math.floor((x + (j % 2) * 8) / 16) % 4, j, 9) * 0.3 + Math.min(1, borda / 1.4) * 0.45; }, cols: T.pedra, relief: 1.6 });
+      b.rect(0, 15, 64, 16, ESCURO); b.rect(0, 16, 64, 20, T.pedra[3]); for (let x = 0; x < 64; x += 8) { b.rect(x + 1, 17, x + 4, 18, T.pedra[5]); b.rect(x + 4, 18, x + 7, 19, T.pedra[5]); b.pset(x + 2, 18, T.pedra[1]); b.pset(x + 5, 17, T.pedra[1]); } b.rect(0, 20, 64, 21, ESCURO);
+      alto(b, T.pedra); if (!fogo) for (let x = 0; x < 64; x++) for (let y = 3; y < 11; y++) if (P.tileX((q) => P.fbm(q * 0.18, y * 0.3, 2, 21), x, 64, 12) > 0.52 + (y - 3) * 0.05) b.pset(x, y, MUSGO[P.hash(x, y, 2) > 0.5 ? 2 : 1]);
+      noite(b, T.amb); if (fogo) brasas(b, fogo * 10, 9, 20); }
+    { const b = pc.lado = nova(16, 16); b.rect(0, 0, 3, 16, fora); // de lado, visto de cima: moitas na mata, o alto do muro nas ruínas
+      if (estilo === 'mata') { for (const y of [-4, 4, 12, 20]) moita(b, 7, y, 5, 4.6, y + 9); b.rect(0, 0, 2, 16, fora); } else { b.rect(3, 0, 13, 16, ESCURO); b.rect(4, 0, 12, 16, m[2]); b.rect(4, 0, 5, 16, m[4]); b.rect(11, 0, 12, 16, m[1]); b.rect(4, 15, 12, 16, m[1]); }
+      noite(b, T.amb); b.rect(0, 0, estilo === 'mata' ? 2 : 3, 16, fora); }
+    { const b = pc.borda = nova(64, 16); if (estilo === 'mata') { for (let k = -1; k < 8; k++) for (const d of [0, 64, -64]) moita(b, k * 10 + 5 + d, 5, 7, 5, k + 11); b.rect(0, 11, 64, 16, fora); } else { b.rect(0, 0, 64, 1, ESCURO); b.rect(0, 1, 64, 2, m[4]); b.rect(0, 2, 64, 9, m[2]); b.rect(0, 8, 64, 9, m[1]); b.rect(0, 9, 64, 10, ESCURO); b.rect(0, 10, 64, 16, fora); for (let x = 15; x < 64; x += 16) b.rect(x, 1, x + 1, 9, m[1]); }
+      noite(b, T.amb); b.rect(0, estilo === 'mata' ? 11 : 10, 64, 16, fora); }
+  }
+  // ----- luz: tocha de bambu na praia e na mata, braseiro de pedra nas ruínas; na arena, a chama é a mesma, com a luz mais vermelha -----
+  const luz = (tipo, x, y, r) => ({ x, y, r, cor: corDaLuz(tipo, T.amb) });
+  for (const [nome, tipo] of [['poste', 'q'], ['posteT', 't']]) { const b = pc[nome] = nova(16, 32);
+    if (ruina) { b.rect(4, 19, 12, 32, ESCURO); b.rect(5, 20, 11, 31, T.pedra[3]); b.rect(5, 20, 6, 31, T.pedra[5]); b.rect(10, 20, 11, 31, T.pedra[2]); b.rect(3, 16, 13, 20, ESCURO); b.rect(4, 17, 12, 19, T.pedra[4]); b.rect(4, 17, 12, 18, T.pedra[6]); }
+    else { b.rect(6, 14, 10, 32, ESCURO); b.rect(7, 15, 9, 31, [196, 170, 96]); b.rect(7, 15, 8, 31, [230, 210, 140]); for (let y = 18; y < 31; y += 5) b.rect(7, y, 9, y + 1, [130, 104, 60]); }
+    noite(b, T.amb); lanterna(b, 8, ruina ? 13 : 11, 't'); luzes[nome] = luz(tipo, 8, ruina ? 12 : 10, ruina ? 60 : 54); }
+  for (const [nome, tipo] of [['posteLado', 'q'], ['posteLadoT', 't']]) { const b = pc[nome] = nova(16, 32); b.rect(10, 20, 14, 32, ESCURO); b.rect(11, 21, 13, 31, ruina ? T.pedra[3] : [196, 170, 96]); b.rect(11, 21, 12, 31, ruina ? T.pedra[5] : [230, 210, 140]); noite(b, T.amb); lanterna(b, 12, 17, 't'); luzes[nome] = luz(tipo, 12, 16, 46); }
+  // ----- enfeites de parede -----
+  const enfeites = [], daDivisa = [];
+  if (estilo === 'praia') {
+    { const b = pc.destroco = nova(32, 32), c = rampa(24, 0.3, 0.06, 0.4); for (const [x, y, w, h] of [[4, 14, 4, 15], [10, 11, 4, 18], [16, 15, 4, 14]]) { b.rect(x - 1, y - 1, x + w + 1, y + h, ESCURO); b.rect(x, y, x + w, y + h, c[4]); b.rect(x, y, x + 1, y + h, c[6]); } // costelas de um casco na beira d'água
+      b.rect(2, 22, 24, 25, ESCURO); b.rect(3, 23, 23, 24, c[5]); elipse(b, 26, 24, 4.4, 4.4, ESCURO); elipse(b, 26, 24, 3.4, 3.4, rgb(MAD[4])); b.rect(23, 23, 30, 24, rgb(FERRO[4])); noite(b, T.amb); }
+    { const b = pc.rochaMar = nova(16, 32); pedra(b, 8, 13, 6, 5); for (const x of [2, 5, 11, 14]) b.pset(x, 18 + (x % 2), [236, 244, 240]); noite(b, T.amb); } // pedra na arrebentação
+    { const b = pc.coqueiro = nova(32, 32); for (let i = 0; i < 20; i++) { const y = 30 - i, x = Math.round(13 + i * 0.22); b.rect(x - 1, y, x + 4, y + 1, ESCURO); b.rect(x, y, x + 3, y + 1, T.tronco[i % 3 ? 4 : 3]); b.pset(x, y, T.tronco[5]); } // coqueiro inclinado, com as folhas em leque
+      for (const [dx, dy] of [[-12, 3], [-9, -5], [0, -9], [9, -5], [12, 3], [-6, 6], [7, 6]]) for (let k = 0; k <= 10; k++) { const x = 18 + dx * k / 10, y = 11 + dy * k / 10 + (k / 10) ** 2 * 5; b.rect(x - 1, y - 1, x + 2, y + 2, ESCURO); } for (const [dx, dy] of [[-12, 3], [-9, -5], [0, -9], [9, -5], [12, 3], [-6, 6], [7, 6]]) for (let k = 0; k <= 10; k++) { const x = 18 + dx * k / 10, y = 11 + dy * k / 10 + (k / 10) ** 2 * 5; b.pset(x, y, T.folha[dy < 0 ? 5 : 3]); b.pset(x, y + 1, T.folha[2]); }
+      elipse(b, 17, 13, 1.6, 1.6, T.tronco[2]); elipse(b, 20, 13, 1.6, 1.6, T.tronco[3]); noite(b, T.amb); if (fogo) labareda(b, 13, 12, 9, 3 + fogo * 3, 4); }
+    enfeites.push(['destroco', 2, 0.3], ['rochaMar', 1, 0.3]); daDivisa.push(['coqueiro', 2, 0.35, 1]);
+  } else {
+    { const b = pc.cipo = nova(16, 32); for (const [x, n, f] of [[4, 18, 0], [9, 24, 2], [13, 14, 1]]) for (let y = 3; y < 3 + n; y++) { const px = x + Math.round(Math.sin((y + f) * 0.7)); b.pset(px, y, T.folha[y % 3 ? 3 : 4]); if (y % 5 === f) { b.pset(px + 1, y, T.folha[5]); b.pset(px - 1, y + 1, T.folha[2]); } } noite(b, T.amb); } // cipós pendurados
+    { const b = pc.fogo = nova(32, 32); moita(b, 9, 26, 7, 5, 3); moita(b, 22, 27, 6, 4, 6); noite(b, T.amb); labareda(b, 3, 26, 13, 9 + fogo * 3, 2); labareda(b, 17, 27, 11, 7 + fogo * 3, 7); } // o mato pegando fogo
+    if (ruina) {
+      { const b = pc.estatua = nova(16, 32), c = T.pedra; b.rect(3, 6, 13, 31, ESCURO); b.rect(4, 7, 12, 30, c[3]); b.rect(4, 7, 5, 30, c[5]); b.rect(11, 7, 12, 30, c[2]); b.rect(2, 12, 14, 15, ESCURO); b.rect(3, 13, 13, 14, c[4]); // ídolo de pássaro: olhos, bico e asas recolhidas
+        b.rect(5, 9, 7, 11, ESCURO); b.rect(9, 9, 11, 11, ESCURO); b.rect(7, 12, 9, 17, ESCURO); b.pset(7, 13, c[6]); b.pset(8, 15, c[5]); for (const y of [19, 23, 27]) { b.rect(5, y, 11, y + 1, c[1]); b.rect(5, y + 1, 11, y + 2, c[5]); } noite(b, T.amb); if (fogo) { b.pset(5, 9, T.brasa); b.pset(10, 9, T.brasa); } }
+      { const b = pc.glifo = nova(32, 32), c = T.pedra, sol = fogo ? T.brasa : c[1]; b.rect(4, 5, 28, 26, ESCURO); b.rect(5, 6, 27, 25, c[2]); b.rect(5, 6, 27, 7, c[4]); noite(b, T.amb); // o sol entalhado; na queimada, aceso
+        for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180; b.pset(16 + 5 * Math.cos(t), 15.5 + 5 * Math.sin(t), sol); if (a % 45 < 6) for (let r = 7; r < 10; r++) b.pset(16 + r * Math.cos(t), 15.5 + r * Math.sin(t), sol); } b.rect(15, 14, 18, 17, sol); }
+      enfeites.push(['glifo', 2, 0.3, 1], ['estatua', 1, 0.3]);
+    }
+    if (estilo === 'altar') { const b = pc.fenix = nova(32, 32), c = T.pedra; b.rect(1, 3, 31, 28, ESCURO); b.rect(2, 4, 30, 27, c[2]); b.rect(2, 4, 30, 5, c[4]); noite(b, T.amb); // a Fênix de asas abertas, em brasa, na parede do altar
+      const o = [255, 190, 90], q = [255, 120, 50]; for (let i = 0; i < 12; i++) for (const d of [-1, 1]) { const x = 16 + d * (2 + i), y = 16 - Math.round(Math.sin(i / 11 * Math.PI) * 7) + (i > 7 ? i - 7 : 0); b.rect(x, y, x + 1, y + 3 + (i < 8 ? 3 : 0), i % 2 ? o : q); }
+      b.rect(15, 10, 18, 22, o); b.rect(16, 7, 17, 10, o); b.pset(17, 8, q); b.rect(14, 22, 19, 24, q); b.pset(16, 25, o); enfeites.unshift(['fenix', 2, 0.9, 1]); }
+    if (fogo) enfeites.push(['fogo', 2, estilo === 'mata' ? 0.4 : 0.2, estilo === 'mata' ? 1 : 0]); else enfeites.push(['cipo', 1, 0.35]);
+  }
+  // ----- obstáculos -----
+  const acesas = [], feito = (nome, pinta) => { const b = pc[nome] = nova(16, 24); pinta(b); noite(b, luzBaixa); for (const f of acesas.splice(0)) f(b); if (fogo === 2) brasas(b, 5, nome.length * 3, 4); };
+  const arde = (x, pe, w, h, seed) => { if (fogo === 1) acesas.push((b) => labareda(b, x, pe, w, h, seed)); };
+  if (estilo === 'praia') {
+    feito('palmeira', (b) => { tronco(b, 6, 9, 22, 4); for (const [dx, dy] of [[-7, 2], [-5, -4], [0, -6], [5, -4], [7, 2]]) for (let k = 0; k <= 7; k++) { const x = 8 + dx * k / 7, y = 9 + dy * k / 7 + (k / 7) ** 2 * 3; b.rect(x - 1, y - 1, x + 2, y + 2, ESCURO); } for (const [dx, dy] of [[-7, 2], [-5, -4], [0, -6], [5, -4], [7, 2]]) for (let k = 0; k <= 7; k++) { const x = 8 + dx * k / 7, y = 9 + dy * k / 7 + (k / 7) ** 2 * 3; b.pset(x, y, T.folha[dy < 0 ? 5 : 3]); } arde(4, 9, 9, 6, 3); });
+    feito('rocha', (b) => { pedra(b, 8, 16, 6.4, 5.4); pedra(b, 5, 19, 3, 2.4); });
+    feito('tronco', (b) => { b.rect(1, 15, 15, 22, ESCURO); b.rect(2, 16, 14, 21, T.tronco[3]); b.rect(2, 16, 14, 17, T.tronco[5]); for (let x = 4; x < 13; x += 3) b.pset(x, 19, T.tronco[1]); elipse(b, 13, 18.5, 2, 3, ESCURO); elipse(b, 13, 18.5, 1, 2, T.tronco[5]); b.rect(5, 12, 8, 16, ESCURO); b.rect(6, 13, 7, 16, T.tronco[4]); }); // tronco trazido pelo mar
+    feito('arbusto', (b) => { moita(b, 8, 17, 6, 5, 4); arde(3, 14, 10, 6, 5); });
+  } else if (estilo === 'mata') {
+    feito('arvore', (b) => { tronco(b, 6, 13, 22, 4); moita(b, 8, 9, 7, 6.6, 2); arde(2, 6, 12, 7, 2); });
+    feito('toco', (b) => { b.rect(3, 13, 13, 23, ESCURO); b.rect(4, 15, 12, 22, T.tronco[3]); b.rect(4, 15, 5, 22, T.tronco[5]); elipse(b, 8, 14.5, 4, 2, T.tronco[5]); elipse(b, 8, 14.5, 2, 1, T.tronco[3]); b.rect(1, 21, 4, 23, T.tronco[2]); b.rect(12, 21, 15, 23, T.tronco[2]); });
+    feito('pedra', (b) => { pedra(b, 8, 16, 6.4, 5.4); if (!fogo) for (let x = 3; x < 13; x++) if (P.hash(x, 1, 8) > 0.4) b.pset(x, 11 + (x % 2), MUSGO[2]); });
+    feito('arbusto', (b) => { moita(b, 8, 17, 6, 5, 4); if (!fogo) { b.pset(6, 15, [240, 122, 176]); b.pset(10, 17, [255, 208, 232]); } arde(3, 14, 10, 6, 5); });
+  } else {
+    feito('coluna', (b) => { const c = T.pedra; b.rect(3, 6, 13, 23, ESCURO); b.rect(4, 8, 12, 22, c[3]); b.rect(4, 8, 5, 22, c[5]); b.rect(11, 8, 12, 22, c[2]); for (const x of [6, 8, 10]) b.rect(x, 9, x + 1, 21, c[2]); b.rect(2, 20, 14, 23, ESCURO); b.rect(3, 21, 13, 22, c[4]); b.rect(4, 6, 9, 8, c[4]); b.rect(9, 7, 12, 8, c[3]); }); // coluna quebrada
+    feito('pedra', (b) => { pedra(b, 8, 16, 6.4, 5.4); pedra(b, 12, 20, 2.6, 2); });
+    feito('idolo', (b) => { const c = T.pedra; b.rect(4, 8, 12, 23, ESCURO); b.rect(5, 9, 11, 22, c[3]); b.rect(5, 9, 6, 22, c[5]); b.rect(6, 11, 8, 13, ESCURO); b.rect(9, 11, 11, 13, ESCURO); b.rect(7, 14, 9, 18, ESCURO); b.pset(7, 15, c[6]); b.rect(3, 21, 13, 23, ESCURO); b.rect(4, 21, 12, 22, c[4]); if (fogo) acesas.push((q) => { q.pset(6, 11, T.brasa); q.pset(10, 11, T.brasa); }); });
+    if (estilo === 'altar') feito('pira', (b) => { const c = T.pedra; b.rect(5, 15, 11, 23, ESCURO); b.rect(6, 16, 10, 22, c[3]); b.rect(6, 16, 7, 22, c[5]); b.rect(2, 11, 14, 16, ESCURO); b.rect(3, 12, 13, 15, c[4]); b.rect(3, 12, 13, 13, c[6]); acesas.push((q) => labareda(q, 4, 12, 8, 8, 6)); }); // pira acesa
+    else feito('vaso', (b) => { const c = rampa(18, 0.5, 0.2, 0.6, 5); elipse(b, 8, 16, 5.6, 6, ESCURO); elipse(b, 8, 16, 4.6, 5, c[2]); elipse(b, 6, 14, 2, 3, c[4]); b.rect(5, 8, 11, 11, ESCURO); b.rect(6, 9, 10, 10, c[3]); b.rect(5, 21, 11, 23, ESCURO); b.rect(6, 21, 10, 22, c[1]); for (const x of [5, 8, 11]) b.pset(x, 16, c[0]); });
+  }
+  const obst = { praia: ['palmeira', 'rocha', 'tronco', 'arbusto'], mata: ['arvore', 'toco', 'pedra', 'arbusto'], santuario: ['coluna', 'pedra', 'idolo', 'vaso'], altar: ['coluna', 'pedra', 'idolo', 'pira'] }[estilo];
+  // ----- rachaduras em brasa entre as lajes, móveis e portas -----
+  if (ruina && fogo) frestas(T, pc);
+  if (estilo !== 'altar') moveis(T, pc, false, true);
+  portas(T, pc);
+  return { topo: 2, lado: 1, base: 1, sobra: estilo === 'praia' ? { fundo: 'mar', corre: true, escuro: 0.45 } : { fundo: 'breu', corre: false, escuro: 0 }, pecas: pc, luzes, lanternas: ['poste'], lanternasLado: ['posteLado'],
+    portas: PORTAS, enfeites, enfeitesDivisa: estilo === 'praia' ? daDivisa : enfeites, fendas: ruina && fogo ? FENDAS : [], fenda: ruina && fogo ? (estilo === 'altar' ? 0.05 : fogo * 0.018) : 0, obst, marca: T.marca,
+    especiais: estilo === 'altar' ? null : { shop: {}, rest: {}, safe: {}, mini: ARENA } };
+}
+
 // ---------- portas, por direção ----------
 // A porta fica numa divisória (no convés) ou num anteparo (por dentro), nunca na amurada nem no costado. De cima e de baixo ela é vista de frente (a de baixo, baixinha); de lado é só o vão na
 // trave, por onde o piso passa, com um pilar de madeira de cada lado. O que diz de quem é a sala continua (os mesmos sinais de art/doors.js):
@@ -333,8 +476,11 @@ CHAMA.a = { vidro: [106, 184, 255], miolo: [200, 230, 255], ponta: [255, 255, 25
 const carimbo = (b, linhas, x0, y0, cores) => linhas.forEach((l, y) => [...l].forEach((ch, x) => { if (cores[ch]) b.pset(x0 + x, y0 + y, cores[ch]); }));
 function portas(T, pc) {
   const m = T.porta || T.mad, piso = T.piso || T.mad, osso = { k: ESCURO, o: [239, 232, 212], s: [202, 191, 159], S: [162, 151, 122], y: [214, 160, 32], Y: [255, 224, 112], c: [242, 194, 48], C: [184, 130, 28], L: [244, 240, 200], g: [200, 208, 220], r: [255, 160, 74] };
-  const folha = (t) => (t.pesada ? { c: rgb(FERRO[4]), l: rgb(FERRO[6]), e: rgb(FERRO[2]) } : { c: rgb(m[5]), l: rgb(m[6]), e: rgb(m[3]) });
-  const mourao = (b, x, base, alt, t) => { const k = t.pesada ? [FERRO[3], FERRO[5], FERRO[1]] : [m[4], m[6], m[2]];
+  // Na ilha a porta é uma trilha entre dois troncos: os mourões são troncos, a folha é de cipós trançados (galhos secos e espinhos no guardião) e há folhagem por cima.
+  const mata = !!T.mata, ferro = mata ? [m[1], m[2], m[4], m[4], m[2], m[5], m[5]] : FERRO.map(rgb), cipo = T.cipo || m;
+  const folha = (t) => (mata ? (t.pesada ? { c: rgb(m[2]), l: rgb(m[4]), e: rgb(m[0]) } : { c: rgb(cipo[3]), l: rgb(cipo[5]), e: rgb(cipo[1]) }) : t.pesada ? { c: rgb(FERRO[4]), l: rgb(FERRO[6]), e: rgb(FERRO[2]) } : { c: rgb(m[5]), l: rgb(m[6]), e: rgb(m[3]) });
+  const tufo = (b, x, y, rx = 4, ry = 3) => { elipse(b, x, y, rx + 1, ry + 1, ESCURO); elipse(b, x, y, rx, ry, cipo[3]); elipse(b, x - 1, y - 1, rx - 2, ry - 2, cipo[5]); b.pset(x + 1, y + 1, cipo[2]); };
+  const mourao = (b, x, base, alt, t) => { const k = t.pesada ? [ferro[3], ferro[5], ferro[1]] : [m[4], m[6], m[2]];
     b.rect(x - 1, base - alt, x + 4, base, ESCURO); b.rect(x, base - alt + 1, x + 3, base - 1, k[0]); b.rect(x, base - alt + 1, x + 1, base - 1, k[1]); b.rect(x + 2, base - alt + 1, x + 3, base - 1, k[2]);
     b.rect(x - 2, base - alt - 1, x + 5, base - alt + 1, ESCURO); b.rect(x - 1, base - alt - 1, x + 4, base - alt, k[1]);
     if (t.pesada) { b.rect(x, base - alt - 3, x + 3, base - alt - 1, ESCURO); b.pset(x + 1, base - alt - 2, k[1]); } }; // ponta de lança
@@ -351,13 +497,14 @@ function portas(T, pc) {
   feita('c', (t, aberta, luz) => { const w = t.dupla ? 36 : t.rei ? 28 : 24, topo = t.rei ? 6 : 0, pe = 28 + topo, y0 = pe - 15, meio = w >> 1, b = new P.Buf(w, pe), f = folha(t), cranio = t.rei ? REI : CAVEIRA;
     for (const [a, z] of vaos(t, w)) { b.rect(a - 1, y0 - 1, z + 1, pe, ESCURO); b.rect(a, y0, z, pe - 1, BREU);
       if (aberta) tabuas(b, a, y0, a + 2, pe - 1, f);
-      else { tabuas(b, a, y0, z, pe - 1, f); for (const y of [y0 + 3, y0 + 10]) { b.rect(a, y, z, y + 2, rgb(FERRO[3])); b.rect(a, y, z, y + 1, rgb(FERRO[5])); } b.rect(z - 3, y0 + 6, z - 1, y0 + 8, t.pesada ? [217, 58, 50] : [224, 176, 64]); if (t.trancada) correntes(b, a, y0, z - a, pe - 1 - y0); } }
+      else { tabuas(b, a, y0, z, pe - 1, f); for (const y of [y0 + 3, y0 + 10]) { b.rect(a, y, z, y + 2, ferro[3]); b.rect(a, y, z, y + 1, ferro[5]); } b.rect(z - 3, y0 + 6, z - 1, y0 + 8, t.pesada ? [217, 58, 50] : [224, 176, 64]); if (t.trancada) correntes(b, a, y0, z - a, pe - 1 - y0); } }
     if (!aberta && (t.sinal === 'shop' || t.sinal === 'rest')) carimbo(b, SINAL[t.sinal], meio - 2, y0 + 4, osso);
     if (t.trancada) cadeado(b, meio, y0 + 5);
     mourao(b, 2, pe, 17, t); mourao(b, w - 5, pe, 17, t); if (t.dupla) mourao(b, 16, pe, 17, t);
+    if (mata && !t.pesada) { for (let x = 4; x < w - 2; x += 5) tufo(b, x, pe - 19 - (x % 2), 4, 3); tufo(b, 3, pe - 16, 3, 3); tufo(b, w - 4, pe - 16, 3, 3); } // o arco de folhas da trilha
     if (t.toldo) toldo(b, 0, w, 5);
     if (t.lanterna) { b.rect(1, 9, w - 1, 12, ESCURO); b.rect(2, 10, w - 2, 11, m[5]); }
-    if (t.pesada) { b.rect(1, topo + 9, w - 1, topo + 12, ESCURO); b.rect(2, topo + 10, w - 2, topo + 11, rgb(FERRO[5])); carimbo(b, cranio, meio - (t.rei ? 6 : 5), 0, { ...osso, v: BREU }); }
+    if (t.pesada) { b.rect(1, topo + 9, w - 1, topo + 12, ESCURO); b.rect(2, topo + 10, w - 2, topo + 11, ferro[5]); carimbo(b, cranio, meio - (t.rei ? 6 : 5), 0, { ...osso, v: BREU }); }
     noite(b, T.amb);
     if (aberta) for (const [a, z] of vaos(t, w)) clarao(b, [[a + 2, z, pe - 4, 0.18], [a + 3, z, pe - 3, 0.38], [a + 4, z - 1, pe - 2, 0.62]], BREU, luz);
     if (t.pesada) carimbo(b, cranio, meio - (t.rei ? 6 : 5), 0, { v: luz });
@@ -366,8 +513,9 @@ function portas(T, pc) {
   // de baixo: 24×16 (36 na dupla), quatro pontos acima do pé da última fileira. Baixinha, para não cobrir quem está na casa da frente.
   feita('b', (t, aberta, luz) => { const w = t.dupla ? 36 : 24, b = new P.Buf(w, 16), f = folha(t), chao = rgb(piso[4]);
     for (const [a, z] of vaos(t, w)) { b.rect(a - 1, 4, z + 1, 14, ESCURO); b.rect(a, 4, z, 13, chao); b.rect(a, 12, z, 13, piso[2]);
-      if (!aberta) { b.rect(a - 1, 5, z + 1, 14, ESCURO); tabuas(b, a, 6, z, 13, f); b.rect(a, 9, z, 10, rgb(FERRO[4])); if (t.trancada) for (let x = a; x < z; x++) b.pset(x, 7 + (x % 2), x % 2 ? [138, 146, 164] : [200, 208, 220]); } }
+      if (!aberta) { b.rect(a - 1, 5, z + 1, 14, ESCURO); tabuas(b, a, 6, z, 13, f); b.rect(a, 9, z, 10, ferro[4]); if (t.trancada) for (let x = a; x < z; x++) b.pset(x, 7 + (x % 2), x % 2 ? [138, 146, 164] : [200, 208, 220]); } }
     mourao(b, 2, 14, 11, t); mourao(b, w - 5, 14, 11, t); if (t.dupla) mourao(b, 16, 14, 11, t);
+    if (mata && !t.pesada) { tufo(b, 3, 3, 3, 2); if (!t.sinal) tufo(b, w - 4, 3, 3, 2); }
     if (t.toldo) toldo(b, 5, w - 5, 0);
     if (t.sinal) tabuleta(b, w - 8, 7, t);
     noite(b, T.amb);
@@ -378,9 +526,10 @@ function portas(T, pc) {
   // acima do pilar de lá. Fechada, uma corrente atravessa o vão.
   feita('l', (t, aberta, luz) => { const b = new P.Buf(16, 40), chao = rgb(piso[4]);
     b.rect(3, 22, 13, 38, chao); b.rect(3, 22, 13, 23, piso[2]); b.rect(3, 30, 13, 31, piso[2]); // o piso passa pela trave
-    if (!aberta) for (let y = 25; y < 33; y++) { b.rect(6, y, 10, y + 1, ESCURO); b.pset(7 + (y % 2), y, rgb(FERRO[y % 2 ? 6 : 4])); }
+    if (!aberta) for (let y = 25; y < 33; y++) { b.rect(6, y, 10, y + 1, ESCURO); b.pset(7 + (y % 2), y, ferro[y % 2 ? 6 : 4]); }
     const pilar = (base, alt) => { b.rect(4, base - alt, 11, base, ESCURO); b.rect(5, base - alt + 1, 10, base - 1, m[5]); b.rect(5, base - alt + 1, 6, base - 1, m[6]); b.rect(9, base - alt + 1, 10, base - 1, m[3]); b.rect(3, base - alt - 1, 12, base - alt + 1, ESCURO); b.rect(4, base - alt - 1, 11, base - alt, m[6]); }; // mais grosso e mais claro que a trave
     pilar(25, 9); pilar(39, 6);
+    if (mata) { tufo(b, 7, 32, 4, 2); if (!t.sinal) tufo(b, 7, 14, 4, 3); }
     if (t.sinal) tabuleta(b, 4, 8, t);
     if (t.toldo) toldo(b, 3, 12, 3);
     noite(b, T.amb);
@@ -392,7 +541,9 @@ function portas(T, pc) {
 // ---------- conjuntos ----------
 const TRES = ['sã', 'amaldiçoando', 'amaldiçoada'];
 const CONJUNTOS = { proa: { nome: 'Proa', versoes: TRES, cria: proa }, meio: { nome: 'Meio', versoes: TRES, cria: (v) => dentro(MEIO[v], 'meio', v) }, popa: { nome: 'Popa', versoes: TRES, cria: (v) => dentro(POPA[v], 'popa', v) },
-  cabine: { nome: 'Cabine do Capitão', versoes: ['amaldiçoada'], cria: () => dentro(CABINE, 'cabine', 2) }, patio: { nome: 'Pátio de treino', versoes: ['única'], cria: () => dentro(PATIO, 'patio', 0) } };
+  cabine: { nome: 'Cabine do Capitão', versoes: ['amaldiçoada'], cria: () => dentro(CABINE, 'cabine', 2) },
+  praia: { nome: 'Praia', versoes: QUEIMADA, cria: (v) => ilha(ILHA[v], 'praia', v) }, mata: { nome: 'Mata', versoes: QUEIMADA, cria: (v) => ilha(ILHA[v], 'mata', v) }, santuario: { nome: 'Santuário', versoes: QUEIMADA, cria: (v) => ilha(ILHA[v], 'santuario', v) },
+  altar: { nome: 'Altar da Fênix', versoes: ['em chamas'], cria: () => ilha(ALTAR, 'altar', 2) }, patio: { nome: 'Pátio de treino', versoes: ['única'], cria: () => dentro(PATIO, 'patio', 0) } };
 
 // Junta as peças numa folha de 256 de largura, em fileiras, e reduz a 220 cores. Devolve a folha e onde ficou cada peça.
 function folha(pecas) {

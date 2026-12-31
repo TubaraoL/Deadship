@@ -190,13 +190,19 @@ Plano e decisões em `docs/salas-estilo-vila.md`. Em jogo desde a fase 1:
 
 - A sala fica parada e enquadrada inteira no quadro, com as paredes; só os bonecos se movem. Sala pequena cresce até 4 pixels por ponto do desenho; a sobra do quadro mostra o resto do lugar.
 - Um botão de câmera só: um toque foca no jogador (aproxima e segue o herói sem passar da borda da sala), outro volta à sala toda. Toda sala começa inteira; só as que deixariam os bonecos pequenos demais (as maiores da dupla) começam focadas. Numa sala que já aparece inteira no zoom do foco, o botão fica apagado. Arrastar o board e os botões de centralizar, aproximar e afastar saíram.
-- O cenário é montado com peças pintadas como a vila, conforme o trecho da viagem. O navio inteiro, o treino e o laboratório têm conjunto; a ilha segue com o desenho antigo até a fase dela.
+- O cenário é montado com peças pintadas como a vila, conforme o trecho da viagem. O navio, a ilha, o treino e o laboratório têm conjunto: nenhuma sala usa mais o desenho antigo.
   - **Proa** (primeiro terço): convés aberto à noite, com lanternas e o resto do convés no escuro em volta. A amurada com o mar (em cima) e o costado (embaixo) só aparecem nas salas da borda do navio, que são a fileira de cima e a de baixo do mapa; nos outros lados a sala é fechada por uma divisória, como as travas laterais.
   - **Meio** (segundo terço): porão de carga, fechado por paredes, com o breu do lado de fora. Na beira do navio a parede do fundo é o costado por dentro, com as cavernas do casco; nos outros lados, um anteparo de tábuas. Prateleiras e argolas na parede; barris, caixotes e sacos como obstáculos.
   - **Popa** (último terço): corredor dos camarotes, com papel de parede, friso dourado e lambri. Janelas só na beira do navio; quadros nos anteparos. Poltrona, mesinha com vela, estante e vaso como obstáculos.
   - **Cabine do Capitão** (a sala do chefe com o Vesbend): uma versão só, já amaldiçoada, com janelões de popa e cortinas, globo e candelabro.
   - **Pátio de treino** (treino e laboratório de builds): o pátio de pedra da vila, com calçamento, muro com musgo, a bandeira do General e um alvo; bonecos de palha, barris e caixotes como obstáculos. Uma versão só.
-- Salas especiais do navio usam o conjunto do trecho com o que é só delas:
+  - **Praia** (primeiro terço da ilha): faixa de areia com tochas de bambu. Como na Proa, o mar só aparece nas salas da borda do mapa (em cima e embaixo); nos outros lados há uma linha de pedras, e a areia segue no escuro. Coqueiro, pedra, tronco trazido pelo mar e arbusto como obstáculos.
+  - **Mata** (segundo terço): clareira fechada por uma linha de árvores no fundo e moitas dos lados, com as copas escuras do lado de fora. Árvore, toco, pedra e arbusto como obstáculos.
+  - **Santuário** (último terço): ruínas de pedra, com piso de lajes, muro entalhado, braseiros, ídolos e um sol entalhado na parede. Coluna quebrada, pedra, ídolo e vaso como obstáculos.
+  - **Altar da Fênix** (a sala da Fênix): uma versão só, em chamas, com a Fênix de asas abertas em brasa na parede e piras acesas.
+  - Na ilha as três versões seguem a queimada: verde, pegando fogo (folhagem amarelada, mato em chamas, luz avermelhada) e queimada (tudo carbonizado, com brasas). No Santuário e no altar, as frestas entre as lajes aparecem em brasa.
+  - As portas da ilha são trilhas: os mourões são troncos, a folha é de cipós trançados (galhos secos no guardião) e há folhagem por cima. Os sinais de cada tipo de sala são os mesmos do navio.
+- Salas especiais usam o conjunto do trecho com o que é só delas (na ilha, o descanso é uma fogueira, acesa ou já em cinzas, e o andar seguro tem uma esteira com manta e degraus de pedra):
   - **Loja:** o mercador fica numa barraca (toldo sobre a cabeça, balcão com mercadorias na frente); por dentro do navio, a parede ganha prateleiras de frascos.
   - **Descanso:** a rede entre dois paus, com travesseiro (vazia e desarrumada depois de usada); por dentro do navio, flâmulas azuis com a lua.
   - **Arena de miniboss** (sala de miniboss, ou o chefe de andar do Arcade que é um miniboss): tochas de chama aberta no lugar das lanternas e um símbolo de caveira em traço fino no meio do chão.

@@ -35,6 +35,12 @@ test('salas: cada sala recebe o conjunto do seu trecho, e a versão acompanha o 
   assert.deepEqual(real(2, { t: 'boss', plan: ['midna'], look: 1 }, 'arcade'), { id: 'popa', v: 2, tipo: 'mini' });
   assert.deepEqual(real(0, { t: 'safe', look: 0 }, 'arcade'), { id: 'popa', v: 0, tipo: 'safe' });
   assert.deepEqual(kitOf({ mode: 'treino', place: 1, sec: 0, room: { t: 'fight', plan: ['marujo'], look: 0 } }), { id: 'patio', v: 0, tipo: null }, 'treino e laboratório no pátio de pedra');
+  // a ilha: Praia, Mata e Santuário pelo terço do mapa, o altar na sala da Fênix e o andar seguro na Praia
+  const naIlha = (sec: number, room: any, mode = 'historia') => kitOf({ mode, place: 2, sec, room });
+  assert.deepEqual([0, 1, 2].map((sec) => naIlha(sec, { t: 'fight', look: 0.5 })), [{ id: 'praia', v: 1, tipo: null }, { id: 'mata', v: 1, tipo: null }, { id: 'santuario', v: 1, tipo: null }]);
+  assert.deepEqual(naIlha(2, { t: 'boss', plan: ['fenix'], look: 1 }), { id: 'altar', v: 0, tipo: null });
+  assert.deepEqual(naIlha(0, { t: 'safe', look: 0 }, 'arcade'), { id: 'praia', v: 0, tipo: 'safe' });
+  assert.deepEqual(['shop', 'rest', 'mini'].map((t) => naIlha(1, { t, look: 0 }).tipo), ['shop', 'rest', 'mini']);
 });
 
 test('salas: todo conjunto tem as peças que a montagem pede, dentro da folha, e as folhas estão na lista do service worker', async () => {

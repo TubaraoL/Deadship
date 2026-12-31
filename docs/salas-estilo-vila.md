@@ -171,9 +171,26 @@ sons novos; Prova em dupla; Encerramento; armaduras.
 
 ## Ponto de parada
 
-**31/12/2026: Fases 1, 2 e 3 feitas (o navio inteiro, as salas especiais e o pátio).** As Fases 1 e 2 já foram commitadas pelo autor
-(`a83a572` e a seguinte); a Fase 3 espera a aprovação dele. O próximo passo é ele olhar no ateliê (`http://127.0.0.1:3132/salas`);
-depois, a Fase 4 (a ilha), quando ele pedir.
+**31/12/2026: Fases 1 a 4 feitas (o navio, as salas especiais, o pátio e a ilha).** As Fases 1 a 3 já foram commitadas pelo autor; a
+Fase 4 espera a aprovação dele. Nenhuma sala usa mais o desenho antigo. O próximo passo é ele olhar no ateliê
+(`http://127.0.0.1:3132/salas`); depois, a Fase 5 (pontos animados e retirada do desenho antigo), quando ele pedir.
+
+### O que a Fase 4 pôs no jogo
+
+- **Conjuntos novos:** `praia`, `mata` e `santuario` (três versões: verde, pegando fogo e queimada) e `altar` (uma versão, em chamas).
+  No gerador, `ilha(base, estilo, v)` faz os quatro a partir de `ILHA[v]`.
+- **Praia como a Proa:** `sobra.corre` ligado; `fundo` e `borda` são a beira do mar (só nas fileiras da borda do mapa), `divisa` e
+  `divisaB` são linhas de pedras. **Mata e Santuário como as salas internas:** fechados, com as copas escuras do lado de fora.
+- **Queimada desenhada:** a folhagem, a grama, a casca, a areia, a água e a pedra mudam de cor por versão; labaredas e brasas são
+  pintadas depois da luz ambiente, para ficarem acesas. As chamas do tema (`drawFlames`) continuam por cima, em cima e embaixo.
+- **Portas de trilha:** as mesmas peças de `portas()`, com `T.mata`: troncos no lugar dos mourões, cipós no lugar das tábuas e
+  das ferragens, folhagem por cima. Os sinais de tipo de sala são os do navio (a caveira de boi das portas antigas não voltou).
+- **Móveis da ilha** (`moveis(…, naIlha)`): a `rede` vira fogueira (e `redeU`, as cinzas), a `cama` vira esteira com manta e a
+  `escada`, degraus de pedra. A barraca do mercador é a mesma, em volta do Mascate.
+- **Obstáculos:** um conjunto por trecho, pintado por versão. Os obstáculos próprios das lutas (árvore viva do Curupira, cauda do
+  Boitatá, estátuas, barris) continuam com o desenho deles. A animação das árvores em chamas do desenho antigo não existe nos
+  obstáculos novos; fica para a Fase 5.
+- **Ateliê:** `/salas` lista os nove conjuntos; cenas `sala-praia`, `sala-mata` e `sala-santuario`. PWA em `v53`; 21 folhas, 212 KB.
 
 ### O que a Fase 3 pôs no jogo
 
@@ -256,6 +273,8 @@ depois, a Fase 4 (a ilha), quando ele pedir.
 
 ### O que não foi conferido
 
+- Da Fase 4: a Praia nas fileiras da borda (vi a do meio); as versões em chamas e queimada da Praia; a arena, o andar seguro e as
+  portas trancada e de chefe na ilha; o Arcade na ilha (andares 21 a 40) e a Fênix do andar 24.
 - Da Fase 3: a loja e o descanso na Proa e na Popa (vi os dois no Meio); a rede depois de usada; a arena na Popa e no chefe de andar
   do Arcade; o laboratório de builds (vi o treino).
 - Da Fase 2: a Cabine no Arcade (andares 4, 8, 16 e 20) e a sala do chefe com o trio de minibosses (usa a Popa, como arena).

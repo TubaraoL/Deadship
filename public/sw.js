@@ -2,7 +2,7 @@
 // A página, o CSS e os módulos do jogo (/css e /js) são buscados na rede primeiro, então mudanças neles chegam sozinhas.
 // Ao trocar ícones ou o manifest, aumente VERSION para os aparelhos baixarem a versão nova.
 // Arquivo novo em /css ou /js: inclua em GAME_FILES (o teste test/game-files.test.ts acusa o que faltar).
-const VERSION = 'v52';
+const VERSION = 'v53';
 const SHELL = `deadship-shell-${VERSION}`;
 const RUNTIME = `deadship-runtime-${VERSION}`;
 const GAME_FILES = [
@@ -223,7 +223,11 @@ const VILA_FILES = [
 ];
 // Peças dos cenários das salas (geradas por tools/salas). O mesmo teste acusa o que faltar.
 const SALA_FILES = [
+  '/salas/altar-0.png',
   '/salas/cabine-0.png',
+  '/salas/mata-0.png',
+  '/salas/mata-1.png',
+  '/salas/mata-2.png',
   '/salas/meio-0.png',
   '/salas/meio-1.png',
   '/salas/meio-2.png',
@@ -231,9 +235,15 @@ const SALA_FILES = [
   '/salas/popa-0.png',
   '/salas/popa-1.png',
   '/salas/popa-2.png',
+  '/salas/praia-0.png',
+  '/salas/praia-1.png',
+  '/salas/praia-2.png',
   '/salas/proa-0.png',
   '/salas/proa-1.png',
   '/salas/proa-2.png',
+  '/salas/santuario-0.png',
+  '/salas/santuario-1.png',
+  '/salas/santuario-2.png',
 ];
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', ...GAME_FILES, ...SCENE_FILES, ...VILA_FILES, ...SALA_FILES];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

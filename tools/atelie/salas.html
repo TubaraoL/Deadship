@@ -38,7 +38,7 @@ figcaption{font:600 12px var(--mono)}
 <main>
 <header>
   <h1>Salas no estilo da vila</h1>
-  <p>As salas das partidas montadas com peças, como os lugares da vila (<code>docs/salas-estilo-vila.md</code>). Cada conjunto vale para um trecho da viagem e tem até três versões, que acompanham a maldição. A sala não muda de tamanho nem de regra: muda só o desenho. <a href="/">Voltar ao ateliê</a>.</p>
+  <p>As salas das partidas montadas com peças, como os lugares da vila (<code>docs/salas-estilo-vila.md</code>). Cada conjunto vale para um trecho da viagem e tem até três versões, que acompanham a maldição do navio ou a queimada da ilha. A sala não muda de tamanho nem de regra: muda só o desenho. <a href="/">Voltar ao ateliê</a>.</p>
 </header>
 <div class="filtros">
   <div id="fConjunto" role="group" aria-label="Conjunto"></div>
@@ -76,7 +76,7 @@ figcaption{font:600 12px var(--mono)}
 import { SALA_KITS } from '/js/data/sala-kits.js';
 import { PT, pintaSala, pintaSobra } from '/js/art/sala.js';
 
-const maiuscula = (t) => t[0].toUpperCase() + t.slice(1), CENA = { proa: 'sala-proa', meio: 'sala-meio', popa: 'sala-popa', cabine: 'tema-chefe', patio: 'treino' }, TAMANHOS = [[6, 4], [9, 7], [14, 11], [20, 15]], $ = (s) => document.querySelector(s);
+const maiuscula = (t) => t[0].toUpperCase() + t.slice(1), CENA = { proa: 'sala-proa', meio: 'sala-meio', popa: 'sala-popa', cabine: 'tema-chefe', patio: 'treino', praia: 'sala-praia', mata: 'sala-mata', santuario: 'sala-santuario', altar: 'fenix-luta' }, NA_ILHA = ['praia', 'mata', 'santuario', 'altar'], TAMANHOS = [[6, 4], [9, 7], [14, 11], [20, 15]], $ = (s) => document.querySelector(s);
 let conjunto = Object.keys(SALA_KITS)[0], versao = 0, semente = 7, fileira = 0, tipo = 'plain', estado = 'a', especial = null;
 const SALAS = [[null, 'Sala comum'], ['shop', 'Loja'], ['rest', 'Descanso'], ['mini', 'Arena de miniboss'], ['safe', 'Andar seguro']], MOVEIS = { shop: ['barraca'], rest: ['rede', 'redeU'], safe: ['cama', 'escada'] };
 const FILEIRAS = ['Fileira de cima', 'Fileira do meio', 'Fileira de baixo'], TIPOS = { plain: 'Comum', double: 'Sala dupla', shop: 'Loja', rest: 'Descanso', mini: 'Miniboss', boss: 'Chefe', locked: 'Trancada' }, bordasDe = (f) => ({ cima: f === 0, baixo: f === 2 });
@@ -118,7 +118,7 @@ function monta() {
   $('#portas').replaceChildren(...FILEIRAS.map((nome, f) => { const d = document.createElement('div'), t = document.createElement('h3'), p = document.createElement('div'), c = sala(7, 5, semente * 17 + f, f, true);
     d.className = 'ficha'; p.className = 'palco'; t.textContent = nome; if (c) p.append(c); d.append(t, p); return d; }));
   $('#folha').src = `/salas/${conjunto}-${versao}.png`; $('#folha').style.width = '768px';
-  const tema = SALA_KITS[conjunto].v.length > 1 ? [0, 0.5, 1][versao] : 1, cena = CENA[conjunto] || 'tema-combate', telas = [['Celular (390×760)', '', `/cena?cena=${cena}&classe=warrior&tema=${tema}`], ['Computador', 'pc', `/cena?cena=${cena}&classe=archer&tema=${tema}`]];
+  const tema = SALA_KITS[conjunto].v.length > 1 ? [0, 0.5, 1][versao] : 1, cena = CENA[conjunto] || 'tema-combate', lugar = NA_ILHA.includes(conjunto) ? '&lugar=2' : '', telas = [['Celular (390×760)', '', `/cena?cena=${cena}&classe=warrior&tema=${tema}${lugar}`], ['Computador', 'pc', `/cena?cena=${cena}&classe=archer&tema=${tema}${lugar}`]];
   const atuais = [...$('#jogo').querySelectorAll('iframe')];
   if (atuais.length && atuais[0].dataset.tema === cena + tema) return;
   $('#jogo').replaceChildren(...telas.map(([nome, classe, url]) => { const f = document.createElement('figure'), q = document.createElement('iframe'), c = document.createElement('figcaption'); q.src = url; q.className = classe; q.loading = 'lazy'; q.title = nome; q.dataset.tema = cena + tema; c.textContent = nome; f.append(c, q); return f; }));

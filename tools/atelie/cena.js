@@ -325,6 +325,8 @@ const CENAS = {
   'tema-combate': () => { comeca(); exemplo(); Mp.enter(sala('fight'), 'w'); },
   // Uma sala de combate em cada terço do navio, para ver o conjunto de peças do trecho (art/sala.js): Proa, Meio e Popa.
   ...Object.fromEntries([['sala-proa', 0], ['sala-meio', 4], ['sala-popa', 8]].map(([id, col]) => [id, () => { comeca(); exemplo(); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'fight' && +k.split(',')[0] >= col && +k.split(',')[0] < col + 4), 'w'); }])),
+  // O mesmo na ilha: Praia, Mata e Santuário.
+  ...Object.fromEntries([['sala-praia', 0], ['sala-mata', 4], ['sala-santuario', 8]].map(([id, col]) => [id, () => { naIlha(); Mp.enter(Object.keys(G().rooms).find((k) => G().rooms[k].t === 'fight' && +k.split(',')[0] >= col && +k.split(',')[0] < col + 4), 'w'); }])),
   'tema-chefe': () => { comeca(); exemplo(); derrotaMinis(); Mp.enter(sala('boss'), 'w'); },
   'tema-livre': () => { comeca(); exemplo(); avanca(1); },
   // A ilha (Fase 5A): o Arco 2 de verdade.
