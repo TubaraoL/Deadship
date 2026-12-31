@@ -182,6 +182,71 @@ Encerramento.
 
 ## Ponto de parada
 
+### Resumo para retomar (31/12/2026)
+
+**Estado.** O plano está concluído e aprovado pelo autor. As nove fases estão no jogo, na branch `feat/beta0.1`, **sem commit**: quem
+commita é o autor, com os comandos do fim deste resumo. PWA em `v49` (`public/sw.js` e `public/js/duo.js`). Os 119 testes sem banco e
+a checagem de tipos passam. O ateliê (`PORT=3132 node tools/atelie/servidor.mjs`) mostra tudo em `/bonecos`.
+
+**Por que foi feito.** O autor queria o herói com animações, segurando a arma, com vistas de lado e de costas, e os bonecos mais perto
+da pintura da vila. Antes de começar ele pediu para avaliar ferramentas e tamanhos:
+
+- **PixelLab e Pixel Engine (MCP):** descartados. Geram o boneco inteiro numa imagem só, e o herói do jogo é montado em camadas, com
+  240 armas; o plano gratuito rende poucas animações por mês. O Pixel Engine gratuito serviria só como referência de movimento.
+- **32×48 (casa de 32 pixels):** visto e descartado. De perto é mais bonito, mas obriga a refazer vila, board, monstros e armas, e no
+  celular cada casa tem cerca de 4 mm.
+- **Escolhido:** 16 de largura por 24 de altura, com o mesmo tamanho de pixel; a cabeça entra na casa de cima.
+
+**Decisões do autor depois do plano** (valem como gosto dele nas próximas mudanças):
+
+- A mão fecha no **cabo** da arma, não no meio do ícone; arma comprida é segurada mais acima.
+- Todo **arco** é segurado no mesmo ponto, com o braço sempre igual e a **corda na frente do braço**; o enfeite do arco passa da mão.
+- De **costas**, o golpe gira por fora do corpo; a arma não pode cruzar as costas.
+- Personagem **humano** deve parecer com o herói (braços, pernas, proporção de tronco e pernas parecida), não um desenho antigo
+  esticado. Por isso o Capitão, o Atirador Caolho e a Setealém foram redesenhados à mão, e General, Nayru, Luna e Midna tiveram a
+  proporção refeita. A Setealém seguiu uma referência dele: chapéu de bruxa, cabelo ruivo, pele parda.
+- Ataque na duração **completa** (até cerca de 1 s), com a opção de animações rápidas; barra de vida **só no alvo** e em quem acabou
+  de apanhar, acima da cabeça; as **seis classes** completas, mesmo as três com cadeado.
+
+**Onde está cada coisa** (tudo em `public/js`):
+
+| Arquivo | O que tem |
+|---|---|
+| `art/hero-art.js` | Camadas do herói por vista, cabeça das seis classes, alaúde e faca como ícones |
+| `art/hero-pose.js` | `montaHeroi`: monta o quadro pela vista e pela pose; `pegada` (cabo), `atira` (arcos e besta), `golpeia` (giro da arma) |
+| `art/hero-anim.js` | `ATAQUES` (quadros, duração, impacto), `attackTiming`, `attackFrame`, opção de animações rápidas, `animOff` |
+| `art/altos.js` | `ALTOS`: moradores, monstros de pé, minichefes (16×24) e Capitão (24×32); `ALTO_OLHA` |
+| `art/canvas.js` | `heroFrame`, `drawHero`, `heroSprite` (retrato), `heroMove`, `heroAttackKind`, `TALL` |
+| `art/hand.js` | `FRAME` (56×46, casa do herói em 20,22), `inHand`, `giraNaMao` |
+| `render.js` | Ordem por fileira, `drawTall`, `headY`, barras de vida, efeito `golpe`, respiração por temporizador |
+| `combat.js`, `skills.js` | `look` do herói, `lookAt`, `windUp` (espera do ataque), `useCard` (espera da carta) |
+| `vila.js`, `screens/*` | Herói e moradores altos na vila e nas cenas; telas com o herói inteiro ou o retrato |
+
+Fora do git, em `docs-local/visual/`: os estudos e `gera-altos.mjs`, que gera `art/altos.js` (planos de linhas e os três redesenhados).
+
+**O que não foi conferido.** iPhone (nem simulado); dupla pela rede; uma carta jogada no navegador; 27 das 28 cenas; os lugares da
+vila além do mercado e da casa da Setealém; as três classes com cadeado em jogo.
+
+**O que ficou de fora ou em aberto** (só fazer se o autor pedir):
+
+- Repintar o board no estilo da vila: plano próprio (decisão Q12).
+- Ataque animado de monstro; sons novos; movimento para a arma de sempre de Guerreiro, Arqueiro e Mago; segundo tiro e contra-ataque.
+- A opção de animações só existe no menu da viagem, não no da vila.
+- Os outros desenhos altos continuam os de 16×16 esticados (o Canhoneiro é um canhão alto). Morte e aliados fantasmas usam o de 16×16.
+- `docs/plano-desenvolvimento.md` não menciona este plano: estava com mudanças de outra sessão por commitar e não foi tocado.
+
+**Commit pendente** (sem `docs/coop-p2p.md` nem `docs/plano-desenvolvimento.md`, que são de outra sessão):
+
+```bash
+git add docs/bonecos-16x24.md docs/architecture.md docs/requirements.md public/css/telas.css public/js/art/altos.js public/js/art/canvas.js public/js/art/hand.js public/js/art/hero-anim.js public/js/art/hero-art.js public/js/art/hero-pose.js public/js/art/sprites.js public/js/combat.js public/js/duo.js public/js/main.js public/js/render.js public/js/skills.js public/js/vila.js public/js/screens/cutscene.js public/js/screens/duo.js public/js/screens/equip.js public/js/screens/menu.js public/js/screens/pc.js public/js/screens/title.js public/js/screens/vila.js public/sw.js test/heroi.test.ts tools/atelie/bonecos.html tools/atelie/build.mjs tools/atelie/index.html tools/atelie/servidor.mjs tools/atelie/README.md
+```
+
+```bash
+git commit -m 'feat(bonecos): herói de 16×24 animado, moradores e monstros altos'
+```
+
+### Fase a fase
+
 **31/12/2026 — as nove fases estão feitas, no jogo e aprovadas pelo autor (as fases 7, 8 e 9 em lote, depois de uma revisão das artes). O plano está concluído; falta o autor jogar no celular.**
 
 Fases 7, 8 e 9, o que entrou:
