@@ -17,11 +17,11 @@ function equipPage() {
   const slot = (sl) => { const it = h.eq[sl]; return `<div class="gear ${sl}${sl === kind ? ' sel' : ''}${it ? '' : ' empty'}" data-slot="${sl}" data-sound="ui-aba" role="button" tabindex="0"><small>${SLN[sl]}</small>${it ? itemIconHTML(it) + `<b>${it.n}</b>` : '<b>vazio</b>'}</div>`; };
   const el = page('equipPage', `<header><h2>Equipamentos</h2><small>${h.n} · Nv ${h.level}</small></header>
 <dl>${[['ATQ', Math.floor(h.atk)], ['VIDA', h.max], ['RED', h.red], ['MOV', h.mov], ['MP', h.maxMp]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-<div class="doll">${slot('w')}${slot('a')}<canvas width="24" height="24" aria-hidden="true"></canvas>${slot('t')}${slot('b')}</div>
+<div class="doll">${slot('w')}${slot('a')}<canvas width="28" height="32" aria-hidden="true"></canvas>${slot('t')}${slot('b')}</div>
 <nav>${SLOTS.map((s) => `<button type="button" data-tab="${s}" data-sound="ui-aba" class="${s === kind ? 'on' : ''}">${SLN[s]} <i>${count(s)}</i></button>`).join('')}</nav><h3>${own ? 'Em uso' : 'Mochila <i class="where"></i>'}</h3>
 <div class="reel">${own ? `<div class="worn">${itemFace(on)}</div>` : `<div class="track">${list.map(([it, j], i) => `<div class="it" data-n="${i}">${itemFace(it, `data-j="${j}"`)}</div>`).join('') || '<p class="none">Nenhum item deste tipo na mochila.</p>'}</div>${list.length > 1 ? ARROWS : ''}`}</div>
 <footer>${fight ? '<p>Em combate você só pode olhar.</p>' : own ? '<button type="button" data-a="off" data-quiet>Tirar</button><button type="button" data-a="bag" data-sound="ui-aba">Mochila</button>' : list.length ? '<button type="button" data-a="on" data-quiet>Equipar</button>' : ''}<button type="button" data-a="close">Voltar</button></footer>`);
-  const cv = el.querySelector('canvas').getContext('2d'); cv.imageSmoothingEnabled = false; drawHero(cv, h, 1, 7, 16);
+  const cv = el.querySelector('canvas').getContext('2d'); cv.imageSmoothingEnabled = false; drawHero(cv, h, 2, 12, 16); // o herói inteiro, de 16×24, com a arma
   const row = el.querySelector('.track'), cz = row && carousel(row, spot, (i) => { spot = i; el.querySelector('.where').textContent = list.length ? `${i + 1} de ${list.length}` : ''; });
   if (row) dragging(el, { row, src: (t) => { const c = !fight && t.closest('.it.mid [data-j]'); return c ? { what: +c.dataset.j, el: c } : null; }, fits: (j, s) => s.dataset.slot === kind, drop: (j, s) => { if (s) eqp(j); else R(); } });
   el.onclick = (e) => {

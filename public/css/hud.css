@@ -31,7 +31,7 @@ body{background:#0b0618 radial-gradient(120% 60% at 50% 0,#1b0f38 0,#0b0618 70%)
 #tools{position:relative;z-index:2;margin-top:9px;pointer-events:none}#tools>*{pointer-events:auto}
 #menuBtn,#zoomCtl button{border-width:6px;border-image:url(hud/tecla.png) 8 fill/12px;color:#fff;text-shadow:1px 1px 0 var(--noite)}
 #menuBtn:active,#zoomCtl button:active{border-image-source:url(hud/teclaBaixa.png);transform:none;box-shadow:none;color:var(--gelo)}
-#menuBtn{padding:0 9px 0 7px}#zoomCtl button{width:34px;padding:0;line-height:1}#zoomCtl button[aria-pressed="true"]{border-image-source:url(hud/magia.png)}
+#menuBtn{padding:0 9px 0 7px}#zoomCtl button{width:34px;padding:0;line-height:1}#zoomCtl button[aria-pressed="true"]{border-image-source:url(hud/magia.png)}#zoomCtl button:disabled{opacity:.45}
 .quick-slot{border-width:6px;border-image:url(hud/escuro.png) 6 fill/10px;height:34px;min-width:48px;padding:0 2px}.quick-slot strong{color:#fff}
 .quick-slot.pick{border-image-source:url(hud/magia.png);animation:hudPick .6s steps(2,end) infinite}@keyframes hudPick{50%{filter:brightness(1.45)}}
 .coin{width:22px;height:22px;border:0;border-radius:0;box-shadow:none;background:url(hud/moeda.png) 0 0/22px 22px no-repeat;image-rendering:pixelated}#coin{color:#ffe98a;text-shadow:1px 1px 0 var(--noite)}

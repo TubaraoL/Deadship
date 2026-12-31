@@ -1,15 +1,15 @@
 # Coop para duas pessoas por P2P: levantamento e propostas
 
-**29/12/2026.** O autor pediu para saber o trabalho de um coop P2P e ver propostas; aprovou o **Arcade em dupla**. A etapa 2 (dois heróis no motor) está pronta e não aparece para quem joga. Ver "Andamento". As decisões estão nas rodadas, mais abaixo.
+**29/12/2026.** O autor pediu para saber o trabalho de um coop P2P e ver propostas; aprovou o **Arcade em dupla**. Está na `main`, com o nome de Pesadelos unidos. As decisões estão nas rodadas, mais abaixo.
 
-## Ponto de parada (29/12/2026)
+## Ponto de parada (30/12/2026)
 
-**Quem retomar começa por aqui.** Os **Pesadelos unidos** (o Arcade em dupla) estão **no jogo**, pela cama, com as telas aprovadas pelo autor. Testados em dois navegadores; **falta a partida em dois aparelhos de verdade**, que ele vai jogar antes do PR.
+**Quem retomar começa por aqui.** Os **Pesadelos unidos** (o Arcade em dupla) estão **na `main`**, pelo PR #9 (`339dd94`, 29/12/2026). O autor disse que até agora está tudo funcional e que relata qualquer problema. **Nada pendente no código.**
 
-**Por onde começar:**
-1. Ler o retorno do autor sobre a partida: defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
-2. Antes do PR para a `main`: a tabela `shipdead_coop_rooms` no banco `production`.
-3. Mudou qualquer arquivo do jogo depois de publicar: subir `VERSION` em `duo.js` e `sw.js`, juntas.
+**Quando vier um relato:**
+1. Separar em defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas). Pedir o aparelho, a rede e a mensagem que apareceu.
+2. "Não cria a sala" no jogo publicado: conferir primeiro se a tabela `shipdead_coop_rooms` existe no banco `production`.
+3. Mudou qualquer arquivo do jogo: subir `VERSION` em `duo.js` e `sw.js`, juntas (hoje `v46`). Com versões diferentes, os dois aparelhos não jogam juntos.
 
 **Onde ver as telas:** ateliê, aba "Telas e menus", grupo "Pesadelos unidos" (18). A Prova em dupla continua só em `/teste/dupla.html`.
 
@@ -27,7 +27,7 @@
 
 **Como conferir:** o jogo de uma pessoa tem de continuar idêntico (mesma semente, mesmo resultado, comparando com a versão anterior); `test/dupla-em-jogo.mjs`, com as lutas embaralhadas; `test/pesadelo-em-jogo.mjs`, com as regras da viagem; `tools/balanceamento/pesadelo.mjs`, que joga viagens inteiras; e a partida pela rede em dois navegadores separados, com armazenamento próprio. O navegador de dentro do aplicativo do Claude não alcança outros aparelhos da rede.
 
-**Com o autor:** jogar em dois aparelhos; fazer os commits e o push; e **criar a tabela `shipdead_coop_rooms` no banco `production` antes de juntar na `main`**.
+**A vigiar:** o ritmo de esperar o outro, quedas em outras operadoras, pausas de minutos e as duplas com Templário, que nas viagens automáticas passam do alvo.
 
 ## Resposta curta
 
@@ -122,7 +122,7 @@ O encontro troca poucas mensagens, então consultar a API a cada um ou dois segu
 1. **Teste de conexão:** uma página fora do jogo, para o autor ligar dois celulares em Wi-Fi e 4G. Responde cedo se o retransmissor é indispensável.
 2. **Dois heróis no motor, sem rede:** o jogo de uma pessoa tem de continuar idêntico. O simulador aprende a dupla.
 3. **Prova em dupla pela rede:** primeira versão jogável (proposta A). Pronta, só como página de teste: o autor decidiu ir direto para a etapa 4.
-   **Etapa 4, Pesadelos unidos:** no jogo, à espera da partida em dois aparelhos.
+   **Etapa 4, Pesadelos unidos:** na `main` (PR #9).
 4. **Arcade em dupla:** mapa, saque, loja, nível, salvamento e reconexão (proposta B).
 5. **Números e retransmissor,** antes de abrir para todo mundo.
 

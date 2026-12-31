@@ -1,32 +1,36 @@
 # Plano de desenvolvimento — progresso salvo, novo nome e Modo História
 
-Status em 29/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a versão de PC, os efeitos sonoros, 240 armas e monstros com habilidades nos dois arcos. A `main` tem tudo, até o PR #8. **Para retomar, leia "Ponto de retomada", logo abaixo.**
+Status em 30/12/2026: o jogo está completo até a **Fase 8 (a vila)**, com a versão de PC, os efeitos sonoros, 240 armas, monstros com habilidades nos dois arcos e o arcade em dupla. A `main` tem tudo, até o PR #9. **Para retomar, leia "Ponto de retomada", logo abaixo.**
 
 Cada fase é uma entrega jogável. Até a Beta 0.1, cada uma teve o seu PR; desde então tudo segue na `feat/beta0.1`, e o autor decide quando ela vai para a `main` (a primeira vez foi em 24/12/2026). As "Decisões em aberto" de cada fase são o que precisamos fechar na revisão; em cada uma há uma recomendação (➡️).
 
 ## Ponto de retomada
 
-**Atualizado em 29/12/2026, depois do merge do PR #8 (`d6a1e20`), com as armas, os chefes e os 13 monstros novos.** Quem retomar o trabalho começa por aqui.
+**Atualizado em 30/12/2026, depois do merge do PR #9 (`339dd94`), com os Pesadelos unidos, a troca de alvo, o painel dos dados, as portas e as telas novas.** A `main` e a `feat/beta0.1` estão iguais. Quem retomar o trabalho começa por aqui.
 
-### Coop para duas pessoas (29/12/2026): é o trabalho em andamento
-O autor pediu o Arcade em dupla, por P2P. Ele se chama **Pesadelos unidos** e está no jogo, pela cama, com as telas aprovadas. **Próximo: o autor jogar em dois aparelhos, criar a tabela em `production` e fazer o PR.** Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.
+**Em andamento desde 31/12/2026, na `feat/beta0.1`:** o plano visual. Os bonecos de 16×24 estão feitos (`docs/bonecos-16x24.md`) e as salas no estilo da vila estão com as cinco fases feitas, a última à espera do commit do autor (`docs/salas-estilo-vila.md`); cada documento tem o seu ponto de parada.
 
-### Telas de cartas e itens (29/12/2026): no jogo, à espera de o autor jogar
+**Fora isso, nenhum trabalho em andamento.** O autor disse que até agora está tudo funcional e que relata aqui qualquer problema. O próximo passo é dele: ouvir o relato e separar em defeito (corrigir), número (medir e ajustar) ou decisão (rodada de perguntas).
+
+### Pesadelos unidos, o arcade em dupla (29/12/2026): na `main`
+O autor pediu o Arcade em dupla, por P2P. Ele se chama **Pesadelos unidos** e está no jogo, pela cama, com as telas aprovadas. **A vigiar nos relatos dele:** o ritmo de esperar o outro, quedas em outras operadoras e as duplas com Templário, que nas viagens automáticas passam do alvo (andares 16 a 25). Leia "Ponto de parada", no topo de `docs/coop-p2p.md`.
+
+### Telas de cartas e itens (29/12/2026): na `main`
 O autor pediu para redesenhar o menu de cartas, o EQUIP e as lojas, porque a coleção se empilhava e as listas empurravam os botões para fora da tela. Aprovou as 12 perguntas da rodada como recomendadas e, entre três formatos de carta abaixo do controle, escolheu o C (cartas limpas com uma faixa de texto). As regras estão em `docs/requirements.md`, "Interface e controles".
 - **Espaço medido:** em nenhum iPhone no Safari as cartas grandes cabem (sobram de 0 a 41 px); instalado, cabem do iPhone mini em diante (17 Pro conferido no simulador; os outros, pelo tamanho da tela no navegador). Decidido: no Safari fica só a barra, sem encolher o tabuleiro.
 - **Conserto que apareceu no caminho:** no iOS 26, o jogo instalado abria com uma faixa vazia de 62 px embaixo da barra CARTAS. Resolvido com o `min-height` do `html`, em `css/telas.css`.
 - **Conferido:** navegador (toque, mouse e teclado; de 375×553 a 2560×1440) e simulador do iPhone 17 Pro, no Safari e instalado. Falta celular de verdade.
 - **Ateliê:** `&app=1` no endereço de uma cena tira o manifesto, para instalar aquela cena na Tela de Início do simulador.
 
-### Três ajustes pedidos depois dos testes (29/12/2026): no jogo, à espera de o autor jogar
+### Três ajustes pedidos depois dos testes (29/12/2026): na `main`
 1. **Botão X (R no teclado) troca de alvo,** sem andar (`targetSides` e `nextTarget`, em `skills.js`). Outra carta se escolhe tocando nela.
 2. **Painel dos dados** no canto de cima à esquerda, no lugar dos quadradinhos e das palavras sobre a cabeça (`rolls.js`, `art/dice-panel.js`).
-3. **Portas das salas,** com um desenho por tipo, de madeira no navio e em arco de plantas na ilha (`art/doors.js`). O mapa passou a mostrar o tipo das salas vizinhas.
+3. **Portas das salas,** com um desenho por tipo, de madeira no navio e em arco de plantas na ilha (em 31/12/2026 viraram peças do conjunto de cada sala, `docs/salas-estilo-vila.md`). O mapa passou a mostrar o tipo das salas vizinhas.
 
 O autor aprovou as oito perguntas da rodada como recomendadas. No ateliê: "Telas e menus", grupos "Portas" e "Tabuleiro".
 
 ### Do jogo de uma pessoa, falta ouvir o que o autor achou
-O autor disse que faria uma rodada de testes antes de continuar, e em seguida fez o merge. **Ele ainda não contou como foi.** Comece perguntando, e separe o que vier em três: defeito (corrigir), número (medir e ajustar) e decisão (rodada de perguntas). O coop começou por pedido dele, sem esse retorno.
+O autor disse que faria uma rodada de testes antes de continuar, e em seguida fez o merge. Em 30/12/2026, só disse que está tudo funcional; não comentou os pontos abaixo.
 
 **O que foi pedido para ele observar:** onde morreu e se achou justo; golpes que pegam sem dar para entender o porquê; se os chefes ainda caem antes de atacar; se a vez dos inimigos demora em sala cheia (cerca de 3 segundos com 5 ou 6); armas fortes demais, inúteis ou com som cansativo; se a fumaça da Onça incomoda o Arqueiro e o Mago; e se dá para perceber que só a cabeça do Boitatá se machuca.
 

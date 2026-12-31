@@ -163,11 +163,57 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - O console tem 180×96 pixels de arte, cada um com 2 pixels na tela; abaixo de 360 px de largura ele usa um desenho de 160. Em telas com até 600 px de altura, o topo e a barra encolhem para o console caber inteiro. Os avisos aparecem sobre o tabuleiro, para não cobrir os botões.
 - As poções têm ícone próprio em pixel art, no painel e na loja: frasco vermelho para a vida e azul para a mana.
 - **Som:** efeitos sonoros feitos por código, ligados de fábrica. Volume de Efeitos, volume de Ambiente e mudo na janela "Som", no menu da viagem, no da vila e na tela inicial; a escolha fica guardada no aparelho. No iPhone, o jogo respeita a chave do silencioso e não interrompe a música do jogador. Tudo que o som avisa também aparece na tela.
-- Poções e dobrões ficam na linha do MENU, entre o MENU e os botões de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
+- Poções e dobrões ficam na linha do MENU, entre o MENU e o botão de câmera. O contador de andar (Arcade, `AND 3`) ou de arco e guardiões (História) fica na linha do nível.
 - **Cartas abaixo do controle:** quando sobram pelo menos 104 px entre o console e a barra, as cartas de ação aparecem grandes (ícone, nome, custo e recarga), com uma faixa que mostra o texto da carta escolhida ou da próxima que o B usa; a barra CARTAS vira uma aba fina, com as duas cartas de equipamento. Sem esse espaço, como em qualquer iPhone no Safari, fica só a barra com as cartas pequenas. O jogo mede a tela, não o modelo do aparelho. Em combate, o primeiro toque mostra o alcance e o segundo usa; segurar o dedo mostra a carta inteira.
 - **Menu de cartas:** abre com um toque ou um puxão para cima na barra, ou tocando numa carta fora de combate. Ocupa a tela toda, com a mão em cima, a coleção num carrossel e as abas Ações e Equipamentos. Arrastar para os lados folheia; puxar a carta para cima até um espaço a põe na mão, e a que estava lá volta para a coleção. Também dá para tocar na carta e depois no espaço. Carta da mão arrastada sobre outra troca as duas de lugar; arrastada para baixo, sai. A principal fica sempre no primeiro espaço. Em combate, o menu é só para olhar.
 - **EQUIP:** o herói com os quatro espaços em volta e a mochila num carrossel, um tipo de item por vez, com os mesmos gestos. Cada item mostra o que muda em relação ao que está em uso. Tocar num espaço mostra o item em uso, com o botão de tirar.
 - **Lojas, baú e peças da cama:** uma prateleira em grade; tocar numa peça mostra a ficha dela. A ficha e os botões ficam sempre à vista, e só a prateleira (ou o miolo da janela) rola. Provisões e caldeirão são listas, também com os botões fixos.
+
+### Bonecos de 16×24 (31/12/2026)
+
+Plano e decisões em `docs/bonecos-16x24.md`. Em jogo desde a fase 1:
+
+- O herói tem 16 de largura por 24 de altura e a cabeça dele entra na casa de cima. Cada classe tem a cabeça própria (elmo, capuz, chapéu, lenço); a roupa equipada pinta o corpo, o enfeite e a cabeça.
+- O herói aparece de frente, de lado e de costas: vira para o último passo e, ao trocar de alvo ou atacar, para o alvo (na diagonal vale o eixo de maior distância; no empate, de lado). Na vila, vira para onde anda.
+- Os bonecos são desenhados por fileira: quem está mais abaixo fica na frente.
+- A barra de vida fica acima da cabeça. Dos inimigos, só aparece a do alvo e a de quem perdeu vida há menos de 1,5 s. O lobo, os aliados e o parceiro da dupla mostram a barra azul sempre.
+- Parado, o herói respira (o tronco desce 1 pixel a cada 0,8 s); andando, as pernas se alternam em quatro quadros. Vale no board e na vila. Com "menos movimento" ligado no aparelho, ele fica imóvel.
+- O Arqueiro tem movimento de ataque para arco longo, arco curto e besta: o tiro só sai no quadro em que ele solta a corda, e até lá os botões esperam. As cartas esperam do mesmo jeito: a que ataca usa o movimento da arma, as outras um gesto de conjurar. No menu da viagem, "Animações" escolhe entre completas (até 1 s) e rápidas.
+- O Guerreiro tem um golpe para cada tipo de arma: corte em arco com a espada, golpe de cima para baixo com o machado, pancada com as duas mãos com o martelo, estocada com a lança e investida com o escudo.
+- O Mago também tem um ataque por tipo de arma: o cajado é erguido e aponta com a ponta acesa, a varinha faz um floreio curto, o orbe flutua, pulsa e avança, e o grimório vira as páginas enquanto a mão livre sobe.
+- As classes com cadeado também já têm ataque: o Bardo dedilha o alaúde e a nota sai na direção do alvo; o Assassino e o Ladino estocam com a faca.
+- Quem anda em pé acompanha o herói: os moradores da vila, os monstros de corpo humano e os minichefes têm 16×24, e o CAPITÃO!! Vesbend, 24×32 numa casa só. Bichos e objetos continuam em 16×16. No tabuleiro o monstro alto vira para o lado do herói. O desenho de 16×16 de cada um continua sendo o retrato nas janelas e nas falas.
+
+### Salas no estilo da vila (31/12/2026)
+
+Plano e decisões em `docs/salas-estilo-vila.md`. Em jogo desde a fase 1:
+
+- A sala fica parada e enquadrada inteira no quadro, com as paredes; só os bonecos se movem. Sala pequena cresce até 4 pixels por ponto do desenho; a sobra do quadro mostra o resto do lugar.
+- Um botão de câmera só: um toque foca no jogador (aproxima e segue o herói sem passar da borda da sala), outro volta à sala toda. Toda sala começa inteira; só as que deixariam os bonecos pequenos demais (as maiores da dupla) começam focadas. Numa sala que já aparece inteira no zoom do foco, o botão fica apagado. Arrastar o board e os botões de centralizar, aproximar e afastar saíram.
+- O cenário é montado com peças pintadas como a vila, conforme o trecho da viagem. O navio, a ilha, o treino e o laboratório têm conjunto, e o desenho antigo da sala (piso por retângulos, moldura, fundo e portas por código) saiu do jogo.
+- Poucos pontos animados: a chama das lanternas, das tochas, das velas e da fogueira e as labaredas da queimada trocam de quadro quatro vezes por segundo; o mar da Proa e da Praia sobe e desce devagar, e na Praia a onda avança sobre a areia e volta, com a espuma. Com "reduzir movimento" ligado no aparelho, tudo fica parado.
+  - **Proa** (primeiro terço): convés aberto à noite, com lanternas e o resto do convés no escuro em volta. A amurada com o mar (em cima) e o costado (embaixo) só aparecem nas salas da borda do navio, que são a fileira de cima e a de baixo do mapa; nos outros lados a sala é fechada por uma divisória, como as travas laterais.
+  - **Meio** (segundo terço): porão de carga, fechado por paredes, com o breu do lado de fora. Na beira do navio a parede do fundo é o costado por dentro, com as cavernas do casco; nos outros lados, um anteparo de tábuas. Prateleiras e argolas na parede; barris, caixotes e sacos como obstáculos.
+  - **Popa** (último terço): corredor dos camarotes, com papel de parede, friso dourado e lambri. Janelas só na beira do navio; quadros nos anteparos. Poltrona, mesinha com vela, estante e vaso como obstáculos.
+  - **Cabine do Capitão** (a sala do chefe com o Vesbend): uma versão só, já amaldiçoada, com janelões de popa e cortinas, globo e candelabro.
+  - **Pátio de treino** (treino e laboratório de builds): o pátio de pedra da vila, com calçamento, muro com musgo, a bandeira do General e um alvo; bonecos de palha, barris e caixotes como obstáculos. Uma versão só.
+  - **Praia** (primeiro terço da ilha): faixa de areia com tochas de bambu. Como na Proa, o mar só aparece nas salas da borda do mapa (em cima e embaixo); nos outros lados há uma linha de pedras, e a areia segue no escuro. Coqueiro, pedra, tronco trazido pelo mar e arbusto como obstáculos.
+  - **Mata** (segundo terço): clareira fechada por uma linha de árvores no fundo e moitas dos lados, com as copas escuras do lado de fora. Árvore, toco, pedra e arbusto como obstáculos.
+  - **Santuário** (último terço): ruínas de pedra, com piso de lajes, muro entalhado, braseiros, ídolos e um sol entalhado na parede. Coluna quebrada, pedra, ídolo e vaso como obstáculos.
+  - **Altar da Fênix** (a sala da Fênix): uma versão só, em chamas, com a Fênix de asas abertas em brasa na parede e piras acesas.
+  - Na ilha as três versões seguem a queimada: verde, pegando fogo (folhagem amarelada, mato em chamas, luz avermelhada) e queimada (tudo carbonizado, com brasas). No Santuário e no altar, as frestas entre as lajes aparecem em brasa.
+  - As portas da ilha são trilhas: os mourões são troncos, a folha é de cipós trançados (galhos secos no guardião) e há folhagem por cima. Os sinais de cada tipo de sala são os mesmos do navio.
+- Salas especiais usam o conjunto do trecho com o que é só delas (na ilha, o descanso é uma fogueira, acesa ou já em cinzas, e o andar seguro tem uma esteira com manta e degraus de pedra):
+  - **Loja:** o mercador fica numa barraca (toldo sobre a cabeça, balcão com mercadorias na frente); por dentro do navio, a parede ganha prateleiras de frascos.
+  - **Descanso:** a rede entre dois paus, com travesseiro (vazia e desarrumada depois de usada); por dentro do navio, flâmulas azuis com a lua.
+  - **Arena de miniboss** (sala de miniboss, ou o chefe de andar do Arcade que é um miniboss): tochas de chama aberta no lugar das lanternas e um símbolo de caveira em traço fino no meio do chão.
+  - **Andar seguro:** um camarote (conjunto da Popa, sempre na versão sã), com a cama e a escada novas.
+- Cada trecho tem três versões, que acompanham a maldição da sala nos mesmos limiares dos efeitos do tema: sã, amaldiçoando (madeira esfriando, parte das lanternas em fogo-fátuo, tentáculo na amurada, frestas abertas entre as tábuas, de um canto de casa ao outro) e amaldiçoada.
+- Os obstáculos são altos e entram na ordem por fileira, junto com os objetos da sala (mercador, rede, cama, escada, retrato): o herói passa atrás e na frente deles. A regra não muda: o obstáculo ocupa a mesma casa.
+- As portas do navio são desenhadas para o lado em que estão e ficam sempre numa divisória ou num anteparo, nunca na amurada nem no costado: em cima e embaixo, de frente (dois mourões e a folha; a de baixo é baixinha); dos lados, só o vão na trave, com um pilar de madeira de cada lado e o sinal da sala acima do pilar de cima. Cada tipo de sala mantém o seu sinal: duas folhas na sala dupla, toldo e moeda na loja, lanterna e lua no descanso, portão de ferro e caveira no miniboss, caveira coroada no chefe, correntes e cadeado na trancada; aberta, o vão mostra a luz da cor do tipo. Fechada, a de lado tem uma corrente atravessando o vão.
+- A grade virou uma cruzinha clara em cada canto de casa. Alcance de movimento, de ataque e áreas de carta continuam destacados como antes.
+- Ao trocar de sala, a de antes escurece e a nova clareia (cerca de 0,3 s); com "menos movimento" ligado no aparelho, a troca é direta.
+- Duas salas do mesmo trecho não ficam iguais: lanternas, enfeites da parede e rachaduras são sorteados a partir da viagem, do andar e da posição no mapa, igual nos dois aparelhos da dupla.
 
 ### Tela cheia do PC
 - **Celular deitado:** o console não cabe; um aviso do Fantasma pede para desvirar (`#gira`).
@@ -189,7 +235,7 @@ As regras completas estão em [regras-de-combate.md](regras-de-combate.md). Em r
 - **Fixas:** as setas também andam, Esc volta ou abre o menu, Enter confirma nas janelas. Tab e M também fecham a janela que abriram. No Selo, 1 a 6 escolhem as brasas e Enter tenta. Segurar uma tecla só repete o andar.
 - **Controles:** janela no menu da viagem, no da vila e na tela inicial, só no PC. Clicar na ação e apertar a tecla troca; se ela já tinha dono, as duas ações trocam entre si. "Voltar ao padrão" desfaz. A escolha fica neste navegador e vale para todos os personagens. Os botões e o treino mostram as teclas escolhidas.
 
-Preservar pixel art modular, HUD temática, contraste de estados, controles adaptados a toque e teclado, botões de recentralizar/sala inteira/zoom out/zoom in nesta ordem (o de sala inteira enquadra o tabuleiro todo e fica ligado até centralizar, arrastar ou mexer no zoom) e câmera arrastável. Manter alcances distintos de ataque e movimento. O ranking deve seguir a moldura e a paleta atuais e usar a pixel art do personagem da partida.
+Preservar pixel art modular, HUD temática, contraste de estados, controles adaptados a toque e teclado, um botão de câmera só (um toque mostra a sala toda, outro foca no jogador) e sala parada na tela. Manter alcances distintos de ataque e movimento. O ranking deve seguir a moldura e a paleta atuais e usar a pixel art do personagem da partida.
 
 ## Plataforma e persistência
 - Hospedagem na Vercel: `public/` como site estático no CDN e a API do ranking como uma função Node.js em `/api`, na região de São Paulo.

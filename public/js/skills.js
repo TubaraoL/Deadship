@@ -3,8 +3,10 @@ import * as ArcherCards from './cards/archer.js';
 import { adjTarget, dmg } from './cards/kit.js';
 import * as MageCards from './cards/mage.js';
 import * as WarriorCards from './cards/warrior.js';
-import { afterAction, lineCells, rangedTarget, skillCells, skillHit, skillTarget, slideUnit, tgt } from './combat.js';
+import { afterAction, lineCells, lookAt, rangedTarget, skillCells, skillHit, skillTarget, slideUnit, tgt } from './combat.js';
 import { CONFIG_CARDS, CONFIG_CLASSES } from './config.js';
+import { heroAttackKind } from './art/canvas.js';
+import { animOff, attackTiming } from './art/hero-anim.js';
 import { CARDS } from './data/cards.js';
 import { CARD_LEAD, CARD_SOUNDS, OWN_FLIGHT } from './data/sounds.js';
 import { inflict } from './effects.js';
@@ -96,9 +98,9 @@ export function targetSides(){const h=G.h,was=G.face,own=h.x+','+h.y,list=[],pic
  G.face=was;const now=pickOf();return{list,at:list.findIndex(t=>t.to===now)}}
 // Vira o herói para o próximo alvo, sem andar e sem gastar nada. Na mira livre das armadilhas, pula de inimigo em inimigo.
 export function nextTarget(){if(routed('alvo')||!G||G.turn!='p'||G.modal)return;const no=why=>{snd('ui-negado');toast('Trocar de alvo',why)};if(!G.es.length)return no('Só em combate.');
- if(aiming()){const l=G.es.filter(e=>!e.under&&canAim(e.x,e.y));if(!l.length)return no('Nenhum inimigo ao alcance.');const e=l[(l.indexOf(foeAt(...G.aim))+1)%l.length];snd('ui-toque');G.aim=[e.x,e.y];return R()}
+ if(aiming()){const l=G.es.filter(e=>!e.under&&canAim(e.x,e.y));if(!l.length)return no('Nenhum inimigo ao alcance.');const e=l[(l.indexOf(foeAt(...G.aim))+1)%l.length];snd('ui-toque');G.aim=[e.x,e.y];lookAt(G.h,e);return R()}
  const{list,at}=targetSides();if(list.length<2)return no(list.length?'Só há um alvo ao alcance.':G.skillPreview?'Esta carta não tem outro alvo.':'Nenhum inimigo ao alcance.');
- snd('ui-toque');G.face=list[(at+1)%list.length].dir;R()}
+ snd('ui-toque');G.face=list[(at+1)%list.length].dir;G.h.look=[...G.face];R()}
 // A carta pode ser usada agora? Precisa não ter sido usada neste turno, de mana e, se pede alvo, de um alvo válido. Serve para o fim automático do turno.
 export function cardUsable(id,manaOnly=false){const c=CARDS[id],price=c?bloodPrice(cardCost(id)):-1;if(!c||!cardReady(id)||price<0||(manaOnly&&price)||(!c.cls&&!CARD_FX[id]))return false;if(statueAhead(id))return true;
  if(c.cls){const k=CLASSES[c.cls];if(k.skillKind=='target')return !!skillTarget();return c.cls!='bard'||G.es.some(e=>!((e.boss||e.mini)&&CONFIG_CLASSES.bard.bossImmune)&&!e.under&&!(e.noStun>0))}
@@ -108,7 +110,11 @@ export function cardUsable(id,manaOnly=false){const c=CARDS[id],price=c?bloodPri
 const cardSound=id=>{for(const[s,rate,delay,vol]of CARD_SOUNDS[id]||[])snd(s,{rate,delay,vol})};
 function cardFlight(idx,id,cd){const shot=cd.shot||(cd.cls&&CLASSES[cd.cls].shot);if(!shot)return 0;G.cardSel=idx;const to=ArcherCards.FLIGHT[id]?null:previewTarget();G.cardSel=null;
  const list=ArcherCards.FLIGHT[id]?ArcherCards.FLIGHT[id]():to?[{to}]:null;if(!list||!list.length)return 0;if(OWN_FLIGHT.has(id))cardSound(id);return launch(shot,G.h,list,id)}
-function useCard(idx){const id=G.hand.skills[idx],again=rewrites(id);G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id),no=()=>snd('ui-negado');
+// O movimento antes da carta (docs/bonecos-16x24.md): a que ataca usa o da arma equipada; as outras, o gesto de conjurar. O efeito sai no
+// quadro do impacto, e até lá o turno fica em resolução (nenhum botão responde).
+function useCard(idx){const id=G.hand.skills[idx],cd=id&&CARDS[id],kind=!cd||animOff()||!cardUsable(id)?null:cd.shot||/ATQ/.test(cd.desc||'')?heroAttackKind(G.h):'conjurar';
+ if(!kind)return runCard(idx);const g=G,m=attackTiming(kind);G.turn='r';fx({k:'golpe',u:G.h,tipo:kind,d:m.total});R();setTimeout(()=>{if(G!==g||G.over||G.turn!='r')return;G.turn='p';runCard(idx)},m.impacto)}
+function runCard(idx){const id=G.hand.skills[idx],again=rewrites(id);G.skillPreview=false;G.cardSel=null;if(!id)return R();const cd=CARDS[id],cost=cardCost(id),no=()=>snd('ui-negado');
  if(G.used[id]&&!again){no();L(`${cd.n}: já usada neste turno.`);fl(G.h,'JÁ USADA','#ff9a9a');return R()}
  if(G.cd[id]>0&&!again){no();L(`${cd.n}: recarregando, volta em ${G.cd[id]} turno${G.cd[id]>1?'s':''}.`);fl(G.h,'RECARGA '+G.cd[id],'#b4f1ff');return R()}
  if(bloodPrice(cost)<0){no();L(`Mana insuficiente: ${cost} MP necessários; você tem ${G.h.mp}.`);fl(G.h,'SEM MANA','#ff9a9a');return R()}

@@ -13,7 +13,7 @@ const REVISAO = path.join(pasta, 'armas-revisao.json'); // o que o autor marcou 
 const PORTA = Number(process.env.PORT) || 3131;
 const PUBLICO = path.join(pasta, '..', '..', 'public');
 const CENAS = path.join(pasta, '..', 'cenas'); // lista das cenas de introdução e de transição (tools/cenas)
-const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/sons.js': 'sons.js', '/cena.js': 'cena.js', '/armas': 'armas.html', '/armas.js': 'armas.js' };
+const PAGINAS = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/jogo.js': 'jogo.js', '/validacao.js': 'validacao.js', '/sons.js': 'sons.js', '/cena.js': 'cena.js', '/armas': 'armas.html', '/armas.js': 'armas.js', '/bonecos': 'bonecos.html', '/salas': 'salas.html' };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 
 // Ranking de exemplo para o preview das telas. É fixo e fictício: o Ateliê nunca fala com o banco.
@@ -130,7 +130,7 @@ const servidor = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' });
       return res.end(req.method === 'HEAD' ? undefined : pagina.replace(entrada, '<script type="module" src="/cena.js"></script>').replace(url.searchParams.has('app') ? '<link rel="manifest" href="/manifest.webmanifest">' : '\0', '')); // `&app=1`: instalada na Tela de Início, abre nesta cena
     }
-    if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || /^\/(cenas|vila)\/[a-z0-9-]+\.png$/.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
+    if (leitura && (/^\/(js|css|icons)\//.test(url.pathname) || /^\/(cenas|vila|salas)\/[a-z0-9-]+\.png$/.test(url.pathname) || url.pathname === '/manifest.webmanifest')) {
       const alvo = path.normalize(path.join(PUBLICO, decodeURIComponent(url.pathname)));
       const tipo = TIPOS[path.extname(alvo)];
       if (!alvo.startsWith(PUBLICO + path.sep) || !tipo) return json(res, 404, { erro: 'não encontrado' });

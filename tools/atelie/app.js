@@ -317,7 +317,7 @@ function montaValidacao() {
     palco(tela(144, d.linhas), ...claroes(d.linhas)),
     el('p', { text: d.nota }))));
   // Palco: o Guerreiro, um Marujo e os desenhos em validação, sobre o piso, em fileiras de 7.
-  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = J.SANE.floor;
+  const cv = $('#validacaoCena'), cx = cv.getContext('2d'), C = 48, POR_FILEIRA = 7, [m1, m2] = PISOS.navio;
   const fila = [copiaDe(48, J.heroSprite({ classId: 'warrior', eq: {} })), pinta(document.createElement('canvas'), J.SP.marujo), ...desenhos.map((d) => pinta(document.createElement('canvas'), d.linhas))];
   const fileiras = Math.ceil(fila.length / POR_FILEIRA);
   cv.width = (POR_FILEIRA + 1) * C; cv.height = fileiras * 2 * C;
@@ -332,7 +332,7 @@ function montaValidacao() {
 
 // ---------- Projéteis: cada ficha mostra o desenho e o voo dele, do atirador ao alvo, com as funções de desenho do jogo ----------
 const CASA = 40, TOQUE_MS = 280, CICLO_MS = 1000; // casa e choque no tamanho e no tempo do jogo
-const PISOS = { navio: J.SANE.floor, ilha: ['#4f7a3a', '#456c33'] };
+const PISOS = { navio: ['#7d5a36', '#6f4f2f'], ilha: ['#4f7a3a', '#456c33'] }; // piso liso só para as amostras do ateliê; as salas do jogo estão em /salas
 // Quem usa além das cartas, que dizem o projétil delas no campo `shot`: [grupo, quem atira, texto].
 const BASICO = {
   flecha: ['Arqueiro', 'archer', 'ataque básico'], arpao: ['Guerreiro', 'warrior', 'ataque básico a distância com o Arpão de Baleeiro'], corte: ['Guerreiro', 'warrior', 'ataque básico a distância com outro item ou carta que dê alcance'],
@@ -517,11 +517,11 @@ const TELAS = [
   ['Subclasses (Fase 6.5)', 'subclasse-escolhida', 'Escolha · uma marcada', 'screens/subclass.js', 'pickSub'],
   ['Subclasses (Fase 6.5)', 'mao-sub-aberta', 'Mão · com a subclasse', 'screens/deck.js', 'cardsPage'],
   ['Subclasses (Fase 6.5)', 'baralho-sub', 'Baralho · com a subclasse', 'screens/deck.js', 'cardsPage'],
-  ['Portas', 'portas-navio', 'No navio · dupla, loja, guardião e comum', 'art/doors.js e render.js', 'drawDoor e drawDoors'],
-  ['Portas', 'portas-navio-luta', 'No navio · fechadas, durante a luta', 'art/doors.js e render.js', 'drawDoor e drawDoors'],
-  ['Portas', 'portas-ilha', 'Na ilha · dupla, loja, guardião e comum', 'art/doors.js e render.js', 'drawDoor e drawDoors'],
-  ['Portas', 'portas-ilha-luta', 'Na ilha · fechadas, durante a luta', 'art/doors.js e render.js', 'drawDoor e drawDoors'],
-  ['Portas', 'portas-raras', 'Descanso, chefe, trancada e guardião já derrotado', 'art/doors.js e render.js', 'drawDoor e drawDoors'],
+  ['Portas', 'portas-navio', 'No navio · dupla, loja, guardião e comum', 'tools/salas/salas.mjs e render.js', 'portas (gerador) e drawDoors'],
+  ['Portas', 'portas-navio-luta', 'No navio · fechadas, durante a luta', 'tools/salas/salas.mjs e render.js', 'portas (gerador) e drawDoors'],
+  ['Portas', 'portas-ilha', 'Na ilha · dupla, loja, guardião e comum', 'tools/salas/salas.mjs e render.js', 'portas (gerador) e drawDoors'],
+  ['Portas', 'portas-ilha-luta', 'Na ilha · fechadas, durante a luta', 'tools/salas/salas.mjs e render.js', 'portas (gerador) e drawDoors'],
+  ['Portas', 'portas-raras', 'Descanso, chefe, trancada e guardião já derrotado', 'tools/salas/salas.mjs e render.js', 'portas (gerador) e drawDoors'],
   ['Pesadelos unidos', 'sono-cama', '1 · O botão, na janela da cama', 'screens/vila.js', 'bed'],
   ['Pesadelos unidos', 'sono-entrada', '2 · Criar ou entrar na sala', 'screens/dream.js', 'dreamEntry'],
   ['Pesadelos unidos', 'sono-guardado', '3 · A mesma, com um pesadelo guardado', 'screens/dream.js', 'dreamEntry'],
@@ -674,46 +674,10 @@ function sorteiaMapa() {
   $('#mapaResumo').textContent = `${Object.keys(rooms).length} salas neste sorteio: ` + Object.entries(conta).map(([t, n]) => `${n} ${J.RN[t].toLowerCase()}`).join(', ') + '. O jogo sorteia de 10 a 14.';
 }
 
-const hs = (x, y, k) => { let h = (x * 73856093) ^ (y * 19349663) ^ (k * 83492791); h ^= h >>> 13; return h >>> 0; };
-function desenhaSala(cv, piso, atores, barris, espinho) {
-  const T = 40, W = 7, H = 4, M = 18;
-  cv.width = W * T + M * 2; cv.height = H * T + M * 2;
-  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
-  cx.fillStyle = '#07121b'; cx.fillRect(0, 0, cv.width, cv.height); cx.translate(M, M);
-  for (const [m, cor] of [[18, '#21160f'], [14, '#805b35'], [8, '#2b1b11'], [4, '#0b1218']]) { cx.fillStyle = cor; cx.fillRect(-m, -m, W * T + m * 2, H * T + m * 2); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const X = x * T, Y = y * T;
-    for (let r = 0; r < 2; r++) { cx.fillStyle = hs(x, y, r) % 2 ? piso[0] : piso[1]; cx.fillRect(X, Y + r * 20, T, 20); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(X, Y + r * 20 + 18, T, 2); }
-    for (let i = 0; i < 4; i++) { const q = hs(x, y, i + 3); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(X + (q % 9) * 4, Y + ((q >> 4) % 9) * 4, 8, 2); }
-    cx.fillStyle = '#0008'; cx.fillRect(X + 2, Y + 8, 3, 3); cx.fillRect(X + 35, Y + 28, 3, 3);
-    cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(X, Y, T, 1); cx.fillRect(X, Y, 1, T);
-  }
-  if (espinho) {
-    const X = espinho[0] * T, Y = espinho[1] * T;
-    cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(X + 4, Y + 4, T - 8, T - 8); cx.fillStyle = '#a9b3be';
-    for (const [px, py] of [[12, 27], [28, 27], [20, 15]]) { cx.beginPath(); cx.moveTo(X + px - 6, Y + py + 7); cx.lineTo(X + px, Y + py - 8); cx.lineTo(X + px + 6, Y + py + 7); cx.closePath(); cx.fill(); }
-    cx.strokeStyle = 'rgba(255,70,50,.85)'; cx.lineWidth = 2; cx.strokeRect(X + 3, Y + 3, T - 6, T - 6);
-  }
-  const barril = pinta(document.createElement('canvas'), J.SP.barril);
-  for (const [x, y] of barris) { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x * T + 6, y * T + 34, 28, 4); cx.drawImage(barril, x * T, y * T, T, T); }
-  for (const [sprite, x, y] of atores) { cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x * T + 8, y * T + 34, 24, 4); cx.drawImage(sprite, x * T, y * T, T, T); }
-}
 function montaMapas() {
   $('#mapaLegenda').replaceChildren(...Object.entries(COR_SALA).map(([t, cor]) => { const i = el('i'); i.style.background = cor; return el('li', {}, i, J.RN[t]); }));
   $('#mapaSortear').addEventListener('click', sorteiaMapa);
   sorteiaMapa();
-  const sp = (k) => pinta(document.createElement('canvas'), J.SP[k]);
-  const h = (id) => copiaDe(10, J.heroSprite({ classId: id, eq: {} }));
-  const cenas = [
-    ['Navio são (começo do arco)', J.SANE.floor, [[h('warrior'), 1, 2], [sp('marujo'), 4, 1], [sp('craca'), 5, 3]], [[3, 0], [2, 3]], [3, 2]],
-    ['Meio do caminho', J.SANE.floor.map((c, i) => J.mix(c, J.CURSED.floor[i], 0.5)), [[h('mage'), 1, 1], [sp('canh'), 5, 0], [sp('marujo'), 4, 2]], [[2, 2], [6, 3]], [3, 1]],
-    ['Maldição no máximo (' + J.RN.boss + ')', J.CURSED.floor, [[h('assassin'), 1, 2], [sp('capitao'), 4, 1], [sp('marujo'), 5, 3]], [[3, 3]], [2, 0]],
-  ];
-  $('#salasLista').replaceChildren(...cenas.map(([nome, piso, atores, barris, espinho]) => {
-    const cv = el('canvas', { 'aria-label': 'Amostra de sala: ' + nome });
-    desenhaSala(cv, piso, atores, barris, espinho);
-    return el('figure', {}, cv, el('figcaption', { text: `${nome} · piso ${piso[0]} e ${piso[1]}` }));
-  }));
   const C = J.CONFIG_MAP, pct = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
   $('#regrasTabela').replaceChildren(linhaTabela(['Regra', 'Valor'], 'th'),
     linhaTabela(['Sala de combate', `de ${C.MIN_W}×${C.MIN_H} a ${C.MAX_W}×${C.MAX_H} casas`]),

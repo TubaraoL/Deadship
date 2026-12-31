@@ -87,7 +87,7 @@ import { mountConsole } from './screens/console.js';
 import { R } from './screens/hud.js';
 import { openControls } from './screens/controls.js';
 import { openSound } from './screens/sound.js';
-import { exitRun, menu } from './screens/menu.js';
+import { exitRun, menu, toggleAnim } from './screens/menu.js';
 import { testAgain, testEdit, testQuit } from './screens/builds.js';
 import { closeRanking, openRanking } from './screens/ranking.js';
 import { confirmSub, pickSub } from './screens/subclass.js';
@@ -100,7 +100,7 @@ import { dreamGo, duoWant, exitDream } from './screens/dream.js';
 
 // As janelas do jogo são montadas como texto HTML e seus botões usam onclick="...".
 // Dentro de módulos nada é global, então estas funções (e o estado G) precisam ser expostas em window.
-Object.assign(window, { R, amuletHome, applyUpgrade, closeRanking, confirmSub, dreamGo, duoGo, duoWant, exitDream, exitRun, leaveShip, loop, menu, openControls, openRanking, openSound, pickSub, retryArc, safeFloor, shiftClass, testAgain, testEdit, testQuit, wake, wakeUp });
+Object.assign(window, { R, toggleAnim, amuletHome, applyUpgrade, closeRanking, confirmSub, dreamGo, duoGo, duoWant, exitDream, exitRun, leaveShip, loop, menu, openControls, openRanking, openSound, pickSub, retryArc, safeFloor, shiftClass, testAgain, testEdit, testQuit, wake, wakeUp });
 Object.defineProperty(window, 'G', { get: () => G, configurable: true });
 
 mountConsole();
